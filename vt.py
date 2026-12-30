@@ -1,5 +1,10 @@
 """Run VentureTrail from a checkout."""
-import runpy
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent/"skills/venture-trail/scripts"))
+
+from vtlib.cli import main  # noqa: E402
+
 if __name__ == "__main__":
-    runpy.run_path(str(Path(__file__).parent/"skills/venture-trail/scripts/vt.py"),run_name="__main__")
+    sys.exit(main())
