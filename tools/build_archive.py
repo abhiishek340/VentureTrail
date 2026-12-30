@@ -16,7 +16,7 @@ from vtlib import __version__, evidence  # noqa: E402  pylint: disable=wrong-imp
 
 # Only what is named here is shipped. The build brief and its launcher are for maintainers.
 PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
-         ".github", "docs", "evaluation", "examples", "skills", "tests", "tools"]
+         "pyproject.toml", "sources.lock.json", ".github", "benchmarks", "catalog", "docs", "evaluation", "examples", "skills", "tests", "tools"]
 NEVER = {"__pycache__", ".DS_Store", ".git", ".work", ".venturetrail", ".venv", "dist", "installed.json"}
 KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ""}
 

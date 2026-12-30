@@ -1,0 +1,18 @@
+[build-system]
+requires = []
+build-backend = "build_wheel"
+backend-path = ["tools"]
+
+[project]
+name = "venturetrail"
+description = "Evidence, decisions, memory and skills for founders and software teams. Works offline."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+dynamic = ["version"]
+keywords = ["founders", "decisions", "evidence", "agents", "skills"]
+
+[project.scripts]
+vt = "venturetrail:main"
+venturetrail = "venturetrail:main"
