@@ -7,12 +7,22 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from . import catalog
 from .guides import ROOT as PACK
 from .values import require, sha
 
 NAME = "venture-trail"
 RECEIPT = "installed.json"
+SHELF = ".catalog"
 SKIP = {"__pycache__", ".DS_Store", RECEIPT}
+
+
+def parts():
+    """What an installed copy consists of: its place in the copy, the original and its hash."""
+    out = {name: (PACK/name, digest) for name, digest in files(PACK).items()}
+    if catalog.HOME and PACK not in catalog.HOME.parents:
+        out.update({f"{SHELF}/{name}": (catalog.HOME/name, digest) for name, digest in files(catalog.HOME).items()})
+    return out
 
 
 def files(root):
@@ -60,12 +70,13 @@ def install(folder, update=False):
     else:
         require(not update, f"There is no copy at {home} to update")
     home.parent.mkdir(parents=True, exist_ok=True)
-    listed = files(PACK)
+    source = parts()
+    listed = {name: digest for name, (_, digest) in source.items()}
     with tempfile.TemporaryDirectory(prefix=".venture-trail-", dir=home.parent) as work:
         fresh, old = Path(work)/"new", Path(work)/"old"
-        for name in listed:
+        for name, (path, _) in source.items():
             (fresh/name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(PACK/name, fresh/name)
+            shutil.copyfile(path, fresh/name)
         require(files(fresh) == listed, "The copy does not match the original, so nothing was installed")
         (fresh/RECEIPT).write_text(json.dumps(dict(skill=NAME, files=listed), indent=1)+"\n", encoding="utf-8")
         if home.exists():

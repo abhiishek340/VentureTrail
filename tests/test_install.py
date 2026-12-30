@@ -1,9 +1,12 @@
 import json
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from unittest import mock
 
 from support import TempCase
-from vtlib import install
+from vtlib import catalog, install
 
 
 class InstallTests(TempCase):
@@ -11,9 +14,20 @@ class InstallTests(TempCase):
         super().setUp()
         self.folder = self.dir/"skills"
         self.home = self.folder/"venture-trail"
+        self.full = catalog.HOME
+        small = tempfile.TemporaryDirectory()
+        self.addCleanup(small.cleanup)
+        Path(small.name, "index.json").write_text('{"skills": []}')
+        swap = mock.patch.object(catalog, "HOME", Path(small.name).resolve())  # Copying 1,300 files once is enough.
+        swap.start()
+        self.addCleanup(swap.stop)
 
     def test_installed_copy_works_alone_and_leaves_cleanly(self):
-        install.install(self.folder)
+        with mock.patch.object(catalog, "HOME", self.full):
+            install.install(self.folder)
+        self.assertEqual([p.parent.name for p in self.folder.glob("*/SKILL.md")], ["venture-trail"])
+        listed = subprocess.run([sys.executable, str(self.home/"scripts/vt.py"), "--json", "skills", "search", "decision"], cwd=self.dir, capture_output=True, text=True, check=True)
+        self.assertIn("decision-brief", listed.stdout)
         run = subprocess.run([sys.executable, str(self.home/"scripts/vt.py"), "check"], cwd=self.dir, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, universal_newlines=True, check=False)
         self.assertEqual(run.returncode, 0, run.stdout)

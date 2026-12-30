@@ -208,13 +208,17 @@ def installation(w):
     w.has(w.vt("doctor"), "OK   Skills")
     w.vt("install", "--to", "assistant")
     w.has(subprocess.run([sys.executable, str(w.home/"assistant/venture-trail/scripts/vt.py"), "check"], cwd=w.home, capture_output=True, text=True, check=True).stdout, "hashes OK")
+    done = subprocess.run([sys.executable, str(w.home/"assistant/venture-trail/scripts/vt.py"), "ask", "Fix the crash when the cart is empty"], cwd=w.home, capture_output=True, text=True, check=True)
+    w.has(done.stdout, "fix-bug", "systematic-debugging")
+    seen = [p.parent.name for p in (w.home/"assistant").rglob("SKILL.md") if not any(x.startswith(".") for x in p.relative_to(w.home).parts)]
+    w.expect(seen == ["venture-trail"], f"the assistant would list {seen}")
     w.vt("skills", "add", "decision-brief", "--to", "assistant")
     w.expect((w.home/"assistant/decision-brief/SKILL.md").is_file(), "the skill was not copied")
     w.vt("skills", "drop", "decision-brief", "--from", "assistant")
     w.vt("remove", "--from", "assistant")
     left = [p.name for p in (w.home/"assistant").rglob("*") if p.is_file()]
     w.expect(not left, f"removing left {left}")
-    return "the skill is installed, works on its own, and leaves nothing behind when removed"
+    return "the skill is installed with all its methods, works on its own, and leaves nothing behind when removed"
 
 
 def extension(w):

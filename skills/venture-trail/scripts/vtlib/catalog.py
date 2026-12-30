@@ -15,7 +15,8 @@ from pathlib import Path
 from .evidence import find_secrets
 from .values import is_text, require
 
-HOME = next((p/"catalog" for p in Path(__file__).resolve().parents if (p/"catalog/index.json").is_file()), None)
+# An installed copy keeps the catalog in a hidden folder, so that an assistant sees one skill and not hundreds.
+HOME = next((p/name for p in Path(__file__).resolve().parents for name in (".catalog", "catalog") if (p/name/"index.json").is_file()), None)
 LOCAL = Path(".venturetrail/skills")
 CHOICES = Path(".venturetrail/skills.json")
 PERMISSIONS = ("read_files", "write_files", "run_commands", "network", "browser")
