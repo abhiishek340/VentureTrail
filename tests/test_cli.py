@@ -202,7 +202,7 @@ class ReleaseCommandTests(CliCase):
         self.vt("add", "claim", "statement=Later", "kind=belief")
         self.assertIn("previous database is at", self.vt("restore", "copy.db"))
         self.assertIn("No record", self.vt("show", "CLM-1", fails=True))
-        self.assertIn("13 revisions in 1 projects are intact", self.vt("verify-data"))
+        self.assertIn("13 revisions in 1 project(s) are intact", self.vt("verify-data"))
 
 
 class BrowserCommandTests(CliCase):

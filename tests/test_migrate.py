@@ -5,6 +5,7 @@ import sys
 
 from support import ROOT, SCRIPTS, TempCase
 from vtlib import keep, stages
+from vtlib.engine import Project
 from vtlib.store import Ledger
 
 # Written by the first release after its own duplicate-order demo.
@@ -38,6 +39,22 @@ class MigrationTests(TempCase):
         states = stages.status(ledger.rows())
         self.assertEqual({k for k, v in states.items() if v == "stale"},
                          {"decide", "spec", "verify", "launch", "review", "board"})
+
+    def test_a_current_project_stays_current(self):
+        """The first release had fewer links. A missing one is not a change."""
+        sys.path.insert(0, str(ROOT/"evaluation"))
+        import replay
+        old, path = replay.Starter(), self.dir/"whole.db"
+        self.addCleanup(old.close)
+        disk = replay.starter_engine.connect(path)
+        old.db.backup(disk)
+        disk.close()
+        keep.migrate(path)
+        ledger = Ledger(path)
+        self.addCleanup(ledger.close)
+        states = Project(ledger).states()
+        self.assertEqual(len(states), 13)
+        self.assertEqual({k for k, v in states.items() if v["state"] != "current"}, set())
 
     def test_failed_migration_changes_nothing(self):
         self.make([dict(EVENTS[0], step="unheard-of")])

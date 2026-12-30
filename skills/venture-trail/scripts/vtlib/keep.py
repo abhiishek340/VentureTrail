@@ -147,8 +147,8 @@ def _convert(ledger, events):
         # Parents are linked by the revision they were read at, as the first release did.
         inputs = stage_inputs(step, rows)
         for link in inputs:
-            seen = event["parents"].get(link["from"])
-            if rows[link["from"]]["id"] != seen:
+            seen = event["parents"].get(link["from"])  # None for a link that the first release did not record.
+            if seen is not None and rows[link["from"]]["id"] != seen:
                 link["print"] = "revision-"+str(seen)
         body = dict(data=event["data"], computed=event["computed"], inputs=inputs, parents=event["parents"], workflow=1)
         change = db.execute("INSERT INTO changes(project, at, kind, reason, actor) VALUES(?,?,?,?,?)",
