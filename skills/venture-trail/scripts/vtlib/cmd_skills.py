@@ -17,11 +17,21 @@ def short(entry):
     return f"{entry['id'].ljust(34)} {entry['summary']}"+("" if entry.get("enabled", True) else "  [off]")
 
 
+def brief(entries):
+    """The whole catalog in little space: what each skill gives, grouped by category."""
+    return "\n".join(f"{name}:\n"+"\n".join(f"  {k}: {e['summary']}" for k, e in entries.items() if e["category"] == c) for c, name in catalog.CATEGORIES.items()
+                     if any(e["category"] == c for e in entries.values()))
+
+
+@option("--brief", action="store_true", help="every skill on one short line, for an assistant to choose from")
 @option("--all", action="store_true", help="also those that are switched off")
 @option("category", nargs="?", help="only one category")
 @command("skills list", "List categories, or the skills of one", offline=True)
 def list_(ctx):
     entries = catalog.load(everything=ctx.args.all)
+    if ctx.args.brief:
+        print(brief(entries))
+        return
     if ctx.args.category:
         require(ctx.args.category in catalog.CATEGORIES, f"No category {ctx.args.category!r}. Run `skills list` to see them")
         found = [e for e in entries.values() if e["category"] == ctx.args.category]

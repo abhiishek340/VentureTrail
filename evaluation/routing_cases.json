@@ -1,0 +1,1793 @@
+{
+"note": "Requests written without the words the skills use on purpose. Tune only on the part called tune. The part called exam was split off by a hash before any tuning and is reported as measured.",
+"cases": [
+{
+"ask": "A client demands WCAG compliance, find what fails and repair it",
+"want": [
+"accessibility-audit"
+],
+"part": "exam"
+},
+{
+"ask": "Find instructions that disagree with each other before I tidy them",
+"want": [
+"agent-context-audit"
+],
+"part": "tune"
+},
+{
+"ask": "What should an agent hang on to, and when should it let go",
+"want": [
+"agent-memory-design"
+],
+"part": "tune"
+},
+{
+"ask": "I want AI tools to be able to look things up in my service",
+"want": [
+"mcp-server-building"
+],
+"part": "tune"
+},
+{
+"ask": "Our agents take forever and cost a fortune, where is the waste",
+"want": [
+"multi-agent-system-design"
+],
+"part": "exam"
+},
+{
+"ask": "These jobs have nothing to do with each other, no need to do them one by one",
+"want": [
+"parallel-agent-dispatch"
+],
+"part": "tune"
+},
+{
+"ask": "Take the plan document and get it done, with someone else reviewing each step",
+"want": [
+"plan-execution-with-subagents"
+],
+"part": "tune"
+},
+{
+"ask": "Some of our bot checks pass one run and fail the next, what do I trust",
+"want": [
+"agent-regression-gate"
+],
+"part": "exam"
+},
+{
+"ask": "We are spending too much on tokens, where do we trim without hurting answers",
+"want": [
+"llm-cost-reduction"
+],
+"part": "tune"
+},
+{
+"ask": "Customise an open model on my own examples without a data centre",
+"want": [
+"lora-fine-tuning"
+],
+"part": "exam"
+},
+{
+"ask": "The bot answers are hit and miss, make them dependable",
+"want": [
+"prompt-evaluation"
+],
+"part": "tune"
+},
+{
+"ask": "We need history and undo for the instructions our AI feature uses",
+"want": [
+"prompt-release-process"
+],
+"part": "exam"
+},
+{
+"ask": "What size pieces should I cut these PDFs into for semantic lookup",
+"want": [
+"rag-pipeline-design"
+],
+"part": "tune"
+},
+{
+"ask": "I want an in-house endpoint that behaves like the OpenAI one",
+"want": [
+"vllm-model-serving"
+],
+"part": "tune"
+},
+{
+"ask": "Our site gets 900 visits a week. Is testing button text even worthwhile?",
+"want": [
+"ab-test-design"
+],
+"part": "tune"
+},
+{
+"ask": "Signups rose but refunds rose too in our experiment. What do we do?",
+"want": [
+"ab-test-readout"
+],
+"part": "exam"
+},
+{
+"ask": "We changed the welcome flow in April. Did later signups behave differently?",
+"want": [
+"cohort-retention-analysis"
+],
+"part": "exam"
+},
+{
+"ask": "If I switched off our ads for two weeks, what would I learn?",
+"want": [
+"marketing-attribution"
+],
+"part": "tune"
+},
+{
+"ask": "Two teams report different active user counts. Define ours properly.",
+"want": [
+"metrics-dashboard-design"
+],
+"part": "tune"
+},
+{
+"ask": "Everybody here chases a different figure. Give us one that shows customers are better off.",
+"want": [
+"north-star-metric"
+],
+"part": "tune"
+},
+{
+"ask": "I want to know which button leads to a booking but we record nothing today.",
+"want": [
+"tracking-plan"
+],
+"part": "exam"
+},
+{
+"ask": "Visualise which service talks to which, something I can open in the browser",
+"want": [
+"architecture-diagram"
+],
+"part": "tune"
+},
+{
+"ask": "Got a half-baked idea for a sync tool, talk it over with me first",
+"want": [
+"design-before-build"
+],
+"part": "exam"
+},
+{
+"ask": "If I touch the shared UI package, which apps are at risk",
+"want": [
+"monorepo-management"
+],
+"part": "exam"
+},
+{
+"ask": "Interrogate me about this approach and note down whatever we settle",
+"want": [
+"plan-grilling-with-adrs"
+],
+"part": "exam"
+},
+{
+"ask": "Define this feature tightly enough that QA can test from the document",
+"want": [
+"spec-first-development"
+],
+"part": "tune"
+},
+{
+"ask": "Postgres or Mongo for an orders product, and write down why",
+"want": [
+"system-architecture-decisions"
+],
+"part": "tune"
+},
+{
+"ask": "We need to switch providers live and be able to back out if it goes badly",
+"want": [
+"zero-downtime-migration"
+],
+"part": "exam"
+},
+{
+"ask": "I am sick of doing this report by hand each Friday, make it happen on its own",
+"want": [
+"recurring-agent-task"
+],
+"part": "tune"
+},
+{
+"ask": "I signed up for a new service, get my app talking to it",
+"want": [
+"third-party-integration"
+],
+"part": "tune"
+},
+{
+"ask": "Pull the tables out of these 60 PDFs into one sheet",
+"want": [
+"web-data-extraction"
+],
+"part": "exam"
+},
+{
+"ask": "The partner endpoint says 200 yet the data is empty, figure it out",
+"want": [
+"api-request-debugging"
+],
+"part": "exam"
+},
+{
+"ask": "Move our old Startup.cs project onto a newer dotnet",
+"want": [
+"aspnet-core-apps"
+],
+"part": "exam"
+},
+{
+"ask": "Our endpoints work but feel flimsy, shore them up",
+"want": [
+"backend-service-development"
+],
+"part": "tune"
+},
+{
+"ask": "Compare the old and new swagger files and flag anything clients would trip on",
+"want": [
+"rest-api-design-review"
+],
+"part": "exam"
+},
+{
+"ask": "Set up plan switching with fair part-month charges",
+"want": [
+"stripe-billing-integration"
+],
+"part": "exam"
+},
+{
+"ask": "We need receipts emailed after payment, templates and sending code included",
+"want": [
+"transactional-email"
+],
+"part": "tune"
+},
+{
+"ask": "A new board member asked how all the pieces of our company fit together. Can you map it?",
+"want": [
+"business-model-canvas"
+],
+"part": "exam"
+},
+{
+"ask": "There is a clause saying we cover all damages without limit. Is that normal, and what do I ask for instead?",
+"want": [
+"contract-review"
+],
+"part": "exam"
+},
+{
+"ask": "People from Canada keep signing up. How do we decide if it is worth going there properly?",
+"want": [
+"international-expansion"
+],
+"part": "exam"
+},
+{
+"ask": "If we wanted to be ready for an exit in a year, what has to be cleaned up?",
+"want": [
+"merger-acquisition-playbook"
+],
+"part": "tune"
+},
+{
+"ask": "Our tool is popular but it does not pay the bills yet. Lay out the possibilities and how to try them.",
+"want": [
+"monetization-options"
+],
+"part": "exam"
+},
+{
+"ask": "We are doing yearly planning and want to know what is shifting in the world around us, not inside the firm.",
+"want": [
+"pestle-analysis"
+],
+"part": "exam"
+},
+{
+"ask": "Before we enter meal delivery, tell me how tough the structure of that market is.",
+"want": [
+"porters-five-forces"
+],
+"part": "tune"
+},
+{
+"ask": "Leadership wants two pages on where the product is heading and why rivals cannot copy it.",
+"want": [
+"product-strategy-canvas"
+],
+"part": "exam"
+},
+{
+"ask": "We are moving away from our first product. How do I explain that to each group honestly?",
+"want": [
+"company-narrative"
+],
+"part": "tune"
+},
+{
+"ask": "Our head of sales leaves on Monday. Who hears it first and what do I say?",
+"want": [
+"internal-change-announcement"
+],
+"part": "exam"
+},
+{
+"ask": "I have an hour of transcript and two minutes to brief my manager.",
+"want": [
+"meeting-summary"
+],
+"part": "tune"
+},
+{
+"ask": "My boss wants progress, plans and problems on half a page by noon.",
+"want": [
+"team-updates"
+],
+"part": "exam"
+},
+{
+"ask": "Our customers mostly use spreadsheets today. Does that count as competition, and what does it mean for us?",
+"want": [
+"competitive-analysis"
+],
+"part": "exam"
+},
+{
+"ask": "I have a call tomorrow and they are also talking to our biggest rival. Prep me.",
+"want": [
+"competitive-battlecard"
+],
+"part": "exam"
+},
+{
+"ask": "We always learn about their launches from customers. How do we stop being the last to know?",
+"want": [
+"competitor-monitoring"
+],
+"part": "exam"
+},
+{
+"ask": "A startup with nearly the same pitch just raised money. Dig into them for me.",
+"want": [
+"competitor-profiling"
+],
+"part": "exam"
+},
+{
+"ask": "Users of the market leader seem annoyed. Is there a pattern we could build on?",
+"want": [
+"review-mining"
+],
+"part": "tune"
+},
+{
+"ask": "We lose customers just because their card expired. How do we stop that?",
+"want": [
+"churn-prevention"
+],
+"part": "exam"
+},
+{
+"ask": "A client went quiet and their contract ends in two months. How worried should I be?",
+"want": [
+"customer-health-score"
+],
+"part": "tune"
+},
+{
+"ask": "Users see \"sync failed\" and panic. Give them something to follow late at night.",
+"want": [
+"support-articles"
+],
+"part": "tune"
+},
+{
+"ask": "The same questions come in all week. Which would go away with a help page and which need a real fix?",
+"want": [
+"support-operations"
+],
+"part": "tune"
+},
+{
+"ask": "It takes customers nine steps to get anything useful from us. Shorten that.",
+"want": [
+"user-onboarding"
+],
+"part": "tune"
+},
+{
+"ask": "Do we need live events or is hourly loading good enough",
+"want": [
+"data-pipeline-engineering"
+],
+"part": "exam"
+},
+{
+"ask": "Model subscriptions and invoices properly before I build on them",
+"want": [
+"database-schema-design"
+],
+"part": "tune"
+},
+{
+"ask": "Something in the customer file smells wrong, inspect it before I build charts",
+"want": [
+"dataset-quality-audit"
+],
+"part": "tune"
+},
+{
+"ask": "Prisma is hammering the database with hundreds of tiny lookups",
+"want": [
+"sql-query-tuning"
+],
+"part": "tune"
+},
+{
+"ask": "The new page seems better, can I believe it",
+"want": [
+"statistical-significance"
+],
+"part": "exam"
+},
+{
+"ask": "I have gone back and forth on this supplier for three weeks. Get me to a yes or no.",
+"want": [
+"decision-brief"
+],
+"part": "tune"
+},
+{
+"ask": "This is the third product release customers ignored. I want the real reason and changes that stick.",
+"want": [
+"failure-postmortem"
+],
+"part": "tune"
+},
+{
+"ask": "We pay 9,000 a month for this and accept it as normal. What are we really paying for?",
+"want": [
+"first-principles"
+],
+"part": "exam"
+},
+{
+"ask": "I have been avoiding shutting down our first product for half a year. Walk me through it.",
+"want": [
+"hard-call"
+],
+"part": "exam"
+},
+{
+"ask": "I suspect people on the team have doubts about the project they are not saying. Help draw them out.",
+"want": [
+"pre-mortem"
+],
+"part": "exam"
+},
+{
+"ask": "Suppose sales drop by a third while costs go up. How bad does it get and when would we know?",
+"want": [
+"scenario-war-room"
+],
+"part": "tune"
+},
+{
+"ask": "The whole team loves this proposal, which makes me nervous. Where would it fall apart?",
+"want": [
+"strategy-red-team"
+],
+"part": "exam"
+},
+{
+"ask": "Go over our Mac app layout the way an Apple designer would",
+"want": [
+"apple-interface-review"
+],
+"part": "tune"
+},
+{
+"ask": "I need a labelled cross-section of a wind turbine for a handout",
+"want": [
+"concept-diagrams"
+],
+"part": "exam"
+},
+{
+"ask": "Give the developers a consistent set of styles they can import",
+"want": [
+"design-system-tokens"
+],
+"part": "exam"
+},
+{
+"ask": "The AI made this page and something feels off, find the loose ends",
+"want": [
+"ui-finish-check"
+],
+"part": "tune"
+},
+{
+"ask": "I cannot picture this screen, mock something up so I can react",
+"want": [
+"ui-mockup-variants"
+],
+"part": "tune"
+},
+{
+"ask": "I have twelve interview notes, tell me who our users really are",
+"want": [
+"ux-research-synthesis"
+],
+"part": "exam"
+},
+{
+"ask": "Nothing stops broken code reaching main, put an automatic check in place",
+"want": [
+"ci-pipeline-setup"
+],
+"part": "exam"
+},
+{
+"ask": "Are the reservations we bought actually paying for themselves",
+"want": [
+"cloud-cost-analysis"
+],
+"part": "exam"
+},
+{
+"ask": "I want one command to bring up the app with its database and cache",
+"want": [
+"docker-container-setup"
+],
+"part": "exam"
+},
+{
+"ask": "It passes on my laptop but the pull request checks do not, find out and propose a fix",
+"want": [
+"failing-ci-repair"
+],
+"part": "tune"
+},
+{
+"ask": "Clean up the pile of old toggles nobody remembers",
+"want": [
+"feature-flag-rollout"
+],
+"part": "exam"
+},
+{
+"ask": "Turn these chat logs into a timeline of what happened last night",
+"want": [
+"outage-command"
+],
+"part": "tune"
+},
+{
+"ask": "What have I forgotten before real customers use this",
+"want": [
+"pre-deploy-gate"
+],
+"part": "exam"
+},
+{
+"ask": "Summarise two weeks of commits into something users can read",
+"want": [
+"release-notes-and-versioning"
+],
+"part": "tune"
+},
+{
+"ask": "What should I be tracking on this payments service",
+"want": [
+"service-observability"
+],
+"part": "exam"
+},
+{
+"ask": "Page us only when customers are really going to notice",
+"want": [
+"slo-error-budgets"
+],
+"part": "exam"
+},
+{
+"ask": "Turn this sprawling pile of tf files into something reusable",
+"want": [
+"terraform-infrastructure"
+],
+"part": "exam"
+},
+{
+"ask": "Stop engineers connecting random tools to their coding assistant",
+"want": [
+"coding-agent-rollout"
+],
+"part": "exam"
+},
+{
+"ask": "Our ticket board statuses are a maze, simplify them",
+"want": [
+"jira-queries-and-workflows"
+],
+"part": "tune"
+},
+{
+"ask": "Our release went wrong for several reasons, untangle them properly",
+"want": [
+"root-cause-postmortem"
+],
+"part": "tune"
+},
+{
+"ask": "Look at our past iterations and say if the same complaints keep returning",
+"want": [
+"sprint-analytics"
+],
+"part": "exam"
+},
+{
+"ask": "The code is a swamp, give me an ordered list for next sprint",
+"want": [
+"tech-debt-backlog"
+],
+"part": "exam"
+},
+{
+"ask": "Compare the last fortnight of commits with the one before",
+"want": [
+"weekly-git-retro"
+],
+"part": "exam"
+},
+{
+"ask": "I have 100k to spend and four proposals from my managers. Which get funded?",
+"want": [
+"business-investment-case"
+],
+"part": "exam"
+},
+{
+"ask": "I just want to know how much cash we will have at the end of the quarter if nothing changes.",
+"want": [
+"company-cash-review"
+],
+"part": "exam"
+},
+{
+"ask": "Roughly what would this company be worth given its cash flows?",
+"want": [
+"financial-analysis"
+],
+"part": "tune"
+},
+{
+"ask": "Travel costs doubled since last month and the note only says timing. Is that good enough?",
+"want": [
+"month-end-close"
+],
+"part": "exam"
+},
+{
+"ask": "Three teams each bought their own survey software. Is merging them worth the hassle?",
+"want": [
+"procurement-spend-review"
+],
+"part": "exam"
+},
+{
+"ask": "My co-founder says growth is fine, I think we have a leaky bucket. Settle it with numbers.",
+"want": [
+"saas-metrics-coach"
+],
+"part": "tune"
+},
+{
+"ask": "At what point do I have to start cutting costs if the round drags on?",
+"want": [
+"startup-cfo"
+],
+"part": "exam"
+},
+{
+"ask": "Our first 40 users are all over the place. Which kind should we double down on to get a foothold?",
+"want": [
+"beachhead-segment"
+],
+"part": "exam"
+},
+{
+"ask": "I already run two small products. Does this third idea fit or just distract me?",
+"want": [
+"business-brainstorm"
+],
+"part": "tune"
+},
+{
+"ask": "We are expanding to Brazil. Could what we call ourselves sound odd over there?",
+"want": [
+"business-name-fit"
+],
+"part": "exam"
+},
+{
+"ask": "My weekend project feels promising but I have not talked to a single buyer. What should I be able to answer first?",
+"want": [
+"founder-forcing-questions"
+],
+"part": "exam"
+},
+{
+"ask": "I have 300 dollars and two weeks. What would prove or kill this concept?",
+"want": [
+"idea-validation-experiments"
+],
+"part": "exam"
+},
+{
+"ask": "I need the whole concept summarised in nine boxes, with the shakiest ones flagged.",
+"want": [
+"lean-canvas"
+],
+"part": "tune"
+},
+{
+"ask": "Check our French files match the English ones before release",
+"want": [
+"app-localization"
+],
+"part": "exam"
+},
+{
+"ask": "Turn these flat PNGs into a dramatic storytelling site",
+"want": [
+"cinematic-scroll-pages"
+],
+"part": "exam"
+},
+{
+"ask": "My dashboard is bland, give it some character",
+"want": [
+"distinctive-ui-design"
+],
+"part": "exam"
+},
+{
+"ask": "Crashes ticked up at 10 percent rollout, keep going or stop",
+"want": [
+"mobile-store-release"
+],
+"part": "exam"
+},
+{
+"ask": "Set up a fresh React project with forms and login wired in",
+"want": [
+"react-nextjs-frontend"
+],
+"part": "tune"
+},
+{
+"ask": "The form asks what we understand that others do not. I keep writing fluff.",
+"want": [
+"accelerator-application"
+],
+"part": "exam"
+},
+{
+"ask": "The meeting went well but it has been nine days of silence. What do I send?",
+"want": [
+"fundraising-emails"
+],
+"part": "exam"
+},
+{
+"ask": "Term sheet is signed and they want to look through everything by Friday. Get me organised.",
+"want": [
+"investor-data-room"
+],
+"part": "tune"
+},
+{
+"ask": "A partner at a fund wants to chat. Are they even a fit, and do they own a rival of ours?",
+"want": [
+"investor-research"
+],
+"part": "tune"
+},
+{
+"ask": "I have not sent our backers anything since spring. Help me restart without it being awkward.",
+"want": [
+"investor-update"
+],
+"part": "tune"
+},
+{
+"ask": "I have ten minutes on stage next week in front of angels. What story do I tell?",
+"want": [
+"pitch-deck"
+],
+"part": "tune"
+},
+{
+"ask": "I contacted seven people about the role and nobody answered. What should I say instead?",
+"want": [
+"candidate-outreach"
+],
+"part": "exam"
+},
+{
+"ask": "Candidates pick bigger names over us at the last moment. How do we tell our story better?",
+"want": [
+"employer-brand"
+],
+"part": "tune"
+},
+{
+"ask": "Three of us interview and we always disagree afterwards. Give us a common way to judge.",
+"want": [
+"interview-kit"
+],
+"part": "exam"
+},
+{
+"ask": "I know I need help with operations but not what to call it or how to describe it.",
+"want": [
+"job-description"
+],
+"part": "exam"
+},
+{
+"ask": "Two people doing the same job earn very different amounts. Sort out our pay levels.",
+"want": [
+"people-planning"
+],
+"part": "exam"
+},
+{
+"ask": "I will never finish this 400 page book, pull out what matters",
+"want": [
+"book-notes"
+],
+"part": "tune"
+},
+{
+"ask": "Where would I even begin reading this code? Leave me something to refer back to",
+"want": [
+"codebase-wiki"
+],
+"part": "exam"
+},
+{
+"ask": "I am researching batteries for months, keep it all organised as I go",
+"want": [
+"markdown-knowledge-wiki"
+],
+"part": "tune"
+},
+{
+"ask": "My colleague takes over from here, brief them without repeating every file",
+"want": [
+"session-handoff"
+],
+"part": "exam"
+},
+{
+"ask": "New staff keep asking the same things, build somewhere they can find answers",
+"want": [
+"team-knowledge-base"
+],
+"part": "exam"
+},
+{
+"ask": "One investor always catches me off guard. Let us practise.",
+"want": [
+"board-meeting-prep"
+],
+"part": "tune"
+},
+{
+"ask": "This is the fourth big shake-up this year and people are exhausted. How do I handle it?",
+"want": [
+"change-management"
+],
+"part": "tune"
+},
+{
+"ask": "A top performer treats colleagues badly and everyone sees it. What does that say about us?",
+"want": [
+"culture-builder"
+],
+"part": "exam"
+},
+{
+"ask": "Score how dependent my business is on me and tell me what to change first.",
+"want": [
+"founder-bottleneck"
+],
+"part": "tune"
+},
+{
+"ask": "My team grew to 20 and I feel like a fraud running it. Where do I begin?",
+"want": [
+"founder-coaching"
+],
+"part": "exam"
+},
+{
+"ask": "Brief a video creator on three short clips to sell our meal planner.",
+"want": [
+"ad-creative"
+],
+"part": "exam"
+},
+{
+"ask": "I can publish twice a month at most. Pick subjects that will bring in buyers.",
+"want": [
+"content-strategy"
+],
+"part": "exam"
+},
+{
+"ask": "Only 1 in 100 visitors asks for a quote. What would you change first?",
+"want": [
+"conversion-optimization"
+],
+"part": "exam"
+},
+{
+"ask": "This brochure is three years old and full of jargon. Freshen it without losing the meaning.",
+"want": [
+"copy-editing"
+],
+"part": "exam"
+},
+{
+"ask": "People read our site and still ask what we do. Rewrite the top part.",
+"want": [
+"copywriting"
+],
+"part": "tune"
+},
+{
+"ask": "Half our trial users never come back after day one. What messages might bring them back?",
+"want": [
+"email-sequences"
+],
+"part": "exam"
+},
+{
+"ask": "I have opinions nobody in our industry says out loud. How do I turn them into a following?",
+"want": [
+"founder-thought-leadership"
+],
+"part": "exam"
+},
+{
+"ask": "I am the first marketer here. What should happen in my first two quarters?",
+"want": [
+"marketing-plan"
+],
+"part": "tune"
+},
+{
+"ask": "Folks are interested in the course but wait and never buy. How do I make the deal better?",
+"want": [
+"offer-design"
+],
+"part": "tune"
+},
+{
+"ask": "Clicks got twice as expensive since autumn and sales did not move. What is going on?",
+"want": [
+"paid-ads"
+],
+"part": "exam"
+},
+{
+"ask": "A customer complaint is going viral. What do we say publicly today?",
+"want": [
+"press-relations"
+],
+"part": "exam"
+},
+{
+"ask": "We never raised prices and I fear we are too cheap. How do I find out and change it safely?",
+"want": [
+"pricing-packaging"
+],
+"part": "exam"
+},
+{
+"ask": "Our last release got one day of noise and then nothing. Make this one last longer.",
+"want": [
+"product-launch"
+],
+"part": "tune"
+},
+{
+"ask": "Every freelancer describes our company differently. Give them one source to work from.",
+"want": [
+"product-marketing-context"
+],
+"part": "tune"
+},
+{
+"ask": "People love us but we have eleven reviews. How do we ask for more without breaking the rules?",
+"want": [
+"referral-programs"
+],
+"part": "tune"
+},
+{
+"ask": "We post every day and hear crickets. What should we do differently?",
+"want": [
+"social-content"
+],
+"part": "tune"
+},
+{
+"ask": "Before we rewrite this slow job, check which bit is really to blame",
+"want": [
+"measure-before-fixing"
+],
+"part": "tune"
+},
+{
+"ask": "Will our server hold up on launch day? Try it with fake traffic",
+"want": [
+"performance-profiling"
+],
+"part": "tune"
+},
+{
+"ask": "My head is full, let me just type and you put it in order",
+"want": [
+"brain-dump-sorting"
+],
+"part": "tune"
+},
+{
+"ask": "Meetings eat everything, carve out quiet time for the hard stuff",
+"want": [
+"deep-work-planning"
+],
+"part": "tune"
+},
+{
+"ask": "I feel like I am going in circles, tell me honestly if this still makes sense",
+"want": [
+"direction-check"
+],
+"part": "tune"
+},
+{
+"ask": "Get my to-do system back to a state I believe in",
+"want": [
+"guided-weekly-review"
+],
+"part": "tune"
+},
+{
+"ask": "Two hundred unread, help me dig out without sending anything yet",
+"want": [
+"inbox-triage"
+],
+"part": "tune"
+},
+{
+"ask": "Marketing, sales and support each see only their part. Draw the full picture of what a buyer lives through.",
+"want": [
+"customer-journey-map"
+],
+"part": "tune"
+},
+{
+"ask": "Everyone shouts about something different in our feedback inbox. Is there a common thread?",
+"want": [
+"feature-request-synthesis"
+],
+"part": "tune"
+},
+{
+"ask": "Check my plan before the team starts on it. I want scope and failure cases questioned.",
+"want": [
+"founder-plan-review"
+],
+"part": "tune"
+},
+{
+"ask": "Folks always tell me they love the idea and then never buy. How do I get honest answers in a chat?",
+"want": [
+"interview-script"
+],
+"part": "tune"
+},
+{
+"ask": "Every feature feels essential and we never ship. Where do we draw the line?",
+"want": [
+"mvp-scoping"
+],
+"part": "exam"
+},
+{
+"ask": "Our targets are basically a to-do list. Make them about results.",
+"want": [
+"okr-brainstorm"
+],
+"part": "exam"
+},
+{
+"ask": "We always build the first idea someone has. Help us explore alternatives before picking.",
+"want": [
+"opportunity-solution-tree"
+],
+"part": "tune"
+},
+{
+"ask": "Engineering keeps asking what exactly we want from the export feature. Put it on paper.",
+"want": [
+"prd-writer"
+],
+"part": "tune"
+},
+{
+"ask": "Should I weigh this by how many people it helps or how badly they need it?",
+"want": [
+"prioritization-frameworks"
+],
+"part": "exam"
+},
+{
+"ask": "We fixed a bunch of stuff this month. Tell users what is better for them.",
+"want": [
+"release-notes"
+],
+"part": "tune"
+},
+{
+"ask": "Before we ask for budget, which of our guesses are the most dangerous?",
+"want": [
+"riskiest-assumptions"
+],
+"part": "tune"
+},
+{
+"ask": "Sales wants one thing, support another, and there are four of us. What do we do when?",
+"want": [
+"roadmap-planning"
+],
+"part": "exam"
+},
+{
+"ask": "We never finish what we commit to. Help us pick a sensible amount and see what blocks what.",
+"want": [
+"sprint-planning"
+],
+"part": "exam"
+},
+{
+"ask": "A director I forgot about just blocked our rollout. I do not want that to happen again.",
+"want": [
+"stakeholder-map"
+],
+"part": "tune"
+},
+{
+"ask": "We talk about the same annoyances every two weeks and nothing happens. Make it count this time.",
+"want": [
+"team-retrospective"
+],
+"part": "tune"
+},
+{
+"ask": "New hires never understand who we make this for. Give them something concrete.",
+"want": [
+"user-personas"
+],
+"part": "exam"
+},
+{
+"ask": "These transcripts seem to contradict each other. What can we safely conclude?",
+"want": [
+"user-research-synthesis"
+],
+"part": "exam"
+},
+{
+"ask": "This backlog item is enormous and nobody knows when it is done. Fix that.",
+"want": [
+"user-stories"
+],
+"part": "exam"
+},
+{
+"ask": "Customers ask what they get that their spreadsheet does not already give them. Help me answer.",
+"want": [
+"value-proposition"
+],
+"part": "exam"
+},
+{
+"ask": "We talk a lot and nobody knows who does what after. Sort that out for tomorrow.",
+"want": [
+"meeting-discipline"
+],
+"part": "exam"
+},
+{
+"ask": "We added two people to order handling and it is no faster. Why?",
+"want": [
+"process-bottleneck-map"
+],
+"part": "tune"
+},
+{
+"ask": "Tasks live in chat, email and my head. Get them in one place and keep it current.",
+"want": [
+"project-tracking"
+],
+"part": "tune"
+},
+{
+"ask": "Only Maria knows how payroll works and she goes on leave in June.",
+"want": [
+"sop-writer"
+],
+"part": "exam"
+},
+{
+"ask": "Nobody ever covered this Express server, build me a safety net",
+"want": [
+"api-test-suite"
+],
+"part": "tune"
+},
+{
+"ask": "I want to know the app survives losing a server without hurting customers",
+"want": [
+"chaos-experiments"
+],
+"part": "tune"
+},
+{
+"ask": "Try to trip up my signup flow and write down each problem",
+"want": [
+"exploratory-web-qa"
+],
+"part": "tune"
+},
+{
+"ask": "Stop this browser check from randomly going red",
+"want": [
+"flaky-playwright-fix"
+],
+"part": "tune"
+},
+{
+"ask": "Rate our browser suite and show me what to rewrite first",
+"want": [
+"playwright-test-review"
+],
+"part": "exam"
+},
+{
+"ask": "Make sure signup keeps working by clicking through it automatically",
+"want": [
+"playwright-test-writing"
+],
+"part": "exam"
+},
+{
+"ask": "Does this check do anything at all, or would it be green regardless",
+"want": [
+"proven-regression-test"
+],
+"part": "exam"
+},
+{
+"ask": "Fake the server responses so I can check the profile widget",
+"want": [
+"react-test-suite"
+],
+"part": "tune"
+},
+{
+"ask": "I want the exact words buyers use about this problem so our site sounds like them.",
+"want": [
+"customer-research"
+],
+"part": "exam"
+},
+{
+"ask": "I need to understand heat pump subsidies properly, not just the first search result.",
+"want": [
+"deep-research"
+],
+"part": "tune"
+},
+{
+"ask": "I think this firm is quietly leaving the consumer market. Find proof for and against.",
+"want": [
+"entity-dossier"
+],
+"part": "exam"
+},
+{
+"ask": "One report says 2 billion, my own count says 90 million. Which should I trust?",
+"want": [
+"market-sizing"
+],
+"part": "tune"
+},
+{
+"ask": "A vendor sent us a benchmark where they win everything. What does it honestly show?",
+"want": [
+"source-bias-check"
+],
+"part": "exam"
+},
+{
+"ask": "I can email 2,000 customers once. What should I ask so the answers are actually useful?",
+"want": [
+"survey-design"
+],
+"part": "exam"
+},
+{
+"ask": "How can I tell which firms are likely to need us right now instead of guessing?",
+"want": [
+"b2b-prospecting"
+],
+"part": "exam"
+},
+{
+"ask": "The client said yes on the phone. Put what we agreed into something we can both sign.",
+"want": [
+"contract-proposal-writer"
+],
+"part": "tune"
+},
+{
+"ask": "They want 90 days to pay and the same price as our best customer forever. How bad is that?",
+"want": [
+"deal-desk"
+],
+"part": "exam"
+},
+{
+"ask": "Some clients love us and others leave in two months. What separates them?",
+"want": [
+"ideal-customer-profile"
+],
+"part": "exam"
+},
+{
+"ask": "A bigger firm wants 40 percent for sending us clients. Is it still worth it for us?",
+"want": [
+"partnership-planner"
+],
+"part": "exam"
+},
+{
+"ask": "One client makes up most of what we hope to close. How risky is our list?",
+"want": [
+"pipeline-health"
+],
+"part": "exam"
+},
+{
+"ask": "New enquiries sit for two days before anyone calls. Set up rules for who gets what.",
+"want": [
+"revenue-operations"
+],
+"part": "exam"
+},
+{
+"ask": "We answer every request for proposal and win almost none. Is this one worth the effort?",
+"want": [
+"rfp-response"
+],
+"part": "exam"
+},
+{
+"ask": "I demo on Thursday to a finance director and an IT lead. How do I run it?",
+"want": [
+"sales-enablement"
+],
+"part": "exam"
+},
+{
+"ask": "Retention looks flat overall but I suspect newer customers leave faster. Project it out.",
+"want": [
+"sales-forecast"
+],
+"part": "tune"
+},
+{
+"ask": "Look through our firewall rules for doors we left open",
+"want": [
+"cloud-posture-check"
+],
+"part": "exam"
+},
+{
+"ask": "Work out which outdated packages to bump first without breaking stuff",
+"want": [
+"dependency-audit"
+],
+"part": "tune"
+},
+{
+"ask": "What stops a web page from hijacking the assistant we built",
+"want": [
+"llm-app-security"
+],
+"part": "tune"
+},
+{
+"ask": "Walk through where outsiders could get at customer data in this codebase",
+"want": [
+"repo-threat-model"
+],
+"part": "exam"
+},
+{
+"ask": "Where should our app keep its credentials instead of a .env file",
+"want": [
+"secrets-hygiene"
+],
+"part": "exam"
+},
+{
+"ask": "I am new to web security, build this login page the safe way",
+"want": [
+"secure-coding-standards"
+],
+"part": "tune"
+},
+{
+"ask": "A laptop with customer data was stolen, who do I tell and in what order",
+"want": [
+"security-breach-response"
+],
+"part": "exam"
+},
+{
+"ask": "Before I let my assistant load this folder, look for hidden instructions",
+"want": [
+"skill-safety-review"
+],
+"part": "exam"
+},
+{
+"ask": "A chatbot told a customer we do not ship abroad, which is wrong. Can we correct that?",
+"want": [
+"ai-search-optimization"
+],
+"part": "exam"
+},
+{
+"ask": "Plenty of people open our store page but few install. What should the screenshots say?",
+"want": [
+"app-store-optimization"
+],
+"part": "exam"
+},
+{
+"ask": "Can we say publicly why we are a better pick for small teams without being unfair?",
+"want": [
+"comparison-pages"
+],
+"part": "tune"
+},
+{
+"ask": "Our pages are better than the ones above us in search. How do we earn some authority?",
+"want": [
+"link-building"
+],
+"part": "exam"
+},
+{
+"ask": "We own data on thousands of trails. Could it bring visitors without looking like spam?",
+"want": [
+"programmatic-seo"
+],
+"part": "exam"
+},
+{
+"ask": "Visitors from search fell by half after the redesign. What broke?",
+"want": [
+"seo-audit"
+],
+"part": "exam"
+},
+{
+"ask": "We are joining two websites into one. Where should everything live?",
+"want": [
+"site-architecture"
+],
+"part": "tune"
+},
+{
+"ask": "It finds an excuse to break this rule whenever it is in a hurry, close the loopholes",
+"want": [
+"pressure-tested-skills"
+],
+"part": "exam"
+},
+{
+"ask": "This skill never kicks in when it should, repair it",
+"want": [
+"skill-creation-with-evals"
+],
+"part": "tune"
+},
+{
+"ask": "Take the export area from busted to usable, whatever it needs",
+"want": [
+"broken-feature-repair"
+],
+"part": "tune"
+},
+{
+"ask": "Tidy my work into pieces a reviewer can follow before I push",
+"want": [
+"clean-commit-series"
+],
+"part": "tune"
+},
+{
+"ask": "Hack something disposable together so we know if this approach holds up",
+"want": [
+"feasibility-spike"
+],
+"part": "exam"
+},
+{
+"ask": "Coding is complete, help me land it and clear the leftovers without losing files",
+"want": [
+"finish-feature-branch"
+],
+"part": "exam"
+},
+{
+"ask": "Before anyone touches code, lay out which files change and in what sequence",
+"want": [
+"implementation-plan"
+],
+"part": "exam"
+},
+{
+"ask": "Give the experiment its own copy of the repo so my edits stay put",
+"want": [
+"isolated-git-worktree"
+],
+"part": "exam"
+},
+{
+"ask": "Second pair of eyes on my Kotlin change please, is it safe to land",
+"want": [
+"multi-language-code-review"
+],
+"part": "tune"
+},
+{
+"ask": "Logging gets me nowhere in this TypeScript job, let me step through it",
+"want": [
+"node-debugger"
+],
+"part": "exam"
+},
+{
+"ask": "The traceback is useless, I want to look at the variables when it dies",
+"want": [
+"python-debugger"
+],
+"part": "exam"
+},
+{
+"ask": "Go through the notes on this change and tell me which ones deserve action",
+"want": [
+"review-feedback-response"
+],
+"part": "exam"
+},
+{
+"ask": "Change this function signature everywhere it is called, not just with find and replace",
+"want": [
+"structural-code-rewrite"
+],
+"part": "tune"
+},
+{
+"ask": "Checkout blew up after yesterday's change, work out what really went wrong",
+"want": [
+"systematic-debugging"
+],
+"part": "tune"
+},
+{
+"ask": "I want the parser changed but only with specs that failed first",
+"want": [
+"test-driven-development"
+],
+"part": "exam"
+},
+{
+"ask": "Prove the build is really green before I merge",
+"want": [
+"verify-before-done"
+],
+"part": "tune"
+},
+{
+"ask": "What is the weather in Lisbon tomorrow?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Book a table for four on Friday evening",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Translate good morning into Japanese",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Who won the 1998 football world cup?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Play some quiet jazz",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "How do I remove a wine stain from a carpet?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Tell me a joke about cats",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "What is the capital of Mongolia?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Set an alarm for seven",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "How long should I boil an egg?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "My knee hurts when I climb stairs",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Recommend a film for tonight",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Water the plants on Tuesday",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "What rhymes with orange?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Turn off the kitchen lights",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "How far away is the moon?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Find me a cheap flight to Oslo",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Which dog breed is good with children?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Solve this crossword clue: five letters, river in Italy",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "How do I fold a fitted sheet?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Knit a scarf pattern for beginners",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "When does the pharmacy close?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Is it going to rain at the weekend?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "What should I name my kitten?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Help my son with his fractions homework",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Sing happy birthday",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "How do I tie a bow tie?",
+"want": [],
+"part": "tune"
+},
+{
+"ask": "Order more dog food",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "What is a good wine with fish?",
+"want": [],
+"part": "exam"
+},
+{
+"ask": "Where did I park my car?",
+"want": [],
+"part": "tune"
+}
+]
+}

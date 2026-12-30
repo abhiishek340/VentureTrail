@@ -8,7 +8,8 @@ import datetime as dt
 import math
 import re
 
-WEIGHTS = dict(asks=3.0, name=3.0, use_when=2.0, summary=2.0, outputs=1.0, inputs=0.5, category=1.0)
+WEIGHTS = dict(asks=3.0, name=3.0, use_when=2.0, summary=2.0, outputs=1.0, inputs=0.5, category=1.0, terms=0.5)
+CURATED = ("asks", "name", "use_when", "summary", "category")
 STOP = set("""a about after all also am an and any are as at be because been before being but by can could did do does doing done down each else
 for from get gets getting give go going had has have having he her here him his how i if in into is it its just know let like ll look looking made
 make makes making many me more most much my need needs no not now of off on one only or other our out over own please put re really right s
@@ -33,7 +34,7 @@ MEANS = {
 }
 K1, B = 1.4, 0.6
 CLEAR = 1.35     # The first match leads when it scores this many times the second.
-ENOUGH = 0.34    # Share of the request's word weight that a match must explain.
+ENOUGH = 0.45    # Share of the request's word weight that a sure match must explain. Below it a match is a guess.
 
 
 def stem(word):
@@ -62,13 +63,14 @@ class Index:
 
     def __init__(self, entries):
         self.entries = entries
-        self.docs, self.avoid, seen = {}, {}, collections.Counter()
+        self.docs, self.avoid, self.core, seen = {}, {}, {}, collections.Counter()
         for key, entry in entries.items():
             bag = collections.Counter()
             for field, weight in WEIGHTS.items():
                 value = entry.get(field) or ""
                 for word in words(" ".join(value) if isinstance(value, list) else str(value).replace("-", " ")):
                     bag[word] += weight
+            self.core[key] = set(words(" ".join(" ".join(v) if isinstance(v, list) else str(v).replace("-", " ") for v in (entry.get(f) or "" for f in CURATED))))
             self.docs[key] = bag
             self.avoid[key] = set(words(" ".join(entry.get("not_when", ()))))-set(bag)
             seen.update(bag.keys())
@@ -106,7 +108,8 @@ class Index:
             against = sum(self.rare.get(w, 0) for w in asked if w in self.avoid[key])
             score -= .5*against
             if score > 0:
-                found.append(dict(id=key, score=round(score, 3), explained=round(min(1, explained/mass), 2),
+                share, hits = min(1, explained/mass), sum(w in self.core[key] or bool(SYNONYMS.get(w, set()) & self.core[key]) for w in asked)
+                found.append(dict(id=key, score=round(score, 3), explained=round(share, 2), sure=share >= ENOUGH and hits >= min(2, len(asked)),
                                   because=[w for _, w in sorted(because, reverse=True)[:5]]))
         return sorted(found, key=lambda f: (-f["score"], f["id"]))[:limit]
 
@@ -139,21 +142,23 @@ def route(request, skills, workflows=None, limit=6):
     asked = read(request)
     if not words(request):
         return dict(asked, skills=[], workflow=None, verdict="empty", note="Say in a few words what you want to achieve.")
-    index = Index(skills)
-    whole = [f for f in index.search(request, 12) if f["explained"] >= ENOUGH]
+    # One index for both, because a score only means something next to scores from the same index.
+    flows = {f"workflow {k}": w for k, w in (workflows or {}).items()}
+    index = Index({**skills, **flows})
+    everything = index.search(request, 40)
+    ranked = [f for f in everything if f["id"] not in flows][:12]
+    whole = [f for f in ranked if f["sure"]]
     chosen = {f["id"]: dict(f, part="whole request") for f in whole[:3]}
     if len(asked["parts"]) > 1:
         for part in asked["parts"]:
-            for found in [f for f in index.search(part, 2) if f["explained"] >= ENOUGH+.1][:1]:
+            for found in [f for f in index.search(part, 6) if f["sure"] and f["id"] not in flows][:1]:
                 chosen.setdefault(found["id"], dict(found, part=part))
     listed = sorted(chosen.values(), key=lambda f: (-f["score"], f["id"]))[:limit]
-    flow = None
-    if workflows:
-        best = [f for f in Index(workflows).search(request, 2) if f["explained"] >= ENOUGH]
-        flow = best[0] if best else None
+    flow = next((dict(f, id=f["id"][9:]) for f in everything if f["id"] in flows and f["sure"]), None)
     if not listed and not flow:
-        return dict(asked, skills=[], workflow=None, verdict="nothing fits",
-                    note="No skill covers this. Say it another way, or list what exists with: skills list")
+        return dict(asked, skills=[], workflow=None, verdict="not sure", guesses=ranked[:5],
+                    note="No skill matches these words well enough to be sure. An assistant can choose from `skills list --brief` and pass its choice with --skill. "
+                         "You can also say it another way.")
     clear = len(whole) < 2 or whole[0]["score"] >= CLEAR*whole[1]["score"]
     verdict = "clear" if clear else "several fit"
     missing = [i for i in skills[listed[0]["id"]].get("inputs", ()) if not set(words(i)) & set(words(request))] if listed else []
@@ -171,7 +176,7 @@ def score(cases, skills, workflows=None):
     misses, index = [], Index(skills)
     start = dt.datetime.now()
     for case in cases:
-        found = [f["id"] for f in index.search(case["ask"], 3) if f["explained"] >= ENOUGH]
+        found = [f["id"] for f in index.search(case["ask"], 3) if f["sure"]]
         if not case["want"]:
             refused += not found
             if found:

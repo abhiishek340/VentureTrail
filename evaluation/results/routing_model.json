@@ -1,0 +1,171 @@
+{
+ "date": "2026-12-30",
+ "runner": "claude",
+ "usage": {
+  "model": "haiku",
+  "tokens_in": 13528,
+  "tokens_out": 5703,
+  "usd": 0.0068932
+ },
+ "requests": 145,
+ "answered": 145,
+ "first": 0.8604651162790697,
+ "third": 0.8682170542635659,
+ "silent": 1.0,
+ "misses": [
+  {
+   "ask": "Our agents take forever and cost a fortune, where is the waste",
+   "want": [
+    "multi-agent-system-design"
+   ],
+   "got": [
+    "llm-cost-reduction",
+    "agent-context-audit"
+   ]
+  },
+  {
+   "ask": "Got a half-baked idea for a sync tool, talk it over with me first",
+   "want": [
+    "design-before-build"
+   ],
+   "got": [
+    "business-brainstorm"
+   ]
+  },
+  {
+   "ask": "Do we need live events or is hourly loading good enough",
+   "want": [
+    "data-pipeline-engineering"
+   ],
+   "got": [
+    "system-architecture-decisions"
+   ]
+  },
+  {
+   "ask": "The new page seems better, can I believe it",
+   "want": [
+    "statistical-significance"
+   ],
+   "got": [
+    "ab-test-readout"
+   ]
+  },
+  {
+   "ask": "We pay 9,000 a month for this and accept it as normal. What are we really paying for?",
+   "want": [
+    "first-principles"
+   ],
+   "got": [
+    "procurement-spend-review"
+   ]
+  },
+  {
+   "ask": "The whole team loves this proposal, which makes me nervous. Where would it fall apart?",
+   "want": [
+    "strategy-red-team"
+   ],
+   "got": [
+    "pre-mortem"
+   ]
+  },
+  {
+   "ask": "I have twelve interview notes, tell me who our users really are",
+   "want": [
+    "ux-research-synthesis"
+   ],
+   "got": [
+    "user-personas"
+   ]
+  },
+  {
+   "ask": "Look at our past iterations and say if the same complaints keep returning",
+   "want": [
+    "sprint-analytics"
+   ],
+   "got": [
+    "feature-request-synthesis"
+   ]
+  },
+  {
+   "ask": "I just want to know how much cash we will have at the end of the quarter if nothing changes.",
+   "want": [
+    "company-cash-review"
+   ],
+   "got": [
+    "startup-cfo"
+   ]
+  },
+  {
+   "ask": "Travel costs doubled since last month and the note only says timing. Is that good enough?",
+   "want": [
+    "month-end-close"
+   ],
+   "got": [
+    "financial-analysis"
+   ]
+  },
+  {
+   "ask": "Our first 40 users are all over the place. Which kind should we double down on to get a foothold?",
+   "want": [
+    "beachhead-segment"
+   ],
+   "got": [
+    "ideal-customer-profile"
+   ]
+  },
+  {
+   "ask": "The form asks what we understand that others do not. I keep writing fluff.",
+   "want": [
+    "accelerator-application"
+   ],
+   "got": [
+    "value-proposition"
+   ]
+  },
+  {
+   "ask": "Every feature feels essential and we never ship. Where do we draw the line?",
+   "want": [
+    "mvp-scoping"
+   ],
+   "got": [
+    "prioritization-frameworks"
+   ]
+  },
+  {
+   "ask": "Sales wants one thing, support another, and there are four of us. What do we do when?",
+   "want": [
+    "roadmap-planning"
+   ],
+   "got": [
+    "decision-brief"
+   ]
+  },
+  {
+   "ask": "Does this check do anything at all, or would it be green regardless",
+   "want": [
+    "proven-regression-test"
+   ],
+   "got": [
+    "playwright-test-review"
+   ]
+  },
+  {
+   "ask": "Some clients love us and others leave in two months. What separates them?",
+   "want": [
+    "ideal-customer-profile"
+   ],
+   "got": [
+    "customer-health-score"
+   ]
+  },
+  {
+   "ask": "A chatbot told a customer we do not ship abroad, which is wrong. Can we correct that?",
+   "want": [
+    "ai-search-optimization"
+   ],
+   "got": [
+    "prompt-release-process"
+   ]
+  }
+ ]
+}
