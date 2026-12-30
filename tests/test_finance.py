@@ -41,3 +41,20 @@ class RowTests(FinanceCase):
         self.bad("needs: rows", "count_rows")
         self.bad("does not use: colour", "count_rows", rows=self.data, colour=1)
         self.bad("Unknown formula", "guess")
+
+
+class MarketTests(FinanceCase):
+    case = dict(accounts=200, reach_pct=12, annual_price=240)
+
+    def test_range(self):
+        result = calculate("market_range", dict(currency="USD", low=dict(self.case, reach_pct=5), base=self.case,
+                                                high=dict(self.case, reach_pct=20)))
+        self.assertEqual(result["base"], dict(reachable_accounts=24, annual_revenue=5760))
+        self.assertEqual([result[k]["annual_revenue"] for k in ("low", "high")], [2400, 9600])
+        self.assertIn("No basis was given for the price.", result["notes"])
+
+    def test_cases_must_be_ordered_and_bounded(self):
+        self.bad("base gives less", "market_range", currency="USD", low=self.case, base=dict(self.case, reach_pct=1),
+                 high=self.case)
+        self.bad("cannot be above 100", "market_range", currency="USD", low=self.case, base=self.case,
+                 high=dict(self.case, reach_pct=101))

@@ -87,3 +87,24 @@ def sum_rows(notes, rows, column, unit, where=None):  # pylint: disable=redefine
         require(amount.is_finite(), f"{column} holds {text!r}, which is not a plain number")
         total += amount
     return dict(value=out(total), unit=unit)
+
+
+# Market -----------------------------------------------------------------------
+
+@formula("Annual revenue range for one segment", "accounts × reachable share × annual price, for each case",
+         "currency low base high", "price_basis")
+def market_range(notes, currency, low, base, high, price_basis=None):
+    result = dict(currency=unit(currency, "currency"), period="year")
+    previous = None
+    for name, case in (("low", low), ("base", base), ("high", high)):
+        require(isinstance(case, dict) and set(case) == {"accounts", "reach_pct", "annual_price"},
+                f"{name} needs accounts, reach_pct and annual_price")
+        reached = count(case["accounts"], f"{name} accounts")*number(case["reach_pct"], f"{name} reach_pct", 0, 100)/100
+        revenue = reached*number(case["annual_price"], f"{name} annual_price")
+        require(previous is None or revenue >= previous, f"{name} gives less revenue than the case below it")
+        previous = revenue
+        result[name] = dict(reachable_accounts=out(reached), annual_revenue=out(revenue))
+    notes.append("Revenue before costs, refunds and churn. Reachable share is an assumption, not a forecast.")
+    if not price_basis:
+        notes.append("No basis was given for the price.")
+    return result
