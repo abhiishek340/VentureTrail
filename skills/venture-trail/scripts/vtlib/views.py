@@ -18,8 +18,8 @@ def live(rows, type_=None):
 # Claims -------------------------------------------------------------------------
 
 def simulated(row):
-    data = row["data"]
-    return data.get("origin") in ("inferred", "predicted") or data.get("kind") == "ai_generated" or data.get("basis") == "simulated" or data.get("quality") == "synthetic"
+    data = row["data"]  # What a step of a run says is work, not evidence.
+    return row["type"] in ("run", "step") or data.get("origin") in ("inferred", "predicted") or data.get("kind") == "ai_generated" or data.get("basis") == "simulated" or data.get("quality") == "synthetic"
 
 
 def quality(row):
@@ -214,6 +214,8 @@ def today(rows, states, day):
         items.append(dict(rank=rank, record=key, title=title(rows[key]), why=why, action=action, due=due))
     for key, row in live(rows).items():
         d, state = row["data"], states[key]
+        if row["type"] in ("run", "step"):  # `run show` offers outdated steps again.
+            continue
         kind = key if row["type"] == "stage" else row["type"]
         if state["state"] == "stale":
             first = [r for r in state["reasons"] if r["kind"] != "upstream"]

@@ -102,7 +102,7 @@ class Project:
         rows = self.rows()
         row = self.get(target, rows)
         require(self.states(rows)[target]["state"] == "current", f"{target} is not current. Update it before reviewing.")
-        require(row["type"] not in model.PROTECTED, f"A {row['type']} is not something to approve")
+        require(row["type"] == "step" or row["type"] not in model.PROTECTED, f"A {row['type']} is not something to approve")
         require(content == self.content(target, rows), f"{target} is not the version that was reviewed. Read it again and use "
                                                        "the code shown with it.")
         data = dict(target=target, content=content, reviewer=reviewer, verdict=verdict, note=note)

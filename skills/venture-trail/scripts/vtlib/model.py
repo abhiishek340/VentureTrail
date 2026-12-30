@@ -87,14 +87,23 @@ define("meeting", "MTG", "What was discussed, decided and promised.",
 define("event", "EVT", "Something that happened, on a date.", title="text", observed="past", origin=ORIGIN, ref="text?", note="text?")
 define("share", "SHR", "Permission for other projects in this file to read one record.", record="ref", reason="text")
 
+# Work in steps. Kept as records, so a corrected fact reopens exactly the results that used it.
+define("run", "RUN", "A goal being worked on in steps.",
+       goal="text", workflow="text", steps="json", limits="json", understood="json?")
+define("step", "STP", "One step of a run: who did it, what came out and what it rests on.",
+       title="text", run="text", key="text", role="text", phase="started|done|failed|unknown|skipped", attempt="count", by="text", result="json?",
+       problem="text?", usage="json?")
+define("halt", "HLT", "A run that a person stopped.", run="text", reason="text")
+
 ENTITIES = ("person", "company", "product")
 
 # Made only by reading a report or by a person reviewing, never typed in or edited.
 PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead",
-             "share": "Use share and unshare instead"}
+             "share": "Use share and unshare instead", "run": "Use `ask` or `run start` instead", "step": "Use the run commands instead",
+             "halt": "Use `run stop` instead"}
 
 # Editing these never changes what a dependent record concluded.
-SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite"}
+SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite", "attempt", "by", "problem", "usage"}
 
 
 def check(type_, data, today):
