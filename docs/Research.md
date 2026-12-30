@@ -2,6 +2,8 @@
 
 **Source review • 30 December 2026 • Founder workflows for AI assistants**
 
+> This is the review that led to the first version. Where it says "today" or "the prototype", it means that version. [How it works](Architecture.md) describes the current one.
+
 ## The recommendation
 
 Build around one question a founder cannot answer easily with a folder of prompts. **When an observation changes, which decisions are still supported?**
@@ -116,4 +118,4 @@ The opportunity is narrower than owning the founder workflow category. The diffe
 
 Ten snapshots contain MIT grants at the root, including gAIOS with added attribution text. [Lool's license](https://github.com/lool-ventures/founder-skills/blob/0c2153de582d8b16382d705fe959c22c327b5c10/LICENSE) is Apache 2.0. MIT requires retention of the copyright and permission notice in copies or substantial portions. Apache redistribution has conditions including a copy of the license, marking modified files, preserving applicable notices and handling an upstream NOTICE if present. See [the Apache license, section 4](https://www.apache.org/licenses/LICENSE-2.0#redistribution) and [the MIT text](https://opensource.org/license/mit). The [gstack notices](https://github.com/garrytan/gstack/blob/6cca3837c035eabdbe07eafc353605b8901e55f4/NOTICE.md) show why the root license alone is insufficient. This review is scoped to selected material. It is not an exhaustive audit of every dependency or trademark.
 
-The repository contains a source manifest with full revisions, source paths, original and distributed hashes, excerpt line ranges, license copies and an offline comparison tool. The archive downloads used a network proxy with certificate validation disabled for those fetches after a certificate-chain failure. ZIP comments and file hashes establish consistency with the downloaded snapshots. They do not authenticate the authors or verify signed commits. No upstream code is automatically executed. The assembled tool was tested with synthetic data locally, without a hosted AI session. Model quality remains unmeasured.
+The repository contains a source manifest with full revisions, source paths, original and distributed hashes, excerpt line ranges, license copies and an offline comparison tool. The archive downloads used a network proxy with certificate validation disabled for those fetches after a certificate-chain failure. *All 11 were later downloaded again with validation on and matched. See [the candidate matrix](Research-matrix.md).* ZIP comments and file hashes establish consistency with the downloaded snapshots. They do not authenticate the authors or verify signed commits. No upstream code is automatically executed. The assembled tool was tested with synthetic data locally, without a hosted AI session. Model quality remains unmeasured.

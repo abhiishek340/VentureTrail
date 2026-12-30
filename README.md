@@ -1,82 +1,90 @@
 # VentureTrail
 
-**When your evidence changes, which decisions need a second look?**
+**When a fact turns out to be wrong, which of your decisions still stand?**
 
-A founder gets three paid pilots and authorizes a small build. One sale turns out to be a duplicate. VentureTrail flags the decision, product spec, test review, launch draft, retrospective and board update. The market and cash estimates stay available because their declared inputs did not change.
+A team needs three paid pilots before it builds. Three come in, so it decides to go, writes a plan and drafts a launch. Then one payment turns out to be a duplicate. VentureTrail shows that the decision, plan, test run and launch need another look, says why, and leaves the market and cash work alone.
 
-This is a local Python workflow engine and one portable agent skill. It combines 27 selected reference guides from 11 repositories. You supply observations. Your AI assistant can use the guides to interpret them. Python tracks revisions and checks the numbers. No API keys, dependencies or background processes.
+![A correction previewed before it is saved: paid pilots fall from 3 to 2, the result changes from met to missed, and five conclusions need another look.](docs/images/preview.png)
 
-## Try it in one minute
+It runs on your computer with Python 3.9 or newer, the version macOS includes. No account, no installation, no network requests. Your records are one file in your project folder.
 
-From this directory with Python 3.9 or newer (the version macOS ships), run
+## Try it
 
 ```bash
-python3 vt.py check
-python3 demo.py
-python3 vt.py guide decide
+git clone https://github.com/abhiishek340/VentureTrail.git
+cd VentureTrail
+python3 vt.py demo
 ```
 
-The demo uses fictional records and an in-memory database. See [its transcript](examples/demo.md) or [the research](docs/Research.md). The guide command returns a prompt to use with an assistant. It never calls a model.
+A guided example opens in your browser. It takes about five minutes, uses made-up data and leaves nothing behind. To stay in the terminal, read [a correction from start to end](examples/correction.md).
 
-## Use an AI assistant
+## Use it for your own decision
 
-Open this repository in Claude Code or Codex and paste the following.
+In the folder of your project, with the path to where you cloned it:
 
-> Read skills/venture-trail/SKILL.md. Use VentureTrail to test whether a paid pilot is worth building. Start with my customer and the problem, then look for contrary evidence. Track the work locally. Give me one actionable question at a time. Stop at any missing measurement. Leave the decision to me.
+```bash
+python3 ~/VentureTrail/vt.py serve
+```
 
-For other projects copy the entire `skills/venture-trail` directory into a skill directory your host discovers. Keep licenses and sources.json with it. You can also point your agent directly at the file. No host-specific hooks are required. Host integrations have not been live-tested.
+That opens the interface. The same work in the terminal:
 
-## Choose your goal
+```bash
+vt() { python3 ~/VentureTrail/vt.py "$@"; }
+vt new "Library pilots"
+vt import orders.csv --observed 2026-12-20 --quality firsthand --key order
+vt add claim statement="Libraries pay for a pilot" kind=belief --link supports:DAT-1
+vt today
+```
 
-| Goal | How it works |
+`vt today` always says what needs a decision and what to do next. `vt --help` lists every command.
+
+| You want to | Command |
 |---|---|
-| A quick answer | `python3 vt.py guide market` works without saved data. Replace market with any stage from `list`. |
-| Decide whether to proceed | Brief → research → experiment → result → decide |
-| Test the business model | Brief → research → market → pricing → finance |
-| Draft a release | A go decision unlocks the spec. A clean verification on the same revision and a finance scenario enable the draft. |
-| Review a decision | A decision of any kind enables review. Finance and review feed the board draft. |
+| Ask one question without saving anything | `vt guide pricing` (or any stage from `vt list`) |
+| Record a stage, such as an experiment or a decision | `vt template decide`, then `vt save -` |
+| Leave out a wrong row and see the effect first | `vt exclude DAT-1 3 --reason "Billed twice"` |
+| Follow a conclusion down to its evidence | `vt trace decide` |
+| Take back any change | `vt timeline`, then `vt undo NUMBER --reason "..."` |
+| Check cash, price or unit economics | `vt calc` lists the formulas |
+| Bring in a test report and check a release | `vt receipt report.xml --revision COMMIT`, then `vt ready` |
+| Draft a board update or decision record | `vt document board` |
+| Give someone a file they can recompute | `vt export out.json`, then they run `check-export` |
 
-## Work manually
+![The landing page shows one decision to look at and the trail of steps behind it.](docs/images/today.png)
 
-```bash
-python3 vt.py list
-python3 vt.py plan launch
-python3 vt.py next launch
-python3 vt.py prompt brief
-mkdir -p .venturetrail
-python3 vt.py template brief > .venturetrail/input.json
-```
+## Use it with Claude Code or Codex
 
-Fill the data fields in the JSON, including a dated source such as a founder interview note with the exact claim it supports. Leave the other keys intact. Then run
+Copy the skill into the folder your assistant reads. Name the folder yourself. Nothing else is written, and an existing copy is never replaced without asking.
 
 ```bash
-python3 vt.py save .venturetrail/input.json
-python3 vt.py status
-python3 vt.py next launch
-python3 vt.py report
+python3 vt.py install --to ~/.claude/skills     # Claude Code
+python3 vt.py install --to ~/.agents/skills     # Codex
 ```
 
-Generate a fresh template for each subsequent stage. For a correction, regenerate a template for the earlier stage, review `history` and submit the corrected full record. Saving a changed record reopens all dependent stages. A stale draft will be rejected. To start a separate initiative use `python3 vt.py --db .venturetrail/project-two.db status` and keep that option for its other commands. Plans show one valid order. Independent branches may run in either order.
+Start a new session and ask, for example, "One of those orders was a duplicate. What does that change?" Remove it with `python3 vt.py remove --from FOLDER`. Files you edited stay.
 
-## Interpret results carefully
+For any other assistant, point it at [SKILL.md](skills/venture-trail/SKILL.md). Codex 0.180.0 was seen to find the installed skill. A live session has not been tested in either host. The assistant sees what you show it, so its own privacy terms apply.
 
-- **Current** means the inputs match the recorded revisions. Actual evidence quality is a human judgment. **Stale** means an input changed. **Ready** means inputs are available. **Blocked** means a prerequisite is missing or failed.
-- A result is inconclusive with too few observations or a late measurement. The operator declares the metric, units, direction and threshold. The CLI cannot verify a source's truth, cohort selection, actual approval or advance registration. It cannot detect an edited external document until someone records the change.
-- Use one currency per case. Reachable annual revenue is accounts times price before costs. Cash runway uses constant flows, a receipts haircut and no financing. A null value means net burn is zero or negative. Use these as rough scenarios.
-- Verification accepts self-reported counts. A draft requires a positive pass count and no failed or skipped tests. There is no deployment or bank integration. A corrected plan does not undo actions taken elsewhere.
-- The local SQLite database retains the full history without encryption or user authentication. Keep it private. Use redacted records. Host models may see any material you send them. Do not publish project files. A snapshot checks consistency, not authenticity.
+## What it does not do
 
-## Maintain the repository
+- **It cannot tell whether a source is true.** It records what you say, where it came from and what rests on it. A link nobody made is a change nobody hears about.
+- **It does not decide.** Figures are worked out again. Judgements are only marked for review.
+- **It is not shown to improve decisions.** The engine was compared with its own first version on eleven corrections: it reopened 18 stages without need instead of 52. Nobody has yet compared the answers people get. See [the evaluation](docs/Evaluation.md), including what went wrong.
+- **It is for one person at a time on one computer.** Names on approvals are typed, not verified. The file is not encrypted.
+- It never sends, publishes, deploys or pays for anything.
 
-```bash
-python3 -m unittest discover -s tests -v
-python3 demo.py | diff - examples/demo.md
-```
+Similar tools exist, and [the research](docs/Research-matrix.md) says where they are ahead.
 
-See [source attribution](THIRD_PARTY.md), [the source manifest](skills/venture-trail/sources.json), and [evaluation plan](docs/Evaluation.md). The MIT license covers original work. Upstream material retains its own terms.
+## More
 
-### Recheck the upstream material
+- [How it works](docs/Architecture.md): records, links, storage and the code
+- [Privacy and security](docs/Privacy.md): what is stored, who can read it and what is defended
+- [Backup, recovery and upgrades](docs/Recovery.md)
+- [What is verified](docs/ROADMAP.md) and [changes in each release](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
 
-For each source listed in `skills/venture-trail/sources.json`, obtain the GitHub repository ZIP at its recorded commit. Save it outside the project as `<source-key>.zip`, preserving case. Run `python3 tools/verify_sources.py /path/to/archives`. The verifier reads archives without running their code. It checks commit comments, inventory counts, source hashes, copied bytes, marked line selections and the name-overlap inventory. Allow roughly 300 MB of downloads. This step is optional. The packaged integrity check runs offline without archives.
+Check your copy with `python3 tools/verify.py`. It takes under a minute, needs no network, and lists what it did not check.
 
-When changing reference material, check the upstream license, file headers, third-party credits and source dependencies again. Update the manifest, card list, notices, change markers, inventory and tests. Rerun archive verification and review the diff before accepting a new snapshot.
+## License
+
+The code is [MIT](LICENSE). The 27 guides in `skills/venture-trail/references` are excerpts from 11 projects by other authors under their own terms (MIT and Apache-2.0). [THIRD_PARTY.md](THIRD_PARTY.md) names each author, source and change. Keep that folder's licenses with any copy.
