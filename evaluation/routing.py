@@ -2,6 +2,7 @@
 
     python3 evaluation/routing.py            the untouched exam part
     python3 evaluation/routing.py --tune     the part that may be used for tuning
+    python3 evaluation/routing.py --hard     neighbouring skills, vague requests and requests for several things
 """
 import json
 import sys
@@ -19,7 +20,24 @@ def measure(part="exam"):
     return router.score(cases, skills), router.score(near, skills)
 
 
+def hard(answers=None):
+    """Score answers (lists of ids, best first) to the hard cases. Without answers, the offline router gives them."""
+    cases = json.loads((ROOT/"evaluation/routing_hard.json").read_text(encoding="utf-8"))["cases"]
+    skills = catalog.load(base=ROOT/"catalog")
+    answers = answers or [[f["id"] for f in router.route(c["ask"], skills)["skills"]] for c in cases]
+    points = {}
+    for case, got in zip(cases, answers):
+        want = set(case["want"])
+        point = {"neighbour": got[:1] == case["want"], "open": bool(want & set(got[:3])), "several": len(want & set(got))/len(want)}[case["kind"]]
+        points.setdefault(case["kind"], []).append(float(point))
+    wrong = sum(got[:1] == [c.get("near")] for c, got in zip(cases, answers))
+    return dict({k: f"{sum(v):g} of {len(v)}" for k, v in points.items()}, took_the_neighbour=wrong, no_answer=sum(not g for g in answers)), cases
+
+
 if __name__ == "__main__":
+    if "--hard" in sys.argv:
+        print(json.dumps(hard()[0], indent=1))
+        sys.exit()
     chosen = "tune" if "--tune" in sys.argv else "exam"
     exact, area = measure(chosen)
     print(f"Reworded requests, part {chosen} ({exact['cases']} requests, {exact['ms']} ms each)")

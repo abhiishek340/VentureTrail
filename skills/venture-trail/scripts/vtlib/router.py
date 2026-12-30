@@ -16,6 +16,10 @@ make makes making many me more most much my need needs no not now of off on one 
 say should show so some someone something still such take tell than that the their them then there these they thing things think this those through
 to too under up us use used using ve very via want wants was way we well were what when where which while who whose why will with without
 would yet you your help give idea sure new good best better""".split())
+# Everyday words that say nothing about the subject. They never count as a match, but a request made of them is still not understood.
+VAGUE = set("""keep keeps keeping kept hear hearing heard see seeing seen seem seems feel feels feeling felt try trying tried start starting started
+happen happens happened always never ever maybe actually already today again around enough every everyone everything anyone anything nobody nothing
+somebody two few lot lots bit kind people time times day days""".split())
 # Everyday words on the left, the words skills use on the right.
 MEANS = {
     "competitor": "competitive rival alternative", "rival": "competitor competitive", "bug": "debug defect error", "broken": "debug failing",
@@ -55,6 +59,7 @@ def words(text):
     return [stem(w) for w in re.findall(r"[^\W_]+", str(text).casefold().replace("’", "'").replace("'s", "")) if w not in STOP and len(w) > 1]
 
 
+VAGUE = {stem(w) for w in VAGUE}
 SYNONYMS = {stem(k): {stem(w) for w in v.split()} for k, v in MEANS.items()}
 
 
@@ -71,6 +76,8 @@ class Index:
                 for word in words(" ".join(value) if isinstance(value, list) else str(value).replace("-", " ")):
                     bag[word] += weight
             self.core[key] = set(words(" ".join(" ".join(v) if isinstance(v, list) else str(v).replace("-", " ") for v in (entry.get(f) or "" for f in CURATED))))
+            for word in VAGUE & set(bag):
+                del bag[word]
             self.docs[key] = bag
             self.avoid[key] = set(words(" ".join(entry.get("not_when", ()))))-set(bag)
             seen.update(bag.keys())
@@ -83,7 +90,7 @@ class Index:
     def search(self, query, limit=10):
         """Best matches as dicts with id, score, explained (0 to 1) and because (the words that matched)."""
         asked = collections.Counter(words(query))
-        if not asked:
+        if not set(asked)-VAGUE:
             return []
         wanted = {w: 1.0 for w in asked}
         for word in asked:
@@ -108,7 +115,7 @@ class Index:
             against = sum(self.rare.get(w, 0) for w in asked if w in self.avoid[key])
             score -= .5*against
             if score > 0:
-                share, hits = min(1, explained/mass), sum(w in self.core[key] or bool(SYNONYMS.get(w, set()) & self.core[key]) for w in asked)
+                share, hits = min(1, explained/mass), sum(w not in VAGUE and w in self.core[key] or bool(SYNONYMS.get(w, set()) & self.core[key]) for w in asked)
                 found.append(dict(id=key, score=round(score, 3), explained=round(share, 2), sure=share >= ENOUGH and hits >= min(2, len(asked)),
                                   because=[w for _, w in sorted(because, reverse=True)[:5]]))
         return sorted(found, key=lambda f: (-f["score"], f["id"]))[:limit]

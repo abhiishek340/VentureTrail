@@ -1,0 +1,301 @@
+{
+ "date": "2026-12-30",
+ "runner": "claude",
+ "usage": {
+  "model": "haiku",
+  "tokens_in": 10503,
+  "tokens_out": 1395,
+  "usd": 0.0038318
+ },
+ "neighbour": "16 of 16",
+ "open": "5 of 6",
+ "several": "6 of 6",
+ "took_the_neighbour": 0,
+ "no_answer": 1,
+ "answers": [
+  {
+   "ask": "The A/B test ended on Friday, was the new button really better?",
+   "want": [
+    "ab-test-readout"
+   ],
+   "got": [
+    "ab-test-readout"
+   ]
+  },
+  {
+   "ask": "How many visitors do we need before we can trust a test of the new button?",
+   "want": [
+    "ab-test-design"
+   ],
+   "got": [
+    "ab-test-design",
+    "statistical-significance"
+   ]
+  },
+  {
+   "ask": "Write the changelog for developers and pick the next version number",
+   "want": [
+    "release-notes-and-versioning"
+   ],
+   "got": [
+    "release-notes-and-versioning"
+   ]
+  },
+  {
+   "ask": "Tell our customers in friendly words what is new this month",
+   "want": [
+    "release-notes"
+   ],
+   "got": [
+    "release-notes"
+   ]
+  },
+  {
+   "ask": "Production is down right now and three people are talking over each other",
+   "want": [
+    "outage-command"
+   ],
+   "got": [
+    "outage-command"
+   ]
+  },
+  {
+   "ask": "Last week's outage is over. Write up why it happened without blaming anyone",
+   "want": [
+    "root-cause-postmortem"
+   ],
+   "got": [
+    "root-cause-postmortem"
+   ]
+  },
+  {
+   "ask": "Our product flopped a year ago. What should we learn from it?",
+   "want": [
+    "failure-postmortem"
+   ],
+   "got": [
+    "failure-postmortem"
+   ]
+  },
+  {
+   "ask": "We launch in May. Imagine it failed. Why?",
+   "want": [
+    "pre-mortem"
+   ],
+   "got": [
+    "pre-mortem"
+   ]
+  },
+  {
+   "ask": "Compare us with the four other tools buyers look at",
+   "want": [
+    "competitive-analysis"
+   ],
+   "got": [
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "Tell me everything about this one rival",
+   "want": [
+    "competitor-profiling"
+   ],
+   "got": [
+    "competitor-profiling"
+   ]
+  },
+  {
+   "ask": "One page for salespeople on how to win against Acme",
+   "want": [
+    "competitive-battlecard"
+   ],
+   "got": [
+    "competitive-battlecard"
+   ]
+  },
+  {
+   "ask": "Tell me every week when a rival changes prices",
+   "want": [
+    "competitor-monitoring"
+   ],
+   "got": [
+    "competitor-monitoring"
+   ]
+  },
+  {
+   "ask": "Write browser tests for the checkout",
+   "want": [
+    "playwright-test-writing"
+   ],
+   "got": [
+    "playwright-test-writing"
+   ]
+  },
+  {
+   "ask": "The browser test for checkout fails about one time in five",
+   "want": [
+    "flaky-playwright-fix"
+   ],
+   "got": [
+    "flaky-playwright-fix"
+   ]
+  },
+  {
+   "ask": "Which questions should I ask in tomorrow's customer interview?",
+   "want": [
+    "interview-script"
+   ],
+   "got": [
+    "interview-script"
+   ]
+  },
+  {
+   "ask": "I have notes of nine customer talks. What keeps coming up?",
+   "want": [
+    "user-research-synthesis"
+   ],
+   "got": [
+    "user-research-synthesis"
+   ]
+  },
+  {
+   "ask": "Our numbers look bad, help",
+   "want": [
+    "company-cash-review",
+    "saas-metrics-coach",
+    "financial-analysis",
+    "metrics-dashboard-design"
+   ],
+   "got": [
+    "saas-metrics-coach"
+   ]
+  },
+  {
+   "ask": "The site is slow",
+   "want": [
+    "performance-profiling",
+    "measure-before-fixing"
+   ],
+   "got": [
+    "performance-profiling"
+   ]
+  },
+  {
+   "ask": "I need to talk to investors",
+   "want": [
+    "pitch-deck",
+    "investor-research",
+    "fundraising-emails",
+    "investor-update"
+   ],
+   "got": [
+    "investor-research"
+   ]
+  },
+  {
+   "ask": "People leave after the first month",
+   "want": [
+    "churn-prevention",
+    "cohort-retention-analysis",
+    "user-onboarding"
+   ],
+   "got": [
+    "cohort-retention-analysis",
+    "user-onboarding"
+   ]
+  },
+  {
+   "ask": "Review this",
+   "want": [
+    "multi-language-code-review",
+    "contract-review",
+    "copy-editing",
+    "founder-plan-review"
+   ],
+   "got": []
+  },
+  {
+   "ask": "I do not know what to do next",
+   "want": [
+    "hard-call",
+    "deep-work-planning",
+    "direction-check",
+    "prioritization-frameworks",
+    "brain-dump-sorting"
+   ],
+   "got": [
+    "direction-check"
+   ]
+  },
+  {
+   "ask": "Size the market, then list the competitors, then draft a pitch deck",
+   "want": [
+    "market-sizing",
+    "competitive-analysis",
+    "pitch-deck"
+   ],
+   "got": [
+    "market-sizing",
+    "competitive-analysis",
+    "pitch-deck"
+   ]
+  },
+  {
+   "ask": "Write the product requirements and break them into user stories",
+   "want": [
+    "prd-writer",
+    "user-stories"
+   ],
+   "got": [
+    "prd-writer",
+    "user-stories"
+   ]
+  },
+  {
+   "ask": "Set up continuous integration, put the app in a container and write the release notes",
+   "want": [
+    "ci-pipeline-setup",
+    "docker-container-setup",
+    "release-notes-and-versioning"
+   ],
+   "got": [
+    "ci-pipeline-setup",
+    "docker-container-setup",
+    "release-notes-and-versioning"
+   ]
+  },
+  {
+   "ask": "Write a job description, then an interview kit for the role",
+   "want": [
+    "job-description",
+    "interview-kit"
+   ],
+   "got": [
+    "job-description",
+    "interview-kit"
+   ]
+  },
+  {
+   "ask": "Review the contract and prepare the board meeting",
+   "want": [
+    "contract-review",
+    "board-meeting-prep"
+   ],
+   "got": [
+    "contract-review",
+    "board-meeting-prep"
+   ]
+  },
+  {
+   "ask": "Check our secrets handling and audit the dependencies",
+   "want": [
+    "secrets-hygiene",
+    "dependency-audit"
+   ],
+   "got": [
+    "secrets-hygiene",
+    "dependency-audit"
+   ]
+  }
+ ]
+}
