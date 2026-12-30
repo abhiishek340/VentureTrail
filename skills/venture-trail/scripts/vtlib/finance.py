@@ -4,7 +4,9 @@ Money is added with decimals and rounded half up to cents. Percentages are
 given as 5 for 5%. When a result cannot be computed it is null and a note says
 why. No default is ever substituted for a missing input.
 """
-from decimal import ROUND_HALF_UP, Decimal
+import math
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+from statistics import NormalDist
 
 from .values import date, is_number, is_text, require
 
@@ -272,3 +274,159 @@ def net_revenue(notes, currency, period, periods_per_year, recurring, one_time, 
                 net_one_time=out(single), net_total=out(total),
                 recurring_share_pct=out(steady/total*100, 1) if total > 0 and steady >= 0 and single >= 0 else None,
                 annualised_recurring=out(steady*periods))
+
+
+# Growth, sales and tests ---------------------------------------------------------
+
+def ratio(top, bottom, notes, why, times=100):
+    """top/bottom, or None with a reason when the bottom is zero."""
+    if bottom == 0:
+        notes.append(why)
+        return None
+    return out(top/bottom*times, 1 if times == 100 else 2)
+
+
+@formula("Monthly recurring revenue from start to end, with retention", "end = start + new + expansion − contraction − churned", "currency start new expansion contraction churned")
+def mrr_bridge(notes, currency, start, new, expansion, contraction, churned):
+    unit(currency, "currency")
+    s, n, e, c, x = (number(v, k) for v, k in ((start, "start"), (new, "new"), (expansion, "expansion"), (contraction, "contraction"), (churned, "churned")))
+    require(c+x <= s, "Contraction and churn cannot be larger than the revenue at the start")
+    why = "There was no revenue at the start, so retention and growth cannot be calculated"
+    return dict(currency=currency, end=out(s+n+e-c-x), gross_retention_pct=ratio(s-c-x, s, notes, why), net_retention_pct=ratio(s+e-c-x, s, notes, why) if s else None,
+                growth_pct=ratio(n+e-c-x, s, notes, why) if s else None)
+
+
+@formula("Units and revenue at which costs are covered", "units = fixed cost ÷ (price − variable cost), rounded up", "currency fixed_cost price variable_cost")
+def break_even(notes, currency, fixed_cost, price, variable_cost):
+    unit(currency, "currency")
+    f, p, v = number(fixed_cost, "fixed_cost"), number(price, "price"), number(variable_cost, "variable_cost")
+    margin = p-v
+    if margin <= 0:
+        notes.append("Each sale loses money or earns nothing, so no volume covers the fixed cost")
+        return dict(currency=currency, margin=out(margin), units=None, revenue=None)
+    units = (f/margin).to_integral_value(ROUND_CEILING)
+    return dict(currency=currency, margin=out(margin), units=int(units), revenue=out(units*p))
+
+
+@formula("Money burned for each unit of new recurring revenue", "net burn ÷ net new annual recurring revenue", "currency net_burn net_new_arr")
+def burn_multiple(notes, currency, net_burn, net_new_arr):
+    unit(currency, "currency")
+    burn, arr = number(net_burn, "net_burn", None), number(net_new_arr, "net_new_arr", None)
+    if burn <= 0:
+        notes.append("Cash did not fall, so there is no burn to compare")
+        return dict(value=None)
+    if arr <= 0:
+        notes.append("Recurring revenue did not grow, so the money bought no growth")
+        return dict(value=None)
+    return dict(value=out(burn/arr))
+
+
+@formula("Plan against actual, line by line", "difference = actual − plan; percent of plan", "currency lines")
+def budget_variance(notes, currency, lines):
+    """Each line: {"name", "plan", "actual", "kind": "income" or "cost"}."""
+    unit(currency, "currency")
+    require(isinstance(lines, list) and lines, "Give at least one line")
+    found, total = [], {"income": Decimal(0), "cost": Decimal(0)}
+    for line in lines:
+        require(isinstance(line, dict) and set(line) == {"name", "plan", "actual", "kind"} and line["kind"] in total, "Each line needs name, plan, actual and kind (income or cost)")
+        plan, actual = number(line["plan"], "plan"), number(line["actual"], "actual")
+        better = actual >= plan if line["kind"] == "income" else actual <= plan
+        found.append(dict(name=unit(line["name"], "line"), difference=out(actual-plan), pct=ratio(actual-plan, plan, notes, f"{line['name']} had no plan, so there is no percentage"),
+                          effect="as planned" if actual == plan else "better" if better else "worse"))
+        total[line["kind"]] += actual-plan
+    return dict(currency=currency, lines=found, result_difference=out(total["income"]-total["cost"]))
+
+
+@formula("How many people reach each step", "step ÷ step before, and step ÷ first step", "steps")
+def funnel(notes, steps):
+    """Steps in order: {"name", "people"}. Everyone in a step has to have been in the one before."""
+    require(isinstance(steps, list) and len(steps) > 1, "Give at least two steps")
+    require(all(isinstance(s, dict) and set(s) == {"name", "people"} for s in steps), "Each step needs name and people")
+    people = [count(s["people"], "people") for s in steps]
+    require(all(b <= a for a, b in zip(people, people[1:])), "A step cannot have more people than the one before it")
+    found = [dict(name=s["name"], people=int(n), of_previous_pct=ratio(n, people[i-1], notes, f"Nobody reached the step before {s['name']}") if i else None,
+                  of_first_pct=ratio(n, people[0], notes, "Nobody entered") if people[0] else None) for i, (s, n) in enumerate(zip(steps, people))]
+    lost = [(people[i-1]-people[i], steps[i]["name"]) for i in range(1, len(steps))]
+    return dict(steps=found, largest_loss=max(lost, key=lambda x: x[0])[1] if max(lost)[0] else None)
+
+
+@formula("People needed per variant for a test of two rates", "two-sided z test of proportions, normal approximation", "baseline_pct smallest_change_pct", "confidence_pct power_pct")
+def ab_sample_size(notes, baseline_pct, smallest_change_pct, confidence_pct=95, power_pct=80):
+    """`smallest_change_pct` is relative: 10 means from 5% to 5.5%."""
+    base, lift = float(number(baseline_pct, "baseline_pct", 0, 100))/100, float(number(smallest_change_pct, "smallest_change_pct", None))/100
+    conf, power = float(number(confidence_pct, "confidence_pct", 50, 99.99))/100, float(number(power_pct, "power_pct", 50, 99.99))/100
+    new = base*(1+lift)
+    require(0 < base < 1 and 0 < new < 1 and lift, "The rate before and after has to be above 0% and below 100%, and they must differ")
+    z = NormalDist().inv_cdf
+    mean = (base+new)/2
+    top = z(1-(1-conf)/2)*(2*mean*(1-mean))**.5+z(power)*(base*(1-base)+new*(1-new))**.5
+    notes.append("Fix this number before the test starts and look at the result once, when it is reached")
+    return dict(per_variant=math.ceil(top**2/(new-base)**2), from_pct=round(base*100, 3), to_pct=round(new*100, 3))
+
+
+@formula("Did two variants really differ?", "difference of two proportions with a confidence interval, normal approximation", "a_people a_conversions b_people b_conversions", "confidence_pct planned_per_variant")
+def ab_result(notes, a_people, a_conversions, b_people, b_conversions, confidence_pct=95, planned_per_variant=None):
+    na, xa, nb, xb = (float(count(v, k)) for v, k in ((a_people, "a_people"), (a_conversions, "a_conversions"), (b_people, "b_people"), (b_conversions, "b_conversions")))
+    require(na and nb and xa <= na and xb <= nb, "Both variants need people, and conversions cannot exceed them")
+    conf = float(number(confidence_pct, "confidence_pct", 50, 99.99))/100
+    pa, pb = xa/na, xb/nb
+    pooled = (xa+xb)/(na+nb)
+    spread, around = (pa*(1-pa)/na+pb*(1-pb)/nb)**.5, (pooled*(1-pooled)*(1/na+1/nb))**.5
+    p = 2*(1-NormalDist().cdf(abs(pb-pa)/around)) if around else 1.0
+    half = NormalDist().inv_cdf(1-(1-conf)/2)*spread
+    small = min(xa, na-xa, xb, nb-xb) < 5
+    early = planned_per_variant is not None and min(na, nb) < float(count(planned_per_variant, "planned_per_variant"))
+    skew = 2*(1-NormalDist().cdf(abs(na-nb)/(na+nb)**.5)) < .001
+    notes += ["Too few conversions for this method"] if small else []
+    notes += ["The planned number of people is not reached. Do not decide yet"] if early else []
+    notes += ["The groups differ in size more than chance explains. Check how people were assigned before believing any result"] if skew else []
+    clear = p < 1-conf and not (small or early or skew)
+    return dict(a_pct=round(pa*100, 3), b_pct=round(pb*100, 3), difference_points=round((pb-pa)*100, 3), low_points=round((pb-pa-half)*100, 3), high_points=round((pb-pa+half)*100, 3), p_value=round(p, 5),
+                verdict="B is better" if clear and pb > pa else "A is better" if clear else "no clear difference")
+
+
+@formula("Ownership after a funding round", "new share = raise ÷ (pre-money + raise); a pool added before the round dilutes only the earlier holders", "currency pre_money raise holders", "pool_pct")
+def dilution(notes, currency, pre_money, holders, pool_pct=0, **more):
+    unit(currency, "currency")
+    amount, pre, pool = number(more.pop("raise"), "raise"), number(pre_money, "pre_money"), number(pool_pct, "pool_pct", 0, 99)
+    require(pre > 0, "The pre-money value must be above zero")
+    require(isinstance(holders, list) and holders and all(isinstance(h, dict) and set(h) == {"name", "pct"} for h in holders), "Each holder needs name and pct")
+    shares = [number(h["pct"], "pct", 0, 100) for h in holders]
+    require(sum(shares) == 100, f"The holders add up to {out(sum(shares))}%, not 100%")
+    post = pre+amount
+    new = amount/post*100
+    require(new+pool < 100, "The new investors and the pool leave nothing for the others")
+    keep = (100-new-pool)/100
+    notes.append("Notes, SAFEs, preferences and later rounds are not included. Have a lawyer check the real terms")
+    return dict(currency=currency, post_money=out(post), holders=[dict(name=h["name"], before_pct=out(s), after_pct=out(s*keep)) for h, s in zip(holders, shares)]
+                + ([dict(name="New option pool", before_pct=0, after_pct=out(pool))] if pool else [])+[dict(name="New investors", before_pct=0, after_pct=out(new))])
+
+
+@formula("What open deals are worth and whether they cover the target", "weighted = Σ amount × chance; coverage = open ÷ target", "currency deals target")
+def pipeline(notes, currency, deals, target):
+    unit(currency, "currency")
+    require(isinstance(deals, list) and all(isinstance(d, dict) and set(d) == {"name", "amount", "chance_pct"} for d in deals), "Each deal needs name, amount and chance_pct")
+    open_, weighted, goal = Decimal(0), Decimal(0), number(target, "target")
+    for d in deals:
+        amount = number(d["amount"], "amount")
+        open_ += amount
+        weighted += amount*number(d["chance_pct"], "chance_pct", 0, 100)/100
+    notes.append("Chances are judgements unless they come from your own past deals")
+    return dict(currency=currency, open=out(open_), weighted=out(weighted), coverage=ratio(open_, goal, notes, "The target is zero, so coverage has no meaning", 1), gap=out(max(Decimal(0), goal-weighted)))
+
+
+@formula("Is an investment worth it?", "present value = Σ flow ÷ (1 + rate) ^ year; payback from undiscounted flows", "currency cost yearly_flows rate_pct")
+def investment(notes, currency, cost, yearly_flows, rate_pct):
+    unit(currency, "currency")
+    price, rate = number(cost, "cost"), number(rate_pct, "rate_pct", 0, 1000)/100
+    require(isinstance(yearly_flows, list) and yearly_flows, "Give at least one yearly flow")
+    flows = [number(f, "yearly flow", None) for f in yearly_flows]
+    value, left, payback = -price, price, None
+    for year, flow in enumerate(flows, 1):
+        value += flow/(1+rate)**year
+        if payback is None and flow > 0 and left-flow <= 0:
+            payback = year-1+left/flow
+        left -= flow
+    if payback is None:
+        notes.append("The flows never add up to the cost")
+    return dict(currency=currency, net_present_value=out(value), payback_years=out(payback, 1) if payback is not None else None)
