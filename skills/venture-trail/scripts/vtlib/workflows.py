@@ -75,6 +75,7 @@ def plan_problems(steps, skills=None):
         out += [f"{name} does not say what to do"] if not is_text(s.get("do")) else []
         if s.get("auto"):
             out += [f"{name} asks for {s['auto']!r}, which VentureTrail cannot work out"] if s["auto"] not in AUTO else []
+            out += [f"{name} is worked out from the records, so there is nothing to approve. Put the gate on the step after it"] if s.get("gate") else []
         elif s.get("role") not in roles.ROLES:
             out.append(f"{name} has no known role")
         out += [f"{name} needs {n}, which is no step" for n in s.get("needs", ()) if n not in by]

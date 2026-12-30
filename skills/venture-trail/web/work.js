@@ -201,8 +201,8 @@ function decideBox(run, s) {
 }
 
 function suggestions(run, found) {
-  return section("Worth keeping?", "The steps suggest these. Nothing is added unless you tick it.", h("form", {onsubmit: (e) => { e.preventDefault(); const chosen = [...new FormData(e.target).getAll("keep")].map(Number); if (chosen.length) attempt(async () => { const done = await call("keep", {run, chosen}); await fresh(null, `Added ${done.records.join(", ")}.`); }); }},
-    found.map((p, n) => h("label", {class: "check"}, h("input", {type: "checkbox", name: "keep", value: n}), h("span", {}, `${say(p.type)}: ${p.data.title || p.data.statement}`))), h("div", {class: "row gap"}, h("button", {}, "Add the ticked ones"))));
+  return section("Worth keeping?", "The steps suggest these. Nothing is added unless you tick it.", h("form", {onsubmit: (e) => { e.preventDefault(); const chosen = [...new FormData(e.target).getAll("keep")]; if (chosen.length) attempt(async () => { const done = await call("keep", {run, chosen}); await fresh(null, `Added ${done.records.join(", ")}.`); }); }},
+    found.map((p) => h("label", {class: "check"}, h("input", {type: "checkbox", name: "keep", value: p.id}), h("span", {}, `${say(p.type)}: ${p.data.title || p.data.statement}`))), h("div", {class: "row gap"}, h("button", {}, "Add the ticked ones"))));
 }
 
 function documentBox(title, name, text) {

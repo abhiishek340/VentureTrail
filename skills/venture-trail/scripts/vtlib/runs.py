@@ -5,12 +5,13 @@ cites. When one of those changes, exactly the results that rested on it reopen, 
 A step is written down as started before anyone works on it. After a crash that leaves a trace, so work with an
 effect outside is never repeated silently.
 """
+import collections
 import json
 from pathlib import Path
 
 from . import auto, catalog, evidence, memory, roles, workflows
 from .engine import store
-from .values import dumps, is_number, is_text, require
+from .values import dumps, fingerprint, is_number, is_text, require
 from .views import live
 
 MAX_RESULT = 200_000
@@ -35,6 +36,11 @@ def start(project, request, plan, workflow, limits=None, understood=None, key=No
 def steps_of(rows, run):
     """The recorded step of each key."""
     return {r["data"]["key"]: r for r in live(rows, "step").values() if r["data"]["run"] == run}
+
+
+def every_step(rows, run):
+    """Also steps that were withdrawn, which still count as tried and paid."""
+    return [r for r in rows.values() if r["type"] == "step" and r["data"].get("run") == run]
 
 
 def halted(rows, run):
@@ -100,8 +106,10 @@ def ordered(steps):
 def used(project, run, rows=None):
     """Model calls and cost so far, over all attempts. A cost nobody reported is counted as unknown, never as zero."""
     calls, known, unknown, last = 0, 0.0, 0, {}
-    for row in (r for s in steps_of(project.rows() if rows is None else rows, run).values() for r in project.ledger.history(s["record"])):
+    for row in (r for s in every_step(project.rows() if rows is None else rows, run) for r in project.ledger.history(s["record"])):
         d = row["data"]
+        if "phase" not in d:
+            continue
         if d["phase"] == "started" and (d.get("usage") or {}).get("model"):
             calls += 1
             unknown += 1
@@ -172,7 +180,7 @@ def packet(project, run, key, inline=False):
         told += [f"{l['kind']}: {l['text']}" for l in (row["data"].get("understood") or {}).get("limits", ())]
         out.append("## Limits\n\n"+("\n".join(f"- {t}" for t in told) or "None recorded. Ask if one matters."))
     if "memory" in sees:
-        out.append("## What is recorded\n\n"+known(rows, states, row["data"]["goal"]))
+        out.append("## What is recorded\n\n"+known(rows, states, row["data"]["goal"], project.ledger.today()))
     if "results" in sees or "artifact" in sees:
         parts = []
         for need in upstream(row["data"]["steps"], key):
@@ -212,10 +220,10 @@ def upstream(steps, key):
 OWN = ("run", "step", "halt", "approval", "share")
 
 
-def known(rows, states, goal, limit=8):
+def known(rows, states, goal, day, limit=8):
     """Records that match the goal, each with how far it can be trusted."""
     rows = {k: r for k, r in rows.items() if r["type"] not in OWN}
-    hits = [h for h in memory.find(rows, states, goal, limit) if states[h["record"]]["state"] != "retracted"] if rows else []
+    hits = [h for h in memory.find(rows, states, goal, limit, day=day) if states[h["record"]]["state"] != "retracted"] if rows else []
     return "\n".join(f"- {h['record']}: {h['title']}{' ['+h['label']+']' if h['label'] else ''}" for h in hits) or "Nothing recorded matches this goal."
 
 
@@ -233,92 +241,107 @@ def clip(text, limit=SHOWN):
 
 # Moving a step along ----------------------------------------------------------------
 
-def put(project, run, key, reason, request=None, links=(), **data):
-    """Write the next revision of a step."""
+def move(project, run, key, reason, given, make, request=None):
+    """Write the next revision of a step.
+
+    `make` looks at the step and returns (fields, links), or None to leave it. It is called under the write lock, so two
+    programs cannot both find a step free.
+    """
     def body(ch):
-        old = steps_of(ch.rows, run).get(key)
-        step = step_of(ch.rows[run], key)
-        record = old["record"] if old else f"STP-{1+sum(r['type'] == 'step' for r in ch.rows.values())}"
-        full = dict(title=f"{key}: {step['do']}"[:160], run=run, key=key, role=step.get("role") or "auto", attempt=old["data"]["attempt"] if old else 0, **data)
-        full["attempt"] += data["phase"] == "started"
-        store(ch, project.ledger.today(), record, "step", {k: v for k, v in full.items() if v is not None}, list(links))
-    return project._write(reason, "run", dict(run=run, key=key, **data), request, False, body)
+        rows, states = ch.rows, project.states(ch.rows)
+        view = board(project, run, rows, states)
+        require(not view["stopped"], f"{run} was stopped: {view['stopped']}")
+        step = step_of(rows[run], key)
+        made = make(Place(rows, states, view, next(i for i in view["steps"] if i["key"] == key), step))
+        if made is None:
+            return
+        old = next((r for r in every_step(rows, run) if r["data"].get("key") == key), None)
+        record = old["record"] if old else f"STP-{1+sum(r['type'] == 'step' for r in rows.values())}"
+        full = dict(title=f"{key}: {step['do']}"[:160], run=run, key=key, role=step.get("role") or "auto", attempt=old["data"]["attempt"] if old else 0, **made[0])
+        full["attempt"] += made[0]["phase"] == "started"
+        store(ch, project.ledger.today(), record, "step", {k: v for k, v in full.items() if v is not None}, list(made[1]))
+    return project._write(reason, "run", dict(run=run, key=key, **given), request, False, body)
 
 
-def current(project, run, key):
-    rows = project.rows()
-    states = project.states(rows)
-    view = board(project, run, rows, states)
-    require(not view["stopped"], f"{run} was stopped: {view['stopped']}")
-    step_of(rows[run], key)
-    return rows, states, view, next(i for i in view["steps"] if i["key"] == key)
+Place = collections.namedtuple("Place", "rows states view item step")
+OPEN = ("ready", "again", "failed", "rejected")
 
 
 def begin(project, run, key, by, usage=None):
     """Say that work on a step starts. Refuses while something it needs is missing."""
-    rows, _, view, item = current(project, run, key)
-    require(item["state"] != "unknown", f"{key} was started before and may already have happened ({item['effect']}). Find out, then use: run settle {run} {key} --happened yes|no")
-    require(item["state"] in ("ready", "again", "failed", "rejected"), f"{key} cannot start now ({item['state']}). {item['why']}".strip())
-    require(item["attempt"] < view["limits"]["attempts"], f"{key} was tried {item['attempt']} times, which is the limit. A person has to look at it")
-    if usage:
-        require(view["used"]["calls"] < view["limits"]["calls"], f"This run has used its {view['limits']['calls']} model calls")
-    return put(project, run, key, f"Start {key}", phase="started", by=by, usage=usage)
+    def make(at):
+        item, limits = at.item, at.view["limits"]
+        require(item["state"] != "unknown", f"{key} was started before and may already have happened ({item['effect']}). Find out, then use: run settle {run} {key} --happened yes|no")
+        require(item["state"] in OPEN, f"{key} cannot start now ({item['state']}). {item['why']}".strip())
+        require(item["attempt"] < limits["attempts"], f"{key} was tried {item['attempt']} times, which is the limit. A person has to look at it")
+        require(not usage or at.view["used"]["calls"] < limits["calls"], f"This run has used its {limits['calls']} model calls")
+        return dict(phase="started", by=by, usage=usage), ()
+    return move(project, run, key, f"Start {key}", dict(phase="started", by=by, usage=usage), make)
 
 
 def finish(project, run, key, answer, by, usage=None, request=None):
     """Check an answer against the role's contract and record it. Raises ValueError that lists what is wrong."""
-    rows, states, _, item = current(project, run, key)
-    step = step_of(rows[run], key)
-    require(not step.get("auto"), f"VentureTrail works out {key} itself")
-    require(item["state"] in ("ready", "again", "failed", "rejected", "started", "unknown", "done", "approve"), f"{key} cannot be finished now. {item['why']}")
-    raised = [o for o in objections(rows, states, run) if o["step"] in upstream(rows[run]["data"]["steps"], key)]
-    wrong = roles.check(step["role"], answer, rows, states, project.base, raised, project.ledger.today())
-    require(not wrong, "This result is not accepted yet: "+"; ".join(wrong))
-    text = dumps(answer)
-    require(len(text) <= MAX_RESULT, f"The result is longer than {MAX_RESULT} characters. Save it as a file and name the file")
-    evidence.guard(text, "The result")
-    before = steps_of(rows, run)
-    links = [{"from": run, "field": "goal"}]
-    # A role that names the basis of each point is linked to those records, so it need not reopen when another recorded fact changes.
-    names = {"points", "checked"} & set(roles.contract(step["role"])["gives"].values())
-    links += [{"from": before[n]["record"], "field": "result"} for n in step.get("needs", ()) if n in before and before[n]["data"].get("result") is not None
-              and not (names and before[n]["data"]["role"] == "auto")]
-    own = before.get(key)
-    links += [{"from": c} for c in roles.cited(step["role"], answer) if not own or c != own["record"]]
-    return put(project, run, key, f"Finish {key}", request, links, phase="done", by=by, result=answer, usage=usage)
+    answer = roles.tidy(answer)
+
+    def make(at):
+        rows, step, item = at.rows, at.step, at.item
+        require(not step.get("auto"), f"VentureTrail works out {key} itself")
+        require(item["state"] in OPEN+("started", "unknown", "done", "approve"), f"{key} cannot be finished now. {item['why']}")
+        raised = [o for o in objections(rows, at.states, run) if o["step"] in upstream(rows[run]["data"]["steps"], key)]
+        wrong = roles.check(step["role"], answer, rows, at.states, project.base, raised, project.ledger.today())
+        require(not wrong, "This result is not accepted yet: "+"; ".join(wrong))
+        text = dumps(answer)
+        require(len(text) <= MAX_RESULT, f"The result is longer than {MAX_RESULT} characters. Save it as a file and name the file")
+        evidence.guard(text, "The result")
+        before = steps_of(rows, run)
+        links = [{"from": run, "field": "goal"}]
+        # A role that names the basis of each point is linked to those records, so it need not reopen when another recorded fact changes.
+        names = {"points", "checked"} & set(roles.contract(step["role"])["gives"].values())
+        links += [{"from": before[n]["record"], "field": "result"} for n in step.get("needs", ()) if n in before and before[n]["data"].get("result") is not None
+                  and not (names and before[n]["data"]["role"] == "auto")]
+        own = before.get(key)
+        links += [{"from": c} for c in roles.cited(step["role"], answer, rows) if not own or c != own["record"]]
+        return dict(phase="done", by=by, result=answer, usage=usage), links
+    return move(project, run, key, f"Finish {key}", dict(phase="done", by=by, result=answer, usage=usage), make, request)
 
 
 def fail(project, run, key, problem, by, usage=None):
-    rows, *_ = current(project, run, key)
-    step = step_of(rows[run], key)
-    return put(project, run, key, f"{key} did not work", phase="unknown" if step.get("effect") else "failed", by=by, problem=problem[:2000], usage=usage)
+    told = dict(by=by, problem=problem[:2000], usage=usage)
+
+    def make(at):
+        require(at.item["state"] in OPEN+("started", "unknown"), f"{key} has a result ({at.item['state']}), so it did not fail")
+        return dict(told, phase="unknown" if at.step.get("effect") else "failed"), ()
+    return move(project, run, key, f"{key} did not work", told, make)
 
 
 def release(project, run, key, why, by):
     """Give up a step that was handed out and never came back, so it can be tried again."""
-    _, _, _, item = current(project, run, key)
-    require(item["state"] == "started", f"{key} is not waiting for a result ({item['state']})")
-    return put(project, run, key, f"{key} was interrupted", phase="failed", by=by, problem=why)
+    def make(at):
+        require(at.item["state"] == "started", f"{key} is not waiting for a result ({at.item['state']})")
+        return dict(phase="failed", by=by, problem=why), ()
+    return move(project, run, key, f"{key} was interrupted", dict(phase="failed", by=by, problem=why), make)
 
 
 def settle(project, run, key, happened, note, by):
     """A person says whether an outside effect happened, so it can be finished or tried again."""
-    rows, _, _, item = current(project, run, key)
-    require(item["state"] == "unknown", f"{key} is not waiting for this answer")
     require(is_text(note), "Say how you know")
-    if not happened:
-        return put(project, run, key, f"{key} did not happen: {note}", phase="failed", by=by, problem=f"It did not happen: {note}")
-    links = [{"from": run, "field": "goal"}]
-    return put(project, run, key, f"{key} happened: {note}", links=links, phase="done", by=by, result=dict(summary=note, effect=step_of(rows[run], key)["effect"]))
+
+    def make(at):
+        require(at.item["state"] == "unknown", f"{key} is not waiting for this answer")
+        if not happened:
+            return dict(phase="failed", by=by, problem=f"It did not happen: {note}"), ()
+        return dict(phase="done", by=by, result=dict(summary=note, effect=at.step["effect"])), [{"from": run, "field": "goal"}]
+    return move(project, run, key, f"{key} {'happened' if happened else 'did not happen'}: {note}", dict(happened=happened, note=note, by=by), make)
 
 
 def skip(project, run, key, reason, by):
-    rows, _, _, item = current(project, run, key)
-    step = step_of(rows[run], key)
     require(is_text(reason), "Say why this step is left out")
-    require(not step.get("gate"), f"{key} is the point where a person decides. It cannot be skipped")
-    require(item["state"] not in ("done", "unknown"), f"{key} is {item['state']}")
-    return put(project, run, key, f"Leave out {key}: {reason}", phase="skipped", by=by, problem=reason)
+
+    def make(at):
+        require(not at.step.get("gate"), f"{key} is the point where a person decides. It cannot be skipped")
+        require(at.item["state"] not in ("done", "unknown"), f"{key} is {at.item['state']}")
+        return dict(phase="skipped", by=by, problem=reason), ()
+    return move(project, run, key, f"Leave out {key}: {reason}", dict(phase="skipped", by=by, problem=reason), make)
 
 
 def stop(project, run, reason):
@@ -341,7 +364,8 @@ def work_out(project, run):
             rows = project.rows()
             result, records = auto.compute(project, item["auto"], rows[run]["data"]["goal"])
             links = [{"from": run, "field": "goal"}]+[{"from": r} for r in records]
-            put(project, run, item["key"], f"Work out {item['key']}", links=links, phase="done", by="VentureTrail", result=result)
+            told = dict(phase="done", by="VentureTrail", result=result)
+            move(project, run, item["key"], f"Work out {item['key']}", told, lambda at, told=told, links=links: (told, links) if at.item["key"] in at.view["ready"] else None)
             finished.append(item["key"])
 
 
@@ -359,7 +383,7 @@ def proposals(project, run):
             out.append(dict(type="lesson", data=dict(statement=p["text"], applies_to=rows[run]["data"]["goal"][:120], origin="inferred", learned=project.ledger.today().isoformat(),
                                                      note=f"Suggested by {key} of {run}, based on {p['basis']}"), step=row["record"]))
     seen = {(r["type"], r["data"].get("title") or r["data"].get("statement")) for r in live(rows).values()}
-    return [p for p in out if (p["type"], p["data"].get("title") or p["data"].get("statement")) not in seen]
+    return [dict(p, id=fingerprint([p["type"], p["data"], p["step"]])[:12]) for p in out if (p["type"], p["data"].get("title") or p["data"].get("statement")) not in seen]
 
 
 def report(project, run):

@@ -62,14 +62,15 @@ def sync(project, repository, preview=False, opener=None):
     text, complete = issues(repository, opener=opener)
     raw, address, day = text.encode(), f"https://github.com/{repository}/issues", project.ledger.today().isoformat()
     require(text.count("\n") > 1, f"{repository} has no issues or pull requests")
-    known = next((k for k, r in project.rows().items() if r["type"] == "dataset" and r["op"] != "retract" and r["data"]["ref"] == address), None)
+    limit = None if complete else f"Only the newest {PAGES*100} were read"
+    known = next((k for k, r in project.rows().items() if r["type"] == "dataset" and r["op"] != "retract" and r["data"]["ref"].casefold() == address.casefold()), None)
     if known:
         if project.get(known)["data"]["sha256"] == evidence.decode(raw, repository)[1]:
             return known, None, complete
         parsed = evidence.parse_csv(evidence.guard(text, repository), "number")
         evidence.carry_exclusions(project.get(known)["data"]["rows"], parsed["rows"], "number", "excluded")
-        return known, project.update(known, dict(parsed, sha256=evidence.decode(raw, repository)[1], observed=day), f"Read {repository} again", preview=preview), complete
+        return known, project.update(known, dict(parsed, sha256=evidence.decode(raw, repository)[1], observed=day, limitation=limit), f"Read {repository} again", preview=preview), complete
     details = dict(title=f"Issues and pull requests of {repository}", ref=address, observed=day, quality="firsthand",
-                   limitation=None if complete else f"Only the newest {PAGES*100} were read")
+                   limitation=limit)
     result, _ = evidence.import_csv(project, "issues.csv", raw, details, key="number", preview=preview)
     return result.record, result, complete

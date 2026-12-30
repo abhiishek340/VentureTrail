@@ -74,6 +74,7 @@ class Project:
         def body(ch):
             row = self.get(record, ch.rows)
             require(row["op"] != "retract", f"{record} is already withdrawn")
+            require(row["type"] != "step", f"{record} is a step of {row['data'].get('run')}. What was tried stays on record. Use: run failed, run skip or run stop")
             ch.put(record, row["type"], keep_body(row), op="retract")
         return self._write(reason, "retract", dict(record=record), request, preview, body, token)
 
@@ -134,6 +135,7 @@ class Project:
 
         def body(ch):
             targets = list(dict.fromkeys(r["record"] for r in history if r["change"] == change))
+            require(all(ch.rows[t]["type"] != "step" for t in targets), "A step that was tried stays on record. Use: run failed, run settle, run skip or run stop")
             for record in targets:
                 revisions = [r for r in history if r["record"] == record]
                 latest = ch.rows[record]
@@ -510,6 +512,8 @@ def _dataset(data, rows, today, old):
                 and set(r["values"]) <= set(data["columns"]), f"Row {n} does not match the columns")
         require(r["excluded"] is None or isinstance(r["excluded"], str) and r["excluded"].strip(),
                 f"Row {n} needs a reason for being excluded")
+        odd = next((c for c, v in r["values"].items() if not isinstance(v, str)), None)
+        require(odd is None or old, f"Row {n}: write the value of {odd} as text, such as \"20\"")
     left_out = sum(r["excluded"] is not None for r in data["rows"])
     return dict(counted=len(data["rows"])-left_out, excluded=left_out)
 

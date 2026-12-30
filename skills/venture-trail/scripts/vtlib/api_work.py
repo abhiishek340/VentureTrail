@@ -110,10 +110,11 @@ def decide(project, body):
 
 def keep_(project, body):
     """Add the tasks and lessons a person ticked."""
-    wanted, made = set(body["chosen"]), []
-    for n, p in enumerate(runs.proposals(project, body["run"])):
-        if n in wanted:
-            made.append(project.add(p["type"], p["data"], [{"from": p["step"], "field": "result"}], reason=f"Kept from {body['run']}").record)
+    wanted, made = body["chosen"], []
+    offered = {p["id"]: p for p in runs.proposals(project, body["run"])}
+    require(isinstance(wanted, list) and all(isinstance(w, str) and w in offered for w in wanted), "These suggestions have changed. Reload the page and choose again")
+    for p in (offered[w] for w in dict.fromkeys(wanted)):
+        made.append(project.add(p["type"], p["data"], [{"from": p["step"], "field": "result"}], reason=f"Kept from {body['run']}").record)
     return dict(records=made)
 
 
@@ -160,7 +161,7 @@ def known(project, query):
     rows, day = project.rows(), project.ledger.today()
     states = project.states(rows)
     return dict(facts=memory.fact_lines(rows, states, day), conflicts=memory.conflicts(rows, states, day), duplicates=memory.duplicates(rows), restatements=memory.restatements(rows),
-                kept=[dict(record=k, type=r["type"], title=title(r), label=memory.label(rows, states, k), state=states[k]["state"]) for t in KEPT for k, r in views.live(rows, t).items()])
+                kept=[dict(record=k, type=r["type"], title=title(r), label=memory.label(rows, states, k, day), state=states[k]["state"]) for t in KEPT for k, r in views.live(rows, t).items()])
 
 
 def recall(project, query):

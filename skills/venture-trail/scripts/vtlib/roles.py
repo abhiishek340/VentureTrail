@@ -117,15 +117,25 @@ def check(key, answer, rows, states, base=None, objections=(), day=None):
     return out
 
 
-def cited(key, answer):
-    """The record ids an answer rests on, in order."""
+def tidy(answer):
+    """The answer with each basis written one way, so that a stray space or capital changes nothing."""
+    def one(item):
+        if not isinstance(item, dict) or not isinstance(item.get("basis"), str):
+            return item
+        basis = item["basis"].strip()
+        return dict(item, basis="assumption" if basis.casefold() == "assumption" else basis)
+    return {k: [one(i) for i in v] if isinstance(v, list) else v for k, v in answer.items()} if isinstance(answer, dict) else answer
+
+
+def cited(key, answer, rows):
+    """The records an answer rests on, in order."""
     found = []
     for name, kind in contract(key)["gives"].items():
         if kind in ("points", "checked"):
-            found += [i["basis"] for i in answer.get(name, ())]
+            found += [i["basis"] for i in answer.get(name, ()) if i.get("verdict") != "not found"]
         elif kind == "tests" and answer.get(name, {}).get("receipt"):
             found.append(answer[name]["receipt"])
-    return list(dict.fromkeys(f for f in found if f != "assumption" and RECORD.fullmatch(f)))
+    return list(dict.fromkeys(f for f in found if f in rows))
 
 
 RECORD = re.compile(r"[A-Z]{3}-\d+|[a-z]+")
@@ -202,7 +212,7 @@ def _sums(name, v, place):
     for n, x in enumerate(v, 1):
         try:
             right = finance.calculate(x["formula"], x.get("inputs"))
-        except (ValueError, TypeError, ArithmeticError) as error:
+        except (ValueError, TypeError, ArithmeticError, LookupError, AttributeError) as error:
             out.append(f"{name} {n} cannot be recomputed: {error}")
             continue
         if "value" in right and right["value"] != x.get("value"):
@@ -235,14 +245,14 @@ def _files(name, v, place):
 
 
 def _checked(name, v, place):
-    out = _items(name, v, ("claim", "basis"))
+    out = _items(name, v, ("claim",))
     if out or not v:
         return out or [f"{name} is empty"]
     for n, x in enumerate(v, 1):
         if x.get("verdict") not in ("supported", "contradicted", "not found"):
             out.append(f"{name} {n} needs a verdict: supported, contradicted or not found")
         elif x["verdict"] != "not found":
-            out += [f"{name} {n} calls a claim {x['verdict']} on an assumption"] if x["basis"] == "assumption" else _basis(f"{name} {n}", x["basis"], place)
+            out += [f"{name} {n} calls a claim {x['verdict']} on an assumption"] if x.get("basis") == "assumption" else _basis(f"{name} {n}", x.get("basis"), place)
     return out
 
 

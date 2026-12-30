@@ -61,7 +61,9 @@ def out(value, places=2):
 # Rows -------------------------------------------------------------------------
 
 def _kept(rows, where, notes):
-    require(isinstance(rows, list), "rows must come from a dataset")
+    require(isinstance(rows, list) and all(isinstance(r, dict) and isinstance(r.get("values"), dict) and "excluded" in r for r in rows),
+            "rows must come from a dataset, each with values and excluded")
+    require(where is None or isinstance(where, dict), "where must name columns and the value wanted in each")
     kept = [r["values"] for r in rows if r["excluded"] is None]
     if len(kept) < len(rows):
         notes.append(f"{len(rows)-len(kept)} of {len(rows)} rows are excluded, each with a reason in the dataset.")

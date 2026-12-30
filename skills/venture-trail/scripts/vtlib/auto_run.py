@@ -62,6 +62,7 @@ def drive(project, run, name, model=None, timeout=300, ask=None, tell=lambda tex
                     text = runs.packet(project, run, key, inline=True)
                     runs.begin(project, run, key, by, usage=dict(model=by))
                     view["used"]["calls"] += 1
+                    view["used"]["unknown"] += 1  # Its share stays set aside until it reports a cost.
                     thread = threading.Thread(target=work, args=(key, text, share), daemon=True)
                     active[key] = thread
                     thread.start()
@@ -119,7 +120,8 @@ def save(project, run, key, answer, usage, error, by):
     try:
         runs.finish(project, run, key, answer, by, usage)
         return "done"
-    except ValueError as problem:
+    except Exception as problem:  # pylint: disable=broad-except
+        # Whatever a model sent, the run goes on and the attempt is recorded as failed.
         if runs.halted(project.rows(), run):
             return "stopped"
         runs.fail(project, run, key, str(problem), by, usage)
