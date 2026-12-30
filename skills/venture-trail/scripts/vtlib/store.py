@@ -99,6 +99,38 @@ class Ledger:
     def today(self):
         return self.clock().date()
 
+    # Projects ---------------------------------------------------------------
+
+    def projects(self):
+        rows = self.db.execute("SELECT id, slug, name, path, created FROM projects ORDER BY created, id")
+        return [dict(zip(("id", "slug", "name", "path", "created"), r)) for r in rows]
+
+    def create_project(self, name, path="new-idea"):
+        require(is_text(name) and slugify(name), "Give the project a name with letters or digits")
+        slug = slugify(name)
+        clash = next((p for p in self.projects() if p["slug"] == slug), None)
+        require(not clash, f"A project called {clash['name']!r} already uses the short name {slug!r}. "
+                           "Choose a more distinct name." if clash else "")
+        project = dict(id=uuid.uuid4().hex, slug=slug, name=name.strip(), path=path,
+                       created=self.clock().isoformat())
+        self.db.execute("INSERT INTO projects(id, slug, name, path, created) VALUES(:id,:slug,:name,:path,:created)",
+                        project)
+        return project
+
+    def project(self):
+        """The selected project, or None when the file has no project yet."""
+        found = self.projects()
+        if self.wanted:
+            match = next((p for p in found if self.wanted in (p["slug"], p["id"])), None)
+            if not match:
+                near = difflib.get_close_matches(self.wanted, [p["slug"] for p in found], 3, 0.5)
+                hint = "Did you mean " + " or ".join(near) + "?" if near else "Run `projects` to list them."
+                raise ValueError(f"No project {self.wanted!r}. {hint}")
+            return match
+        require(len(found) < 2, "This file holds several projects. Choose one with --project: "
+                                + ", ".join(p["slug"] for p in found))
+        return found[0] if found else None
+
 
 def _statements(script):
     part = ""
