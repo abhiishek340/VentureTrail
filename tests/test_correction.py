@@ -58,3 +58,57 @@ class DuplicateOrderTests(unittest.TestCase):
         self.p.exclude("DAT-2", 1, "Test row")
         after = self.p.states()
         self.assertEqual({k: after[k] for k in before}, before)
+
+    def test_preview_shows_the_impact_and_changes_nothing(self):
+        before = self.p.rows()
+        seen = self.p.exclude("DAT-1", 3, "Duplicate of 1002", preview=True)
+        self.assertIsNone(seen.change)
+        self.assertEqual(self.p.rows(), before)
+        done = self.p.exclude("DAT-1", 3, "Duplicate of 1002", token=seen.token)
+        strip = [(a["record"], a["after"], a["fields"]) for a in seen.impact["affected"]]
+        self.assertEqual(strip, [(a["record"], a["after"], a["fields"]) for a in done.impact["affected"]])
+
+    def test_confirmation_must_match_the_preview(self):
+        seen = self.p.exclude("DAT-1", 3, "Duplicate of 1002", preview=True)
+        with self.assertRaisesRegex(ValueError, "Preview the correction again"):
+            self.p.exclude("DAT-1", 2, "Duplicate of 1003", token=seen.token)
+        self.p.update("finance", {"cash": 17000}, "New balance")
+        with self.assertRaisesRegex(ValueError, "changed after this preview"):
+            self.p.exclude("DAT-1", 3, "Duplicate of 1002", token=seen.token)
+
+    def test_undo_restores_the_conclusions_and_keeps_the_history(self):
+        change = self.p.exclude("DAT-1", 3, "Duplicate of 1002").change
+        undone = self.p.undo(change)
+        self.assertEqual(undone.impact["restored"], ["decide", "spec", "verify", "launch"])
+        self.assertEqual(self.stale(), set())
+        self.assertEqual(self.p.get("result")["computed"]["verdict"], "met")
+        self.assertEqual([c["kind"] for c in self.p.ledger.changes()[-2:]], ["correct", "undo"])
+        self.assertEqual(len(self.p.ledger.history("DAT-1")), 3)
+        self.p.undo(undone.change)
+        self.assertEqual(self.p.get("result")["computed"]["verdict"], "missed")
+
+    def test_undo_refuses_to_overwrite_later_work(self):
+        change = self.p.exclude("DAT-1", 3, "Duplicate of 1002").change
+        self.p.exclude("DAT-1", 1, "Refunded")
+        with self.assertRaisesRegex(ValueError, "Undo that one first"):
+            self.p.undo(change)
+
+    def test_undoing_an_addition_withdraws_it(self):
+        added = self.p.add("claim", dict(statement="Referrals repeat", kind="belief"))
+        self.p.undo(added.change)
+        self.assertEqual(self.p.states()["CLM-1"]["state"], "retracted")
+
+    def test_late_correction_after_other_work_keeps_that_work(self):
+        self.p.ledger.clock.set("2026-04-20")
+        self.p.update("market", {"competitor": "A new free tool"}, "Seen at a fair")
+        self.p.exclude("DAT-1", 3, "Duplicate of 1002")
+        self.assertEqual(self.p.get("market")["data"]["competitor"], "A new free tool")
+        self.assertEqual(self.stale(), {"decide", "spec", "verify", "launch", "pricing", "finance"})
+
+    def test_retry_returns_the_first_change(self):
+        first = self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r1")
+        self.assertEqual(len(self.p.ledger.history("DAT-1")), 2)
+        with self.assertRaisesRegex(ValueError, "already excluded"):
+            self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r2")
+        again = self.p.undo(first.change, request="u1")
+        self.assertEqual(self.p.undo(first.change, request="u1").change, again.change)

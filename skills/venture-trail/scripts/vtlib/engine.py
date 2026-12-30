@@ -63,6 +63,27 @@ class Project:
             ch.put(record, row["type"], keep_body(row), op="retract")
         return self._write(reason, "retract", dict(record=record), request, preview, body, token)
 
+    def undo(self, change, reason=None, request=None, preview=False, token=None):
+        """Put back what a change replaced, as a new change. Nothing is erased."""
+        entry = next((c for c in self.ledger.changes() if c["id"] == change), None)
+        require(entry, f"No change {change} in this project")
+        history = self.ledger.history()
+
+        def body(ch):
+            targets = list(dict.fromkeys(r["record"] for r in history if r["change"] == change))
+            for record in targets:
+                revisions = [r for r in history if r["record"] == record]
+                latest = ch.rows[record]
+                require(latest["change"] == change, f"{record} was edited again in change {latest['change']}. "
+                                                    "Undo that one first.")
+                earlier = [r for r in revisions if r["change"] < change]
+                if earlier:
+                    ch.put(record, latest["type"], keep_body(earlier[-1]), op=earlier[-1]["op"])
+                else:
+                    ch.put(record, latest["type"], keep_body(latest), op="retract")
+        return self._write(reason or f"Undo change {change}: {entry['reason']}", "undo", dict(change=change), request,
+                           preview, body, token, undoes=change)
+
     def record_stage(self, item, reason=None, request=None, preview=False):
         """Save a completed stage template. Optional `links` tie its fields to other records."""
         require(isinstance(item, dict) and isinstance(item.get("step"), str) and item["step"] in stages.STEPS,
@@ -98,7 +119,6 @@ class Project:
                            request=request, preview=preview, token=token)
 
     def _write(self, reason, kind, payload, request, preview, body, token=None, undoes=None):
-        before = self.rows()
         with self.ledger.change(reason, kind, self.actor, request, dict(kind=kind, payload=payload),
                                 undoes=undoes, preview=preview) as ch:
             if ch.replayed:
