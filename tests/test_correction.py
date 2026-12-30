@@ -107,8 +107,8 @@ class DuplicateOrderTests(unittest.TestCase):
 
     def test_retry_returns_the_first_change(self):
         first = self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r1")
+        again = self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r1")
+        self.assertEqual((again.change, again.replayed), (first.change, True))
         self.assertEqual(len(self.p.ledger.history("DAT-1")), 2)
         with self.assertRaisesRegex(ValueError, "already excluded"):
             self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r2")
-        again = self.p.undo(first.change, request="u1")
-        self.assertEqual(self.p.undo(first.change, request="u1").change, again.change)

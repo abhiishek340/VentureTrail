@@ -108,15 +108,17 @@ class Project:
         return self._mark(record, row, None, request, preview, token, reason)
 
     def _mark(self, record, row, mark, request, preview, token, reason=None):
-        data = self.get(record)
-        require(data["type"] == "dataset", f"{record} is not a dataset")
-        rows = [dict(r) for r in data["data"]["rows"]]
-        require(type(row) is int and 1 <= row <= len(rows), f"{record} has rows 1 to {len(rows)}")
-        require((rows[row-1]["excluded"] is None) == (mark is not None),
-                f"Row {row} is already {'excluded' if mark else 'counted'}")
-        rows[row-1]["excluded"] = mark
-        return self.update(record, {"rows": rows}, reason or f"Row {row}: {mark}", expect=data["id"],
-                           request=request, preview=preview, token=token)
+        def body(ch):
+            old = self.get(record, ch.rows)
+            require(old["type"] == "dataset", f"{record} is not a dataset")
+            rows = [dict(r) for r in old["data"]["rows"]]
+            require(type(row) is int and 1 <= row <= len(rows), f"{record} has rows 1 to {len(rows)}")
+            require((rows[row-1]["excluded"] is None) == (mark is not None),
+                    f"Row {row} is already {'excluded' if mark else 'counted'}")
+            rows[row-1]["excluded"] = mark
+            store(ch, self.ledger.today(), record, "dataset", dict(old["data"], rows=rows))
+        return self._write(reason or f"Row {row}: {mark}", "correct", dict(record=record, row=row, mark=mark), request,
+                           preview, body, token)
 
     def _write(self, reason, kind, payload, request, preview, body, token=None, undoes=None):
         with self.ledger.change(reason, kind, self.actor, request, dict(kind=kind, payload=payload),
