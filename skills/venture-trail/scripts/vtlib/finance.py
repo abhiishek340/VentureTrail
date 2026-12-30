@@ -1,0 +1,89 @@
+"""Named, reproducible formulas.
+
+Money is added with decimals and rounded half up to cents. Percentages are
+given as 5 for 5%. When a result cannot be computed it is null and a note says
+why. No default is ever substituted for a missing input.
+"""
+from decimal import ROUND_HALF_UP, Decimal
+
+from .values import date, is_number, is_text, require
+
+FORMULAS = {}
+
+
+def formula(purpose, text, required, optional=""):
+    def register(run):
+        FORMULAS[run.__name__] = dict(run=run, purpose=purpose, text=text, required=required.split(),
+                                      optional=optional.split())
+        return run
+    return register
+
+
+def calculate(name, inputs):
+    require(name in FORMULAS, f"Unknown formula {name!r}. Use one of: {', '.join(FORMULAS)}")
+    spec = FORMULAS[name]
+    require(isinstance(inputs, dict), "Formula inputs must be an object")
+    missing = [n for n in spec["required"] if inputs.get(n) is None]
+    require(not missing, f"{name} needs: {', '.join(missing)}")
+    extra = sorted(set(inputs)-set(spec["required"])-set(spec["optional"]))
+    require(not extra, f"{name} does not use: {', '.join(extra)}")
+    notes = []
+    result = spec["run"](notes, **{k: v for k, v in inputs.items() if v is not None})
+    return dict(result, formula=spec["text"], notes=notes)
+
+
+def number(v, name, low=0, high=None):
+    require(is_number(v), f"{name} must be a number")
+    require(low is None or v >= low, f"{name} cannot be below {low}")
+    require(high is None or v <= high, f"{name} cannot be above {high}")
+    return Decimal(str(v))
+
+
+def count(v, name):
+    require(type(v) is int and v >= 0, f"{name} must be a whole number, zero or more")
+    return Decimal(v)
+
+
+def unit(v, name):
+    require(is_text(v), f"Name the {name}")
+    return v
+
+
+def out(value, places=2):
+    if value is None:
+        return None
+    rounded = value.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
+    return int(rounded) if rounded == rounded.to_integral_value() else float(rounded)
+
+
+# Rows -------------------------------------------------------------------------
+
+def _kept(rows, where, notes):
+    require(isinstance(rows, list), "rows must come from a dataset")
+    kept = [r["values"] for r in rows if r["excluded"] is None]
+    if len(kept) < len(rows):
+        notes.append(f"{len(rows)-len(kept)} of {len(rows)} rows are excluded, each with a reason in the dataset.")
+    for column, wanted in (where or {}).items():
+        require(all(column in r for r in kept), f"No column {column!r} in every row")
+        kept = [r for r in kept if str(r[column]).strip().casefold() == str(wanted).strip().casefold()]
+    return kept
+
+
+@formula("Count rows that are not excluded", "number of rows where excluded is empty and every filter matches",
+         "rows", "where")
+def count_rows(notes, rows, where=None):
+    return dict(value=len(_kept(rows, where, notes)))
+
+
+@formula("Add up a column", "sum of a column over rows that are not excluded", "rows column unit", "where")
+def sum_rows(notes, rows, column, unit, where=None):  # pylint: disable=redefined-outer-name
+    total = Decimal(0)
+    for r in _kept(rows, where, notes):
+        text = str(r.get(column, "")).strip()
+        try:
+            amount = Decimal(text)
+        except ArithmeticError:
+            raise ValueError(f"{column} holds {text!r}, which is not a plain number") from None
+        require(amount.is_finite(), f"{column} holds {text!r}, which is not a plain number")
+        total += amount
+    return dict(value=out(total), unit=unit)
