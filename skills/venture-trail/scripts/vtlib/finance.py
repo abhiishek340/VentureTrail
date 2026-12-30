@@ -350,12 +350,12 @@ def funnel(notes, steps):
     return dict(steps=found, largest_loss=max(lost, key=lambda x: x[0])[1] if max(lost)[0] else None)
 
 
-@formula("People needed per variant for a test of two rates", "two-sided z test of proportions, normal approximation", "baseline_pct smallest_change_pct", "confidence_pct power_pct")
-def ab_sample_size(notes, baseline_pct, smallest_change_pct, confidence_pct=95, power_pct=80):
-    """`smallest_change_pct` is relative: 10 means from 5% to 5.5%."""
-    base, lift = float(number(baseline_pct, "baseline_pct", 0, 100))/100, float(number(smallest_change_pct, "smallest_change_pct", None))/100
+@formula("People needed per variant for a test of two rates", "two-sided z test of proportions, normal approximation", "baseline_pct smallest_change_points", "confidence_pct power_pct")
+def ab_sample_size(notes, baseline_pct, smallest_change_points, confidence_pct=95, power_pct=80):
+    """`smallest_change_points` is in points: 2 means from 10% to 12%, not to 10.2%."""
+    base, lift = float(number(baseline_pct, "baseline_pct", 0, 100))/100, float(number(smallest_change_points, "smallest_change_points", None))/100
     conf, power = float(number(confidence_pct, "confidence_pct", 50, 99.99))/100, float(number(power_pct, "power_pct", 50, 99.99))/100
-    new = base*(1+lift)
+    new = base+lift
     require(0 < base < 1 and 0 < new < 1 and lift, "The rate before and after has to be above 0% and below 100%, and they must differ")
     z = NormalDist().inv_cdf
     mean = (base+new)/2
@@ -446,7 +446,7 @@ EXAMPLES = dict(
     market_range=dict(currency="USD", low=dict(accounts=200, reach_pct=5, annual_price=240), base=dict(accounts=200, reach_pct=12, annual_price=240), high=dict(accounts=200, reach_pct=20, annual_price=300)),
     retention=dict(cohorts={"2026-01": [40, 30, 26], "2026-02": [50, 41]}),
     funnel=dict(steps=[dict(name="Visited", people=1000), dict(name="Signed up", people=120), dict(name="Paid", people=18)]),
-    ab_sample_size=dict(baseline_pct=10, smallest_change_pct=2, confidence_pct=95, power_pct=80),
+    ab_sample_size=dict(baseline_pct=10, smallest_change_points=2, confidence_pct=95, power_pct=80),
     ab_result=dict(a_people=1000, a_conversions=100, b_people=1000, b_conversions=125, confidence_pct=95),
     pipeline=dict(currency="USD", deals=[dict(name="Alder Falls", amount=2400, chance_pct=60), dict(name="Birch Bay", amount=1200, chance_pct=25)], target=5000),
     dilution={"currency": "USD", "pre_money": 4000000, "raise": 1000000, "holders": [dict(name="Founders", pct=90), dict(name="Early team", pct=10)], "pool_pct": 10},

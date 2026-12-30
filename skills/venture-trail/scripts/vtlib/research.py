@@ -30,13 +30,15 @@ def audit(rows, states, day):
     for key in views.live(rows, "claim"):
         found = views.standing(rows, states, key)
         used = [s["record"] for s in found["supports"]]
-        origins = sorted({origin_of(rows[k]) for k in used})
+        guesses = [s["record"] for s in found["supports"] if s["quality"] == "inferred"]  # Someone's conclusion, not something they saw or read.
+        origins = sorted({origin_of(rows[k]) for k in used if k not in guesses})
         dates = [rows[k]["data"]["observed"] for k in used if rows[k]["data"].get("observed")]
         gaps = []
         if not used:
             gaps.append("Nothing supports this yet")
         elif len(origins) == 1:
             gaps.append(f"Everything comes from one origin: {origins[0]}" if len(used) > 1 else f"It rests on one source: {used[0]}")
+        gaps += [f"Not an origin of its own: {k} is an inference" for k in guesses]
         if used and not any(s["quality"] == "firsthand" for s in found["supports"]):
             gaps.append("No first-hand source")
         if dates and (day-dt.date.fromisoformat(max(dates))).days > OLD_DAYS:

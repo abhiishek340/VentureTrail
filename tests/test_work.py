@@ -92,6 +92,11 @@ class ResearchTests(ProjectCase):
         self.p.update("CLM-1", {}, "More", links=[{"from": c, "role": "supports"}])
         self.assertEqual(self.audit()["origins"], ["example.com", "other.co.uk"])
 
+    def test_an_inference_is_not_an_independent_origin(self):
+        self.p.add("claim", dict(statement="Clinics pay", kind="fact"), [{"from": self.source(f"https://{n}.org", quality=q), "role": "supports"} for n, q in (("a", "reported"), ("b", "inferred"))])
+        self.assertEqual(self.audit()["origins"], ["a.org"])
+        self.assertIn("Not an origin of its own: SRC-2 is an inference", self.audit()["gaps"])
+
     def test_gaps_name_old_and_second_hand_evidence(self):
         self.p.add("claim", dict(statement="Clinics pay", kind="fact"), [{"from": self.source("https://a.org", observed="2023-01-01"), "role": "supports"}])
         gaps = " ".join(self.audit()["gaps"])

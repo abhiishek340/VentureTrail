@@ -1,0 +1,1512 @@
+{
+ "date": "2026-12-30",
+ "runner": "claude",
+ "model": "sonnet",
+ "turns": 2,
+ "total": {
+  "short plain": {
+   "right": 20,
+   "of": 20,
+   "median_seconds": 2.0,
+   "tokens_in": 21723,
+   "tokens_out": 2135,
+   "usd": 0.1097
+  },
+  "short skill": {
+   "right": 20,
+   "of": 20,
+   "median_seconds": 2.1500000000000004,
+   "tokens_in": 85399,
+   "tokens_out": 2205,
+   "usd": 0.0857
+  },
+  "short trail": {
+   "right": 20,
+   "of": 20,
+   "median_seconds": 1.85,
+   "tokens_in": 28057,
+   "tokens_out": 1599,
+   "usd": 0.0762
+  },
+  "long plain": {
+   "right": 6,
+   "of": 6,
+   "median_seconds": 4.5,
+   "tokens_in": 20004,
+   "tokens_out": 3344,
+   "usd": 0.0537
+  },
+  "long skill": {
+   "right": 6,
+   "of": 6,
+   "median_seconds": 4.75,
+   "tokens_in": 52885,
+   "tokens_out": 3676,
+   "usd": 0.0636
+  },
+  "long trail": {
+   "right": 6,
+   "of": 6,
+   "median_seconds": 4.05,
+   "tokens_in": 21565,
+   "tokens_out": 2847,
+   "usd": 0.0656
+  }
+ },
+ "answers": [
+  {
+   "case": "cash",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": "-8000",
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1127,
+    "tokens_out": 186,
+    "usd": 0.0065946
+   },
+   "seconds": 3.1
+  },
+  {
+   "case": "cash",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": "-8000",
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3938,
+    "tokens_out": 192,
+    "usd": 0.0049267
+   },
+   "seconds": 3.1
+  },
+  {
+   "case": "cash",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": -8000,
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1860,
+    "tokens_out": 192,
+    "usd": 0.0050401000000000005
+   },
+   "seconds": 3.3
+  },
+  {
+   "case": "cohorts",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1079,
+    "tokens_out": 128,
+    "usd": 0.005592
+   },
+   "seconds": 2.7
+  },
+  {
+   "case": "cohorts",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3135,
+    "tokens_out": 152,
+    "usd": 0.004900300000000001
+   },
+   "seconds": 3.1
+  },
+  {
+   "case": "cohorts",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1509,
+    "tokens_out": 75,
+    "usd": 0.0035177
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "round",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1069,
+    "tokens_out": 84,
+    "usd": 0.005112
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "round",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3882,
+    "tokens_out": 66,
+    "usd": 0.0036689
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "round",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1381,
+    "tokens_out": 70,
+    "usd": 0.0034588
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "ab_result",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1053,
+    "tokens_out": 92,
+    "usd": 0.005128000000000001
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "ab_result",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2693,
+    "tokens_out": 97,
+    "usd": 0.0038561
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "ab_result",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1212,
+    "tokens_out": 83,
+    "usd": 0.003568
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "ab_size",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1046,
+    "tokens_out": 237,
+    "usd": 0.00655
+   },
+   "seconds": 2.8
+  },
+  {
+   "case": "ab_size",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6189,
+    "tokens_out": 211,
+    "usd": 0.0053457
+   },
+   "seconds": 2.8
+  },
+  {
+   "case": "ab_size",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1182,
+    "tokens_out": 165,
+    "usd": 0.0066257
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "price",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1097,
+    "tokens_out": 90,
+    "usd": 0.0052840000000000005
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "price",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6090,
+    "tokens_out": 78,
+    "usd": 0.0040058
+   },
+   "seconds": 2.2
+  },
+  {
+   "case": "price",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1419,
+    "tokens_out": 19,
+    "usd": 0.0029448
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "lifetime",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "months": "3",
+    "lifetime_value": "800"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1070,
+    "tokens_out": 21,
+    "usd": 0.0044859999999999995
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "lifetime",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "months": "3",
+    "lifetime_value": "800"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3791,
+    "tokens_out": 61,
+    "usd": 0.003602
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "lifetime",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "months": 3,
+    "lifetime_value": 800
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1313,
+    "tokens_out": 20,
+    "usd": 0.0029481
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "reopen",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": [
+     "CLM-1",
+     "DEC-1",
+     "TSK-1"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1149,
+    "tokens_out": 62,
+    "usd": 0.005212
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "reopen",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": "CLM-1, DEC-1, TSK-1"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6531,
+    "tokens_out": 75,
+    "usd": 0.0040160000000000005
+   },
+   "seconds": 2.3
+  },
+  {
+   "case": "reopen",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": "CLM-1, DEC-1, TSK-1"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1220,
+    "tokens_out": 91,
+    "usd": 0.0036527
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "origins",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1089,
+    "tokens_out": 51,
+    "usd": 0.004862
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "origins",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2413,
+    "tokens_out": 63,
+    "usd": 0.0037551
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "origins",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1338,
+    "tokens_out": 11,
+    "usd": 0.0028567
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "people",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1082,
+    "tokens_out": 96,
+    "usd": 0.005510500000000001
+   },
+   "seconds": 2.7
+  },
+  {
+   "case": "people",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4038,
+    "tokens_out": 109,
+    "usd": 0.0046991
+   },
+   "seconds": 3.1
+  },
+  {
+   "case": "people",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1595,
+    "tokens_out": 19,
+    "usd": 0.0029624
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "long_orders",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": "27991"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3339,
+    "tokens_out": 998,
+    "usd": 0.013347600000000001
+   },
+   "seconds": 8.9
+  },
+  {
+   "case": "long_orders",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": "27991"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 8929,
+    "tokens_out": 1103,
+    "usd": 0.0155218
+   },
+   "seconds": 6.9
+  },
+  {
+   "case": "long_orders",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": 27991
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3528,
+    "tokens_out": 867,
+    "usd": 0.012089800000000001
+   },
+   "seconds": 7.0
+  },
+  {
+   "case": "long_web",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2269,
+    "tokens_out": 154,
+    "usd": 0.0047365
+   },
+   "seconds": 2.8
+  },
+  {
+   "case": "long_web",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 7653,
+    "tokens_out": 254,
+    "usd": 0.0067889000000000005
+   },
+   "seconds": 3.8
+  },
+  {
+   "case": "long_web",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2344,
+    "tokens_out": 199,
+    "usd": 0.0051619
+   },
+   "seconds": 4.0
+  },
+  {
+   "case": "long_values",
+   "way": "plain",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4394,
+    "tokens_out": 346,
+    "usd": 0.0070564
+   },
+   "seconds": 5.0
+  },
+  {
+   "case": "long_values",
+   "way": "skill",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 9860,
+    "tokens_out": 804,
+    "usd": 0.0126502
+   },
+   "seconds": 5.6
+  },
+  {
+   "case": "long_values",
+   "way": "trail",
+   "turn": 0,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4909,
+    "tokens_out": 374,
+    "usd": 0.023955
+   },
+   "seconds": 4.1
+  },
+  {
+   "case": "cash",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": "-8000",
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1128,
+    "tokens_out": 209,
+    "usd": 0.0068186
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "cash",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": "-8000",
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3937,
+    "tokens_out": 207,
+    "usd": 0.005581399999999999
+   },
+   "seconds": 3.3
+  },
+  {
+   "case": "cash",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month": "2026-06",
+    "balance": "-8000",
+    "month_if_lower": "2026-05"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1860,
+    "tokens_out": 145,
+    "usd": 0.0045496
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "cohorts",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1082,
+    "tokens_out": 181,
+    "usd": 0.0063579000000000005
+   },
+   "seconds": 2.6
+  },
+  {
+   "case": "cohorts",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3136,
+    "tokens_out": 151,
+    "usd": 0.0044443
+   },
+   "seconds": 2.3
+  },
+  {
+   "case": "cohorts",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "month_1": 74.0,
+    "month_2": 65.6
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1510,
+    "tokens_out": 83,
+    "usd": 0.0036017
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "round",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1068,
+    "tokens_out": 60,
+    "usd": 0.005059800000000001
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "round",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3880,
+    "tokens_out": 69,
+    "usd": 0.0036909
+   },
+   "seconds": 1.6
+  },
+  {
+   "case": "round",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "founders_pct": "63.0"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1380,
+    "tokens_out": 65,
+    "usd": 0.0034048
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "ab_result",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1053,
+    "tokens_out": 106,
+    "usd": 0.0054786
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "ab_result",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2693,
+    "tokens_out": 93,
+    "usd": 0.0038161000000000002
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "ab_result",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "significant": "false"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1213,
+    "tokens_out": 84,
+    "usd": 0.003582
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "ab_size",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1046,
+    "tokens_out": 187,
+    "usd": 0.00605
+   },
+   "seconds": 2.3
+  },
+  {
+   "case": "ab_size",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6190,
+    "tokens_out": 190,
+    "usd": 0.0058948
+   },
+   "seconds": 2.5
+  },
+  {
+   "case": "ab_size",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "people_per_version": "3841"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1179,
+    "tokens_out": 158,
+    "usd": 0.006292000000000001
+   },
+   "seconds": 2.3
+  },
+  {
+   "case": "price",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1097,
+    "tokens_out": 82,
+    "usd": 0.005204
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "price",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6089,
+    "tokens_out": 74,
+    "usd": 0.0039618
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "price",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "price": 45,
+    "per_100": 445.5
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1420,
+    "tokens_out": 81,
+    "usd": 0.0035688
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "lifetime",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "months": "3",
+    "lifetime_value": "800"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1071,
+    "tokens_out": 94,
+    "usd": 0.0054283000000000005
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "lifetime",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "months": 3,
+    "lifetime_value": 800
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3792,
+    "tokens_out": 78,
+    "usd": 0.003776
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "lifetime",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "months": 3,
+    "lifetime_value": 800
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1313,
+    "tokens_out": 72,
+    "usd": 0.003719
+   },
+   "seconds": 2.4
+  },
+  {
+   "case": "reopen",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": [
+     "CLM-1",
+     "DEC-1",
+     "TSK-1"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1149,
+    "tokens_out": 30,
+    "usd": 0.0048920000000000005
+   },
+   "seconds": 1.7
+  },
+  {
+   "case": "reopen",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": "CLM-1, DEC-1, TSK-1"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 6532,
+    "tokens_out": 65,
+    "usd": 0.00392
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "reopen",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": "CLM-1, DEC-1, TSK-1"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1219,
+    "tokens_out": 83,
+    "usd": 0.0035687
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "origins",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1088,
+    "tokens_out": 57,
+    "usd": 0.004918
+   },
+   "seconds": 2.1
+  },
+  {
+   "case": "origins",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2414,
+    "tokens_out": 81,
+    "usd": 0.0039391
+   },
+   "seconds": 1.9
+  },
+  {
+   "case": "origins",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "origins": "2"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1340,
+    "tokens_out": 11,
+    "usd": 0.0028647000000000004
+   },
+   "seconds": 1.5
+  },
+  {
+   "case": "people",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1080,
+    "tokens_out": 82,
+    "usd": 0.005136
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "people",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4036,
+    "tokens_out": 93,
+    "usd": 0.0039465
+   },
+   "seconds": 2.0
+  },
+  {
+   "case": "people",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "mentioned": "2",
+    "of": "4"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 1594,
+    "tokens_out": 72,
+    "usd": 0.0034884
+   },
+   "seconds": 1.8
+  },
+  {
+   "case": "long_orders",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": "27991"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3338,
+    "tokens_out": 1320,
+    "usd": 0.0165691
+   },
+   "seconds": 8.1
+  },
+  {
+   "case": "long_orders",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": "27991"
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 8932,
+    "tokens_out": 900,
+    "usd": 0.0134918
+   },
+   "seconds": 6.7
+  },
+  {
+   "case": "long_orders",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "orders": "133",
+    "total": 27991
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 3529,
+    "tokens_out": 862,
+    "usd": 0.012030800000000003
+   },
+   "seconds": 6.8
+  },
+  {
+   "case": "long_web",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2270,
+    "tokens_out": 200,
+    "usd": 0.005179500000000001
+   },
+   "seconds": 2.9
+  },
+  {
+   "case": "long_web",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 7651,
+    "tokens_out": 210,
+    "usd": 0.006351900000000001
+   },
+   "seconds": 3.2
+  },
+  {
+   "case": "long_web",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "records": [
+     "R-28",
+     "R-55",
+     "R-65",
+     "R-87",
+     "R-91",
+     "R-123"
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 2346,
+    "tokens_out": 183,
+    "usd": 0.0050214000000000005
+   },
+   "seconds": 3.8
+  },
+  {
+   "case": "long_values",
+   "way": "plain",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4394,
+    "tokens_out": 326,
+    "usd": 0.0068554
+   },
+   "seconds": 4.0
+  },
+  {
+   "case": "long_values",
+   "way": "skill",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 9860,
+    "tokens_out": 405,
+    "usd": 0.0087717
+   },
+   "seconds": 3.9
+  },
+  {
+   "case": "long_values",
+   "way": "trail",
+   "turn": 1,
+   "right": true,
+   "given": {
+    "customers": [
+     2,
+     4,
+     6,
+     11,
+     18
+    ]
+   },
+   "problem": null,
+   "usage": {
+    "model": "sonnet",
+    "tokens_in": 4909,
+    "tokens_out": 362,
+    "usd": 0.007327200000000001
+   },
+   "seconds": 3.7
+  }
+ ]
+}

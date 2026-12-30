@@ -35,7 +35,7 @@ class GrowthTests(unittest.TestCase):
 
     def test_sample_size_matches_a_known_value(self):
         # 10% to 12% at 95% and 80%: 3,841 per group with the pooled formula (Fleiss, without continuity correction).
-        self.assertEqual(calculate("ab_sample_size", dict(baseline_pct=10, smallest_change_pct=20))["per_variant"], 3841)
+        self.assertEqual(calculate("ab_sample_size", dict(baseline_pct=10, smallest_change_points=2))["per_variant"], 3841)
 
     def test_ab_result_does_not_call_a_winner_too_early_or_from_a_broken_split(self):
         big = dict(a_people=10000, a_conversions=1000, b_people=10000, b_conversions=1150)
