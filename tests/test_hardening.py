@@ -5,7 +5,7 @@ import threading
 
 from support import Clock, TempCase
 from test_runs import RunCase, step
-from vtlib import auto_run, mcp, memory, roles, runners, runs, workflows
+from vtlib import api_work, auto_run, mcp, memory, roles, runners, runs, workflows
 from vtlib.engine import Project
 from vtlib.store import Ledger
 
@@ -89,6 +89,16 @@ class StepTests(RunCase):
         self.assertIn("SRC-1", [i["from"] for i in self.p.get(record)["inputs"]])
         self.p.update("SRC-1", dict(scope="Two calls only"), "Fewer")
         self.assertEqual(self.states(run)["v"], "again")
+
+    def test_a_ticked_suggestion_is_the_one_that_was_shown(self):
+        run = runs.start(self.p, "Plan", [step("a", "project-manager")], "test").record
+        self.finish(run, "a", tasks=[dict(title=t, acceptance="Done", owner="Sam") for t in ("Call Ann", "Call Ben")])
+        shown = {p["data"]["title"]: p["id"] for p in api_work.READS["run"](self.p, dict(id=run))["suggested"]}
+        api_work.WRITES["keep"](self.p, dict(run=run, chosen=[shown["Call Ann"]]))  # Another tab. Now the list is shorter.
+        api_work.WRITES["keep"](self.p, dict(run=run, chosen=[shown["Call Ben"]]))
+        self.assertEqual([r["data"]["title"] for r in self.p.rows().values() if r["type"] == "task"], ["Call Ann", "Call Ben"])
+        with self.assertRaisesRegex(ValueError, "have changed"):
+            api_work.WRITES["keep"](self.p, dict(run=run, chosen=[shown["Call Ben"]]))
 
     def test_an_automatic_step_cannot_wait_for_approval(self):
         plan = [dict(key="chk", auto="today", do="Look", needs=[], gate=True), step("x", "project-manager", "chk")]
