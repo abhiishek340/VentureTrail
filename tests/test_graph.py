@@ -19,6 +19,11 @@ class GraphTests(unittest.TestCase):
     def states(self):
         return {k: v["state"] for k, v in graph.evaluate(self.rows).items()}
 
+    def test_nested_values_are_described_in_words(self):
+        rows = [dict(values={"order": "1"}, excluded=None), dict(values={"order": "2"}, excluded="Duplicate")]
+        self.assertEqual(graph.brief(dict(rows=rows, unit="USD")), "rows: 1 counted of 2 rows, unit: USD")
+        self.assertEqual(graph.brief({}), "nothing")
+
     def test_only_readers_of_the_changed_field_reopen(self):
         self.a["data"]["n"] = 2
         self.assertEqual(self.states(), dict(a="current", b="stale", c="stale", d="current"))
