@@ -95,3 +95,63 @@ class RunwayTests(FinanceCase):
     def test_periods_must_match(self):
         self.bad("same months", "runway", currency="USD", cash=1, start="2026-01", receipts=[1], payments=[1, 2])
         self.bad("calendar date", "runway", currency="USD", cash=1, start="2026-13", receipts=[1], payments=[1])
+
+
+class RetentionTests(FinanceCase):
+    def test_weighted_by_cohort_size_and_age(self):
+        result = calculate("retention", dict(cohorts={"2026-01": [100, 50, 40], "2026-02": [10, 10]}))
+        self.assertEqual(result["cohorts"]["2026-01"]["retained_pct"], [100, 50, 40])
+        self.assertEqual(result["overall"][1], dict(month=1, cohorts=2, retained_pct=54.5))
+        self.assertEqual(result["overall"][2], dict(month=2, cohorts=1, retained_pct=40))
+        self.assertIn("fewer cohorts", result["notes"][-1])
+
+    def test_empty_cohort_is_unknown_not_perfect(self):
+        result = calculate("retention", dict(cohorts={"2026-01": [0, 0]}))
+        self.assertIsNone(result["cohorts"]["2026-01"]["retained_pct"])
+        self.assertEqual(result["overall"], [])
+
+    def test_growth_is_questioned(self):
+        notes = calculate("retention", dict(cohorts={"2026-01": [5, 6]}))["notes"]
+        self.assertIn("grows after month 0", notes[0])
+
+    def test_complete_loss_is_zero(self):
+        result = calculate("retention", dict(cohorts={"2026-01": [8, 0]}))
+        self.assertEqual(result["overall"][1]["retained_pct"], 0)
+
+
+class UnitEconomicsTests(FinanceCase):
+    base = dict(currency="USD", period="month", price=20, variable_cost=5, churn_pct=5, acquisition_spend=900,
+                new_customers=10)
+
+    def run_it(self, **changes):
+        return calculate("unit_economics", dict(self.base, **changes))
+
+    def test_reference_case(self):
+        r = self.run_it()
+        self.assertEqual((r["contribution"], r["acquisition_cost"], r["payback_periods"], r["lifetime_value"],
+                          r["lifetime_to_acquisition"]), (15, 90, 6, 300, 3.33))
+
+    def test_zero_churn_is_unknown_not_infinite(self):
+        r = self.run_it(churn_pct=0, horizon_periods=12)
+        self.assertIsNone(r["lifetime_value"])
+        self.assertIsNone(r["lifetime_to_acquisition"])
+        self.assertEqual(r["horizon_value"], 180)
+
+    def test_everyone_leaving_is_not_given_a_friendly_default(self):
+        self.assertEqual(self.run_it(churn_pct=100)["lifetime_value"], 15)
+        self.assertTrue(any("leaves before paying back" in n for n in self.run_it(churn_pct=100)["notes"]))
+
+    def test_no_customers(self):
+        r = self.run_it(new_customers=0)
+        self.assertIsNone(r["acquisition_cost"])
+        self.assertIsNone(r["payback_periods"])
+
+    def test_loss_making_unit(self):
+        r = self.run_it(variable_cost=25)
+        self.assertIsNone(r["payback_periods"])
+        self.assertIn("loses money", r["notes"][0])
+
+    def test_free_acquisition(self):
+        r = self.run_it(acquisition_spend=0)
+        self.assertEqual(r["payback_periods"], 0)
+        self.assertIsNone(r["lifetime_to_acquisition"])

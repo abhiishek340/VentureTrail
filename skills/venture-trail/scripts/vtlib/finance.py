@@ -156,3 +156,68 @@ def runway(notes, currency, cash, start, receipts, payments, one_time=None, down
 def month_name(first, offset):
     year, month = divmod(first.year*12+first.month-1+offset, 12)
     return f"{year:04d}-{month+1:02d}"
+
+
+# Customers --------------------------------------------------------------------
+
+@formula("Customers still active by age of cohort", "active in month n ÷ customers in month 0; the overall figure "
+         "weights cohorts by size and uses only cohorts old enough to have reached month n", "cohorts")
+def retention(notes, cohorts):
+    require(isinstance(cohorts, dict) and cohorts, "Give cohorts as start month → [active in month 0, 1, …]")
+    table, longest = {}, 0
+    for name in sorted(cohorts):
+        date(name+"-01", "cohort (as YYYY-MM)")
+        active = [count(v, f"{name} active") for v in cohorts[name]]
+        require(active, f"{name} has no counts")
+        if active[0] == 0:
+            notes.append(f"{name} started with no customers, so it has no retention.")
+            table[name] = dict(size=0, retained_pct=None)
+            continue
+        if max(active) > active[0]:
+            notes.append(f"{name} grows after month 0. Check that returning customers are not counted as new.")
+        table[name] = dict(size=int(active[0]), retained_pct=[out(v/active[0]*100, 1) for v in active])
+        longest = max(longest, len(active))
+    overall = []
+    for age in range(longest):
+        old = [c for c in cohorts.values() if len(c) > age and c[0]]
+        overall.append(dict(month=age, cohorts=len(old), retained_pct=out(
+            Decimal(sum(c[age] for c in old))/Decimal(sum(c[0] for c in old))*100, 1)))
+    if overall and overall[-1]["cohorts"] < len(cohorts):
+        notes.append("Later months rest on fewer cohorts. Compare them with care.")
+    return dict(cohorts=table, overall=overall)
+
+
+@formula("Contribution, acquisition cost, payback and lifetime value",
+         "contribution = price − variable cost; acquisition cost = spend ÷ new customers; payback = acquisition cost ÷ "
+         "contribution; lifetime value = contribution ÷ churn",
+         "currency period price variable_cost churn_pct acquisition_spend new_customers", "horizon_periods")
+def unit_economics(notes, currency, period, price, variable_cost, churn_pct, acquisition_spend, new_customers,
+                   horizon_periods=None):
+    contribution = number(price, "price")-number(variable_cost, "variable_cost")
+    churn = number(churn_pct, "churn_pct", 0, 100)/100
+    new, spend = count(new_customers, "new_customers"), number(acquisition_spend, "acquisition_spend")
+    cac = spend/new if new else None
+    if cac is None:
+        notes.append("No new customers, so acquisition cost is not defined.")
+    payback = life = capped = None
+    if contribution <= 0:
+        notes.append("Each customer loses money before acquisition cost, so there is no payback.")
+    elif cac is not None:
+        payback = cac/contribution
+    if churn:
+        life = contribution/churn
+        notes.append("Lifetime value assumes churn stays constant forever.")
+        if payback is not None and payback > 1/churn:
+            notes.append("The average customer leaves before paying back their acquisition cost.")
+    else:
+        notes.append("No churn was recorded, so lifetime value is unknown, not unlimited. Set horizon_periods to "
+                     "value a fixed span.")
+    if horizon_periods is not None:
+        span = count(horizon_periods, "horizon_periods")
+        kept = sum((1-churn)**n for n in range(int(min(span, 600))))
+        require(span <= 600, "horizon_periods is limited to 600")
+        capped = contribution*kept
+    ratio = life/cac if life is not None and cac else None
+    return dict(currency=unit(currency, "currency"), period=unit(period, "period"), contribution=out(contribution),
+                acquisition_cost=out(cac), payback_periods=out(payback), lifetime_value=out(life),
+                lifetime_to_acquisition=out(ratio), horizon_value=out(capped))
