@@ -60,7 +60,7 @@
   }
  },
  "files": {
-  "SKILL.md": "16b3e024da899c5397821a8ffc1d2fe7be6807f3486b11bcf6326a5bbd42a044",
+  "SKILL.md": "9a4414a9aa584e74f42c0051002781b1edb67b58d94628ff9ef81a1d642af241",
   "references/event-library.md": "c60e3e145e6b06258570350b614913ed9150143b4494a71396abaef479502b05",
   "references/ga4-implementation.md": "a5715de092984fc148b1825f1edc7730813452876f991819c219b477ef03ed6d",
   "references/gtm-implementation.md": "b88b4bf584c63ef08208c16b01c99e233568a14e8f483d6c19b9418721c190a3"

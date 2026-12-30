@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Action-Item Discipline — why meetings without owned actions are theater
 
-The third discipline of the `meetings` skill: the meeting's output is not the discussion, the
+The third discipline of the `meeting-discipline` skill: the meeting's output is not the discussion, the
 slides, or even the decision — it is the set of committed next actions that exist afterwards. A
 meeting that ends without owned, dated actions consumed its budget and produced a feeling. This
 file documents the canon behind `action_item_extractor.py` and its two flags, **ORPHAN** (no

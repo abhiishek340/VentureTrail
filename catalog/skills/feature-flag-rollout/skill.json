@@ -66,11 +66,11 @@
   }
  },
  "files": {
-  "SKILL.md": "fac47b5d9ebc798776b6894204a2bcf225d1181d7b20a79a5e4fdfcaaa732dfb",
+  "SKILL.md": "e807cf7a76ff05c1b53c0bb6951905588e3b668813cea9b2a0fd5a3d4a9df9e9",
   "assets/flag_request_template.md": "aa0fd6f5f80937129984fd58751f28c43d1f500368612047b4d6dfe7746f4370",
-  "references/flag_lifecycle.md": "07e8714775858a3319aaa7327e4abdff431242d1dd2107b3e9e77403a3efa9a7",
-  "references/flag_taxonomy.md": "8372e8d8d7359e5ccc41dcb3d194e79a2c84d780c5109db99f637942f9a2dc78",
-  "references/provider_comparison.md": "a6273208f249a865af2957758f62e6ee6bbe190797653140931f4e7f59b2fa34",
+  "references/flag_lifecycle.md": "441a23adc55b2c96d3e0dbc9ea56ec30b30b1ac0c2369272337a00e250ba6f95",
+  "references/flag_taxonomy.md": "b1eb6d0119702db43885c61d696d97dbca3334b14787bf654733bb187d164a13",
+  "references/provider_comparison.md": "5adda4edea4a11d783afccba8b34d33eae90f3ec576d35fa960e2f5d85e398ef",
   "references/rollout_strategies.md": "e986d2aab463b96cfbea5bc771e373b79039ae135c32da9fceb654243c2f3f35",
   "scripts/kill_switch_audit.py": "37ee5804880bd31108ae81d3dd13f2ca7c797bc3d8dde94ed892b0a0aacf3657",
   "scripts/rollout_planner.py": "3606a3bd2aaa93e6e502b8d416c2879907a1b9b58cd1639a01b1c058cb7fd080"

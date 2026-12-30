@@ -4,7 +4,7 @@ description: "Designs a survey with unbiased questions, sensible order, sample p
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/survey-design), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/survey-design), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** a room poll or small sample shows that group's view, not the whole market.
 

@@ -56,14 +56,12 @@
   "originals": {
    "SKILL.md": "209ca5af0bd4ee9564167ceb2d7e30f7a04da9da5a95c6f533a664469475a3c1",
    "references/ai-tells.md": "42b841f27084ffcb6bcb770e4a2d5efd614fe7987842725404d10fcbbceea903",
-   "references/copy-frameworks.md": "d5c15516c71cbd0cd5e5adc0d0ebb64b78b1b425281c3c7a1f08bbb4af54a6bf",
-   "references/natural-transitions.md": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683"
+   "references/copy-frameworks.md": "d5c15516c71cbd0cd5e5adc0d0ebb64b78b1b425281c3c7a1f08bbb4af54a6bf"
   }
  },
  "files": {
-  "SKILL.md": "2f2fbd34695239dc136d67df8c5444e6dd3475792047336f799f2d7648112264",
-  "references/ai-tells.md": "1a7532cd357fd2be58ab752ee908d486f378bcc3077b307609681114eba44903",
-  "references/copy-frameworks.md": "10ad4659f8fa3ee0edf892425816df86476a467d99bc00eef5e2fe2c0f7f7c65",
-  "references/natural-transitions.md": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683"
+  "SKILL.md": "faa671f9f29c8ab7ee6a40616f8acb974eeb91fd90e00da02bad86d869200a4b",
+  "references/ai-tells.md": "bbff1a45e047030e6268b322996d788fcc7d253fcfdfe5906adb0057e619de45",
+  "references/copy-frameworks.md": "4b93027cc509e2117119b808c19b2032c8ea9fae2d85fe4cb3b06907e572accd"
  }
 }

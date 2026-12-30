@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Agenda Discipline — questions, timeboxes, decisions first, an owner, a pre-read
 
-The second discipline of the `meetings` skill: a meeting that passed the cost gate still fails if
+The second discipline of the `meeting-discipline` skill: a meeting that passed the cost gate still fails if
 its agenda is a list of nouns. This file documents the canon behind `agenda_builder.py` — why every
 topic must carry a desired outcome, why timeboxes are budgets rather than suggestions, why decision
 topics go first, and why the pre-read and the closing actions-recap slot are non-negotiable.

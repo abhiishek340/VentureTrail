@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # "Cannot Verify From Diff" Items
 
-Part of superpowers:subagent-driven-development.
+Part of plan-execution-with-subagents.
 
 The task reviewer may report "⚠️ Cannot verify from diff" items — requirements
 that live in unchanged code or span tasks. These do not block the rest of the

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Testing Strategies for React and Next.js Applications
 
 Comprehensive guide to test architecture, coverage targets, and CI/CD integration patterns.

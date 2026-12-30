@@ -65,11 +65,11 @@
   }
  },
  "files": {
-  "SKILL.md": "41149a216d05ac0e0ed490d380f1f322eecb05ca04bb78880ba2b063a84ab423",
-  "assets/example_time_block_plan.md": "0277ce4c2e2827dcb1df248fb5d452cf314d98a148e2a145ef1b36360ec07d14",
-  "assets/shutdown_checklist.md": "6b778d0c3acdca5798d8f9d214f89eab72c3f23610959635b7e514e273de973b",
-  "references/deep_work_canon.md": "5e69530063315e18ddfa24b282f1dd4719312f10973c6ca690e4de4ba0e5c84c",
-  "references/shallow_work_budget.md": "8a272f2326ef15091b0f189132d89cdc8285e86cfdb01c5e8080262fc83e0c2e",
+  "SKILL.md": "8fb22edaf53b29717579b757be37773a6e27526ad15ada15682c188fc1abdafa",
+  "assets/example_time_block_plan.md": "78bd449d066755ea9f8ae23e1928c11d4332054af293b5eaa9dcdf31817bb107",
+  "assets/shutdown_checklist.md": "4743996fbd25ee137be59e20f4db9bac0821a0f92b727b3e69d9100680554500",
+  "references/deep_work_canon.md": "e1bfb2162763c2964d95e42cbd34f5a7abaf411e2f55303cb03ddde74e39c830",
+  "references/shallow_work_budget.md": "2820e478ef350a8b89de21ee4a5037da9de12730447b8dfe0a15866bdeffc61e",
   "references/time_blocking_method.md": "619881a190f9e0c8217416c3c6c7932f2d0ea99fab49164f829deaea6abe6712",
   "scripts/shallow_work_auditor.py": "b63c2169db29c191cf0873cae1f44656ff5814a61de617d893bdb54f090b0511",
   "scripts/time_block_planner.py": "2138c565beb963b1ffab3292039cf27aef43a737cf1fa31f725ca499f69248ec"

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Risk Policy
 
 What Google treats as link spam, how to check a site before paying for a placement, how to judge a link vendor, and what to do if the profile already has problems. Policy checked against Google Search Central's spam policies, last updated 2026-08-28. Re-check before advising on a borderline case.

@@ -4,9 +4,9 @@ description: "Pressure-tests one business idea on nine points and ends in a clea
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/business-brainstorm), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/business-brainstorm), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** stores notes under ~/.config/makerskills; keep them in the project instead. Domain availability needs web access; check the registrar before relying on it.
+> **Mind:** Domain availability needs web access; check the registrar before relying on it.
 
 # Pressure-test a business idea
 
@@ -136,7 +136,7 @@ Keep briefs in the project, for example in `ideas/`. Ask once which folder to us
 Finalize the working file at `<archive dir>/<YYYY-MM-DD>-<slug>.md` (created in Step 3): fill every remaining section and **delete the `<!-- in-progress … -->` line**. Then append to `<archive dir>/INDEX.md` (create if missing):
 
 ```markdown
-- 2026-06-16 — <idea> (not included here) — **<verdict>** — <one-line rationale>
+- 2026-06-16 — [<idea>](./<filename>.md) — **<verdict>** — <one-line rationale>
 ```
 
 ## Step 8 — Surface

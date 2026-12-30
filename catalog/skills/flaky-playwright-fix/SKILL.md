@@ -4,7 +4,7 @@ description: "An unreliable Playwright test reproduced, classified and fixed, th
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/playwright-pro/skills/fix), MIT. Copyright (c) 2026 Reza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/playwright-pro/skills/fix), MIT. Copyright (c) 2026 Reza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Fix Failing or Flaky Tests
 
@@ -12,7 +12,7 @@ Diagnose and fix a Playwright test that fails or passes intermittently using a s
 
 ## Input
 
-`$ARGUMENTS` contains:
+The request contains:
 - A test file path: `e2e/login.spec.ts`
 - A test name: `"should redirect after login"`
 - A description: `"the checkout test fails in CI but passes locally"`

@@ -4,7 +4,7 @@ description: "Imagines a launch has failed and sorts the causes into real threat
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/pre-mortem), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/pre-mortem), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Pre-Mortem: Risk Analysis for Product Launch
 

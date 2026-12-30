@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Platforms and Migration
 
 Where the site gets built, how new pages join an existing site, and how to move platforms without losing search traffic. Load this when the user asks which builder or CMS to use, wants to add a section or landing pages to an existing site, or is planning a migration.
@@ -76,7 +78,7 @@ A platform migration is an SEO event. Most traffic losses after a migration come
 - Deploy redirects at the same moment as the switch.
 - Submit the new sitemap and keep the old one available briefly so search engines see the redirects.
 - Spot-check the top pages: content, title, meta, canonical, schema, and that they return 200.
-- Confirm analytics, conversion tracking, and forms work (see the `launch` skill's site launch QA).
+- Confirm analytics, conversion tracking, and forms work (see the `product-launch` skill's site launch QA).
 
 **After:**
 - Watch Search Console for 404s and coverage drops daily for two weeks, then weekly. Fix missing redirects as they appear.

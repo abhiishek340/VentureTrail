@@ -69,12 +69,12 @@
   }
  },
  "files": {
-  "SKILL.md": "34fa514fa697a68ca32161a2b863d9e7d99c27fbb307ee304a23635727a48a84",
+  "SKILL.md": "5eb54dc75929c5d313e25f234b3fe39ac2a579a1f16c3be8dd596938c295f6ab",
   "references/data_modeling_patterns.md": "377c8e7012c3ebe4c6057567180cdec23e9da0fc540b68d2b3129b31bc635be0",
   "references/data_pipeline_architecture.md": "a538d2b41e81b62457a5c0da3e06c56713339f497d5dbff65bde9a29575b931b",
-  "references/dataops_best_practices.md": "a3098970c736c8a95a434d74b65e5dd66d17a2ea607dcc0aef296ab78fb106c0",
+  "references/dataops_best_practices.md": "4e388330dbeacfe5440407b210f66aa36d3806750d5ecd7dbb07c21bc167dca4",
   "references/troubleshooting.md": "ecac51622e9d97d1eb93492981b29ed23805121d914905f37453c45c404d1f83",
-  "references/workflows.md": "d32cd47c997b4a02a9ef4ca86a2b0eea91982445a7ba59e75b14ffd4c9d8e88e",
+  "references/workflows.md": "74fe1010737d7f1d15b6dacc33410b15cfce9f80dc12fe5c909b40c943d25d53",
   "scripts/data_quality_validator.py": "2a1d1bc2c5f13692eeed3b35961338cc8e5ef38a2c4b1e3c062233931175ee4d",
   "scripts/etl_performance_optimizer.py": "6359b714f17bc1538518f8764daa921f86d09fac297c733f6448771714b5e194"
  }

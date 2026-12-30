@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # From Shipped Code to Marketing
 
 Most product updates never get marketed because nobody translates them. The engineers wrote the PR description for each other, and by the time marketing hears about it, the moment has passed. An agent with access to the repo can close that gap every week: read what shipped, decide what's worth telling, and draft it in customer language.
@@ -36,7 +38,7 @@ Several medium changes that share a theme ("five improvements to reporting") can
 
 ## Watch for marketing that just became wrong
 
-Every shipped change can also make an existing claim false: a new limit, a renamed plan, a removed integration, a price change. Check the site, docs, comparison pages, and ads for statements the change contradicts. On a schedule, this is the claim-drift loop in `marketing-loops`.
+Every shipped change can also make an existing claim false: a new limit, a renamed plan, a removed integration, a price change. Check the site, docs, comparison pages, and ads for statements the change contradicts. On a schedule, this is the claim-drift loop in `marketing-loops` (not in this catalog).
 
 New capabilities also open new search demand. A new integration can deserve its own page ("[Product] + [Tool] integration"), and a new feature can answer queries or comparisons the product couldn't win before. Add those to the content backlog (see `content-strategy` and `competitors`).
 

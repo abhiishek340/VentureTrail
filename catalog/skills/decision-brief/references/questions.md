@@ -1,8 +1,10 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The 38 questions (+ house additions)
 
 Q1–Q38 from [The 37signals Guide to Making Decisions](https://37signals.com/how-we-make-decisions). Premise: *"A company is essentially two things: a group of people and a collection of decisions."* House additions (Q39+) are listed separately at the bottom.
 
-Categorized for triage. The `decide` skill picks 6–8 per decision based on the situation — never all 38.
+Categorized for triage. The `decision-brief` skill picks 6–8 per decision based on the situation — never all 38.
 
 ---
 

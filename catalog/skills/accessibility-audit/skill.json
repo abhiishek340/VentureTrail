@@ -72,15 +72,15 @@
   }
  },
  "files": {
-  "SKILL.md": "613da373cd84ab569327f2333ff527a8fea59892b693b6eef5ed6986e430ed0c",
+  "SKILL.md": "f16cd3ca2ec4b27d3e2e22657ab429b623c9814f5510c87ed9afa9b55cbb93da",
   "references/aria-patterns.md": "00770605444696d7a55aa52438ec7947e256c450440b21f12f5fa954a79ebbad",
-  "references/audit-report-template.md": "2f784e8f8a368897478a92c45a2e75022e292604bf5ff905570f28b1b68a53e4",
-  "references/ci-cd-integration.md": "63c9ab665d87c40e31ab87ada36f77f7a6bf148b99494dd07a49501aa1e8c09b",
-  "references/color-contrast-guide.md": "5a98f0a5a0f1fb25e013539f992fdac68273882be69388e35631f3a3cedb2271",
+  "references/audit-report-template.md": "4375efbf12a7f40f4407ee0d23a12350965a352d6f2be78baaae6137c2c05133",
+  "references/ci-cd-integration.md": "77f31d88eccc19377983610ec953135692b8131421154775bbde3f3209bb0bd6",
+  "references/color-contrast-guide.md": "146f0042d589d1895f198c7d8f4c608cf0a3a96ad2d9e256cf2904268ccfa499",
   "references/examples-by-framework.md": "50c1ba5a69ce4312f86b9161b7f0c3774f025a3ddf7214dce8b8aee35d9c8a02",
   "references/framework-a11y-patterns.md": "e2694afd26dc7e0e1cc4f4b47571268c2a213e830159e83d050fb9b926193274",
-  "references/testing-checklist.md": "d0997b66d79ebddc963444c081ed2e5250d3ee962058b66412a3dd5561af4631",
-  "references/wcag-22-new-criteria.md": "478b88dd5c73b2a8d26cbf5d1d2eb6f6dafb55536f82bbc33c25c8021e28f4bd",
+  "references/testing-checklist.md": "1c2299670110794f17e1e3fa913f676a792a5cc30a19d0a8038340343803af5f",
+  "references/wcag-22-new-criteria.md": "92b4674cfb3d8c7a2c61d83f2ca9281ef2b25d19140dc5722a6ec4ea996617c1",
   "references/wcag-quick-ref.md": "481b32dc92e7bd5286795fff1cde31bea4936451bd15b8b812be3fc76d549b6e",
   "scripts/a11y_scanner.py": "a641c73d02c58b38c51c00bd6c8f89eac0f20cb6f98c1d97cb2c8f9b829f2217",
   "scripts/contrast_checker.py": "7297629494559a6e07c7e6067b30f639df4290d9595faf5e261ecbf37d1a9030"

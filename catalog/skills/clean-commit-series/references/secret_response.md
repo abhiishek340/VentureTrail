@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Secrets at commit time, and what to do when one got out
 
 A secret is cheapest to stop before the commit exists. After a push it is in

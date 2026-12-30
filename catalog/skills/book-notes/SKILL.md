@@ -4,7 +4,7 @@ description: "Chapter-by-chapter notes from a book: key ideas, quotes, actions a
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/read-book), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/read-book), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** EPUB and MOBI need pandoc or Calibre. use only books you may copy.
 

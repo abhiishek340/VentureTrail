@@ -31,9 +31,7 @@
   "I struggle to say what makes us worth paying for.",
   "Customers ask what they get that their spreadsheet does not already give them. Help me answer."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Six-part before and after structure is simpler to apply than the classic canvas.",
  "name": "Value proposition",
  "version": "1.0.0",
@@ -55,6 +53,6 @@
   }
  },
  "files": {
-  "SKILL.md": "844cb2536519ea29b95ed48a2a99370ec6fabd87182014858835884297cdae73"
+  "SKILL.md": "5e8ffd736c1eeb5104991fc974df341e0daae83d05cca5a1ba97b4045b5b205a"
  }
 }

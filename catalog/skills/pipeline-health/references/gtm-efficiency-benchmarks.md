@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # GTM Efficiency Benchmarks
 
 SaaS benchmarks by funding stage, industry standards, and strategies for improving go-to-market efficiency. The figures are upstream and undated; check a current survey before quoting them.

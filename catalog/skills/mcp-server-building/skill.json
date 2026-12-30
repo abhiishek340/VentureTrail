@@ -67,11 +67,11 @@
   }
  },
  "files": {
-  "SKILL.md": "0f25315e823475f60bde0f64c43e0dbb49d3d1f11788aa772fe4fe599ca0b6e4",
-  "reference/evaluation.md": "3925af36a401a4bb4fd85cbf87be6750d90f5ebcfc77e34617afa038c360c5e9",
+  "SKILL.md": "598d48b650c21bcb736313414b068ab7ceb6c5fab25be058e090221d10bd4f98",
+  "reference/evaluation.md": "60b5e736eee086e482edb9e560f18ccbe10625d9869ad6876da51b6290d71036",
   "reference/mcp_best_practices.md": "80fb4369a349447cf18ecdd7494fe7938b6065377e9f08c077cec411093a3007",
   "reference/node_mcp_server.md": "ee3c95d812e450f6168b734390d0c9ef6f8ebeef041d73a122c972dfbd4d476a",
-  "reference/node_mcp_server_v2.md": "24b63485e0e6983beec4c3ec934ef9d4219939cadcaa9f8029f58c3bf9ce5d47",
+  "reference/node_mcp_server_v2.md": "79e3f9e6f1a51bd53a6fdd03679d9a2e36d9606922d8bd42835cda27484258b3",
   "reference/python_mcp_server.md": "2da52f77e675191014ca2e146a4b95aa04d0ca7dd7e2b100322df15ade685e80"
  }
 }

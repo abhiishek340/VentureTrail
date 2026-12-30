@@ -60,9 +60,9 @@
   }
  },
  "files": {
-  "SKILL.md": "7e2a1d8de392e7bd9c211de9748b23ccd050fb9ce3335064bffcb1b757397709",
-  "references/adapters.md": "9ef9eca63443d183f875e3146562ff5e7fd6d74906fbb4bbda2fc075c14f3b3d",
-  "references/boards.md": "c98d00860501fe560ccaa2d494a4e5d2fe5440075ccb3b9b65f625f06d9309dc",
+  "SKILL.md": "375ff06a159a1183df78aca1030ec633cbeb183b6cff4128dc684a832208c70f",
+  "references/adapters.md": "393a84dcefb77822f8ea1af26450afd1ee89d2dd5029b8c8a18597c2df43562d",
+  "references/boards.md": "a93cc600269fc21dec4673e737a1cf22e795987f8c0ece453695e550b4be41dd",
   "references/methodology.md": "4e8bbad72fb0cdaa21583ee0a0b57e337280cfc89b673cec4572932ba3bd12ec"
  }
 }

@@ -4,9 +4,9 @@ description: "A written plan carried out by fresh agents, with review after each
 license: MIT
 ---
 
-> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules.
+> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** mentions sibling "superpowers:" skills; use the related entries here instead. some shell helper scripts are not shipped; extract tasks and diffs by hand. runs without pausing except for four named stops. Uses many sub-agent calls, so token cost is high; needs an assistant that can start sub-agents.
+> **Mind:** some shell helper scripts are not shipped; extract tasks and diffs by hand. runs without pausing except for four named stops. Uses many sub-agent calls, so token cost is high; needs an assistant that can start sub-agents.
 
 # Subagent-Driven Development
 

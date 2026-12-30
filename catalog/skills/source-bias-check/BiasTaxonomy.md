@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Bias Taxonomy
 
 **Contents:** Layer 1 — Biases inside the data · Layer 2 — Source-organization biases · Layer 3 — Biases added by the journalism/commentary · How to use this taxonomy

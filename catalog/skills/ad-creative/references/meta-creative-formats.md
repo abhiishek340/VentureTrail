@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Meta Creative Format Taxonomy — Which Format to Make Next
 
 A prioritized S→F catalog of ~51 Meta ad creative formats, built as a **decision aid for "which format do I make next,"** not an encyclopedia. Use it to pick a format before you brief it, and to stop pouring hours into formats that structurally can't do the job you need.

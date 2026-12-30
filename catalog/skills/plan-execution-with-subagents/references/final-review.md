@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Final Review and Finish
 
-Part of superpowers:subagent-driven-development. Every task in the plan is
+Part of plan-execution-with-subagents. Every task in the plan is
 complete.
 
 Before building the review package, finish the plan's own closing sections.
@@ -19,7 +21,7 @@ branch started from, e.g. `git merge-base main HEAD`) and include the
 file's path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
-[task-reviewer-prompt.md](../task-reviewer-prompt.md) with the scope widened
+[task-reviewer-prompt.md](../../plan-execution-with-subagents/task-reviewer-prompt.md) with the scope widened
 to the whole branch and the whole plan. Point it at
 the ledger's deferred-minor and parked lines so it can triage which must be
 fixed before merge.
@@ -30,7 +32,7 @@ Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
 (same kind of package file, over the fix range FIX_BASE to HEAD,
-[re-review-prompt.md](../re-review-prompt.md)).
+[re-review-prompt.md](../../plan-execution-with-subagents/re-review-prompt.md)).
 Adjudicate any residual findings as in the fix loop's breaker
 (references/fix-loop.md): park with rulings, or rule on the load-bearing
 ones and ledger what you decided. Only the four things that stop a running

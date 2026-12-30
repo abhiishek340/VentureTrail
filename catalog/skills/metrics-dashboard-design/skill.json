@@ -32,9 +32,7 @@
   "We track 50 numbers and look at none. Cut it down.",
   "Two teams report different active user counts. Define ours properly."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Defines formulas and alert thresholds, not only chart ideas.",
  "name": "Metrics dashboard design",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "588997273c537542221900649fa843f49cf9297eb0a9c8167424176b48f5e403"
+  "SKILL.md": "114bdcd32fedd5ee2a5fb220df5413277c47578636211c1c8d8e44a0fd82301b"
  }
 }

@@ -4,9 +4,9 @@ description: "Creates evidence-based personas with jobs, pains, gains and surpri
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/user-personas), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/user-personas), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** uses $ARGUMENTS as the input placeholder. Without interview or survey data the result is a set of guesses to test, not personas.
+> **Mind:** Without interview or survey data the result is a set of guesses to test, not personas.
 
 # User Personas
 

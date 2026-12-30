@@ -32,7 +32,6 @@
   "Should I weigh this by how many people it helps or how badly they need it?"
  ],
  "caveats": [
-  "uses $ARGUMENTS as the input placeholder",
   "The template links open Google Drive files owned by others and need a connection."
  ],
  "notes": "Reference on nine methods and when each misleads, rather than one fixed formula.",
@@ -56,6 +55,6 @@
   }
  },
  "files": {
-  "SKILL.md": "24327a1381a4dbc10e906681984a99431363b39c964e2aac2509fa367bc99a52"
+  "SKILL.md": "c1ded49239697010ec4ddef2605aec35e59d316fe52f3d1aae2432fd2bc007ec"
  }
 }

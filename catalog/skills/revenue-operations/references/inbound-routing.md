@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Enrichment at Form Submission
 
 Load this when enrichment changes the next step after a demo/contact form or routes a sales-assist signup. Use the existing routing rules for territory, account ownership, and rep availability; this playbook covers missing data and execution timing.

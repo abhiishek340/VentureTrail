@@ -4,7 +4,7 @@ description: "Shapes an irresistible but honest offer from outcome, bonuses, gua
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/offers), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/offers), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects .agents/product-marketing.md; ask the user instead when it is absent. conversion lifts and named-company offers are unverified; test your own offer.
 
@@ -41,7 +41,7 @@ You sell:
 - **Self-serve SaaS** with tiered subscriptions — the levers are mostly tier structure, value metric, and packaging; offer construction (bonuses, guarantees) is secondary
 - **Marketplaces** — the offer is structural, not constructed
 
-Skim this skill in those cases for the value equation framing, then go to `pricing`.
+Skim this skill in those cases for the value equation framing, then go to `pricing-packaging`.
 
 ---
 

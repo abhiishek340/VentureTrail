@@ -60,10 +60,10 @@
   }
  },
  "files": {
-  "SKILL.md": "3cf84f1c0d87cfaf0caaa0dcc33e3a7c84d87f4257ff50555481f4058798b0dc",
+  "SKILL.md": "3f3f55359c0dc143860478fdb1c440a8a7042530e3d672dbca015a628a859ac4",
   "assets/example_handoff.md": "69aa31dc6c150b6adcbf7e8d795b1dc7e7459d35d01c4d6a005f5b31a9cec85c",
   "references/deduplication_discipline.md": "4d7f22131b75e4886facbe3a3f49438747ee53a6f72c7fb468801840751bd2c5",
-  "references/handoff_prompt.md": "298eacc48065708e2420eeb3b1f5af4ec6ff88cfb7124f9cbbb941103e28e834",
-  "references/handoff_structure.md": "646f875117eb31675628848cb8d51d6a291fd90013d90cd633dcfafc15cf1fe7"
+  "references/handoff_prompt.md": "e31063b0cb6962ade7c69c130508b019865809b348bc3709e30bee0ecbfb3d77",
+  "references/handoff_structure.md": "55b9a0f159e8237975ae2f25197c720df3dae362c137ac9d1239a86f5eb7ef34"
  }
 }

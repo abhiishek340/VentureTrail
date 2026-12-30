@@ -32,9 +32,7 @@
   "Connect our interview findings to the goal of better retention.",
   "We always build the first idea someone has. Help us explore alternatives before picking."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Clear structure for continuous discovery; no comparable skill elsewhere.",
  "name": "Opportunity solution tree",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "6da7a7f37ea999cd41318a0f9f90330e747f50c83ff9f3aaa6f7268ebd3e6101"
+  "SKILL.md": "057c0e124a55f8f8f3de9b409f0ef4d6a23f2d942f0a9acb7da6da7ea9ba866b"
  }
 }

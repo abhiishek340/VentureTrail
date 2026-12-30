@@ -4,9 +4,9 @@ description: "Scans political, economic, social, technology, legal and environme
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-strategy/skills/pestle-analysis), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-strategy/skills/pestle-analysis), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** uses $ARGUMENTS as the input placeholder. suggests web research for evidence.
+> **Mind:** suggests web research for evidence.
 
 # PESTLE Analysis
 
@@ -17,7 +17,7 @@ license: MIT
 
 ## Instructions
 
-You are a strategic analyst conducting a PESTLE analysis for $ARGUMENTS.
+You are a strategic analyst conducting a PESTLE analysis for what the person described.
 
 Your task is to evaluate the macro-environmental factors that could impact product strategy, market entry, or business viability.
 

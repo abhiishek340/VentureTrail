@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Company config template
 
 Copy this to `${COMPANY_CFO_ROOT}/AGENTS.md` (and symlink `CLAUDE.md` to it for Claude Code) when seeding a new company's CFO workflow. Fill in placeholders with your actuals.

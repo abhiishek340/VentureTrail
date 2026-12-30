@@ -4,7 +4,7 @@ description: "Leaked keys found in a repo, with rotation steps and safer storage
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/env-secrets-manager), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/env-secrets-manager), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** a clean scan is not proof: scanners know a limited set of patterns.
 
@@ -120,7 +120,7 @@ Stale secrets are a liability. Rotation ensures that even if a credential leaks,
 
 - Track secret creation and expiry dates in your secret store metadata.
 - Set alerts at 30, 14, and 7 days before expiry.
-- List secrets with no recorded rotation date by hand; the bundled script does not check this.
+- List secrets with no recorded rotation date by hand.
 
 ### Phase 2: Rotation
 
@@ -197,7 +197,7 @@ secretGroup = 0
 
 - Install: `brew install gitleaks` or download from GitHub releases.
 - Pre-commit hook: `gitleaks git --pre-commit --staged`
-- Baseline scanning: `gitleaks detect --source . --report-path gitleaks-report.json`
+- Baseline scanning: `gitleaks git . --redact --report-path gitleaks-report.json`. Keep `--redact`, or the report holds the secrets in clear text, and add the report to `.gitignore`.
 - Manage false positives in `.gitleaksignore` (one fingerprint per line).
 
 ### detect-secrets

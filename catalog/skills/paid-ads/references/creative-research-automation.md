@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Creative Research Automation
 
 An agentic workflow for running the creative-strategy *research* that usually eats most of a strategist's time — ad-library teardowns, review→persona mapping, and organic competitor analysis — as repeatable agent runs instead of monthly manual reports. Adapted from Dara Denney's Claude Cowork practice ($100M+ Meta spend).
@@ -21,7 +23,7 @@ The core reframe: don't ask the agent to *replace* the strategist. Offload the *
 - You want personas grounded in real reviews, not assumptions — and the "who our ads *seem* to target vs. who actually buys" gap.
 - You're standing up a recurring competitive/creative report that should run itself and land in Slack.
 
-This is the *paid-social creative research* cut. For structured competitor dossiers from a URL list, hand off to [competitor-profiling](../../competitor-profiling/SKILL.md). For deep voice-of-customer analysis and JTBD, hand off to [customer-research](../../customer-research/SKILL.md). Persona output feeds [product-marketing](../../product-marketing/SKILL.md).
+This is the *paid-social creative research* cut. For structured competitor dossiers from a URL list, hand off to [competitor-profiling](../../competitor-profiling/SKILL.md). For deep voice-of-customer analysis and JTBD, hand off to [customer-research](../../customer-research/SKILL.md). Persona output feeds [product-marketing-context](../../product-marketing-context/SKILL.md).
 
 ## Prerequisites (connectors, exact links)
 
@@ -118,5 +120,5 @@ Workflow 1 is a one-off teardown. When you want the same view every week, build 
 ## Where the outputs go
 
 - **Ad-library + format/partnership findings →** the concept slate and hook briefs in [ad-creative](../../ad-creative/SKILL.md).
-- **Personas doc →** shared context for [customer-research](../../customer-research/SKILL.md), [copywriting](../../copywriting/SKILL.md), and [product-marketing](../../product-marketing/SKILL.md).
+- **Personas doc →** shared context for [customer-research](../../customer-research/SKILL.md), [copywriting](../../copywriting/SKILL.md), and [product-marketing-context](../../product-marketing-context/SKILL.md).
 - **Organic teardown shortlist →** a full dossier in [competitor-profiling](../../competitor-profiling/SKILL.md).

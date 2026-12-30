@@ -4,7 +4,7 @@ description: "Scores account health, churn risk and growth potential and prepare
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-growth/skills/customer-success-manager), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-growth/skills/customer-success-manager), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** examples call python scripts/... relative to the skill folder. benchmarks and default thresholds are upstream estimates without named sources; calibrate on your own accounts. Benchmarks and default thresholds are upstream estimates; calibrate on your own renewals and churn.
 

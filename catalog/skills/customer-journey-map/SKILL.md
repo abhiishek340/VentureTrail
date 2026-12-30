@@ -4,9 +4,7 @@ description: "Maps each stage of a customer experience with actions, feelings, p
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/customer-journey-map), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-market-research/skills/customer-journey-map), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 ## Customer Journey Map
 
@@ -14,7 +12,7 @@ Map the end-to-end customer experience from awareness through advocacy, identify
 
 ### Context
 
-You are creating a customer journey map for **$ARGUMENTS**.
+You are creating a customer journey map for what the person described.
 
 If the user provides files (interview transcripts, survey data, analytics, support tickets, or existing journey maps), read them first. Use web search to understand the product if a URL is provided.
 

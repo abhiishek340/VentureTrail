@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Terraform patterns: modules, providers, state, CI/CD, multi-cloud, OpenTofu, Infracost, import, Terragrunt
 
 Moved out of SKILL.md so the skill body stays short. Load the section the task needs.

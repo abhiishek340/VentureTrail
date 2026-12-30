@@ -63,10 +63,10 @@
   }
  },
  "files": {
-  "SKILL.md": "b5fdc22a241f05c1ea7afd38938ff1131369a95e67ef5baa61a5eaf7d6731a60",
-  "assets/series_checklist.md": "a9bff640e134cb880029a8f418e6c6ab99855fb7b0ac851b373281d87894435a",
-  "references/commit_series_design.md": "7121d98dd4d265ec419867a554308b7150f4acd66912d9f50cee010d9d595e28",
+  "SKILL.md": "9709cedbe33f0a7cf561cd3980581d88d7155775ce8ff3df02ac16a4ab8a99a2",
+  "assets/series_checklist.md": "5caa950deb0bdcdf4e5f1240423abd74541f4ecfb0566a0295b5e08cce849733",
+  "references/commit_series_design.md": "4c0f6a9ac7c0f90e5f72b4731dd756fcf6880eb15fccfd14e7a2bce711f6b479",
   "references/message_discipline.md": "2a812904bed508d7cba4e1aa5923958ed2b88f9a6fca35e773bbba78e63c36c2",
-  "references/secret_response.md": "5be0bacdbb5091f965181b8830bc187c1f3b01ba46ed55c918b381d417ca70d6"
+  "references/secret_response.md": "0289a4a8464278eb63e3360da3b04ec5cbd96bf30612672bf490c42b725f30ea"
  }
 }

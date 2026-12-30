@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Server Deployment Patterns
 
 The examples have no access control. Before a server can be reached from a network, set `--api-key`, add TLS and a firewall, and pin the image version. Metrics are served at `/metrics` on the API port (8000).

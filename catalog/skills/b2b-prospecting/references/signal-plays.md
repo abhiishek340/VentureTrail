@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Signal Plays
 
 A list tells you who could buy. A signal tells you who might buy now. This reference turns signals into outbound plays: which signals to trust, how fresh they need to be, what to do when one fires, and how much effort each account deserves.
@@ -123,7 +125,7 @@ Founders and functional leaders go on podcasts and say what they are working on,
 |-----|-----|
 | **Find people describing the problem you solve** | Search episode transcripts for the problem in plain words, not your category name. Each hit is a named guest, a company, and a quote |
 | **Research an account before writing** | Search for the leader's name or company. What they said they are focused on this quarter beats a guess from their job title |
-| **Find the shows your buyers appear on** | The shows that keep booking your ICP are where to pitch a guest spot (hand off to **public-relations**) |
+| **Find the shows your buyers appear on** | The shows that keep booking your ICP are where to pitch a guest spot (hand off to **press-relations**) |
 
 **Rules for podcast signals:**
 

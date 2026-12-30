@@ -71,7 +71,7 @@
   }
  },
  "files": {
-  "SKILL.md": "2b8bddff7356b010cc258925cd78dc1bd36d56059bac38a693cee9c66d4f5ee2",
+  "SKILL.md": "53baa81a5ab1dd919d6f641e44ddae297dcf6138c2e859e1a2f737c92a6240f5",
   "assets/sample_query_patterns.json": "de9d9fe65e8f8ff9aeac7f055d475e5b742999081caaf50ffdd3ff88aab98d4b",
   "assets/sample_schema.json": "006d510d7807dc1cf7a23710fcfe4b0cf0f6f37a7fafb559e79f91d6c56ed177",
   "index_optimizer.py": "0c73e6724d02eae6d48a9dd2a626e06e7d551a3fcae3ab5f13a044384b2db485",

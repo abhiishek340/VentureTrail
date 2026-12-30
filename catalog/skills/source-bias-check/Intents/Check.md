@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Check
 
 **Contents:** Ideal State · Anti-criteria · Inputs · Tool contract · Gotchas · Output format

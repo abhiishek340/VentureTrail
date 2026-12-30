@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Fishbone
 
 A fishbone (Ishikawa) cause map for a measurable problem, with nested causal depth, an impact-ranked Pareto table, the vital few and their verification plans.
@@ -69,4 +71,4 @@ CORRECTIVE ACTIONS: [after verification, each verified cause gets an action]
 
 ## References
 
-[FiveWhys.md](FiveWhys.md) supplies depth within category branches; Pareto supplies prioritization. [Postmortem.md](Postmortem.md) uses this map for contributing factors. Repeated structural causes deserve a look at the wider system. See [MethodSelection.md](../MethodSelection.md) when changing methods.
+[FiveWhys.md](FiveWhys.md) supplies depth within category branches; Pareto supplies prioritization. [Postmortem.md](Postmortem.md) uses this map for contributing factors. Repeated structural causes deserve a look at the wider system. See [MethodSelection.md](../../root-cause-postmortem/MethodSelection.md) when changing methods.

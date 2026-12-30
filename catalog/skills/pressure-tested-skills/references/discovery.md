@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Writing SKILL.md for Discovery
 
-Part of superpowers:writing-skills: the SKILL.md template and how to name,
+Part of pressure-tested-skills: the SKILL.md template and how to name,
 describe and size a skill so agents find it and read it.
 
 ## SKILL.md Structure

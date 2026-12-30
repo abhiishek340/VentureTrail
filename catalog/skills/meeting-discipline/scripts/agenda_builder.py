@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """agenda_builder.py — Build a timeboxed, decision-first agenda where every topic has an outcome.
 
-The `meetings` skill's second discipline. Feed it topics as
+The `meeting-discipline` skill's second discipline. Feed it topics as
     --topic "title:desired_outcome:minutes:owner"
 plus the total meeting length (--length). It enforces the agenda canon deterministically:
 

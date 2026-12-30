@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # RFP Strategy Canon — Industry Research on RFP Win-Rates and Buyer Behavior
 
 This reference explains the `winrate_predictor.py` factor weights. The percentages below come from the upstream author and name firms without a title, date or link, so none could be checked. Treat them as assumptions and never quote them to a buyer or a board.

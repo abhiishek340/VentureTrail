@@ -66,7 +66,7 @@
   }
  },
  "files": {
-  "SKILL.md": "bdce18cb02db2ad34055286ca956300fb509b9942a33a812072b9bd7e64f6527",
+  "SKILL.md": "438029ca1329fa8038a8b39520530cfc64e0f688a937654778cfa1788d6cd7dc",
   "references/optimization_guide.md": "2a945ee88b666c146a0a1a9cb15ed3202239e8200f7d07127a83facdc0c79b55",
   "references/query_patterns.md": "ad0ac06f52f3f326b6a508d7c29c467627a69e733636d64b42b9425e5d9f43bf",
   "scripts/migration_generator.py": "b2270d03b468dd0856c8eabb6ad200f5102dd2e84265d3f3b1571d68298003e3",

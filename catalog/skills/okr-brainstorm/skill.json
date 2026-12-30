@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "north-star-metric"
@@ -31,9 +32,7 @@
   "Turn \"improve onboarding\" into something we can measure.",
   "Our targets are basically a to-do list. Make them about results."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Offers alternatives and explains OKR versus KPI clearly.",
  "name": "OKR brainstorm",
  "version": "1.0.0",
@@ -55,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "214e83b5f44016b106b548449e3a2850f917ca3d75435114624b0bc7f885131b"
+  "SKILL.md": "0f9fb2403cf705c395d7f0ed6b525e374b32157695b3f773bf7daa82d66b2750"
  }
 }

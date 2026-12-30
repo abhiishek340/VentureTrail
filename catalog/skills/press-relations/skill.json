@@ -67,15 +67,15 @@
   }
  },
  "files": {
-  "SKILL.md": "e43a8cc5340664b7d92ee6e66e8c10dbef35b65385b839ff385290a5bb5b8976",
+  "SKILL.md": "7f663d135596fbce35b86a3db5995cc07afcc562d348f35cb4c613194cf0b49d",
   "references/crisis-communications.md": "55a00b7d23af710a4fe23b695707c1cc361ac94673bcd93ca76a2be0c0834aea",
-  "references/journalist-pitching.md": "06c51e9d26cd65e23ef9d7aa29ee25b094585db7a9fc9213200ea771d447cf3e",
-  "references/media-outlets.md": "f23d220621aba06560bf47c73f256bb4d71a2f5acd2c70cd19e852e2bf7ead94",
-  "references/newsjacking.md": "1f8a5c0c9da3e385d9221e07ffa1f907d2673b809a9916df686f7bf11865b3ee",
-  "references/podcast-guest-prep.md": "0a637b004edee797e9509dbc2b58db483a87adcf8632351d6537b6864161df77",
-  "references/press-platforms.md": "8a95170d2e9377eb459114a7931625e711db15ccc27d63f36aa9162ac72c4253",
+  "references/journalist-pitching.md": "daa12597f85aed811f83014bf8a5fea343144655928ba03035e92ecda87eb3c3",
+  "references/media-outlets.md": "befefe605fb6f8bf27f0370690f1455fd8e8bd361471831e9fb391d56eac1a08",
+  "references/newsjacking.md": "cf18f304696b7c671567cc77a118851875c2861fbcc240b957c008b469c16660",
+  "references/podcast-guest-prep.md": "90e075b496bda14e8d2bc2dcd765917e437c4e922b2dd7da7f731224839dbd9c",
+  "references/press-platforms.md": "254635e1700b048795c16a631b43fe83839d5914e1ee1604f06a1b11276e88d3",
   "references/press-releases.md": "7e48263371de121817338c92b9b4a39c42814bf68baecf2e24dbfd9da603a8ad",
   "references/statement-templates.md": "65bfd1995ddcacd9dadaaa9174b586c831e857ac163b0f53ec35ff9e4f81fc52",
-  "references/story-angles.md": "1cb64638e318564c0716f92082a90875b27f0299c3004427f1728435afd24403"
+  "references/story-angles.md": "e949b4c72d76d68b3bbc9118c9c6587847d268a6d525672ede6f3c78ff431622"
  }
 }

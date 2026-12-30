@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Composition with the rest of the portfolio
 
 In this catalog, `slo-architect` is this skill, `feature-flags-architect` is `feature-flag-rollout` and `chaos-engineering` is `chaos-experiments`. The kubernetes-operator parts and the scripts named `blast_radius_calculator.py` and `operator_capability_audit.py` are not included: treat those steps as guidance to do by hand.

@@ -4,7 +4,7 @@ description: "Code written or reviewed against security rules for its language a
 license: Apache-2.0
 ---
 
-> Adapted from [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-best-practices), Apache-2.0. Copyright its authors. VentureTrail changed the header, links and working rules.
+> Adapted from [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-best-practices), Apache-2.0. Copyright its authors. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** only some framework references ship, to stay within size; others are available upstream.
 

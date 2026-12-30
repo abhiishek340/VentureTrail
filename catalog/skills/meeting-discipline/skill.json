@@ -64,14 +64,14 @@
   }
  },
  "files": {
-  "SKILL.md": "3fa015d657c34dfc3170084924c8fe73d197f4c441603990535c43c6e246af05",
-  "assets/example_agenda.md": "9da73554d7eae3c0391578be73c41cacfc659222f357efb992c3560bab5f4413",
+  "SKILL.md": "66506b78aa88656354969549b85af6347e3a776e2f7ffc6bc8975d27e5c56fff",
+  "assets/example_agenda.md": "62b4ca4961854d0e950c4c1273ed00ddfec42d65dab127037fd38b8948dc18ac",
   "assets/meeting_gate_worksheet.md": "d5752a5d44b8a1dccd7926d8d935a8e69c4365c293c8c119b6a1536eab564eb9",
-  "references/action_item_discipline.md": "8f2b7b1b9fd9395de930e71a78e77efba5094c33cea1cd5a0959ac762b5476a8",
-  "references/agenda_discipline.md": "777b34f49d40cfc6c57bae88cbf4627e765d83ac26b3dd2d8f40aab11be7ff98",
-  "references/meeting_cost_canon.md": "a2b60e785da23fdf6421b3d94a56141081455dcabad0dee103a9c674fe9447ac",
-  "scripts/action_item_extractor.py": "ba4cbec7171c4c628905765e4ebb8cca0627bc9b6b0caf0c07e3e5c01b60bf51",
-  "scripts/agenda_builder.py": "92ed7fea32de0eb919abea12474fd888fdd81af3b222bab5acd4562c5e8f2b26",
-  "scripts/meeting_cost_calculator.py": "12372c4c8e55b5c8731457c988e426dfb2b9fcbc9ecb5a0311d8c4f17a8ee83f"
+  "references/action_item_discipline.md": "5ecb7f6309dc070813f6b523a906b9d9e86159e9ce4545d6b360708c92205403",
+  "references/agenda_discipline.md": "c8ab81a33adc4297fbff86b764e8ca2c2c6ffd2584d78348d57b2247cd4e2c93",
+  "references/meeting_cost_canon.md": "58ce50ed07dde7a94530a359d1be493323c6fb22d2da63317fa74893707a1a69",
+  "scripts/action_item_extractor.py": "3725faf26ed2b5e3076e50283eff4a6a3344aec04ce72eb7d5ee08be78105508",
+  "scripts/agenda_builder.py": "ad971eab021f06f209328c91e2e905411e2ace4ee52662f30b5ed4f4db87a7fe",
+  "scripts/meeting_cost_calculator.py": "81d34f6b209e9069490c4a9103578ce44b9ae73862bfd9a1440127642a049b4c"
  }
 }

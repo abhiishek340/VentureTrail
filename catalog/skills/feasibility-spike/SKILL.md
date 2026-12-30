@@ -4,7 +4,7 @@ description: "Small throwaway experiments that answer whether an idea can work b
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/skills/software-development/spike), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/skills/software-development/spike), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Spike
 

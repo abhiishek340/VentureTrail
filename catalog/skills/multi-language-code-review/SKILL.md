@@ -4,7 +4,7 @@ description: "A merge verdict on a diff or file, with blocking and minor finding
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/code-reviewer), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/code-reviewer), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** some helper scripts call git/gh or the network and are not shipped; do those steps by hand. the quality checker uses regex heuristics; treat scores as hints.
 

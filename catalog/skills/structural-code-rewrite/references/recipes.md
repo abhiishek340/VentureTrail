@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Recipes — copy-paste patterns by language
 
 These patterns are starting points; tweak metavariable names and constraints to fit your case.

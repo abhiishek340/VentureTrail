@@ -32,9 +32,7 @@
   "Draft a direction for our invoicing tool, including what we will refuse to do.",
   "Leadership wants two pages on where the product is heading and why rivals cannot copy it."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "More complete and trade-off focused than the strategist persona skills in other repos.",
  "name": "Product strategy canvas",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "7f9659614dcd13cce57cf2f3d3822c0f3cf76bd61a0ba78666a34f9ff125c43e"
+  "SKILL.md": "4a4753145a3cffd9b601d46dc1c51ed673c8b95d6e21680c900b70553b304d0e"
  }
 }

@@ -4,9 +4,7 @@ description: "Creates a one-page sales card for beating a named competitor with 
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-go-to-market/skills/competitive-battlecard), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-go-to-market/skills/competitive-battlecard), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 ## Competitive Battlecard
 
@@ -14,7 +12,7 @@ Create a concise, sales-ready battlecard for use against a specific competitor.
 
 ### Context
 
-You are creating a competitive battlecard for **$ARGUMENTS**.
+You are creating a competitive battlecard for what the person described.
 
 Use web search to research the competitor's current product, pricing, positioning, and recent changes. If the user provides files (feature lists, win/loss data, sales call notes), read them first.
 

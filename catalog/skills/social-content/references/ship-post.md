@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Ship Post: Build-in-Public Posts From the Commit Log
 
 How to turn what a developer actually shipped into one honest post for X and one for a subreddit, starting from the repo instead of a blank page. Use it after a release, a merged PR or a deploy, or when someone asks "what should I post this week?" and the answer is sitting in git.
@@ -23,7 +25,7 @@ Typical asks:
 - "Build in public update for this week"
 - "We just merged the CSV export, can you tweet it?"
 
-If the user wants a content calendar, cadence or platform strategy, use the rest of the social skill. If the change is a big launch (new product, pricing, Product Hunt day), use the **launch** skill and come back here for the single post.
+If the user wants a content calendar, cadence or platform strategy, use the rest of the social skill. If the change is a big launch (new product, pricing, Product Hunt day), use the **product-launch** skill and come back here for the single post.
 
 ---
 
@@ -40,7 +42,7 @@ If the user wants a content calendar, cadence or platform strategy, use the rest
 
    The pain must come from the developer's answer or something users actually said. Don't invent one; if the answer names no pain, describe the change plainly.
 6. **Draft one X post and one subreddit post** (see below), then stop. The user publishes.
-7. **Suggest a tracking tag** if the post links to the product, so the user can count what each post brings rather than likes: `?ref=x-MMDD` on X, `?ref=reddit-<subreddit>` on Reddit. One line explaining that their analytics or signup form can read it is enough. For full UTM conventions, see the **analytics** skill.
+7. **Suggest a tracking tag** if the post links to the product, so the user can count what each post brings rather than likes: `?ref=x-MMDD` on X, `?ref=reddit-<subreddit>` on Reddit. One line explaining that their analytics or signup form can read it is enough. For full UTM conventions, see the **tracking-plan** skill.
 
 ---
 

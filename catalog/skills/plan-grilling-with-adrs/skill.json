@@ -71,7 +71,7 @@
  "files": {
   "ADR-FORMAT.md": "0aa2fbe63435ca6f668f99555e869b494995082ae56f9b80bf28a42888bbd223",
   "CONTEXT-FORMAT.md": "450513d503051865ad73ee06bca0b02b3458eef95e674a473582f4e5f006b99c",
-  "SKILL.md": "f6711f59088bb68a6cf5c2bb247678be6c72ec07d2181aee39f8fdd7280d4a80",
+  "SKILL.md": "75b9cc44c4ab46118024119de20c50776ca4f67d7082e864e687b5c592d2744b",
   "references/adr_practice.md": "0c9b4b8992dc9296cfdf19696aa4c99e5b66a7feade1f6a2d4a2c49f86fcd0b3",
   "references/context_md_as_artifact.md": "0450a4ffe19742f7e2aa9943382afcf59323a8233416bb806734221fd296b04e",
   "references/ubiquitous_language.md": "2b588604e104a17e1f22d5eb58ae737664ec4f53efdc49b231f687a72499de4a",

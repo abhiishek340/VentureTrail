@@ -4,7 +4,7 @@ description: "Places stakeholders on a power and interest grid and makes a commu
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/stakeholder-map), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/stakeholder-map), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** keep notes about named people factual; the map may be seen by them.
 

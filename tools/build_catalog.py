@@ -71,7 +71,7 @@ def license_of(home, path):
             if kind is None:
                 raise SystemExit(f"{place/name} is not a license this project can use")
             found = [l.strip() for l in re.findall(r"^\s*(Copyright (?:\(c\)|©|\d).*)$", text, re.M | re.I) if "[yyyy]" not in l and "License" not in l]
-            return kind, found[0] if found else "Copyright its authors", place/name
+            return kind, found[0] if found else "Copyright 2026 Anthropic, PBC." if home.name == "anthropics_skills" else "Copyright its authors", place/name
         if place == home:
             break
     raise SystemExit(f"No license found for {path}")
@@ -114,27 +114,91 @@ def correct(key, name, text, edits):
     return text
 
 
-def adapt(entry, raw, kept, source, edits, gone=(), there=()):
-    """Upstream SKILL.md with our header, a notice, and links only to files that came along."""
+CHANGED = "Changed by VentureTrail from the original in {repo}. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository."
+REQUEST = ((r"^`\$ARGUMENTS` contains", "The request contains"), (r"`\$ARGUMENTS`", "the request"), (r"\*\*\$ARGUMENTS\*\*|\$ARGUMENTS", "what the person described"))
+
+
+def local_names(name, text, siblings, upstream, gone_to):
+    """Call sibling skills by the name they have here, and say so when one was not taken along.
+
+    `siblings` maps names in the source project to names here, `upstream` holds all names in that project, and
+    `gone_to(name, target)` gives the link that leads to the same file here, or None.
+    """
+    if "In this catalog" in text[:2000]:  # The file already explains the names itself.
+        return text
+
+    def link(found):
+        target, _, mark = found[2].partition("#")
+        if not target.startswith("../"):
+            return found[0]
+        there = gone_to(name, target)
+        if there:
+            return f"[{siblings.get(found[1], found[1])}]({there}{'#'+mark if mark else ''})"
+        return found[1] if found[1][:1].isupper() else f"{found[1]} (not in this catalog)"  # Product names need no remark.
+
+    def word(found):
+        key, line = found["name"], text[text.rfind("\n", 0, found.start())+1:(text.find("\n", found.end())+1 or len(text)+1)-1]
+        if key not in upstream or siblings.get(key) == key:
+            return found[0]
+        near = re.match(r"['’]?s?\s+skill|['’]s ", text[found.end():]) or re.search(r"(?:go to|see(?: the)?|skills?|hand off to|route to|fork into)\s+$", text[:found.start()], re.I)
+        if "-" not in key and not near:
+            return found[0]
+        if key in siblings:
+            return found["mark"]+siblings[key]+found["mark"]
+        return found[0] if name.endswith(".py") or "not in this catalog" in line or "not included" in line else found[0]+" (not in this catalog)"
+    if name.endswith(".md"):
+        text = re.sub(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)", link, text)
+    text = re.sub(r"\bsuperpowers:([a-z-]+)", lambda m: siblings.get(m[1], m[1]+" (not in this catalog)"), text)
+    return re.sub(r"(?P<mark>`|\*\*)/?(?P<name>[a-z][a-z0-9]*(?:-[a-z0-9]+)*)(?P=mark)", word, text)
+
+
+def marked(name, text, repo):
+    """A notice at the top of a changed file, as Apache-2.0 asks for."""
+    note = CHANGED.format(repo=repo)
+    if name.endswith(".md"):
+        head = re.match(r"---\n.*?\n---\n", text, re.S)
+        cut = head.end() if head else 0
+        return f"{text[:cut]}> {note}\n\n{text[cut:]}"
+    if name.endswith(".py"):
+        cut = text.index("\n")+1 if text.startswith("#!") else 0
+        return f"{text[:cut]}# {note}\n{text[cut:]}"
+    return text  # JSON and the like have no place for one. SKILL.md names these files instead.
+
+
+def body_of(entry, raw, kept, edits, gone=()):
+    """Upstream SKILL.md without its header, with the corrections, and with links only to files that came along."""
     text = raw.decode("utf-8").replace("\r\n", "\n")
     head = re.match(r"---\n.*?\n---\n", text, re.S)
-    body = text[head.end():] if head else text
+    body, lost = text[head.end():] if head else text, {}
 
     def link(found):
         target = found[2].split("#")[0]
         if re.match(r"[a-z]+:", target) or not target or target in kept:
             return found[0]
+        lost[f"{found[1]} (not included here)"] = found
         return f"{found[1]} (not included here)"
-    body = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)", link, body)
-    body = correct(entry["id"], "SKILL.md", body.strip()+"\n\n", edits)
+    links = r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)"
+    body = correct(entry["id"], "SKILL.md", re.sub(links, link, body).strip()+"\n\n", edits)
     kept = [k for k in kept if k not in gone]
-    body = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)", link, body)
+    body = re.sub(links, link, body)
+    for shown, found in lost.items():  # What the corrections left: links to siblings are settled later, <text> is for the reader to fill in.
+        if found[2].startswith("../") or found[1].startswith("<"):
+            body = body.replace(shown, found[0])
+        elif found[2].startswith("/"):  # An example address on somebody's site.
+            body = body.replace(shown, found[1])
+    for pattern, plain in REQUEST:
+        body = re.sub(pattern, plain, body, flags=re.M)
+    return body
+
+
+def adapt(entry, body, kept, source, there=(), changed=()):
+    """SKILL.md with our header, a notice and the working rules."""
     left_out = sorted(set(re.findall(r"(?<![\w/])((?:scripts|references|assets|templates|resources|examples)/[\w./-]+\.\w+)", body)) & set(there)-set(kept))
     use = "; ".join(entry["use_when"])
     description = f"{entry['summary']} Use when: {use}. Not for: {'; '.join(entry['not_when'])}."[:1000].replace("\n", " ")
     note = [f"> Adapted from [{source['repo']}](https://github.com/{source['repo']}/tree/{source['commit']}/{source['path']}), {source['license']}. {source['copyright']}. "
-            "VentureTrail changed the header, links and working rules."]
-    caveats = list(entry["caveats"])
+            "VentureTrail changed the header, links and working rules, and corrected parts of the text."+(f" Also changed: {', '.join(changed)}." if changed else "")]
+    caveats = entry["caveats"]
     if left_out:
         caveats.append(f"These files are mentioned below but not included, so do those steps by hand: {', '.join(left_out[:12])}")
     if caveats:
@@ -144,8 +208,19 @@ def adapt(entry, raw, kept, source, edits, gone=(), there=()):
             + "\n".join(note)+"\n\n"+body.strip()+"\n"+rules).encode("utf-8")
 
 
-def bring(entry, folder, edits=(), gone=()):
-    """Copy one skill. Returns (problems, warnings)."""
+def settle(entry, texts):
+    """Take back warnings about things the text no longer holds, and add the permissions that following it needs."""
+    whole = "\n".join(texts.values())
+    stale = (("$ARGUMENTS", ""), ("superpowers:", ""), (".config/makerskills", "/.config/makerskills"))
+    entry["caveats"] = [c for c in entry["caveats"] if not any(sign in c and (not proof or proof not in whole) for sign, proof in stale)]
+    needs = {"run_commands"} if any(n.endswith(".py") for n in texts) else set()
+    if re.search(r"(?i)\b(?:web search|search the web|websearch|web research)\b", texts["SKILL.md"]):
+        needs.add("network")
+    entry["permissions"] = [p for p in catalog.PERMISSIONS if p in {*entry["permissions"], *needs}]
+
+
+def bring(entry, folder, edits=(), gone=(), family=(), ids=()):
+    """Copy one skill. `family` holds the listed skills of the same source, `ids` the names of all. Returns (problems, warnings)."""
     home, commit = repository(folder, entry["source"])
     place = (home/entry["path"]).resolve()
     if home.resolve() not in [place, *place.parents]:
@@ -156,7 +231,25 @@ def bring(entry, folder, edits=(), gone=()):
     target, wrong, warned, originals = Path(tempfile.mkdtemp(prefix=".new-", dir=HOME)), [], [], {}
     kept = [n for n in entry["include"] if (home/entry["path"]/n).is_file()]
     wrong += [f"{n} is missing upstream" for n in entry["include"] if n not in kept]
+    siblings = {**{i: i for i in ids}, **{Path(r["path"]).name: r["id"] for r in family}}
+    upstream = {p.parent.name for p in home.rglob("SKILL.md")}
+
+    def gone_to(name, target):
+        path = (home/entry["path"]/name).parent/target
+        for row in family:
+            place_, end = (home/row["path"]).resolve(), path.resolve()
+            if place_ in end.parents and end.relative_to(place_).as_posix() in set(row["include"])-set(row.get("remove", ())):
+                return "../"*(len(Path(name).parts))+f"{row['id']}/{end.relative_to(place_).as_posix()}"
+        return None
+    texts = {}
     for name in (k for k in kept if k not in gone):
+        raw = (home/entry["path"]/name).read_bytes()
+        text = body_of(entry, raw, kept, edits, gone) if name == "SKILL.md" else correct(entry["id"], name, raw.decode("utf-8"), edits)
+        texts[name] = local_names(name, text, siblings, upstream, gone_to) if name.endswith((".md", ".py")) else text
+    settle(entry, texts)
+    there = {f.relative_to(home/entry["path"]).as_posix() for f in (home/entry["path"]).rglob("*") if f.is_file()}
+    silent = [n for n in texts if not n.endswith((".md", ".py")) and texts[n] != (home/entry["path"]/n).read_bytes().decode("utf-8")]
+    for name in texts:
         path = home/entry["path"]/name
         if home.resolve() not in path.resolve().parents or ".." in Path(name).parts:
             raise SystemExit(f"{entry['id']}: {name} leads out of its repository")
@@ -167,8 +260,10 @@ def bring(entry, folder, edits=(), gone=()):
             wrong += check_script(name, text, {Path(n).stem for n in kept if Path(n).parent == Path(name).parent})
         warned += [f"{name} {what}" for what, pattern in WARN.items() if re.search(pattern, text)]
         (target/name).parent.mkdir(parents=True, exist_ok=True)
-        (target/name).write_bytes(adapt(entry, raw, kept, source, edits, gone, {f.relative_to(home/entry['path']).as_posix() for f in (home/entry['path']).rglob('*') if f.is_file()}) if name == "SKILL.md" else correct(entry["id"], name, text, edits).encode("utf-8")
-                                  if any(e["file"] == name for e in edits) else raw)
+        if name == "SKILL.md":
+            (target/name).write_bytes(adapt(entry, texts[name], texts, source, there, silent))
+        else:
+            (target/name).write_bytes(raw if texts[name] == text else marked(name, texts[name], entry["source"]).encode("utf-8"))
     saved = HOME/"licenses"/f"{entry['source'].replace('/', '_')}"/("LICENSE" if license_file.parent == home else f"LICENSE-{entry['id']}")
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_bytes(license_file.read_bytes())
@@ -192,9 +287,10 @@ def write_index():
         entry = catalog.read_manifest(path)
         if entry.get("source"):
             s = entry["source"]
-            place = sources.setdefault(s["repo"], dict(commit=s["commit"], license=[], copyright=s["copyright"], skills={}))
+            place = sources.setdefault(s["repo"], dict(commit=s["commit"], license=[], copyright=[], skills={}))
             place["license"] = sorted(set(place["license"]) | {s["license"]})
-            place["skills"][entry["id"]] = dict(path=s["path"], originals=s["originals"], shipped=entry["files"])
+            place["copyright"] = sorted(set(place["copyright"]) | {s["copyright"]})
+            place["skills"][entry["id"]] = dict(path=s["path"], copyright=s["copyright"], originals=s["originals"], shipped=entry["files"])
     (ROOT/"sources.lock.json").write_text(json.dumps(dict(format=1, note="Written by tools/build_catalog.py. SHA-256 of every original and shipped file.",
                                                           sources=sources), indent=1, sort_keys=True, ensure_ascii=False)+"\n", encoding="utf-8")
     return len(index["skills"])
@@ -232,7 +328,7 @@ def main():
             note = read[row["id"]]
             row.update(note.get("manifest") or {})
             row["caveats"] = list(dict.fromkeys(row["caveats"]+note.get("caveats", [])))
-            wrong, warned = bring(row, args.folder, note["edits"], note.get("remove", ()))
+            wrong, warned = bring(row, args.folder, note["edits"], note.get("remove", ()), [dict(r, remove=read[r["id"]].get("remove", ())) for r in rows if r["source"] == row["source"]], [r["id"] for r in rows])
             for kind, found in (("PROBLEM", wrong), ("look at", warned)):
                 for item in found:
                     print(f"{kind}  {row['id']}: {item}")

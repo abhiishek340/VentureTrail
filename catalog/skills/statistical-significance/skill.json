@@ -59,7 +59,7 @@
   }
  },
  "files": {
-  "SKILL.md": "f3a97f7cfb277fb501068414ed8ad443c04a94f7d49a98719b13e1617e9ede03",
+  "SKILL.md": "7188453079c56f1fc6880efc5b994a8c5f925894f7947303448491575fd65552",
   "references/statistical-testing-concepts.md": "b62c368742be512f615f70febdff8c74260be8b7d46cb49d92cf223b54a58e8b",
   "scripts/confidence_interval.py": "bd218701dd3c5890f75b3a14e3cb197100dc28f5b81368593e25d614f96fad73",
   "scripts/hypothesis_tester.py": "0401053610880e2fa796e5190a8a7a4618b4ffef0552a67f5418415e02dfd75b",

@@ -66,11 +66,11 @@
   }
  },
  "files": {
-  "SKILL.md": "6cedda22688e1ff5d1362e0493e96509eb1114a26423d2a88f632b739976fbbd",
+  "SKILL.md": "8c68eae4660da5941df687e101257e1f75c2d60fe9d3950be5ea069a7f107b87",
   "assets/partnership_intake_template.md": "4f6372c5800e3683b46d915b018b5071bd03673290630d2ba0bf03ece8a99b81",
-  "references/channel_partner_canon.md": "96374019e9e855e0def5d0af04077b1c41792979143e57cb9a8af642c0bad15a",
-  "references/joint_gtm_canon.md": "24b8583eb92a17d306115f5e34d0c2de8cb119baa8bb53bb965855c0da0824a2",
-  "references/partnership_anti_patterns.md": "80a36ae37fa260b61b5c1400c75f6de6c4def4fab3b7d5450dc962ccb1b46b35",
+  "references/channel_partner_canon.md": "138aebb38e28121f00d08f626fba1e641bc28d841bff6aa761005f43735122af",
+  "references/joint_gtm_canon.md": "be1643f105034dc7ab106d41b0d797a93a06d2acefeb488bef03440cba58f251",
+  "references/partnership_anti_patterns.md": "dcfaafb6cf8c8400078d6e8a168b21aceb9b05e27afb51a65a326e3abb0c8b86",
   "scripts/joint_gtm_planner.py": "13fe4b8ef3ec47fc8635c3bd67dcb8a742b1c886d7809f271d0cb307ce4ecd6b",
   "scripts/partner_tier_classifier.py": "e57354fa73393ffef700a01697ff162538055a27b038f8a33a5202698f18a891",
   "scripts/revshare_modeler.py": "dbf84d214af4735d2c85aeb599c3b2cfa39a51d495e73d5202612b6f34a45252"

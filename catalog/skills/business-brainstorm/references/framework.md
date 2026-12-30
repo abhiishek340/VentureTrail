@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Business brainstorm framework
 
 A founder's filter for new ideas. Run an idea through each dimension. Verdict per dimension: ✅ strong / 🟡 OK / ❌ weak / ❓ unknown — needs research.

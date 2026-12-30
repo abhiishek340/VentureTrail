@@ -61,7 +61,7 @@
   }
  },
  "files": {
-  "SKILL.md": "6d46e1a72871125511514071f867f65f36ba65ba06bd53c463059c9312d5bcea",
+  "SKILL.md": "1e2aa1406a57ec7f0fd33de60eb2de69be8d74e1e2fe919f4615882b19ea5649",
   "references/checks.md": "54f40a29d0d6431b311c6070e4fe1b2a8258d77c0c0d0642203c99875eb0cc4f",
   "references/patterns.md": "d2e5d27963a5a3697f52283c1db3d200eaf0898123abf34b06fb25fdae300db0",
   "scripts/ship_gate_scanner.py": "4f01a74f318f976ea2987835ec2232d2a0ceb3311ac1fd34978642d45957fda5"

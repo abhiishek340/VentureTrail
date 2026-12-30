@@ -4,7 +4,7 @@ description: "Writes clear, specific marketing copy for homepages, landing pages
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/copywriting), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/copywriting), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects .agents/product-marketing.md; ask the user instead when it is absent.
 
@@ -221,8 +221,6 @@ Puns and wit make copy memorable when they fit the brand and don't cost clarity.
 **For comprehensive headline formulas**: See [references/copy-frameworks.md](references/copy-frameworks.md)
 
 **Structure the hero as a transformation**: current discomfort → better vision → path to action (the Human Action Model), then run every headline through the "Now you can" test. See [references/copy-frameworks.md](references/copy-frameworks.md#clarity--message-market-fit)
-
-**For natural transition phrases**: See [references/natural-transitions.md](references/natural-transitions.md)
 
 **Subheadline**
 - Expands on headline

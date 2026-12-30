@@ -4,7 +4,7 @@ description: "Velocity forecasts, sprint health and retro follow-up from your sp
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/scrum-master), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/scrum-master), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** input must match the sample JSON shape. forecasts depend on stable team size.
 

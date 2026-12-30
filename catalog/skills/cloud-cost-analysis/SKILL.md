@@ -4,7 +4,7 @@ description: "A cloud bill explained: who spends, whether commitments pay off, a
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/cloud-finops/skills/cloud-finops), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/cloud-finops/skills/cloud-finops), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** needs an export in the FOCUS schema.
 

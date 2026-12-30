@@ -4,9 +4,7 @@ description: "Writes a nine-part product strategy covering vision, segments, val
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-strategy/skills/product-strategy), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-strategy/skills/product-strategy), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Product Strategy Canvas
 
@@ -17,7 +15,7 @@ license: MIT
 
 ## Instructions
 
-You are an experienced product strategist developing a comprehensive product strategy for $ARGUMENTS.
+You are an experienced product strategist developing a comprehensive product strategy for what the person described.
 
 Your task is to create a detailed Product Strategy Canvas that outlines how the product will compete, win, and grow in the market.
 

@@ -76,23 +76,23 @@
   }
  },
  "files": {
-  "SKILL.md": "52829d4887a07043c6e4cfd2fc56d6a0fdd6cad81071e2447f0d0ad3fabf927b",
-  "references/agent-defaults.md": "4f009f323b381553961914bf7d67755ee3c178dd10f1570f61fe306cd0054b21",
-  "references/agent-readiness.md": "7c113238f3ca18310ea9639591eaf2053bbe4d85445c0659a33d038c8a6b855b",
-  "references/ai-attribution.md": "a54ee27f6bfd9420fdc50423ee95e365e6752404e1ab835a47f8155ad206d682",
-  "references/answer-accuracy.md": "4d72463ec0adbde5054350c367e8f3d22a3c941bcf5b5cd822d492813481fd0c",
+  "SKILL.md": "32215dc18a46ba134033d6ecdf89492b684909679742ba6ec5bebc2ff3f9519a",
+  "references/agent-defaults.md": "d0f1f8a4cd92c4cd6285e9faf40afdb836daa0bed4217644d989a81f62e44762",
+  "references/agent-readiness.md": "d8ffb9a5fde9270ae2c9452ec55b450e0c777a1bd6b31b7c2b59041e62dcf1a7",
+  "references/ai-attribution.md": "b88a9cec3b77e0bfa5c71ab8f15f60ad0ee71153a5e9444b440503b45b7428f6",
+  "references/answer-accuracy.md": "86d4e8c687dd1498da8e81a38272f2b7867a5dc899667012da2647ca302f78c3",
   "references/citations-vs-recommendations.md": "a349feaab6d2decb510c16d88de9268c4cb12a5010b08974cf3da3ed51065479",
   "references/content-patterns.md": "29b02223d199f793ee6a9e6d992f696925e831e495e2f868acfb4e6d8655d19c",
-  "references/content-types.md": "20b9bcfa449bb08933f9de63a33952c3fdef52855c3552ceb3da17379500ea26",
-  "references/fact-consistency.md": "6f1b18c7e1faa5b25ba448e2d000682c85119380970b861e5c5409176f7983f4",
+  "references/content-types.md": "59ef5ec4a2316f432fcc2c9bb7d5f5e34fa19792c6e148c36e17d915fa2df02e",
+  "references/fact-consistency.md": "8b6ac2484ee8da2273c9008901d5e811dfad736fe8671186129f5bb45b21784f",
   "references/format-volatility.md": "235858ee4d820dd0b89d3c7ffc65f4f59c7904f63feef7d2fff78cc6818caddf",
   "references/how-ai-search-works.md": "7674fec327479c6e1130408f7306912303d0f08849cf549591ad0366518ce9e4",
   "references/linkedin-ai-citations.md": "0c507f26d2e0e5691110b95b3bd66bcff13aa629aa07f9cf985dedf265603682",
   "references/multilingual-and-commerce.md": "5d65db4b85c9c257f4d052a9b3b65bb2f72af140076e2b2dc4cf7dd34d111057",
   "references/okf.md": "b458c804cd495ed6cd58f5f7d53e16a406d842340bb6bfbb1f91a943e1f8010b",
-  "references/platform-ranking-factors.md": "1dad00db66c0df322f2939baa6bbeecdd777ede441c993d24b1d4ea0115b75f1",
+  "references/platform-ranking-factors.md": "2ddd1e0a1b7433930ba62efedb233350a4e505dea8bfca41e880c4d57f589539",
   "references/positioning-and-consensus.md": "b7618247e57a4560c3785155c34de77adc232784b7dd91b2c44a77a73617b9b4",
   "references/prompt-portfolio.md": "8891f4e747d4eb17a4a2f1d075a081d4261a6084eaa1e9fdb862ed09ebb505c0",
-  "references/youtube-ai-citations.md": "eee24cd9f377db5f59933c775a740f5ff7ece9f238b051157ba72531d9507a99"
+  "references/youtube-ai-citations.md": "4a640c06b5a7cbb4f83b439a9d934281964dc562dfbd152137a28598454a11e7"
  }
 }

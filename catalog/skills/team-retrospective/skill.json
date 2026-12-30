@@ -32,9 +32,7 @@
   "Run a look-back on the last project with my team.",
   "We talk about the same annoyances every two weeks and nothing happens. Make it count this time."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Offers formats and limits actions; gstack retro is tied to git statistics.",
  "name": "Team retrospective",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "157041d91efe64f30e44939cb3138f847f3584301e69edc99e63cd8f4af447e9"
+  "SKILL.md": "3469676e1fad3c14d14b104ae3ca2b1f0db523d2cb1956a7532eea1fa0f7cce1"
  }
 }

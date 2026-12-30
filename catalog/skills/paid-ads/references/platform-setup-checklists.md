@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Platform Setup Checklists
 
 Complete setup checklists for major ad platforms.
@@ -100,7 +102,7 @@ Complete setup checklists for major ad platforms.
 ### Domain
 
 - [ ] Domain verified in Business Manager (controls who can edit link previews; Meta said in 2023 it would no longer be required for event configuration, and still recommends it)
-- [ ] No event prioritization to set up: Meta announced in 2023 that the 8-event limit and prioritization would no longer be needed. Confirm in Events Manager, which has changed since (see **conversion-tracking**)
+- [ ] No event prioritization to set up: Meta announced in 2023 that the 8-event limit and prioritization would no longer be needed. Confirm in Events Manager, which has changed since (see **conversion-tracking** (not in this catalog))
 
 ### Audience Setup
 

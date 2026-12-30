@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # People Strategy Reference
 
 Hiring, retention, performance, and remote/hybrid frameworks for each growth stage.

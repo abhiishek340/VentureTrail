@@ -1,8 +1,10 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # AI SEO by Content Type
 
 Tactical guidance for optimizing specific content types for AI search citation. These tactics work for non-Google AI engines (ChatGPT, Claude, Perplexity, Copilot) and don't hurt Google AI Overviews / AI Mode.
 
-For the cross-cutting strategy, see [SKILL.md](../SKILL.md).
+For the cross-cutting strategy, see [SKILL.md](../../ai-search-optimization/SKILL.md).
 
 ---
 
@@ -43,7 +45,7 @@ For the cross-cutting strategy, see [SKILL.md](../SKILL.md).
 - Fair and balanced (AI penalizes obviously biased comparisons)
 - Specific criteria with ratings or scores
 - Updated pricing and feature data
-- Cite the `competitors` skill for building these pages
+- Cite the `comparison-pages` skill for building these pages
 
 ---
 

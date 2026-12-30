@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Small-Budget Ads Pause Test (Phone & CRM Log)
 
 A full geo holdout (GeoLift) or platform experiment (ghost ads/PSAs) requires significant ad spend, multiple geographic markets, or thousands of monthly conversions. When working with small-budget ad accounts, local service businesses, B2B niches, or single-location operations, those methods are out of reach.
@@ -20,7 +22,7 @@ A **small-budget pause test** (on/off pulse) is the simplest incrementality chec
 
 Do not confuse a general channel acquisition pause test with a **brand search pause test**:
 
-- **Brand Bidding Pause Test:** Measures whether paid brand ads are cannibalizing organic search clicks you would have received for free. Governed by rules in [`google-search-playbook.md`](../../ads/references/google-search-playbook.md).
+- **Brand Bidding Pause Test:** Measures whether paid brand ads are cannibalizing organic search clicks you would have received for free. Governed by rules in [`google-search-playbook.md`](../../paid-ads/references/google-search-playbook.md).
 - **Small-Budget Acquisition Pause Test:** Measures whether non-brand paid channels (e.g. Meta ads, local Google search, paid social) generate net new inquiries (phone calls, web forms, CRM leads) or if those leads merely migrate to direct/organic channels when ads are paused.
 
 ---

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Offer Formats by Business Type
 
 The right offer format depends on what you sell. The same six components (core, bonuses, guarantee, scarcity, name, price) get assembled differently by business type.
@@ -195,7 +197,7 @@ You sell a tool with tiered subscriptions.
 
 ### What to watch
 
-- **Pricing tier > offer construction** — for self-serve SaaS, packaging and value metric do more work than guarantees and bonuses. Use the `pricing` skill.
+- **Pricing tier > offer construction** — for self-serve SaaS, packaging and value metric do more work than guarantees and bonuses. Use the `pricing-packaging` skill.
 - **Free trial design IS offer design** — length, gated features, credit-card-required vs not, automatic conversion. Each is an offer decision.
 - **Annual prepay is the offer lever** — same product, different commitment, priced 20–40% below monthly. That is a standing price for a longer commitment, not the acquisition discount [saas-offers.md](saas-offers.md) warns against. Many SaaS conversion lifts come from improving the annual offer, not the monthly.
 

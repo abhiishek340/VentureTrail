@@ -4,7 +4,7 @@ description: "Risky cloud permissions, public storage and open ports found from 
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/cloud-security), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/cloud-security), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** script checks are mostly AWS; Azure and GCP by table. The script checks one AWS policy, bucket or security group per file. It does not check bucket ACLs, account-level settings, Elasticsearch port 9200, Azure, GCP or whole Terraform plans. An exit code of 0 means only that these few checks found nothing.
 

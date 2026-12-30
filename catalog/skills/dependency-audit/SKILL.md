@@ -4,7 +4,7 @@ description: "Package risks, licence conflicts and a safe upgrade order for a pr
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/dependency-auditor), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/dependency-auditor), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** scanner and upgrade scripts are not shipped; the licence checker is. use npm audit or pip-audit for current CVEs. Vulnerability checks use npm audit, pip-audit or similar, which need internet access. Licence results are a first sort, not legal advice.
 

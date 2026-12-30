@@ -66,12 +66,12 @@
   }
  },
  "files": {
-  "SKILL.md": "c81b66f3667e024da5dfb0f29afb65f5a2d81991129ed7366d587c74aabd9ec2",
-  "references/deployment-gates.md": "ad99a94d18e495f7d5aa0bcc260b1d304f436bd72961dbd38425a1dc77a79c1a",
-  "references/github-actions-templates.md": "a2bce1801066953cee523e22a1720b97f9c1bce290a873b34843f10dc41c6280",
-  "references/gitlab-ci-templates.md": "d826268841c09f56c66277eb4fe044c2329dc259fa58097dd7550cd18e398687",
+  "SKILL.md": "8b69e6dbf68e901e3c42bd7fa85716531972d847a615fdfd10a84463879f49a7",
+  "references/deployment-gates.md": "84afb9c1e49c2b1dde4293bbf779beb801f83288e91f7b21be379db4db4d124c",
+  "references/github-actions-templates.md": "f2d5becdf4ec336a0f8f6a21c1ffe6c6c08f98b4ce56a07bb0b335753cc07bc8",
+  "references/gitlab-ci-templates.md": "199b976593aebefc41f820920148cc7099ba81b922e3bc1809a27d694e9260d3",
   "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
-  "scripts/pipeline_generator.py": "2be6aca3564685e2feac7fdbb1479392f97cfd08fea25c0f68398c62a5a45a62",
+  "scripts/pipeline_generator.py": "a2af93b6becc1eaf16898f7cfaa61630176490afe76f4f065d2f595d60d5fed3",
   "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
  }
 }

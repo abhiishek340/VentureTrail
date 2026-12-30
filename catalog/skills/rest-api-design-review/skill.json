@@ -65,7 +65,7 @@
   }
  },
  "files": {
-  "SKILL.md": "feee3837d8105e279c18c6675f0d1f577f4f97d97526a492b78687c169831c3c",
+  "SKILL.md": "e86a83829e2edb102187db0987bdc64ec5c33e9daddd6c413c43b131bc1b86b8",
   "references/api_antipatterns.md": "60901c132668746265cc74779ad36b9faf8fa3fe11787a68fa6e128a159d38a9",
   "references/rest_design_rules.md": "a69236c8fa395100146c74255f3e43101021b7730acfeb03aa17872d02b05bb2",
   "scripts/api_scorecard.py": "a0df19fcdb7d4c137d75800d05475f47cf4fede77f33ae21bddda97c8efed302",

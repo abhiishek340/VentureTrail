@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "user-personas",
@@ -32,9 +33,7 @@
   "Where do our patients get frustrated between booking and follow-up?",
   "Marketing, sales and support each see only their part. Draw the full picture of what a buyer lives through."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Straightforward map tied to opportunities; only dedicated source.",
  "name": "Customer journey map",
  "version": "1.0.0",
@@ -56,6 +55,6 @@
   }
  },
  "files": {
-  "SKILL.md": "187a31ee6be06bfeef07d42ed1cee9af172b34108a2b28ccfdfc59a53acd02dc"
+  "SKILL.md": "3b25128af738985e44657466d275e7dde79cf300074fd82f3190b579b538a472"
  }
 }

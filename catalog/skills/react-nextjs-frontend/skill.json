@@ -69,10 +69,10 @@
   }
  },
  "files": {
-  "SKILL.md": "489b9da641ea2c671fb424c7f43e351032cad25bd5a61b837caebd29184aa90a",
-  "references/forcing_questions.md": "84a4ed554e290bd2b0d9b4d976de635e5b47ba75085ef488591aacefa86bd785",
-  "references/frontend_best_practices.md": "99e076ae47748846690d7621679255355da38949f25ee552525bc80a00353e7e",
-  "references/nextjs_optimization_guide.md": "23a17f2fff4fa06272155b55c50312578fa1faa069f266d700dbc46bed929b8b",
+  "SKILL.md": "5fb02f884233b6842ab1f65de41a27e742b583d534786d7855d866a58533a33f",
+  "references/forcing_questions.md": "e6e53c7f7e2d34ae323bf3cffa47d891d2215643a39ff4c4e8e439973f04e939",
+  "references/frontend_best_practices.md": "d61e48b0831e71088d603fc2c78aec2ecaf0d446e6435ef100610fb53ab4ab7a",
+  "references/nextjs_optimization_guide.md": "ad7a0549dbe0a6d5f66a4220cfc0ad9f0fdc7aa912069c70afefc9a460a39399",
   "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
   "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
   "scripts/component_generator.py": "b4f579b7086f4c327cd944b3a4b6ae25390a1de2059ed62948424b602ce5296f",

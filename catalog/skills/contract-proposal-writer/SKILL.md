@@ -4,7 +4,7 @@ description: "Drafts proposals, statements of work, freelance contracts and NDAs
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-growth/skills/contract-and-proposal-writer), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-growth/skills/contract-and-proposal-writer), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** not legal advice; have counsel check important deals. suggests pandoc for Word export; optional. no NDA, SOW or MSA template is included; those are drafted from the clause notes and need a lawyer's check.
 

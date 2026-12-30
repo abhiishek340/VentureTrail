@@ -4,7 +4,7 @@ description: "Reviews a product or build plan for ambition, scope, failure modes
 license: MIT
 ---
 
-> Adapted from [garrytan/gstack](https://github.com/garrytan/gstack/tree/63a5acfd39b77327eb29a43a392be78b6c000758/openclaw/skills/gstack-openclaw-ceo-review), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules.
+> Adapted from [garrytan/gstack](https://github.com/garrytan/gstack/tree/63a5acfd39b77327eb29a43a392be78b6c000758/openclaw/skills/gstack-openclaw-ceo-review), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads git history when a codebase exists.
 

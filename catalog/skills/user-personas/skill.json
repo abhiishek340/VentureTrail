@@ -34,7 +34,6 @@
   "New hires never understand who we make this for. Give them something concrete."
  ],
  "caveats": [
-  "uses $ARGUMENTS as the input placeholder",
   "Without interview or survey data the result is a set of guesses to test, not personas."
  ],
  "notes": "Requires data and jobs rather than invented demographics.",
@@ -58,6 +57,6 @@
   }
  },
  "files": {
-  "SKILL.md": "3f6cfdb444da857300ea82a5166f9e512275ec79472b99ba87a11168f90ac6e8"
+  "SKILL.md": "4718ab27449e6c0bc9814e1937849318e3997df4759f43183ed92718af6b556a"
  }
 }

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # SaaS Prospecting Reference
 
 For when the user sells SaaS or digital services to other SaaS companies / digital businesses.

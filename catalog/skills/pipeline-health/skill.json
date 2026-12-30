@@ -71,7 +71,7 @@
   }
  },
  "files": {
-  "SKILL.md": "6052d751a4d2cc661d9675f40e2dc15daf98ae5ac18b1da3b92b86dd49581d51",
+  "SKILL.md": "7e551cea665558d389a8e29bc53ab183448e289d34cf748e06c2dc905957dcd9",
   "assets/expected_output.json": "a8517740adbf869db2cf1adee56d21b5a0ce90a9455fbe9a5590e44ee336d414",
   "assets/forecast_report_template.md": "d5fc7865da7090e3129947510d8e52e0e2de303b226cf449a7f6be9bb882efd4",
   "assets/gtm_dashboard_template.md": "8028b672cd8690b5179f8c2ebe76a15af52e94226cf86d38d6613e309dfd3b2c",
@@ -79,7 +79,7 @@
   "assets/sample_forecast_data.json": "7efd9309e7fa4a7758da9d3c6eded2437713255b1a1f85ef317de34ea27a8bfa",
   "assets/sample_gtm_data.json": "67c69e32935188cdaca4ed18644e25210d82ff957619015ca03b83c8b66f9d29",
   "assets/sample_pipeline_data.json": "97d8f7aabe077616c14be1121b048be473e21c83a34a199a7142ff7e1d79dcf6",
-  "references/gtm-efficiency-benchmarks.md": "898f1e5944fcf2ae125773b89806bbd94a04aa8d42535db5a71a349eb2283c1b",
+  "references/gtm-efficiency-benchmarks.md": "9cd2d5a9f55da76dcd537c9c90622b3680074994ba919d68521c8faccbcf2469",
   "references/pipeline-management-framework.md": "08e6a7cde7f20f09e9d2bbd9aba627da86539cb3b8e73878c13edda2625d751a",
   "references/revops-metrics-guide.md": "44a77dcd376dc12fba409c018f9f6f5548a73313b284ee8104cdf774f69e2b38",
   "scripts/forecast_accuracy_tracker.py": "6bb62c2f53a50fdc5aadd7c52347720d34ca0192d437ac1686d6b74a4bf4ab7e",

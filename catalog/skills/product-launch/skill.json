@@ -60,9 +60,9 @@
   }
  },
  "files": {
-  "SKILL.md": "3871efc63ad7809a90e746fa164a1cb3b859b388d558bbaf940b5551a34342f9",
+  "SKILL.md": "4521cb3af90c433351758671084c8c83d65e10f85259862742f20dbca81eb23b",
   "references/launch-week.md": "b7377a7f83f01571e64538094db4e142adf9f95b650ed26294b0eb84d091d3a1",
-  "references/shipped-changes.md": "077c4dc5233770d6ecb3eacad50f4174f099e66792dfdd6007c6034330a367ba",
-  "references/site-launch-qa.md": "155eef6e17592245448442aa920f2c85d352b8c419499770cd1abb78b91fb43e"
+  "references/shipped-changes.md": "1c5100681cfac4f92bf97fe234a6b4e99fb1ba26eaca3499f692d69142127877",
+  "references/site-launch-qa.md": "a830f23c8b386d572ff0aed8ce3a993a1f7852fad92a7b9d18864f377caa0473"
  }
 }

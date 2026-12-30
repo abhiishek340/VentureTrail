@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "strategy-red-team",
@@ -55,6 +56,6 @@
   }
  },
  "files": {
-  "SKILL.md": "36ddc1298e9e9401aec4652489571e5de80bf7bb035a5aa812a4027083e13285"
+  "SKILL.md": "e05598ba0fd5656a652e9b489395611313483787e2922624e83c59edb89acc0b"
  }
 }

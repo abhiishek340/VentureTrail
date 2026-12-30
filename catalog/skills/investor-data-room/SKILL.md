@@ -4,7 +4,7 @@ description: "Plans the folders and documents investors expect and finds what is
 license: MIT
 ---
 
-> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/data-room), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules.
+> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/data-room), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads .agents/startup-context.md; ask the user instead when it is absent. not legal advice.
 
@@ -18,7 +18,7 @@ license: MIT
 
 ## Context Required
 
-From `startup-context`: stage, legal entity type, founding date, team composition, fundraising history, cap table basics, revenue/metrics, and any existing legal or financial documents.
+From `startup-context` (not in this catalog): stage, legal entity type, founding date, team composition, fundraising history, cap table basics, revenue/metrics, and any existing legal or financial documents.
 
 From the user: current round stage (pre-term sheet vs. post-term sheet), which investor is requesting materials, and any specific document requests received.
 

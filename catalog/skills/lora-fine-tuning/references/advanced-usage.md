@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # PEFT Advanced Usage Guide
 
 ## Advanced LoRA Variants

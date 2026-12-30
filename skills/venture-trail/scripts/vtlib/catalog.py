@@ -48,8 +48,14 @@ def built_in():
 def local(base="."):
     found = {}
     for path in sorted((Path(base)/LOCAL).glob("*/skill.json")):
-        entry = read_manifest(path)
-        found[entry.get("id") or path.parent.name] = dict(entry, folder=str(path.parent))
+        try:
+            entry = read_manifest(path)
+        except ValueError:
+            entry = {}
+        name = entry["id"] if is_text(entry.get("id")) else path.parent.name
+        rough = dict(id=name, name=name, category="unusable", summary="Its skill.json is not usable. See: skills validate", version="0.0.0", origin="project")
+        usable = all(is_text(entry.get(f)) for f in rough) and all(isinstance(entry.get(f, []), list) for f in LISTS)
+        found[name] = dict(entry if usable else rough, folder=str(path.parent))
     return found
 
 
@@ -97,10 +103,9 @@ def switch(names, on, base="."):
     require(not unknown, f"No skill or category called {', '.join(unknown)}")
     off = set(choices(base)["off"])
     off = off-set(names) if on else off | set(names)
-    for name in names if on else ():  # Turning on one skill of a category that is off keeps the others off.
-        category = known[name]["category"] if name in known else None
-        if category in off:
-            off = off-{category} | {k for k, e in known.items() if e["category"] == category and k != name}
+    opened = {known[n]["category"] for n in names if n in known} & off if on else set()
+    if opened:  # Turning on some skills of a category that is off keeps its others off.
+        off = off-opened | {k for k, e in known.items() if e["category"] in opened and k not in names}
     path = Path(base)/CHOICES
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     _write(path, json.dumps(dict(off=sorted(off)), indent=1)+"\n")
@@ -182,11 +187,29 @@ def _file_problems(entry, folder, quick):
                 compile(path.read_text(encoding="utf-8"), name, "exec")
             except SyntaxError as error:
                 out.append(f"{name} does not run: {error.msg} on line {error.lineno}")
-    for target in set(re.findall(r"\]\(((?:references|scripts|templates|assets)/[^)#\s]+)", head[2])):
-        if target not in present:
-            out.append(f"SKILL.md points to {target}, which is not there")
+    out += _dead_links(folder, present)
+    if any(name.endswith(".py") for name in present) and "run_commands" not in entry["permissions"]:
+        out.append("It has a script, so the permissions must include run_commands")
     out += [f"{name} differs from its recorded hash" for name in recorded if name not in same]
-    out += [f"{name} is not listed in skill.json" for name in present if recorded and name not in recorded and name != "skill.json"]
+    out += [f"{name} is not listed in skill.json" for name in present if recorded and name not in recorded and name not in ("skill.json", "LICENSE")]
+    return out
+
+
+def _dead_links(folder, present):
+    """Links to files that are not there. Code samples and templates show addresses that belong to somebody else's folder."""
+    out, beside = [], bool(HOME) and folder.resolve().parent == (HOME/"skills").resolve()
+    for name in present:
+        if not name.endswith(".md") or name.startswith("templates/") or (folder/name).is_symlink():
+            continue
+        text = re.sub(r"```.*?```|`[^`\n]*`", "", (folder/name).read_text(encoding="utf-8", errors="replace"), flags=re.S)
+        for target in sorted(set(re.findall(r"(?<!!)\[[^\]]*\]\(([^)#\s]+)", text))):
+            if re.match(r"[a-z]+:|/", target) or re.search(r"[<>{}]", target) or target in ("url", "link"):
+                continue
+            goal = Path(os.path.normpath(folder/Path(name).parent/target))
+            if folder not in goal.parents and not beside:  # A neighbour that may not have been copied along.
+                continue
+            if not goal.exists():
+                out.append(f"{name} points to {target}, which is not there")
     return out
 
 
@@ -279,9 +302,9 @@ def copy_to(names, target, base="."):
             continue
         fresh = target/f".{key}.new"
         _clear(fresh)
-        for name in files(source):
+        for name, raw in _content(source).items():
             (fresh/name).parent.mkdir(parents=True, exist_ok=True)
-            (fresh/name).write_bytes((source/name).read_bytes())
+            (fresh/name).write_bytes(raw)
         _clear(home)
         os.replace(fresh, home)
         noted[key] = _digest(home)
@@ -295,7 +318,7 @@ def refresh(target, base="."):
     target = Path(target).expanduser()
     noted, entries = _noted(target), load(base, everything=True)
     require(noted, f"No skills were copied to {target} by VentureTrail")
-    current = [k for k in noted if k in entries and (target/k).is_dir() and _digest(target/k) == _digest(Path(entries[k]["folder"]))]
+    current = [k for k in noted if k in entries and (target/k).is_dir() and _digest(target/k) == _digest_of(_content(Path(entries[k]["folder"])))]
     result = copy_to([k for k in noted if k in entries and k not in current], target, base)
     return dict(result, current=current)
 
@@ -326,11 +349,24 @@ def _noted(target):
     return noted
 
 
-def _digest(folder):
+def _content(folder):
+    """What a copy of a skill holds: its files, and the license of the project it came from."""
+    found = {name: (folder/name).read_bytes() for name in files(folder)}
+    terms = (read_manifest(folder/"skill.json").get("source") or {}).get("license_file")
+    if terms and HOME and "LICENSE" not in found and folder.resolve().parent == (HOME/"skills").resolve():
+        found["LICENSE"] = (HOME/terms).read_bytes()
+    return found
+
+
+def _digest_of(content):
     whole = hashlib.sha256()
-    for name in files(folder):
-        whole.update(name.encode()+b"\0"+hashlib.sha256((Path(folder)/name).read_bytes()).digest())
+    for name in sorted(content):
+        whole.update(name.encode()+b"\0"+hashlib.sha256(content[name]).digest())
     return whole.hexdigest()
+
+
+def _digest(folder):
+    return _digest_of({name: (Path(folder)/name).read_bytes() for name in files(folder)})
 
 
 def _clear(folder):

@@ -38,7 +38,6 @@
   "I want the parser changed but only with specs that failed first"
  ],
  "caveats": [
-  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
   "strict: tells the agent to delete code written before its test"
  ],
  "notes": "Chosen over tdd-guide (generator scripts): shorter, enforces seeing the test fail, good test-writing reference.",
@@ -63,7 +62,7 @@
   }
  },
  "files": {
-  "SKILL.md": "6d54d44b2d58a722fcbdabb9e2d0af0df8359d9713dfe1203b057bca19ef77af",
-  "writing-good-tests.md": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+  "SKILL.md": "0d2410d0c16802ad4b220b13a941b0e3d9e00ea6688d8b44dfcbb7898d15ea43",
+  "writing-good-tests.md": "f77cd85171941583624329c370a384fc0f41e52b45f2db3a83403725af81da0a"
  }
 }

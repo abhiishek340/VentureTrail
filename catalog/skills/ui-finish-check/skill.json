@@ -71,14 +71,14 @@
   }
  },
  "files": {
-  "SKILL.md": "43414b7228377bea41574f1f5dd04f28bdeb9fea27fa4a20a099bb6a5f2ed3f0",
-  "assets/finish_signoff.md": "89454551ca58a8f7d96b15d4150d2b89efda8107fe320f0153e8f444b89db7c2",
+  "SKILL.md": "e31ab36225b9657e6eb292c255f165240c082e0555f1a482ae16feb42e0d5e5e",
+  "assets/finish_signoff.md": "f0b4e4866b5d64c665596beb36426f58f4b5e38822d9bc94fafedde17253b75b",
   "assets/snapshot.example.json": "278bebaa9ca6d84a5e443de28e94ce717e676eefe8614a48394e68f2379a7b9e",
   "assets/states.example.csv": "96a2b62171d7ceb08b564e105ffd2d43da3c78da9e13c820f3f6ab9f3d6cde88",
   "assets/waivers.example.csv": "f0215b927754dfc29110da1d4400dac845cb81ff997405161662fcb25cec3af7",
   "references/generic_ui_defaults.md": "6412f69eea135388ba2a37c2ffcf2e1d593b4cd03124aff42aee931e396bdf90",
   "references/interaction_states.md": "b23a0cfaaa933d69e0a42980ca8f0d79639a164ff82b6e5a02d818dd65e8a5a0",
-  "references/rendered_checks_wcag22.md": "8924190c66b540429e46b6918f70b07c6ad8bfe7b56e7aa39adbc9d02de03e32",
+  "references/rendered_checks_wcag22.md": "f1e21a1db2195dab64623223d284d304a9c566dd4c74c4b417d6cbf0c51158f8",
   "scripts/finish_lint.py": "45f3dd9dedc26cfef562657a46b0d88f98888410a04cb09f19ba0b3c1fd7e297",
   "scripts/rendered_audit.py": "7927f4869fb2ca929e89ce3ca1aa47f7ce94cfe982213d98aa8ebe702b30eee5",
   "scripts/state_matrix_checker.py": "9a227e7f3e8031faf71a56f2f46f7afc3c08ff72a34ef6c4bf297175c9377256"

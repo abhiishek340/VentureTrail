@@ -70,12 +70,12 @@
   }
  },
  "files": {
-  "SKILL.md": "c44e25ee4e0f76ea2d14b3efeb339cb9087783c8e5e43fc0025e482ca6cc76c1",
-  "references/cli.md": "f5674a84a0b2c5da45a89019767ca3b3d991322b31c620515aaf621b2d44a675",
-  "references/install.md": "a587ac84eaf6f27fe6a72d71cbb5a858654eb76a2f10bd8ebdaba6dbe6e8a8a3",
+  "SKILL.md": "9385fb404e0b6f5b9c49bd121d3ba4ab0371d3af041c8946b049eb7c7f8a04e7",
+  "references/cli.md": "cb44d917223962dc116d19275baaeef642a3ecdbe9abbff5e56f16bb962a28b6",
+  "references/install.md": "125d1ec120b6c3e54c06f06cf25ac438e409e2250313c58e2f269c0e26dbb523",
   "references/patterns.md": "b68a20f36672dc415d02930f1c58b66aebcbf476118b917a7a4e2b78ec8bbbd2",
-  "references/pitfalls.md": "028c163c0c2f5ee4d77cfb8fecd0754a5f3d5c8539524a4c5929345dc55701b8",
-  "references/recipes.md": "2aae809fe9b28db21951d9b73ada712557e2e491a9e357d1aad4bdced4f072f7",
+  "references/pitfalls.md": "c1dd73dd3b441c4a1f919df83977287017182b3109bc86985f6eae5401281909",
+  "references/recipes.md": "b43b432f27bbc02a85151e998da71f8a664cf338482a5f7de4f732eb870b5199",
   "references/sgconfig.md": "c3b246b39f9537a618ec9769c731a3c33549670aa9759fbc8cbd69420c886089",
   "references/yaml-rules.md": "2d6414b75f9a4ac08414d034403099daa6abafd62503fa607cfcba6ebd0fbcd3"
  }

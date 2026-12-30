@@ -4,7 +4,7 @@ description: "Builds a tiered list of suitable investors with fit, conflicts and
 license: MIT
 ---
 
-> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/investor-research), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules.
+> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/investor-research), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads .agents/startup-context.md; ask the user instead when it is absent. fund details change; verify before outreach.
 
@@ -19,7 +19,7 @@ license: MIT
 
 ## Context Required
 
-From `startup-context`: stage, sector/category, location, current round target (amount), business model, and any existing investor relationships or warm connections.
+From `startup-context` (not in this catalog): stage, sector/category, location, current round target (amount), business model, and any existing investor relationships or warm connections.
 
 From the user: geographic preferences (if any), whether they want VC-only, angel-only, or both, any investors already in conversation, and any firms they want to explicitly avoid (e.g., portfolio conflicts they know about).
 

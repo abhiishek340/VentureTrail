@@ -4,7 +4,7 @@ description: "A time-blocked day that protects focus hours and limits shallow wo
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/productivity/deep-work/skills/deep-work), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/productivity/deep-work/skills/deep-work), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** four-hour focus limit is a rule of thumb.
 
@@ -22,7 +22,7 @@ of focus sessions keeps the weekly deep-hours target measured, not felt.
 
 ## Step 1 — Classify and budget the shallow
 
-Ask for today's task list with rough minutes per task (or take it from `$ARGUMENTS`). The auditor
+Ask for today's task list with rough minutes per task (or take it from the request). The auditor
 classifies each task deep vs shallow (keyword heuristics; an explicit `:deep`/`:shallow` suffix always
 wins), computes the shallow share against the budget, and prints the forcing question for every
 shallow item — *how long would it take to train a smart recent graduate to do this?*

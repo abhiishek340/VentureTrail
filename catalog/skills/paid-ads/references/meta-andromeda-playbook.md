@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Modern Meta Playbook (Andromeda Era)
 
 Meta launched the **Andromeda** algorithm in 2025, which fundamentally changed Meta ads. The old playbook (interest stacking, polished video creative, single-winner scaling) underperforms. The new playbook:
@@ -53,9 +55,9 @@ Wispr Flow went from about 100 to over 3,500 ads in its Meta account in nine mon
 - **Test the funnel inside Instagram's in-app browser before spending a dollar.** Swipe up from a real ad preview on a phone: the page loads, the promise matches what the creator said, and every event and parameter lands in your analytics. Safari on desktop doesn't count.
 - **Read the funnel stage by stage.** Strong hook and hold rates but no clicks: the ad earned attention but not the swipe. Clicks but no conversions: the landing page breaks the creator's promise. Conversions from low-quality customers: look at targeting and campaign structure, and try cost caps.
 - **Give each ad about five days before judging it.** A Friday launch meets a different audience than a Monday one. A testing winner can also die when it graduates to a scaling budget an order of magnitude larger; graduate in steps you can afford and watch each one.
-- **Keep a lessons file that feeds the briefs.** Wispr Flow keeps a marketing repo that collects what each test taught (in ads, landing pages, newsletters, and creator partnerships) and drafts the next round of creator briefs from it. **marketing-loops** has the monthly-creative-retro loop for this.
+- **Keep a lessons file that feeds the briefs.** Wispr Flow keeps a marketing repo that collects what each test taught (in ads, landing pages, newsletters, and creator partnerships) and drafts the next round of creator briefs from it. **marketing-loops** (not in this catalog) has the monthly-creative-retro loop for this.
 
-For recruiting, paying, and briefing the creators themselves, see the performance-paid creator program in the **influencer-marketing** skill.
+For recruiting, paying, and briefing the creators themselves, see the performance-paid creator program in the **influencer-marketing** (not in this catalog) skill.
 
 ## Ad sequencing (build the path, not one winner)
 
@@ -80,7 +82,7 @@ Meta's ranking model reads a person's activity as an ordered timeline: ad clicks
 
 **Checked December 11, 2026.** Meta now ships features switched on, so audit every new default the week it appears. Recheck Meta's help pages before acting, and record each account's actual settings. A default left on is not a failure in itself; the failure is not knowing it is on.
 
-**Before changing anything:** snapshot a baseline per campaign (landing-page views, sessions, purchases, AOV, CTR) so you can see what the change did. Make edits off-peak: Meta says editing an ad can [restart learning or send it back to review](https://www.facebook.com/business/help/2169779963333459). Log every setting change with its date against any running test (see the **ab-testing** skill).
+**Before changing anything:** snapshot a baseline per campaign (landing-page views, sessions, purchases, AOV, CTR) so you can see what the change did. Make edits off-peak: Meta says editing an ad can [restart learning or send it back to review](https://www.facebook.com/business/help/2169779963333459). Log every setting change with its date against any running test (see the **ab-test-design** skill).
 
 1. **Product browsing (personalized destinations).** "Add product browsing" is an [Advantage+ creative enhancement](https://www.facebook.com/business/help/297506218282224) that can send a tap to a product page inside Facebook or Instagram, with product details and suggestions, before your website. It also appears under Destination → [Personalized destinations](https://www.facebook.com/business/help/1842103166667481), whose features "may be turned on by default." Meta's notice to advertisers, [reproduced by PPC Land](https://ppc.land/meta-will-turn-on-product-browsing-in-existing-ads-on-october-28/), said it would add product browsing to existing ads from **October 28, 2026** unless the business opted out before that date; Meta has no public page on the switch itself.
    - **Check each ad** in both places: Advantage+ creative (including Advanced preview, where some enhancements only show) and Personalized destinations. For many ads, use [bulk edit of Advantage+ creative enhancements](https://www.facebook.com/business/help/691986150075749) (selected ads must share a format); practitioners report it turns product browsing off across a selection.

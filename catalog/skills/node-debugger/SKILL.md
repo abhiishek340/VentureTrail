@@ -4,7 +4,7 @@ description: "A Node.js process stepped through with breakpoints, scope inspecti
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/node-inspect-debugger), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/node-inspect-debugger), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** contains sections about the Hermes TUI; ignore them. scripted use needs chrome-remote-interface.
 

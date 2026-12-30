@@ -33,7 +33,6 @@
   "We are doing yearly planning and want to know what is shifting in the world around us, not inside the firm."
  ],
  "caveats": [
-  "uses $ARGUMENTS as the input placeholder",
   "suggests web research for evidence"
  ],
  "notes": "Adds outside-world factors that five forces leaves out.",
@@ -57,6 +56,6 @@
   }
  },
  "files": {
-  "SKILL.md": "0c1b6811b91993f3e23b9839fbb047f00f40b82466a314b11a742d86deab6e62"
+  "SKILL.md": "263afcc9a1d5c5f2cd971ed42a1bbc89e149a64e74c9176c9f9c8ae037ae87d8"
  }
 }

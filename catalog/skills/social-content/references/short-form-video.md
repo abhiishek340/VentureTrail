@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Short-Form Video: Hooks, Scripts & Strategy
 
 Detailed reference for creating short-form video content on TikTok, Instagram Reels, and YouTube Shorts.

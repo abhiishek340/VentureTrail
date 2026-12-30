@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Install ast-grep
 
 Ask the person before installing anything. Prefer the package manager the project already uses.
@@ -33,7 +35,7 @@ nix-shell -p ast-grep
 
 > **Linux gotcha**: the binary is named `sg`, but on most Linux systems `sg` is also the **`setgroups` command** from `util-linux`. The shell sees `setgroups` first and ignores ast-grep. Two options:
 >
-> 1. Always invoke `ast-grep` (full name).
+> 1. Always invoke `structural-code-rewrite` (full name).
 > 2. Add an alias: `alias sg=ast-grep` in your `~/.bashrc` / `~/.zshrc`.
 
 
@@ -135,7 +137,7 @@ Expected: a single match with the `console.log("hello")` call highlighted.
 
 After installing the CLI, set up your editor:
 
-- **VS Code**: install the [`ast-grep`](https://marketplace.visualstudio.com/items?itemName=ast-grep.ast-grep-vscode) extension. Requires `sgconfig.yml` in workspace root for live diagnostics.
+- **VS Code**: install the [`structural-code-rewrite`](https://marketplace.visualstudio.com/items?itemName=ast-grep.ast-grep-vscode) extension. Requires `sgconfig.yml` in workspace root for live diagnostics.
 - **Neovim**: configure `nvim-lspconfig` with `ast_grep` server, or install [`telescope-ast-grep.nvim`](https://github.com/ray-x/telescope-ast-grep.nvim).
 - **Helix**: add `ast-grep lsp` as a language server in `languages.toml`.
 - **Emacs**: install [`ast-grep.el`](https://github.com/SunskyXH/ast-grep.el).

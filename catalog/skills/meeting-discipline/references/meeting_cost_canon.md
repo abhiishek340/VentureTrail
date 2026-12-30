@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Meeting Cost Canon — what a meeting really costs, and the should-this-exist gate
 
-The first discipline of the `meetings` skill is treating a meeting as a purchase. Nobody would sign
+The first discipline of the `meeting-discipline` skill is treating a meeting as a purchase. Nobody would sign
 a $600 invoice without asking what it buys, yet a six-person hour at a $90 fully-loaded rate is
 exactly that — approved with one calendar click. This file documents the canon behind
 `meeting_cost_calculator.py`: why the price must be said out loud, why the refocus overhead is real,

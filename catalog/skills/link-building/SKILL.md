@@ -4,7 +4,7 @@ description: "Plans ways to earn links through useful assets, partners and relev
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/link-building), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/link-building), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects .agents/product-marketing.md; ask the user instead when it is absent. names paid third-party tools; none are required. outreach must stay personal and low volume. buying followed links breaks Google's spam policy; keep to earned or labelled links.
 
@@ -142,16 +142,16 @@ Each tool is listed with what it is and when to reach for it. Name the ones that
 
 | Tool | What it is | Reach for it when |
 |---|---|---|
-| Ahrefs (not included here) | Backlink index and site explorer | Running a page-level link gap or pulling a competitor's referring domains |
-| Semrush (not included here) | SEO suite with backlink analytics and a gap tool | The team already works in Semrush |
-| DataForSEO (not included here) | Pay-per-call backlink and SERP API | Pulling link data from a script without a seat-based subscription |
+| Ahrefs | Backlink index and site explorer | Running a page-level link gap or pulling a competitor's referring domains |
+| Semrush | SEO suite with backlink analytics and a gap tool | The team already works in Semrush |
+| DataForSEO | Pay-per-call backlink and SERP API | Pulling link data from a script without a seat-based subscription |
 | Moz | Link index with Link Explorer | The team already works in Moz |
 | Search Console Links report | Google's own list of links to your site, free | Checking your own links with no budget |
 | Search operators | Free queries such as `intitle:` and `inurl:` | Finding list, resource, and "best X" pages with no budget |
-| Exa (not included here) | Search API that finds pages by meaning | Finding pages that cover a topic without sharing its keywords |
-| Firecrawl (not included here) | Crawl and scrape API | Reading prospect pages in bulk to check for mentions, dead links, or contact details |
+| Exa | Search API that finds pages by meaning | Finding pages that cover a topic without sharing its keywords |
+| Firecrawl | Crawl and scrape API | Reading prospect pages in bulk to check for mentions, dead links, or contact details |
 | Google Alerts, mention monitors | Alerts for new pages that name your brand | Catching unlinked mentions as they publish |
-| Hunter (not included here) | Email finder by domain | The site's own about or contact page has no address for the editor |
+| Hunter | Email finder by domain | The site's own about or contact page has no address for the editor |
 
 Placements bought through a managed service or a marketplace are paid links. Say so, give the rule and the risk from Step 5, and do not arrange the purchase.
 

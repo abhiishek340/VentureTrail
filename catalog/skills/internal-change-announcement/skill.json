@@ -68,9 +68,9 @@
   }
  },
  "files": {
-  "SKILL.md": "46cff5fe3e4ab4fceacca745b1620d53b6f7f4b284ad6787f3360abd5b55cee7",
+  "SKILL.md": "a64d7cc5ecf89e917431669446202a3ee24fe8924bbd9e8d04604d49c915b8c9",
   "assets/comms_brief_template.md": "7fcb0f8ef5a8db799cc21b92ec3f752eb7d677c869858dd57a4d99a48d0f87d7",
-  "references/announcement_anti_patterns.md": "dc3d03697d7d11f4691e5cad40cc1b26174fba5e089c79a6a32901c8502e16b9",
+  "references/announcement_anti_patterns.md": "965bf284ebda2463cdb25f09fd39ed5d10fc9505e457d4d0ecf39cf0775d661e",
   "references/change_management_canon.md": "1f3a013660f8c98a63618a46115ef06df83283189cc5e04c87ef0884702e5394",
   "references/internal_comms_canon.md": "a706914b4c59bfde72a7ab1b6e79fec3f6ddc1c37a38ef2137761794c8f574ac",
   "scripts/change_announcement_builder.py": "d24164ae413126973fdb055a94a21fe98231c7e89a2f4524baf839f4759fe99e",

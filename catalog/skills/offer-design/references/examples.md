@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Worked Examples — Before/After Offers
 
 Illustrative examples. Upstream says they come from real work, but gives no source, so do not quote the results. Each shows the weak version, the diagnostic, and the strong version.

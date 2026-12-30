@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # List Sizing and Refill
 
 How to size and segment a list when outbound runs as experiments, check it against a suppression ledger before validation, and keep campaigns stocked through rolling sprints without letting unvalidated, repeated, or mismatched leads in.
@@ -88,7 +90,7 @@ A running campaign needs fresh leads. Refill it the same way every week:
 
 ## One campaign per lead source or signal
 
-Route each source or signal to its own campaign: job-post leads in one, funding-list leads in another, directory leads in a third. Attribution stays clean, because any difference between campaigns points to the source. The copy, offer, and CTA permutations are then tested inside each campaign through its step-1 slots, not by mixing sources. How those slots and permutations work is in the **cold-email** skill's experiment-design reference; don't duplicate it here.
+Route each source or signal to its own campaign: job-post leads in one, funding-list leads in another, directory leads in a third. Attribution stays clean, because any difference between campaigns points to the source. The copy, offer, and CTA permutations are then tested inside each campaign through its step-1 slots, not by mixing sources. How those slots and permutations work is in the **cold-email** (not in this catalog) skill's experiment-design reference; don't duplicate it here.
 
 A refill goes into the campaign for its source and persona. A refill from a new source starts a new campaign.
 
@@ -104,7 +106,7 @@ Keep three slots filled at all times, so the next campaign is ready before the c
 
 When the live campaign runs out of new leads, the staged list moves to live, the on-deck list gets suppressed and validated into staged, and a new on-deck list is sourced. Validate the staged list last, close to its launch, and re-validate anything that sat more than 7 days.
 
-The capacity math that sets the deadline for the staged slot (runway in send days at your daily new-lead cap) is in the **cold-email** skill's sending-ops reference.
+The capacity math that sets the deadline for the staged slot (runway in send days at your daily new-lead cap) is in the **cold-email** (not in this catalog) skill's sending-ops reference.
 
 ## Gated vs ungated top-up
 
@@ -143,7 +145,7 @@ persona,wave,source_tool,signal,signal_date,signal_quote,signal_url
 
 - **`signal_quote`**: at least 3 words copied verbatim from the public signal (job post, podcast, post, site page, tech stack listing), so the cold email's first line can quote it. Copy it exactly; don't paraphrase or fix typos.
 - **`signal_url`** and **`signal_date`**: where and when it was published, so the quote can be checked before sending and its freshness judged.
-- Leave all three blank when there is no real signal. The email then opens with a problem-first question instead of an invented compliment (see the **cold-email** skill's personalization reference).
+- Leave all three blank when there is no real signal. The email then opens with a problem-first question instead of an invented compliment (see the **cold-email** (not in this catalog) skill's personalization reference).
 
 ## Common mistakes
 

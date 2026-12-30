@@ -4,7 +4,7 @@ description: "A repeating agent job with suitable timing, safe re-runs and a sto
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/loopify), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/loopify), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** names Claude Code scheduling tools; it also covers cron and GitHub Actions. scheduled runs work without anyone watching; keep permissions narrow and never let them send or publish unasked.
 

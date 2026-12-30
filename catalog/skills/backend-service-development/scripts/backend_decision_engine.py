@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 backend_decision_engine.py — Deterministic backend pattern + stack picker.
 
@@ -266,7 +267,7 @@ def render_markdown(inputs: Inputs, matches: list[Match], kills: list[str]) -> s
         L.append("")
     L.append("---")
     L.append("")
-    L.append("BEFORE locking: fork into `slo-architect` to formalize the SLO, and `api-design-reviewer` to validate the API contract.")
+    L.append("BEFORE locking: fork into `slo-error-budgets` to formalize the SLO, and `rest-api-design-review` to validate the API contract.")
     return "\n".join(L)
 
 

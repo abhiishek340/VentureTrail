@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The Branch Guard
 
-Part of superpowers:subagent-driven-development. Follow it in Setup,
+Part of plan-execution-with-subagents. Follow it in Setup,
 before you dispatch Task 1: implementers commit on the branch you are on.
 
 **Branch before your first edit.** Run `git branch --show-current`. If it

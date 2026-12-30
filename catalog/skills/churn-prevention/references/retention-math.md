@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Retention & Churn Math
 
-Load this when the user asks for NRR, GRR, or churn, when two reports show different churn, when monthly churn has to become an annual figure, or when someone wants to know whether a cancel flow or save offer works. For testing method and sample size, see the **ab-testing** skill. For CAC payback, see the **ads** skill's payback reference.
+Load this when the user asks for NRR, GRR, or churn, when two reports show different churn, when monthly churn has to become an annual figure, or when someone wants to know whether a cancel flow or save offer works. For testing method and sample size, see the **ab-test-design** skill. For CAC payback, see the **paid-ads** skill's payback reference.
 
 ## Fix the Population First
 

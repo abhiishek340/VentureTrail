@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # ChatGPT Ads
 
 **Checked December 6, 2026.** Ads Manager is in beta and account/market access varies. Recheck the linked official sources and the actual account before recommending a control or format. Record unavailable evidence as MISSING; do not invent benchmarks.
@@ -19,7 +21,7 @@ Ads are separate from organic recommendations: paying for an ad does not influen
 
 1. Confirm the correct business/account, role, market access, billing readiness, approved budget cap and stop condition. Review the complete setup before activation; first-campaign onboarding can make ads eligible to run after review, so do not publish merely to reveal scheduling controls.
 2. Pick one genuine use case, one destination and a few creative variants. Keep geography, offer and conversion definition stable while testing the message. Use **ad-creative** for the copy.
-3. Define a business outcome such as a qualified lead or completed purchase. Verify the available campaign objective and supported optimization event before creating the campaign. Route Pixel/CAPI setup to **conversion-tracking** and preserve real `oppref` click references through redirects where available; never fabricate identifiers or conversions.
+3. Define a business outcome such as a qualified lead or completed purchase. Verify the available campaign objective and supported optimization event before creating the campaign. Route Pixel/CAPI setup to **conversion-tracking** (not in this catalog) and preserve real `oppref` click references through redirects where available; never fabricate identifiers or conversions.
 4. Track tagged visits, backend/CRM outcomes and platform-attributed results separately. Use the same event ID for browser/server copies of one action when both are sent. Follow consent and supported data requirements in [Conversion Measurement](https://help.openai.com/en/articles/20001409-conversion-measurement).
 5. Compare completed observation windows against the approved CPA/payback target. Keep delivery, clicks, qualified outcomes and revenue distinct. Stop or investigate at the agreed condition; do not scale from CTR or an agent-chat count alone.
 

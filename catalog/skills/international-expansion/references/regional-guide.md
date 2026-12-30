@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Regional Expansion Guide
 
 Specific considerations for key regions. Not exhaustive — these are the patterns that trip up most expanding companies.

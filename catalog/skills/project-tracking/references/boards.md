@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Boards — per-business config (TEMPLATE)
 
 This is the template. Copy the table below into your own `boards.md` and fill it in there.

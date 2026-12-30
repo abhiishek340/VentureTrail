@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # KepnerTregoe
 
 A Kepner-Tregoe IS/IS-NOT analysis of a deviation from known-good, ending in the surviving cause and a plan to verify it.
@@ -60,4 +62,4 @@ VERIFICATION PLAN: [how we'll confirm]
 
 ## References
 
-[Postmortem.md](Postmortem.md) invokes KT for unclear deviations. [FiveWhys.md](FiveWhys.md) investigates why the identified change escaped defenses; [Fishbone.md](Fishbone.md) organizes remaining categories or provides an alternative when no baseline exists. Observability must support both IS and IS-NOT evidence. See [MethodSelection.md](../MethodSelection.md) for method switching. KT is the wrong tool for a consistent, obvious failure, a complete system failure, or time-critical triage.
+[Postmortem.md](Postmortem.md) invokes KT for unclear deviations. [FiveWhys.md](FiveWhys.md) investigates why the identified change escaped defenses; [Fishbone.md](Fishbone.md) organizes remaining categories or provides an alternative when no baseline exists. Observability must support both IS and IS-NOT evidence. See [MethodSelection.md](../../root-cause-postmortem/MethodSelection.md) for method switching. KT is the wrong tool for a consistent, obvious failure, a complete system failure, or time-critical triage.

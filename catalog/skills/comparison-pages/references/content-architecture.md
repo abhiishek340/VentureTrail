@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Content Architecture for Competitor Pages
 
 How to structure and maintain competitor data for scalable comparison pages.

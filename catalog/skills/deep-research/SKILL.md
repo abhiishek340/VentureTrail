@@ -4,7 +4,7 @@ description: "Researches a question across many sources, checks claims against e
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/deep-research), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/deep-research), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** may save to a makerskills folder; keep output in the project. Without web access it can only work from material you supply.
 
@@ -101,7 +101,7 @@ Write the brief to `<archive dir>/<YYYY-MM-DD>-<slug>.md` so it's grep-able fore
 Also append a one-line entry to `<archive dir>/INDEX.md` (create if missing):
 
 ```markdown
-- 2026-06-15 — <topic> (not included here) — <one-line TL;DR>
+- 2026-06-15 — [<topic>](./<filename>.md) — <one-line TL;DR>
 ```
 
 ## Step 7 — Surface

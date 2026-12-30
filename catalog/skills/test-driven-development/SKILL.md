@@ -4,9 +4,9 @@ description: "New behaviour built test first: watch it fail, write minimal code,
 license: MIT
 ---
 
-> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules.
+> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** mentions sibling "superpowers:" skills; use the related entries here instead. strict: tells the agent to delete code written before its test.
+> **Mind:** strict: tells the agent to delete code written before its test.
 
 # Test-Driven Development (TDD)
 

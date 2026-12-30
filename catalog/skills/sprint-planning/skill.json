@@ -32,9 +32,7 @@
   "What can we realistically take on this sprint?",
   "We never finish what we commit to. Help us pick a sensible amount and see what blocks what."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Lean planning steps; the scrum-master skill needs large JSON sprint data.",
  "name": "Sprint planning",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "3515d7cd5abe7259adae6378bce6044653b70e52e39ee83b582ab56fdc3f4383"
+  "SKILL.md": "78fd39d31370da96e80d8be0f00950d208f67f661bae6389c9b8e06d834dccff"
  }
 }

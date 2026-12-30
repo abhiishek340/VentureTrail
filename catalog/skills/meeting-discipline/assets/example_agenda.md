@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Worked Example — Q3 Pricing Decision Meeting
 
-A full pass through the `meetings` skill for a real meeting, from gate to agenda. Use it as the
+A full pass through the `meeting-discipline` skill for a real meeting, from gate to agenda. Use it as the
 canonical shape for what the scripts produce and how the pieces snap together.
 
 ## Step 1 — The gate

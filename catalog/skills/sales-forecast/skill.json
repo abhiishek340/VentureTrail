@@ -66,10 +66,10 @@
   }
  },
  "files": {
-  "SKILL.md": "56b56733df6018333d04c043b1169c0dd872a9c33b2db9998261fe83b340e75a",
-  "assets/forecast_intake_template.md": "9bb919bc110749fbc2143238f05acdccc0085ca4d522b7a6994067a118c5c5c2",
+  "SKILL.md": "854ff3cd357b676d1d389cdf5a4a5106ff12b868627a3e55636658004ef02335",
+  "assets/forecast_intake_template.md": "64d49eaa2ee728a020126ace8c245c00d8f3ce48de7416f576c863119cc0d514",
   "references/cohort_analysis_canon.md": "10384663b78e292d38dc56f31cc78f0a077daf6a322549117bc0c8b6b0e02fb3",
-  "references/forecast_anti_patterns.md": "1bfca62cf2fe26a9058311a0da7bbaf652b326f5213aab383422cff2f5ddd4a3",
+  "references/forecast_anti_patterns.md": "7605fc2be55955f0af98a9cb7e8e0191b037c9392b9110dbb666f18415755d28",
   "references/saas_forecasting_canon.md": "a751dddc4834c9bc0724dc646027963ec611a8323b481504c9a006c07c1ec5d3",
   "scripts/bookings_forecaster.py": "4156dab94903425c733b6a23231b7eb82a6ce0ee9f6141c5e7c2aeb0a5d65f90",
   "scripts/cohort_arr_projector.py": "0499539e482214ab8cb41462df7799acf39b4fa2ce1d47ed1569903b9dfdb2b3",

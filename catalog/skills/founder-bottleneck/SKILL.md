@@ -4,7 +4,7 @@ description: "Scores how much the business depends on its founder in five areas 
 license: MIT
 ---
 
-> Adapted from [ARCASSystems/FounderOS](https://github.com/ARCASSystems/FounderOS/tree/42cbd1be825029272593f39e7a3218e433510c7c/skills/bottleneck-diagnostic), MIT. Copyright (c) 2026 ARCAS Systems. VentureTrail changed the header, links and working rules.
+> Adapted from [ARCASSystems/FounderOS](https://github.com/ARCASSystems/FounderOS/tree/42cbd1be825029272593f39e7a3218e433510c7c/skills/bottleneck-diagnostic), MIT. Copyright (c) 2026 ARCAS Systems. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** written for the FounderOS repo; works from user answers alone. Scores are a judgement aid, not a validated measure.
 

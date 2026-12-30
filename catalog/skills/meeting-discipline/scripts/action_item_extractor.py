@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """action_item_extractor.py — Turn raw meeting notes into an owned, dated action checklist.
 
-The `meetings` skill's third discipline: a meeting that ends without owned, dated actions was
+The `meeting-discipline` skill's third discipline: a meeting that ends without owned, dated actions was
 theater. This script parses raw notes (from --input FILE or stdin) and extracts action items via
 deterministic patterns:
 

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Screen Simplification
 
 Use this when the user asks to simplify an existing page, hero or form, or says it feels busy or cluttered. It adds two checks to the CRO analysis: a three answers test, and counts that make "simpler" checkable. For rewriting the copy itself, use **copywriting** (including the swap test for headlines) and **copy-editing** (what to put in place of vague words).

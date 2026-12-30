@@ -36,7 +36,8 @@
   "Check our French files match the English ones before release"
  ],
  "caveats": [
-  "checks text but does not translate it"
+  "checks text but does not translate it",
+  "These files are mentioned below but not included, so do those steps by hand: assets/i18n-allow.example, assets/i18n-gate.yml"
  ],
  "notes": "Deterministic checks with real plural rules; all scripts are offline.",
  "name": "App localization",
@@ -65,12 +66,12 @@
   }
  },
  "files": {
-  "SKILL.md": "34739a8d769366ab4fcb58284fe8b3ff964491bd3a21c8ca85ef610aed83dc6d",
+  "SKILL.md": "e2a0a3a9dd578315be99d9d6ebef70df4b892c960ab20ad82b2c69e67a712a4f",
   "references/layout_rtl_pseudo.md": "b6adef41da2f9a0ecf98363fc8ed179c1872734b1c0c00bbb397d7d5bc985d29",
   "references/plurals_and_messages.md": "7d14d3f9b2454e0b01dea9d04142f6788b7d471ee9b7627b5f38cc5f6e020f3e",
   "references/string_routing_and_formatting.md": "ed40d2b42b420f73f999861e550e711f75c3124da0ea8a01f9da7f49f6914b6f",
   "scripts/hardcoded_strings.py": "ed5a12a69d9a9c35976172b693192202e628a753a02878aa8a845a50fca142e1",
   "scripts/locale_sync.py": "088952e6dce25e280ebf812b878a4bd670ec27b0b5ce457392a087e71b76cfe0",
-  "scripts/pseudo_localize.py": "697f4af2265eed09cc88bec142c2be45ea0285542623760b36dceb31cfd6c314"
+  "scripts/pseudo_localize.py": "bc3c52e341280fe7ecac770111c8046c73573803a59bbaa34f79859148f8cbdf"
  }
 }

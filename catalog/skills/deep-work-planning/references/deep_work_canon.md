@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The Deep Work Canon — Deep vs Shallow, the Hypothesis, the Ceiling, the Residue
 
-> Reference for the `deep-work` skill. This is the conceptual spine behind all three scripts:
+> Reference for the `deep-work-planning` skill. This is the conceptual spine behind all three scripts:
 > why deep and shallow are different kinds of work, why depth is scarce and valuable, why the
 > planner caps deep time at 4 hours, and why buffers between blocks are not optional.
 

@@ -31,9 +31,7 @@
   "Is monthly signups a good main measure for us?",
   "Everybody here chases a different figure. Give us one that shows customers are better off."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Classifies the business game first and tests candidates against criteria.",
  "name": "North star metric",
  "version": "1.0.0",
@@ -55,6 +53,6 @@
   }
  },
  "files": {
-  "SKILL.md": "df5bedc89e7b3bf0a6cdf6ada777029d8d2dc7b42ad3b14ce8ec8f867617f382"
+  "SKILL.md": "1385e193201cb92ff5d49c8bfb4840f3db15b784d8661a0182d3aa1249ff0d7e"
  }
 }

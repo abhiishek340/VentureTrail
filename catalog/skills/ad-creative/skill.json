@@ -68,17 +68,17 @@
   }
  },
  "files": {
-  "SKILL.md": "9d85f6b6c4be1d983b5954f4de4830a0603f09868172895f7426d28815f0d717",
+  "SKILL.md": "9865c6aa6f511d429f6569fdbef284ff776701e39a314c13dcf0aa7dafa3ddb7",
   "references/awareness-headlines.md": "0f9b2408e402ad03956ff84bf31e5c594371dd3e2974c5390c42af4e3c60ed4d",
-  "references/creative-review-page.md": "f8902749ce1a19e542be9ab6cd2a782e34134ad8ca99426c9af33ebae94eabe5",
-  "references/creative-roadmap.md": "e80cbfe7a7d30756a2937d1a32b0f2d3c5ca0c99ebf81955e79a797fbae5ed57",
-  "references/generative-tools.md": "dd68acadfc8497fcf576165b046f3e511cc0f1610454155c51b60aaa08b67f9d",
+  "references/creative-review-page.md": "3a88dae0b0c48bff41171acd202f0282bc2e2cdb8f564cf90911a22d46ae9739",
+  "references/creative-roadmap.md": "4a7f4f744594ab71b90b47704f6b1dc9539f2b84236fcfd4a29bb45a0145cf2b",
+  "references/generative-tools.md": "5863c699084b980502cb404f27059735fadc758af08490340c622db6563f48a6",
   "references/hook-system.md": "2967ecbf32423bbb70ca9587b0af8d257466c852106fe909f6447bbab9a18002",
   "references/imessage-video-ads.md": "99627f4a43f9ee8394be49c95bb865496037cf9901dfcdc1d1b0af9d86396aec",
-  "references/meta-creative-formats.md": "ee11beb2692c5e4ba3ad064db4d40c4313e78c0333081b6c68878ead6023ca0d",
+  "references/meta-creative-formats.md": "ace7d1cc2bba3589483f52ed05e1ecd5e995f1c6b66470c5e321f7b118c6f4f6",
   "references/motion-video-ads.md": "05908657e1c587a19382f50901666acc722d8f48425fc59c2b8cd777d83ed139",
   "references/platform-specs.md": "ee8a065aabbda068b88bf5f39e156a74164f18588d80e946993f136278963086",
-  "references/short-form-video-specs.md": "adc94844c1149acf1e5b7e97be957125bbb742573abcfa096b7300b3896093c5",
+  "references/short-form-video-specs.md": "890c27c09ee00229d78d4553bf706131e7465dcbaadc5b605e2684da66c9d328",
   "references/static-ad-templates.md": "0f09a356486c906a0d7f1ea87473e1c782b5f6c50ec44dc6756cd719d4de0217"
  }
 }

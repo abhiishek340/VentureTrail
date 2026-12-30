@@ -4,7 +4,7 @@ description: "An open model adapted to your data with LoRA or QLoRA on limited G
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/mlops/peft), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/mlops/peft), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** library versions move fast; check current docs. Memory figures are rough; test with your own model, sequence length and batch size. Many base models need licence acceptance before download.
 
@@ -57,7 +57,10 @@ from datasets import load_dataset
 model_name = "meta-llama/Llama-3.1-8B"
 model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype="auto", device_map="auto")
 tokenizer = AutoTokenizer.from_pretrained(model_name)
-tokenizer.pad_token = tokenizer.eos_token
+# A padding token of its own. With pad_token = eos_token the collator would hide the end of each answer from the loss.
+if tokenizer.pad_token is None or tokenizer.pad_token == tokenizer.eos_token:
+    tokenizer.add_special_tokens({"pad_token": "<|pad|>"})
+    model.resize_token_embeddings(len(tokenizer))
 
 # LoRA configuration
 lora_config = LoraConfig(
@@ -78,7 +81,7 @@ model.print_trainable_parameters()
 dataset = load_dataset("databricks/databricks-dolly-15k", split="train")
 
 def tokenize(example):
-    text = f"### Instruction:\n{example['instruction']}\n\n### Response:\n{example['response']}"
+    text = f"### Instruction:\n{example['instruction']}\n\n### Response:\n{example['response']}{tokenizer.eos_token}"
     return tokenizer(text, truncation=True, max_length=512, padding="max_length")
 
 tokenized = dataset.map(tokenize, remove_columns=dataset.column_names)
@@ -173,8 +176,11 @@ LoraConfig(r=16, lora_alpha=64)  # Aggressive (higher learning rate effect)
 # Llama / Mistral / Qwen
 target_modules = ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
-# GPT-2 / GPT-Neo
+# GPT-2
 target_modules = ["c_attn", "c_proj", "c_fc"]
+
+# GPT-Neo
+target_modules = ["q_proj", "v_proj", "k_proj", "out_proj", "c_fc", "c_proj"]
 
 # Falcon
 target_modules = ["query_key_value", "dense", "dense_h_to_4h", "dense_4h_to_h"]

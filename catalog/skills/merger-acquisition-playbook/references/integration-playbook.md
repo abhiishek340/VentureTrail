@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Post-Acquisition Integration Playbook
 
 The 100-day plan for integrating an acquisition. Bad integration can sink a good deal.

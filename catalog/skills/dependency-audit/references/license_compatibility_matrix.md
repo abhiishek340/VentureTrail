@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # License Compatibility Matrix
 
 This is a simplified overview, not legal advice; results depend on how code is linked and distributed, so check real conflicts with a lawyer. It covers license compatibility when combining open source software dependencies in your projects.

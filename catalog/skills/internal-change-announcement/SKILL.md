@@ -4,7 +4,7 @@ description: "Prepares announcement, FAQ, manager notes and follow-up plan for a
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-operations/skills/internal-comms), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/business-operations/skills/internal-comms), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** examples call python scripts/... relative to the skill folder. have HR or counsel review job cuts. research figures credited to Prosci, Bersin and others have no exact source; do not quote them.
 

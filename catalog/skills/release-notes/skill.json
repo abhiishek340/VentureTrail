@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "product-launch"
@@ -31,9 +32,7 @@
   "Make our changelog readable for normal customers.",
   "We fixed a bunch of stuff this month. Tell users what is better for them."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "User-benefit focus; roadmap-communicator runs git through subprocess.",
  "name": "Release notes",
  "version": "1.0.0",
@@ -55,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "78a678ffa4b9e278f1194cddeb9a4338b80ca1a20c95ab309e98ea4d808e0226"
+  "SKILL.md": "9456b54923c042449ff253d692e8bd68aff2a8651a508af8dcae17ce6d51e6eb"
  }
 }

@@ -35,8 +35,7 @@
   "Before anyone touches code, lay out which files change and in what sequence"
  ],
  "caveats": [
-  "default save path is docs/superpowers/plans; choose your own",
-  "mentions sibling \"superpowers:\" skills; use the related entries here instead"
+  "default save path is docs/superpowers/plans; choose your own"
  ],
  "notes": "Best plan format read: records decisions rather than pre-writing the code.",
  "name": "Implementation plan",
@@ -59,6 +58,6 @@
   }
  },
  "files": {
-  "SKILL.md": "27d46f872702d9e9584b5d0992df86217d34288ae4cf79ae0e1a8ac0cd14c6b8"
+  "SKILL.md": "17551ae53be98a05e9aa5bda77fdc91909a78882999a8995ea09d2902dbbccd8"
  }
 }

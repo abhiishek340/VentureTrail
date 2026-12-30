@@ -66,11 +66,11 @@
   }
  },
  "files": {
-  "SKILL.md": "75557f9f39e0420d72096a4ee5feaf0cf03801e4701aa8468425795f034ba127",
+  "SKILL.md": "bf495a84f48f74255ada92f8876d2bd5e89f1063ab7325d53856c344f3fb153c",
   "references/AUTOMATION.md": "cacde5bddf08ccf27482810d6807b759d8b77f852f71454cd922d634d6322e77",
   "references/WORKFLOWS.md": "678848e410c36630bfc1b748d675b1276e7604a7b679c85ef424b5df31ae6bb9",
   "references/automation-examples.md": "9690fec47336422cd89bf4c74b8863e895852867964e295c7b81738427959611",
-  "references/jql-examples.md": "195ac76f11e7325c263da05f190129ef0605ff3cb520d3f3d4ac38f77a959c1f",
+  "references/jql-examples.md": "10901a1a343fddcd995edc5c60cdff3e9d34f388b932e73f0cfca7d172f93fd6",
   "scripts/jql_query_builder.py": "83a0fd76f265f07a2f176a287ed3efdb2896a2ebcc3d17cea18aa0465eae3119",
   "scripts/workflow_validator.py": "63e4bbf8e9109450f4cbc67df0a087340e8b46c8817e2ad6a437ad36ce269a2c"
  }

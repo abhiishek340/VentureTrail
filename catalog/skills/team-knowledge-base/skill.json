@@ -65,10 +65,10 @@
   }
  },
  "files": {
-  "SKILL.md": "94f3847eac0bc919d03ce65b7e15c248201464bed0c162680ffe7cf1db02626a",
-  "references/auto-sync-sources.md": "22406c96436e21cd11c8e39ad942530254a0571f6e9e850fda664a9d42c2877e",
+  "SKILL.md": "c46ff599ce532dd2a94dafe1ab9edfa3afb9338570c6841a10b4264dff5ce791",
+  "references/auto-sync-sources.md": "083120b6a80c1eda74a6ecd77515fd929e94481f6ac54c115a88ccfd8460be43",
   "references/rollout.md": "c88bee38bf9f63dbab58aafa3023b153b13736aae4a99360513a00870b316adb",
-  "references/schema.md": "334c182f8c5b94efc86a61d09b60dcffaa0dec0ae6f74f0d80863425cc9ca16d",
-  "references/vault-config.md": "c1dcceec9cb48815330f98a78061a258fd369de2faa069799d829a4aa2572bf3"
+  "references/schema.md": "8b74bd08faff914a08b82e8edaf101da99df07501e335869d3260b2f1d00162f",
+  "references/vault-config.md": "feaebf18364743580f0ec5062a60ee554fc7bcf1d908cb8c81306cda393d0892"
  }
 }

@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Worked Example — A Full Deep-Work Day (Audit → Plan → Mid-Day Revision → Shutdown)
 
-> A complete pass through the `deep-work` skill for one realistic day, showing the exact script
+> A complete pass through the `deep-work-planning` skill for one realistic day, showing the exact script
 > invocations and their outputs, including the mid-day revision that every real day eventually needs.
 
 ## The raw task list (as the user gave it)

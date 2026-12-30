@@ -4,7 +4,7 @@ description: "A separate, tested checkout for a feature so current work stays un
 license: MIT
 ---
 
-> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/using-git-worktrees), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules.
+> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/using-git-worktrees), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** prefers a built-in worktree tool when the host has one.
 

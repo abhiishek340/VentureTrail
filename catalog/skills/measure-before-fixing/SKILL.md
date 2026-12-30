@@ -4,7 +4,7 @@ description: "A timed measurement of the blamed step before any timeout or pipel
 license: MIT
 ---
 
-> Adapted from [garrytan/gbrain](https://github.com/garrytan/gbrain/tree/f7d007c521aa86cbffbed3df13903a362c4b0f39/skills/measure-before-you-fix), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules.
+> Adapted from [garrytan/gbrain](https://github.com/garrytan/gbrain/tree/f7d007c521aa86cbffbed3df13903a362c4b0f39/skills/measure-before-you-fix), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** commands and examples refer to gbrain; use your own job. links to upstream convention files not shipped.
 

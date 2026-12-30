@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Backend Security Practices
 
 Security patterns and OWASP Top 10 mitigations for Node.js/Express applications.

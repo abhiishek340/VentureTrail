@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "user-stories",
@@ -33,9 +34,7 @@
   "Turn these messy meeting notes into a spec the developers can use.",
   "Engineering keeps asking what exactly we want from the export feature. Put it on paper."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Lean eight sections in plain words; best PRD template among the sources read.",
  "name": "PRD writer",
  "version": "1.0.0",
@@ -57,6 +56,6 @@
   }
  },
  "files": {
-  "SKILL.md": "d4e9db4a405e133343f81b9e4f173cbb0219197155d4322fbc4fbf6f71d979db"
+  "SKILL.md": "4f06b914d13972e02de151896150aea1c9fa3f8ba05548b1edb3d34b3d820ac5"
  }
 }

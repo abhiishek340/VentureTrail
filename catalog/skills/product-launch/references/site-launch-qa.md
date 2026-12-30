@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Site Launch QA
 
 The checks to run before and right after a website goes live: a new site, a redesign, a platform migration, or a big new section. Product launches fail quietly when the site underneath them breaks, and most of these failures are invisible from the homepage.
@@ -15,7 +17,7 @@ Run it in three passes: before the switch, at the switch, and in the first two w
 **Forms and conversions**
 - [ ] Submit every form with a test entry and confirm it reaches the inbox, CRM, or tool it should
 - [ ] Confirmation messages and redirects work, and spam protection doesn't block real submissions
-- [ ] Conversion tracking fires on the confirmed submission, not the button click (the `conversion-tracking` skill covers the setup and the test)
+- [ ] Conversion tracking fires on the confirmed submission, not the button click (the `conversion-tracking` (not in this catalog) skill covers the setup and the test)
 - [ ] Analytics is installed once, on every page, with internal traffic filtered
 - [ ] Consent banner works and tags respect it
 

@@ -4,7 +4,7 @@ description: "Models up to three shocks hitting at once, how they cascade across
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/c-level-advisor/skills/scenario-war-room), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/c-level-advisor/skills/scenario-war-room), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** examples call python scripts/... relative to the skill folder. the modeler is interactive when run without arguments. The bundled script prints a made-up sample company unless run with --interactive; probabilities are your guesses.
 

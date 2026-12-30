@@ -4,7 +4,7 @@ description: "A new or improved agent skill, tested against runs without it and 
 license: Apache-2.0
 ---
 
-> Adapted from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/skill-creator), Apache-2.0. Copyright 2026 Anthropic, PBC.. VentureTrail changed the header, links and working rules.
+> Adapted from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/skill-creator), Apache-2.0. Copyright 2026 Anthropic, PBC.. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** viewer, benchmark and packaging scripts are not shipped; compare results by hand. some steps are Claude specific.
 

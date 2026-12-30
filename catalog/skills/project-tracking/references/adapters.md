@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Adapters
 
-How `project-manager` reads from / writes to each PM tool. Add new adapters here as needed.
+How `project-tracking` reads from / writes to each PM tool. Add new adapters here as needed.
 
 Each business board has a `tool` value in `boards.md` that selects one of these adapters.
 
@@ -160,7 +162,7 @@ Watch out: Obsidian Kanban supports embedded YAML metadata blocks per card (prio
 
 **Auth:** none.
 
-When no tool is connected (or the user doesn't want one for a particular business), `project-manager` works in conversation:
+When no tool is connected (or the user doesn't want one for a particular business), `project-tracking` works in conversation:
 
 1. Ask the user to paste the current board state (or describe verbally)
 2. Run the requested mode against that snapshot

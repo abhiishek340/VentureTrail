@@ -4,9 +4,7 @@ description: "Plans a sprint from capacity, a clear goal, selected stories, depe
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/sprint-plan), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/sprint-plan), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 ## Sprint Planning
 
@@ -14,7 +12,7 @@ Plan a sprint by estimating team capacity, selecting and sequencing stories, and
 
 ### Context
 
-You are helping plan a sprint for **$ARGUMENTS**.
+You are helping plan a sprint for what the person described.
 
 If the user provides files (backlogs, velocity data, team rosters, or previous sprint reports), read them first.
 

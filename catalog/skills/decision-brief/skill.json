@@ -33,9 +33,7 @@
   "Should I take the freelance contract or focus on my own product?",
   "I have gone back and forth on this supplier for three weeks. Get me to a yes or no."
  ],
- "caveats": [
-  "may store output under ~/.config/makerskills; keep it in the project instead"
- ],
+ "caveats": [],
  "notes": "Chosen over gaios decide (template only) and ARCAS decision-framework (needs its scripts).",
  "name": "Decision brief",
  "version": "1.0.0",
@@ -58,7 +56,7 @@
   }
  },
  "files": {
-  "SKILL.md": "c0b1145fc5ad88a92a5e4000872c260a783c8ffedbab3e1b9ac9a97e504fb169",
-  "references/questions.md": "95a5e51cecdbc16a2f19cacdcd22f04f38778d5171a5099f29b3e324b9015741"
+  "SKILL.md": "bd7b6b0acd8f3d2635c3de119969f46e2601109a5494511f353b37ab624bf605",
+  "references/questions.md": "b9e8774612f3387e7905e10a6cd927b1be5485ee577611ecf377e421d38984ef"
  }
 }

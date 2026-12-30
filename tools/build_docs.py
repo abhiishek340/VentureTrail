@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"skills/venture-trail/scripts"))
 from vtlib import catalog, cli, commands, finance, roles, workflows  # noqa: E402  pylint: disable=wrong-import-position
 
+# Work of others inside the skills, as the source projects credit it. All of it is under the MIT license unless it says otherwise.
+WITHIN = (("feasibility-spike, ui-mockup-variants", "Get Shit Done, © 2025 Lex Christopherson, github.com/gsd-build/get-shit-done"),
+          ("backend-service-development, deal-desk, forcing-question sections elsewhere, plan-grilling-with-adrs, process-bottleneck-map, rfp-response, session-handoff", "Matt Pocock, github.com/mattpocock/skills"),
+          ("proven-regression-test", "RooAGI"), ("architecture-diagram", "Cocoon AI"), ("markdown-knowledge-wiki (typed-graph.md)", "codejunkie99"),
+          ("copywriting, copy-editing", "Profound, github.com/retieedra-profound/skills-marketing-library"),
+          ("copy-editing, product-marketing-context, tracking-plan", "Wispr Flow, in the same library"), ("b2b-prospecting", "eliasstravik's GTM engineering toolkit"),
+          ("social-content", "ScrapeCreators' outlier-post-finder"))
 START, END = "<!-- catalog: written by tools/build_docs.py -->", "<!-- end of catalog -->"
 NOTE = "<!-- Written by tools/build_docs.py. Change the source, then run it again. -->"
 
@@ -35,16 +42,6 @@ def sources():
 
 def license_folder(repo):
     return "catalog/licenses/"+repo.replace("/", "_")
-
-
-def copyright_of(repo):
-    folder = ROOT/license_folder(repo)
-    for path in sorted(folder.iterdir()):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.lower().startswith("copyright") and any(c.isdigit() for c in line) and "[yyyy]" not in line:
-                return line
-    return "Copyright its authors"
 
 
 def origins():
@@ -139,7 +136,9 @@ def notices():
            "was modified. [Provenance](docs/provenance/CATALOG.md) lists every skill with its source folder and revision."]
     for repo, spec in sources().items():
         out += [f"## Skills from [{repo}](https://github.com/{repo}/tree/{spec['commit']})",
-                f"{copyright_of(repo)} · [{', '.join(spec['license'])}]({license_folder(repo)}) · {len(spec['skills'])} skill{'s' if len(spec['skills']) > 1 else ''}"]
+                f"{'; '.join(c.rstrip('.') for c in spec['copyright'])} · [{', '.join(spec['license'])}]({license_folder(repo)}) · {len(spec['skills'])} skill{'s' if len(spec['skills']) > 1 else ''}"]
+    out += ["## Work of others inside these skills", "The source projects credit these authors. The credits also stay in the files.",
+            table(["Skills", "Credit"], WITHIN)]
     return "\n\n".join([*out, END])
 
 

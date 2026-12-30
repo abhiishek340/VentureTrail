@@ -71,7 +71,7 @@
   }
  },
  "files": {
-  "SKILL.md": "65e4599fe1edf3e8eaa1b710cc0e2a7ae846cd2b2fda96480e5879cd35ade85e",
+  "SKILL.md": "888f12a8f8845a97ce5d95ec118e53a29a2ab455a3eb5c5580c91f051a5d9d44",
   "references/_sections.md": "eefa51074986d078dd108857ff1e376bf6b75935ee125ebdafef47ba53a57f19",
   "references/apis-minimal-and-controllers.md": "156283486289a1765d0cad6f7c296bad2f8aa45ad24d730c8ed0b845713cfee1",
   "references/data-state-and-services.md": "9b0f2253c77a9ade7ebd39103de8fdfe1ae0cd73f71a86936bb1f5ccde064ef4",
@@ -79,11 +79,11 @@
   "references/realtime-grpc-and-background-work.md": "ba6cfd463620b608c33ed65bcc4d6b25c4ec921cc77bd2fb9379cb486a11a824",
   "references/security-and-identity.md": "a661dc33dc64e44f9a389d08c20f4e89f1ed62970197a3d2df35036b07884f35",
   "references/source-map.md": "21e11fee79253f9c0050a3fb207b91e0c44360572662b2c900a855d0a332fa93",
-  "references/stack-selection.md": "48bb43418898d01304fa9f63a71723b7fd421b3f211f738f59c66af7698e6378",
+  "references/stack-selection.md": "8d293d297b68fdcf2881afd083c856502738fcbf04a4b001ee58b50ea665c1be",
   "references/testing-performance-and-operations.md": "14fecd1e3f5c7a54de2e7ffdd51a91a52101da5765f1ccdfd1f6c6437dd6c8ec",
   "references/ui-blazor.md": "37267429839b21d084b35749550e85fa96077e06e96fef4917d558b8602afdcc",
   "references/ui-mvc.md": "25657bf06f9f485967cc07d9cd93b5631d4a49871cd63bd7b2ae982fb776e659",
   "references/ui-razor-pages.md": "3f3e2dc6e47ce6202649f28fd3143087c067048e60cb997030f8f0bc17a09f1a",
-  "references/versioning-and-upgrades.md": "5837e8e0f2e79aaebf1f71066d775c60d0fee8ea48fd02a28e4a4422486ea671"
+  "references/versioning-and-upgrades.md": "2a9d5429d4a0a1b25ef6237475b39d23559cb4b5dd1776dbe7aa832dcee1de1a"
  }
 }

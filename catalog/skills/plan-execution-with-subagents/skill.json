@@ -37,7 +37,6 @@
   "Take the plan document and get it done, with someone else reviewing each step"
  ],
  "caveats": [
-  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
   "some shell helper scripts are not shipped; extract tasks and diffs by hand",
   "runs without pausing except for four named stops",
   "Uses many sub-agent calls, so token cost is high; needs an assistant that can start sub-agents."
@@ -74,17 +73,17 @@
   }
  },
  "files": {
-  "SKILL.md": "72bae46393b26d9d6c266a3d9a0f328e4234f99867d86efb2ffe807d2a499621",
+  "SKILL.md": "54e9e03e92db7d7e040dc985f28792ae8e2e4d145beec250369a8a825ef50c20",
   "implementer-prompt.md": "b8ddb561a3a0e881be025f89f96978d9bacd9c07e117a4f75104362534f8b2f0",
-  "re-review-prompt.md": "3b4517f2e105af6a5be1ac8a235e8d498cf03cb1e6b67478dea4df05199472d9",
-  "references/batching.md": "b54dc7e23dbfb90db89bcb2fb3af591aabf6a271a165fbc0da4c6f9439980eac",
-  "references/branch-guard.md": "dbd63b9a054b384a0a88cb447a76d533355ded9d5e54af923338d6601b2ced01",
-  "references/cannot-verify.md": "e698713a15e0eabf1a2ab26ffe1bb04bf70c9d6d2e2060d44a0f9a1bdd4408bf",
-  "references/final-review.md": "9d2f85c5a56e01487f12c877fabf76661d049d4ce0a113b392ed74d527b6088c",
-  "references/fix-loop.md": "01b267873eaa417c855d9cc16ebe33d19c9bfc30460eba888e7b633b0da62e30",
-  "references/handling-reports.md": "8f759cdd4936220c38aab05b6d6c48c6df8ac8f146b0f37a6d2facbf87133c67",
-  "references/preflight.md": "3ea21c5fc1af1a190ac8a9d19ceb0849b47bf2ffe27b87dffcc21b6a0539776c",
-  "references/resuming.md": "ff6e38bde2276faa2a7e93513086caded0ea10edbf2ec7f349a7e3b0d7c668c4",
-  "task-reviewer-prompt.md": "8b06b9b0ec9b91858e17c5a24753193fa02ee709550023b3a6f09e03fda337bc"
+  "re-review-prompt.md": "393e73005fe457a5728b010321fb148627eb1471f17211c5642044b95601aa19",
+  "references/batching.md": "7c4d173455732c4946e207b0134ff8f2efd8676daa23f662713c7d33d71bdb01",
+  "references/branch-guard.md": "68ab7bcf5439dd8ca0ac4bcaa737e1fb7d328f9c312d4018d62bacf6b302b307",
+  "references/cannot-verify.md": "4823256e29ab0ac5422875847be686fc0deb54c68cf3fc1650eff384150dd19b",
+  "references/final-review.md": "46fa89a2ce77f4b0c2358bd4872d4de046ce2a8689810907bb1c489791b7ec32",
+  "references/fix-loop.md": "e719dbc7b6e07af7354f0debce49df9d60aa5581af124eada199c06abdff053e",
+  "references/handling-reports.md": "f0407bd2808d4ef6bf7a7e3631f62a271ee1b6713d8a449c65eeb934ea53da15",
+  "references/preflight.md": "5fbd37449aa5a2a5f57e6d492fcc42b6c10849b61a710046c28ad0f93491815a",
+  "references/resuming.md": "a3fc5e5138f329c6b6072343bf163409d9cc22b72965abaef16766073e5c792a",
+  "task-reviewer-prompt.md": "c4c1989285d53b9fb9a3ea48cedddebd41f841f702d3bc7358368382d8abf0bb"
  }
 }

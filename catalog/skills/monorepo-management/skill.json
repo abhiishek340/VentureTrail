@@ -62,9 +62,9 @@
   }
  },
  "files": {
-  "SKILL.md": "929e21e29b4942d06649464ccf7dc52c2012ddf77094b8dee6eb13ac1a8dd7ac",
+  "SKILL.md": "6020d01df7506d9a1cfe95fbaef1bbaae0bd18a9c7f18a5325ed8a77ad61aed7",
   "references/monorepo-patterns.md": "649431c7614f51d51079ed8c1e0e1806741188bd940e8b3dc02c30b588d79ad1",
-  "references/monorepo-tooling-reference.md": "7f3a19832499b3447d341463c51c48249351736e84757fce8c063617759c2956",
+  "references/monorepo-tooling-reference.md": "5cc92886da7a3a719eecf9da20fe53763bd44166b17d7a6b13f658bb7ee40d45",
   "scripts/monorepo_analyzer.py": "5caeea6be6cddb67dfc2b58079f42e0eca7da4c7b4cb495e8478b6fda148b8e3"
  }
 }

@@ -4,7 +4,7 @@ description: "A ranked report of waste, conflicts and stale rules in always-load
 license: MIT
 ---
 
-> Adapted from [garrytan/gbrain](https://github.com/garrytan/gbrain/tree/f7d007c521aa86cbffbed3df13903a362c4b0f39/skills/context-audit), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules.
+> Adapted from [garrytan/gbrain](https://github.com/garrytan/gbrain/tree/f7d007c521aa86cbffbed3df13903a362c4b0f39/skills/context-audit), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** token counts are estimates unless your tool reports exact figures.
 

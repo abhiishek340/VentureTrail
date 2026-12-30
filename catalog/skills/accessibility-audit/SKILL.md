@@ -4,7 +4,7 @@ description: "WCAG 2.2 A and AA problems found in UI code, fixed per framework a
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/a11y-audit/skills/a11y-audit), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/a11y-audit/skills/a11y-audit), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** source scanning finds only part of WCAG; test with keyboard and screen reader. the scanner uses critical, serious, moderate and minor, while the report uses Critical, Major and Minor; treat serious as Major.
 

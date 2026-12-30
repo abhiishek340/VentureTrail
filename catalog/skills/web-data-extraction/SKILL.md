@@ -4,7 +4,7 @@ description: "Structured data pulled from pages, files or paged APIs, with field
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/universal-scraping-architect/skills/universal-scraping-architect), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/universal-scraping-architect/skills/universal-scraping-architect), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** Firecrawl is a paid service; the local route avoids it. example scripts with network libraries are not shipped. Firecrawl limits and prices change; check its site before a large job.
 

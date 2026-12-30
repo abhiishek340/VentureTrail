@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The 12 Programmatic SEO Playbooks
 
 Beyond mixing and matching data point permutations, these are the proven playbooks for programmatic SEO.

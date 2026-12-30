@@ -64,10 +64,10 @@
   }
  },
  "files": {
-  "SKILL.md": "c996e0014c96f46890ea80f24d2f8ec24d073a4e0fad7e893a690bba01f57835",
+  "SKILL.md": "b43e31a7bf5aac41046f9e0f456b0eb80db8242ea7f8d0f5ed843d146eae2d8e",
   "references/module-patterns.md": "d75ccd64948b6fa9d74deb6b23eef3ca3a83939eb39502cca30ef0ac476af67f",
-  "references/patterns-catalog.md": "4493034c2fe2914a7a1eeda716172cac6d67767f7564b154c49707670fc74ac2",
-  "references/state-management.md": "9d8d508736c4e94a10e1931dc1d2f1541386cb4bc8dc87b87418eb964343ab16",
+  "references/patterns-catalog.md": "c26cc5a8c2bca0cd92403aae2f39439443e7d739fbbb194ca6e6b5ae2a219397",
+  "references/state-management.md": "837ecf5c34bf0344d7b99acade9b1df167d63adcab22dd965d0c562f0b4d35b3",
   "scripts/tf_module_analyzer.py": "b191076b4b1566bbcb0601b230a467a9d56c32aa707b9055e674224a44b94847"
  }
 }

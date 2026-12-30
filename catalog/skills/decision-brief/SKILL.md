@@ -4,9 +4,7 @@ description: "Works through a stuck decision with framing, options, reversibilit
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/decide), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
->
-> **Mind:** may store output under ~/.config/makerskills; keep it in the project instead.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/decide), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Structured decision workflow + archive
 
@@ -182,7 +180,7 @@ Questions adapted from [The 37signals Guide to Making Decisions](https://37signa
 Append to `<archive dir>/INDEX.md` (create if missing):
 
 ```markdown
-- 2026-06-16 — <decision> (not included here) — **<call>** — <one-line rationale> — revisit 2026-09-16
+- 2026-06-16 — [<decision>](<YYYY-MM-DD>-<slug>.md) — **<call>** — <one-line rationale> — revisit 2026-09-16
 ```
 
 If the entry has weak spots, end the rationale with `(N weak spots)` so a future grep doesn't read a mush-based call as a confident one.

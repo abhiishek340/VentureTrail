@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Postmortem
 
 **Contents:** Ideal State · Anti-criteria · Output format · References
@@ -131,7 +133,7 @@ Defensive layers that existed and the holes in each:
 
 ## References
 
-See [Foundation.md](../Foundation.md) for cross-service clock and evidence limitations.
+See [Foundation.md](../../root-cause-postmortem/Foundation.md) for cross-service clock and evidence limitations.
 
 ### Investigation Routing
 

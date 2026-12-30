@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Next.js Optimization Guide
 
 Performance optimization techniques, written for Next.js 14. From Next.js 15, `params` is a Promise (`const { id } = await params`), and caching defaults changed. Check the documentation for your version before copying an example.

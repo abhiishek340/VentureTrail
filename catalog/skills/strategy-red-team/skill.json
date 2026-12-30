@@ -32,9 +32,7 @@
   "Play the sceptic on our move into enterprise sales.",
   "The whole team loves this proposal, which makes me nervous. Where would it fall apart?"
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Has evidence ratings and kill criteria; LifeOS RedTeam depends on its own agents and stores.",
  "name": "Strategy red team",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "26916dfaa22bb3a2e929b9eb8d18ea64fb0218b6cda03ba3a49e533e0e08ece0"
+  "SKILL.md": "fdd3d6f066537ed4a4d1c73c18449a5fab5c2d7f5035a9811dbc5dd18d91ee2e"
  }
 }

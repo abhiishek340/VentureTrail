@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The Fix Loop
 
-Part of superpowers:subagent-driven-development. The task review reported
+Part of plan-execution-with-subagents. The task review reported
 spec ❌, a Critical or Important finding, or a ⚠️ item you confirmed as a real
 gap.
 
@@ -43,7 +45,7 @@ whole suite.
 
 **The re-review is scoped.** Write the log, stat and `-U10` diff for FIX_BASE to HEAD
 into one file, where FIX_BASE is the head the previous review saw, and dispatch
-[re-review-prompt.md](../re-review-prompt.md) with the findings list, the
+[re-review-prompt.md](../../plan-execution-with-subagents/re-review-prompt.md) with the findings list, the
 brief, the report file, and that file's path. The re-reviewer verdicts
 each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
 diff only. New Critical/Important breakage in the fix diff joins the open

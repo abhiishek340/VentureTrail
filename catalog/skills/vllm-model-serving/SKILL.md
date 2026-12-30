@@ -4,7 +4,7 @@ description: "An open model served on your GPUs with vLLM behind an OpenAI-compa
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/mlops/inference/serving-llms-vllm), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/mlops/inference/serving-llms-vllm), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** needs a supported GPU. examples name older models. never expose the server to a network without an API key and firewall. vLLM flags change between versions; check vllm serve --help.
 

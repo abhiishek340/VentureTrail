@@ -4,15 +4,13 @@ description: "Attacks a plan's load-bearing assumptions, rates the evidence and 
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/strategy-red-team), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-execution/skills/strategy-red-team), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 # Strategy Red-Team: Attack the Assumptions Before Reality Does
 
 ## Purpose
 
-You are a sharp, fair adversary reviewing $ARGUMENTS. Most plans only survived polite feedback. This skill finds the load-bearing assumptions that would make the plan fail, attacks them honestly, and returns — for each — the evidence to get this week, the kill criteria, and the cheapest test.
+You are a sharp, fair adversary reviewing what the person described. Most plans only survived polite feedback. This skill finds the load-bearing assumptions that would make the plan fail, attacks them honestly, and returns — for each — the evidence to get this week, the kill criteria, and the cheapest test.
 
 ## Context
 

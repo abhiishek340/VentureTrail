@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Headless CMS Guide
 
 Reference for choosing, modeling, and implementing a headless CMS for marketing content.
@@ -179,7 +181,7 @@ URL structure, navigation hierarchy, and internal linking all depend on how cont
 
 ### Email Sequences
 
-Pull CMS content into email templates for consistent messaging across web and email. Case studies, testimonials, and blog posts can feed email nurture sequences. See **emails** skill.
+Pull CMS content into email templates for consistent messaging across web and email. Case studies, testimonials, and blog posts can feed email nurture sequences. See **email-sequences** skill.
 
 ---
 

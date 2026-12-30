@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Flowcharts in Skills
 
-Part of superpowers:writing-skills.
+Part of pressure-tested-skills.
 
 ## Flowchart Usage
 

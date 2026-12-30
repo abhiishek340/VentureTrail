@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Cancel Flow Patterns
 
 Detailed cancel flow patterns by business type, billing provider, and industry.

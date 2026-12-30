@@ -4,7 +4,7 @@ description: "Keeps projects moving with a clear board, next actions, owners and
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/project-manager), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/project-manager), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** a local markdown board works; GitHub, Linear, Notion and Plane need your own account and access.
 

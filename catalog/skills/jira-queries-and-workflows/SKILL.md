@@ -4,7 +4,7 @@ description: "Jira searches, workflows, automation rules and dashboards set up c
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/jira-expert), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/jira-expert), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** tool names assume the Atlassian connector; other steps use the Jira UI. The query builder matches one phrase and can drop part of a request, such as the priority; read the generated query before using it. Creating, editing or moving issues changes a shared system; approve each change first.
 

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Cash Management Reference
 
 Cash is the oxygen of a startup. You can be unprofitable for years. You cannot be out of cash for a day.

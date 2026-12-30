@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in openai/skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Express (Node.js) Web Security Spec (Express 5.x / 4.19.2+, Node.js LTS)
 
 This document is designed as a **security spec** that supports:

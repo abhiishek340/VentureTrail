@@ -4,9 +4,9 @@ description: "Agent instructions proven by watching an agent fail without them a
 license: MIT
 ---
 
-> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules.
+> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** bundled copy of vendor best-practice docs left out. needs sub-agents for testing. mentions sibling "superpowers:" skills; use the related entries here instead.
+> **Mind:** bundled copy of vendor best-practice docs left out. needs sub-agents for testing.
 
 # Writing Skills
 

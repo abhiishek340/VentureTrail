@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Scoped Re-Review Prompt Template
 
 Use this template when dispatching a re-review after a fix round. The

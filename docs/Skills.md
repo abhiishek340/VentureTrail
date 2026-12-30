@@ -17,7 +17,7 @@ What was checked: every skill's main file was read in full and every reference f
 | Skill | What you get | May need | From |
 |---|---|---|---|
 | [beachhead-segment](../catalog/skills/beachhead-segment/SKILL.md) | Picks the first narrow customer segment to win by scoring candidates on pain, budget, reach and referral. | read files | phuryn/pm-skills |
-| [business-brainstorm](../catalog/skills/business-brainstorm/SKILL.md) | Pressure-tests one business idea on nine points and ends in a clear verdict: build, sleep on it or pass. | read files, write files | coreyhaines31/makerskills |
+| [business-brainstorm](../catalog/skills/business-brainstorm/SKILL.md) | Pressure-tests one business idea on nine points and ends in a clear verdict: build, sleep on it or pass. | read files, write files, network | coreyhaines31/makerskills |
 | [business-name-fit](../catalog/skills/business-name-fit/SKILL.md) | Checks or suggests business names for meaning, pronunciation and tone across languages and markets. | read files | alirezarezvani/claude-skills |
 | [founder-forcing-questions](../catalog/skills/founder-forcing-questions/SKILL.md) | Puts a new idea through hard questions about demand, buyer, wedge and proof before anything is built. | read files, write files | ARCASSystems/FounderOS |
 | [idea-validation-experiments](../catalog/skills/idea-validation-experiments/SKILL.md) | Designs cheap pretotype tests with measurable hypotheses for a product that does not exist yet. | read files, write files | phuryn/pm-skills |
@@ -44,7 +44,7 @@ What was checked: every skill's main file was read in full and every reference f
 | [failure-postmortem](../catalog/skills/failure-postmortem/SKILL.md) | Runs a blameless review of a missed quarter, failed hire or lost deal and turns causes into owned changes. | read files, write files | alirezarezvani/claude-skills |
 | [first-principles](../catalog/skills/first-principles/SKILL.md) | Separates hard limits from habits and assumptions, then rebuilds a solution from what is truly fixed. | read files | danielmiessler/LifeOS |
 | [hard-call](../catalog/skills/hard-call/SKILL.md) | Structures painful calls such as layoffs, co-founder exits, pivots and shutting a product. | read files | alirezarezvani/claude-skills |
-| [pre-mortem](../catalog/skills/pre-mortem/SKILL.md) | Imagines a launch has failed and sorts the causes into real threats, overblown worries and unspoken issues. | read files, write files | phuryn/pm-skills |
+| [pre-mortem](../catalog/skills/pre-mortem/SKILL.md) | Imagines a launch has failed and sorts the causes into real threats, overblown worries and unspoken issues. | read files, write files, network | phuryn/pm-skills |
 | [scenario-war-room](../catalog/skills/scenario-war-room/SKILL.md) | Models up to three shocks hitting at once, how they cascade across the business, and the early warnings. | read files, run commands | alirezarezvani/claude-skills |
 | [strategy-red-team](../catalog/skills/strategy-red-team/SKILL.md) | Attacks a plan's load-bearing assumptions, rates the evidence and sets kill criteria. | read files | phuryn/pm-skills |
 
@@ -83,16 +83,16 @@ What was checked: every skill's main file was read in full and every reference f
 
 | Skill | What you get | May need | From |
 |---|---|---|---|
-| [customer-journey-map](../catalog/skills/customer-journey-map/SKILL.md) | Maps each stage of a customer experience with actions, feelings, pain points and opportunities. | read files, write files | phuryn/pm-skills |
+| [customer-journey-map](../catalog/skills/customer-journey-map/SKILL.md) | Maps each stage of a customer experience with actions, feelings, pain points and opportunities. | read files, write files, network | phuryn/pm-skills |
 | [feature-request-synthesis](../catalog/skills/feature-request-synthesis/SKILL.md) | Groups feedback and feature requests into themes scored by importance, satisfaction and strategic fit. | read files | shawnpang/startup-founder-skills |
 | [founder-plan-review](../catalog/skills/founder-plan-review/SKILL.md) | Reviews a product or build plan for ambition, scope, failure modes and missing decisions. | read files | garrytan/gstack |
 | [interview-script](../catalog/skills/interview-script/SKILL.md) | Prepares a customer interview guide that asks about past behaviour instead of opinions. | read files, write files | phuryn/pm-skills |
 | [mvp-scoping](../catalog/skills/mvp-scoping/SKILL.md) | Cuts a full feature vision down to the smallest version that tests one stated hypothesis. | read files, write files | shawnpang/startup-founder-skills |
-| [okr-brainstorm](../catalog/skills/okr-brainstorm/SKILL.md) | Drafts several sets of team OKRs with inspiring objectives and measurable key results. | read files, write files | phuryn/pm-skills |
+| [okr-brainstorm](../catalog/skills/okr-brainstorm/SKILL.md) | Drafts several sets of team OKRs with inspiring objectives and measurable key results. | read files, write files, network | phuryn/pm-skills |
 | [opportunity-solution-tree](../catalog/skills/opportunity-solution-tree/SKILL.md) | Links one desired outcome to customer opportunities, several solutions and small experiments. | read files, write files | phuryn/pm-skills |
-| [prd-writer](../catalog/skills/prd-writer/SKILL.md) | Writes a short product requirements document with problem, users, value, scope and release plan. | read files, write files | phuryn/pm-skills |
+| [prd-writer](../catalog/skills/prd-writer/SKILL.md) | Writes a short product requirements document with problem, users, value, scope and release plan. | read files, write files, network | phuryn/pm-skills |
 | [prioritization-frameworks](../catalog/skills/prioritization-frameworks/SKILL.md) | Helps choose and apply a scoring method such as RICE, ICE or Opportunity Score. | read files | phuryn/pm-skills |
-| [release-notes](../catalog/skills/release-notes/SKILL.md) | Turns tickets, PRDs or changelogs into clear release notes about user benefits. | read files, write files | phuryn/pm-skills |
+| [release-notes](../catalog/skills/release-notes/SKILL.md) | Turns tickets, PRDs or changelogs into clear release notes about user benefits. | read files, write files, network | phuryn/pm-skills |
 | [riskiest-assumptions](../catalog/skills/riskiest-assumptions/SKILL.md) | Lists hidden assumptions behind a product idea across eight risk types and how to test each. | read files, write files | phuryn/pm-skills |
 | [roadmap-planning](../catalog/skills/roadmap-planning/SKILL.md) | Turns a feature list into an outcome-based now, next and later roadmap checked against team capacity. | read files, write files | shawnpang/startup-founder-skills |
 | [sprint-planning](../catalog/skills/sprint-planning/SKILL.md) | Plans a sprint from capacity, a clear goal, selected stories, dependencies and risks. | read files, write files | phuryn/pm-skills |
@@ -199,7 +199,7 @@ What was checked: every skill's main file was read in full and every reference f
 |---|---|---|---|
 | [api-test-suite](../catalog/skills/api-test-suite/SKILL.md) | API tests per route covering success, auth, bad input, paging and limits. | read files, write files, run commands | alirezarezvani/claude-skills |
 | [chaos-experiments](../catalog/skills/chaos-experiments/SKILL.md) | A controlled failure experiment with steady state, blast radius and abort rules. | read files, write files, run commands | alirezarezvani/claude-skills |
-| [exploratory-web-qa](../catalog/skills/exploratory-web-qa/SKILL.md) | A running web app explored like a user, with bugs, screenshots and severity. | write files, run commands, browser, network | NousResearch/hermes-agent |
+| [exploratory-web-qa](../catalog/skills/exploratory-web-qa/SKILL.md) | A running web app explored like a user, with bugs, screenshots and severity. | write files, run commands, network, browser | NousResearch/hermes-agent |
 | [flaky-playwright-fix](../catalog/skills/flaky-playwright-fix/SKILL.md) | An unreliable Playwright test reproduced, classified and fixed, then rerun to confirm. | read files, write files, run commands, browser | alirezarezvani/claude-skills |
 | [playwright-test-review](../catalog/skills/playwright-test-review/SKILL.md) | Playwright tests scored against 20 anti-patterns, with corrected code. | read files, write files | alirezarezvani/claude-skills |
 | [playwright-test-writing](../catalog/skills/playwright-test-writing/SKILL.md) | Playwright browser tests for a flow, using stable selectors and your project style. | read files, write files, run commands, browser | alirezarezvani/claude-skills |
@@ -359,7 +359,7 @@ What was checked: every skill's main file was read in full and every reference f
 |---|---|---|---|
 | [company-narrative](../catalog/skills/company-narrative/SKILL.md) | Keeps one truthful company story and adapts it for staff, investors, customers and candidates. | read files, write files | alirezarezvani/claude-skills |
 | [internal-change-announcement](../catalog/skills/internal-change-announcement/SKILL.md) | Prepares announcement, FAQ, manager notes and follow-up plan for a company change. | read files, write files, run commands | alirezarezvani/claude-skills |
-| [meeting-summary](../catalog/skills/meeting-summary/SKILL.md) | Turns a transcript into a plain summary with decisions, topics and action items. | read files, write files | phuryn/pm-skills |
+| [meeting-summary](../catalog/skills/meeting-summary/SKILL.md) | Turns a transcript into a plain summary with decisions, topics and action items. | read files, write files, network | phuryn/pm-skills |
 | [team-updates](../catalog/skills/team-updates/SKILL.md) | Writes progress updates, newsletters, FAQs and other internal messages in a consistent format. | read files, write files | alirezarezvani/claude-skills |
 
 ## Automation
@@ -397,9 +397,9 @@ What was checked: every skill's main file was read in full and every reference f
 
 | Skill | What you get | May need | From |
 |---|---|---|---|
-| [brain-dump-sorting](../catalog/skills/brain-dump-sorting/SKILL.md) | A messy stream of thoughts sorted into projects, tasks and links, nothing dropped. | read files | alirezarezvani/claude-skills |
+| [brain-dump-sorting](../catalog/skills/brain-dump-sorting/SKILL.md) | A messy stream of thoughts sorted into projects, tasks and links, nothing dropped. | read files, run commands | alirezarezvani/claude-skills |
 | [deep-work-planning](../catalog/skills/deep-work-planning/SKILL.md) | A time-blocked day that protects focus hours and limits shallow work. | read files, write files, run commands | alirezarezvani/claude-skills |
-| [direction-check](../catalog/skills/direction-check/SKILL.md) | A frank pause to test whether current work still serves the goal. | read files | alirezarezvani/claude-skills |
+| [direction-check](../catalog/skills/direction-check/SKILL.md) | A frank pause to test whether current work still serves the goal. | read files, run commands | alirezarezvani/claude-skills |
 | [guided-weekly-review](../catalog/skills/guided-weekly-review/SKILL.md) | A weekly reset that clears inboxes, checks every commitment and plans ahead. | read files, write files, run commands | alirezarezvani/claude-skills |
 | [inbox-triage](../catalog/skills/inbox-triage/SKILL.md) | Email threads sorted by what they need, with reply drafts for your approval. | read files, network | NousResearch/hermes-agent |
 

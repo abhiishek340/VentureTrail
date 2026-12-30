@@ -4,7 +4,7 @@ description: "Drafts individual investor emails: cold note, intro request, follo
 license: MIT
 ---
 
-> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/fundraising-email), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules.
+> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/fundraising-email), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads .agents/startup-context.md; ask the user instead when it is absent.
 
@@ -20,7 +20,7 @@ license: MIT
 
 ## Context Required
 
-From `startup-context`: company one-liner, stage, key traction metrics, fundraising status, and any notable social proof (investors, customers, press).
+From `startup-context` (not in this catalog): company one-liner, stage, key traction metrics, fundraising status, and any notable social proof (investors, customers, press).
 
 From the user: email type, recipient (investor name and firm), prior relationship context, and desired outcome (meeting, intro, materials review).
 

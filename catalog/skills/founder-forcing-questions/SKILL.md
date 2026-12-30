@@ -4,7 +4,7 @@ description: "Puts a new idea through hard questions about demand, buyer, wedge 
 license: MIT
 ---
 
-> Adapted from [ARCASSystems/FounderOS](https://github.com/ARCASSystems/FounderOS/tree/42cbd1be825029272593f39e7a3218e433510c7c/skills/forcing-questions), MIT. Copyright (c) 2026 ARCAS Systems. VentureTrail changed the header, links and working rules.
+> Adapted from [ARCASSystems/FounderOS](https://github.com/ARCASSystems/FounderOS/tree/42cbd1be825029272593f39e7a3218e433510c7c/skills/forcing-questions), MIT. Copyright (c) 2026 ARCAS Systems. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** references optional FounderOS context files; tolerates their absence.
 

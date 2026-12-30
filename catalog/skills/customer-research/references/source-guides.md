@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Customer Research — Source Guides
 
 Detailed, source-by-source playbooks for gathering customer intelligence from online watering holes.

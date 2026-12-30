@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The Shallow-Work Budget — The 30-50% Band, Saying No, and the Shutdown Ritual
 
 > Reference for `shallow_work_auditor.py` and the Step-4 shutdown ritual. Why shallow work gets

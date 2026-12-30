@@ -74,18 +74,18 @@
   }
  },
  "files": {
-  "SKILL.md": "7b3e5d5985e5b78cbfedf55a0d12c2565ba9dd69b52f2005b2b3489cb9798255",
+  "SKILL.md": "24aafadba261c3f0da42204f0c4ffec7c56bd8ffedbd38ca6bf0521dbc3a83ca",
   "references/account-research.md": "cf09a7f41b4963d919dcdf96d659fe898a1ade5328ab481864419f6dd1d4bba9",
   "references/b2b-prospecting.md": "b7a05da9d1584cc8d21432a43fe1ba802c4f9a6c601e3885d4117cc9d4d52f37",
   "references/compliance.md": "ef2f869b4f1d43c0f1eb6cd63b069f7a975b732cfe607ad68378fb5353239556",
-  "references/data-sources.md": "50bfef46ffb514fc92249cf82e25f97794271ce5946018821838e9f72fc72dba",
-  "references/demand-signals.md": "f0241247f5fc305ee9ba3b98c3bf5ec9af75d00242cb19e74952a649d1352bd6",
+  "references/data-sources.md": "4d42b40dc010ab24d100b63f88a52111d81de297064abdf0f10b7e53bf0f43be",
+  "references/demand-signals.md": "73fcde6c595ea2e93984c668c8271d5adee26a90477c91a12d17928591f5ee24",
   "references/enrichment-playbook.md": "dcdb131d83e0a010fdbb572c828b621e9db10f96b6fafd891499683ed9a4a63c",
-  "references/list-sizing-and-refill.md": "b96a6957fc1e6f9452e2116dd8a1cf3c412cc69af70ae6bea612db0169e52bd1",
+  "references/list-sizing-and-refill.md": "d96ad2646fabb90e095f6054aa3f7f51e9952a3c973c2b05c09d03efe6db206a",
   "references/local-prospecting.md": "1dd71471a3413d5b0a9d230b1e42ca95469c617285bf7e2abdfa463428367fc3",
-  "references/saas-prospecting.md": "d5070a63817f55488921badaf9ca4ae61c733342a239fa42c8ac47fa358706b0",
-  "references/signal-plays.md": "9c74a7e131ecb5e4faca33fa139f96bca1d3f92c6dcce82a85e75d71565e6b85",
-  "references/signal-testing.md": "bc18b229c8a5de093dd7ca5158cc32e4048d8a640d8b72d7fd0ed7d869378108",
-  "references/sourcing-and-enrichment.md": "00337b2dc338bb3e235b9981d7c15cc277f8832664238f6d5095982c99cb335e"
+  "references/saas-prospecting.md": "7d4e3e1e613c5d679f79abe429197d1ca7ee14189dfd47ef460c5fa38cef1d68",
+  "references/signal-plays.md": "cbf02e1ffe91f4de4c2ee311ae8fe53acedc5e32b6a35879fc1203680579b05e",
+  "references/signal-testing.md": "2cf778a6fb5bb3ebfcc00656fc72c1c3d9f4ffd93db2607fdd8c0b0b8f078364",
+  "references/sourcing-and-enrichment.md": "052d58b9f9355c49a10fd9a1cfce76c11f76f2de3af700d14ff19031fa6fa6e0"
  }
 }

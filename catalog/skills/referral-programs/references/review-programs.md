@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Review Programs
 
 Use this reference when the user wants more customer reviews, a review-request program, help responding to a review, reputation triage, or permission to reuse testimonials. Reviews are customer advocacy, so they live alongside referral and affiliate programs.
@@ -93,4 +95,4 @@ For API access, read each platform's own documentation. Do not infer that a read
 - **customer-research** — mine themes and language from existing reviews; do not turn research selection into invitation gating.
 - **cro / copywriting** — present permissioned proof on conversion pages.
 - **ad-creative / sales-enablement** — adapt approved testimonial assets to ads and sales material.
-- **public-relations** — coordinate crisis statements when a reputation issue exceeds individual response scope.
+- **press-relations** — coordinate crisis statements when a reputation issue exceeds individual response scope.

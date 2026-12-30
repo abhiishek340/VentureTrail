@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Regulatory Notification Deadlines
 
 Reference table for incident notification deadlines under major regulatory frameworks. Count from discovery or awareness (or the trigger each rule names), not from declaration or the end of the investigation. Deadlines and penalties change; confirm the current text with counsel.

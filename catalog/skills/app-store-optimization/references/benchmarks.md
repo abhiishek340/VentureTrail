@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # ASO Benchmarks & Conversion Data
 
 Upstream summary of vendor reports (AppTweak, SplitMetrics, Sensor Tower and others), last updated upstream in March 2026. No links are given, so treat every number as an unverified guide and do not quote it as fact.

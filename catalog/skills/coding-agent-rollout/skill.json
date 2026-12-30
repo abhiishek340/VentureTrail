@@ -68,13 +68,13 @@
   }
  },
  "files": {
-  "SKILL.md": "90da3082ba98a59fe3f6aa9bdec4e6f0cd1fc305d51a6952bf2591e65cc0aa09",
+  "SKILL.md": "afc4a65cd81940f8dee254e34efabbed86dfe4d1fc530666c1ff59d494ce95b1",
   "assets/approved-components.example.json": "8047ac80b2b7ce979b4041bf8ce34f9b39f6a8af0c40e4a4987650e1bb13b031",
   "assets/managed-settings.example.json": "8025a89e710a9dd5a92cdb94398fac507c8fe27170b63a5335694e6bb30d320c",
-  "assets/rollout_plan.md": "a0d38a442fc23d1be00c9dfb7e5663a0021e8cc6bfb813164297a59fff2bcf99",
+  "assets/rollout_plan.md": "03eb7d998a7eaf61d5466525072443eeb5e7431649a63e5100f1c3b3cd829299",
   "references/mcp_and_plugin_governance.md": "011997e17c702e9871fd78a871bb05e65446b378e9dbbcd59c0cab5fa31f8267",
   "references/memory_and_adoption.md": "cc4a8a08ddeb2e7b3bf48db0a30863f4ddc2a4b77315166b0c2dec89857c0797",
-  "references/settings_and_permissions.md": "81c5be6efcb2cd6fbd78406ee4b918d5419da7aba49b69a495dd711f0d1c6117",
+  "references/settings_and_permissions.md": "e064615b9ccb7bed02d2538f1d1e1cd3e1433647208a9be3abb0a5042e222fcf",
   "scripts/adoption_tracker.py": "29ae372baf554e6921f9375e2d2073d52b9c224a5f8461bd6ba47af4f1219e2f"
  }
 }

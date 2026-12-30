@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Resuming From an Existing Ledger
 
-Part of superpowers:subagent-driven-development. This plan's workspace
+Part of plan-execution-with-subagents. This plan's workspace
 already has a ledger at `<workspace>/progress.md`.
 
 If the ledger's first line names your plan file, tasks with a `Task <N>:

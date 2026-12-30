@@ -68,10 +68,10 @@
   }
  },
  "files": {
-  "SKILL.md": "af5283e1b9bad27a10d370335aa7280a15d88f159331318e4336204224617131",
+  "SKILL.md": "b1d0af7558ae5b4d7abc97a59032c3d4f2238520d4b9170df6cb063e1c2a1491",
   "references/agentic_system_design.md": "91d1aae4ffe031f35b88ffca7c011c3187d4b231ee8498658c290e6788da1f3b",
   "references/llm_evaluation_frameworks.md": "b87239c5178c862ed765d2759044a86cb939b8f5bb27c188008d9773c0d94ec6",
-  "references/prompt_engineering_patterns.md": "57a54189836d468a5b2acbfd684d488175f7266b35930a1c10a27e2aaa892f27",
+  "references/prompt_engineering_patterns.md": "bb41e54ba7a049defb7722e07072af2baedf536689f8c346a0bbad441be10461",
   "scripts/agent_orchestrator.py": "5db98fffb31dfa384a20981e6ad1a7938607194cfd3b49169e47808805c9cffe",
   "scripts/prompt_optimizer.py": "cbf0beead6af85424ce3f750a12110f56b06b2996713fc7f0d2aaa12b72c6eab",
   "scripts/rag_evaluator.py": "bf4593989f2b805221d421d5f4f3dfe843a90d5bbad997a05e28777469e87089"

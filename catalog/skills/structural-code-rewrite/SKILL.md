@@ -4,15 +4,15 @@ description: "Code found or rewritten by its structure across a repo, previewed 
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/ast-grep), MIT. Copyright (c) 2026 Yeongyu Kim. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/ast-grep), MIT. Copyright (c) 2026 Yeongyu Kim. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** needs the ast-grep binary. the Python wrapper and installers are not shipped; use the sg commands directly. names Hermes tools (terminal, read_file, delegate_task); map to your own agent tools. Needs ast-grep installed; ask before installing it.
 
 # ast-grep
 
-`ast-grep` (binary also named `sg`) is an **AST-aware search and rewrite tool** across 25 languages. It treats your pattern as code, parses it the same way it parses your project, and matches structurally. It is the right tool whenever your question depends on **code shape** rather than text bytes.
+`structural-code-rewrite` (binary also named `sg`) is an **AST-aware search and rewrite tool** across 25 languages. It treats your pattern as code, parses it the same way it parses your project, and matches structurally. It is the right tool whenever your question depends on **code shape** rather than text bytes.
 
-It needs the `ast-grep` program. If it is missing, ask before installing it (`references/install.md`).
+It needs the `structural-code-rewrite` program. If it is missing, ask before installing it (`references/install.md`).
 
 ---
 
@@ -69,7 +69,7 @@ Read `references/pitfalls.md` §9.
 
 ## Commands
 
-Full cheat sheet: `references/cli.md`. On Linux use `ast-grep` in place of `sg`. The minimal idioms:
+Full cheat sheet: `references/cli.md`. On Linux use `structural-code-rewrite` in place of `sg`. The minimal idioms:
 
 ```bash
 # Search
@@ -201,7 +201,7 @@ When summarizing for the user, **always include the count of files affected**, n
 - **Single-quote patterns in shell.** `'$VAR'` not `"$VAR"`. The shell expands `$VAR` to the empty string in double quotes, breaking the pattern.
 - **Pattern is code, not regex.** When the pattern would need `|`, `.*`, `\w`, or `[a-z]`, switch to text search instead. Don't try to force ast-grep into a regex shape.
 - **`--lang` is required for stdin.** When piping with `--stdin`, set `--lang` explicitly; `sg` cannot infer from extension.
-- **Linux: prefer `ast-grep` over `sg`** because many Linux systems already have another command called `sg`.
+- **Linux: prefer `structural-code-rewrite` over `sg`** because many Linux systems already have another command called `sg`.
 
 ## Working rules
 

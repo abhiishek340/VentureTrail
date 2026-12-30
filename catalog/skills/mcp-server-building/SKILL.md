@@ -4,7 +4,7 @@ description: "An MCP server with well-named tools, tested and evaluated, in Pyth
 license: Apache-2.0
 ---
 
-> Adapted from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/mcp-builder), Apache-2.0. Copyright 2026 Anthropic, PBC.. VentureTrail changed the header, links and working rules.
+> Adapted from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/mcp-builder), Apache-2.0. Copyright 2026 Anthropic, PBC.. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** evaluation scripts are not shipped. reads the MCP spec online. reference/evaluation.md describes a test runner that is not included; run the questions by hand.
 

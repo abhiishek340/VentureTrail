@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Spend Management Canon
 
 > The percentages below are upstream figures without dates or links. Do not quote them as fact; check the named report first.

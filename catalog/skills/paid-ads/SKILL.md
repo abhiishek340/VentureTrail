@@ -4,7 +4,7 @@ description: "Plans, audits and improves paid search and social campaigns with b
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/ads), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/ads), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects .agents/product-marketing.md; ask the user instead when it is absent. ad platforms change often; verify settings. never change live spend without approval. Reference files use upstream skill names; the Related Skills list shows the catalog equivalents. Links to the upstream tool guides need a connection.
 

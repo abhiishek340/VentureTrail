@@ -1,8 +1,10 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Forecast Intake Template
 
 **Time to fill:** ~20 minutes for Head of Commercial / RevOps / VP Sales.
 
-This template captures the four inputs the `commercial-forecaster` skill needs:
+This template captures the four inputs the `sales-forecast` skill needs:
 
 1. **Opportunities** — current pipeline with stage / amount / close-date / age / last-activity
 2. **Historical conversion** — stage-to-stage % over last 4 quarters AND last 12 quarters

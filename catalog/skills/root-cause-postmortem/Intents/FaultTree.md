@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # FaultTree
 
 A fault tree for a precise top event: a Boolean gate tree, minimal cut sets, flagged common modes and mitigation tied to the cut sets.
@@ -72,4 +74,4 @@ RECOMMENDED ACTIONS:
 
 For non-trivial trees, use SAPHIRE, FaultTree+, or EC FTA; MOCUS supports cut-set calculation. Graphviz/d2/Mermaid only sketch trees; they do not calculate cut sets. Manual analysis is feasible below roughly 20 basic events.
 
-[Postmortem.md](Postmortem.md) can invoke this intent when redundant defenses failed. Pair with FMEA; consult [Foundation.md](../Foundation.md) for its prioritization caveat. Repeated common modes point to a shared structural cause. Use [MethodSelection.md](../MethodSelection.md) for alternatives when quantitative data or time is insufficient. FTA earns its cost when redundant defenses exist; with no redundancy the OR gate dominates and a simpler method does.
+[Postmortem.md](Postmortem.md) can invoke this intent when redundant defenses failed. Pair with FMEA; consult [Foundation.md](../../root-cause-postmortem/Foundation.md) for its prioritization caveat. Repeated common modes point to a shared structural cause. Use [MethodSelection.md](../../root-cause-postmortem/MethodSelection.md) for alternatives when quantitative data or time is insufficient. FTA earns its cost when redundant defenses exist; with no redundancy the OR gate dominates and a simpler method does.

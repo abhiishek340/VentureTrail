@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Chinese Social Platforms: Search, Metrics, and Disclosure
 
 How to research and read Xiaohongshu, Douyin, Weibo, Bilibili, and WeChat when the audience, the competitors, or the creators you want are in China. Covers how each platform's search works, what its engagement numbers mean, the platforms' own creator and ad marketplaces, ad-disclosure rules, and the limits of what public data can tell you.

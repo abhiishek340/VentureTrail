@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Handoff Structure — Five Sections, One Template
 
 The handoff doc has exactly five sections. Use these headers verbatim, so every handoff reads the same way. The example below is from the upstream project; the linter, hook and command it names are not included here.

@@ -4,7 +4,7 @@ description: "Audits an app store listing and improves title, keywords, screensh
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/aso), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234/skills/aso), MIT. Copyright (c) 2025 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects .agents/product-marketing.md; ask the user instead when it is absent. store limits change; verify. names paid third-party tools; none are required. Store limits and benchmark numbers were collected upstream up to March 2026; check the current Apple and Google pages before relying on them.
 

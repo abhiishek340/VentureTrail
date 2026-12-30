@@ -64,10 +64,10 @@
   }
  },
  "files": {
-  "SKILL.md": "51d01ec4276a3947fa0199f0656e0d3ff2ba3d0869d5db71a92f467ed63556eb",
-  "references/comp_frameworks.md": "009bdf6b9dc80403cc2c29031875a3c0e04a1d3c35690bb03919006eafbb88e9",
+  "SKILL.md": "34ee4d764fb9cbc785a7b900bb17cd944deff97ab52ecdd2df1e24bbebda5917",
+  "references/comp_frameworks.md": "1c925bf80c7d676607b0615b14e90e771e763dabd21d32988f58531ceba6e952",
   "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
-  "references/people_strategy.md": "32d12283803629ea9e82f6dbce319b0ee6ac855707ad75013a4d584ccdb25d36",
+  "references/people_strategy.md": "c5b2c33cca63fc4b814ce1e5edb67945d2a437a24b6a45dd4673b1ce4dd6f005",
   "scripts/comp_benchmarker.py": "e748abe77e79d70d7f3e57ceda3deeddbbc3a36c546dba1a11cf506ebe3aac85",
   "scripts/hiring_plan_modeler.py": "79a1e7f2b5059a5c3af2d0b7b614b7d2d614673a48fda6ebb8e78533088b1d86"
  }

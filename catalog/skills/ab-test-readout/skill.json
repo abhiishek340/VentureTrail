@@ -33,7 +33,6 @@
   "Signups rose but refunds rose too in our experiment. What do we do?"
  ],
  "caveats": [
-  "uses $ARGUMENTS as the input placeholder",
   "writes Python for calculations; check library availability"
  ],
  "notes": "Includes sample-ratio and guardrail checks before calling a winner.",
@@ -57,6 +56,6 @@
   }
  },
  "files": {
-  "SKILL.md": "0095b37910104f92920c5c542256ebeada1507378133ea10ce02913634ec1482"
+  "SKILL.md": "53a82abb3864fe1f227b60b313ca92ada36098d00da77c42a638bf3c5746f648"
  }
 }

@@ -66,7 +66,7 @@
   }
  },
  "files": {
-  "SKILL.md": "c5fb3ffb1cd7d4c97028b35815c69f0e34a728ba7931a516620f71c5792067c6",
+  "SKILL.md": "4cabee7b445e1d5c41cdaf622dec2bba0531e3000fbda220833719334efec9fe",
   "chunking_optimizer.py": "390cf0b370e6cabbcdc367f809e455c36da4651d7fa2808938b2a958e416d0cc",
   "rag_pipeline_designer.py": "3e823b86f40c03ea9b49a6702b8c87c87d67800f99fa914eaba0135a8fe6a631",
   "references/chunking_strategies_comparison.md": "9660ca53d86521338e5e168a4fae83bf553c51e33d8f556cabb6f1ed12701b13",

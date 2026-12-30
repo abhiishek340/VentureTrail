@@ -21,7 +21,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "meeting-discipline",
@@ -32,9 +33,7 @@
   "What did we decide in this meeting and who does what?",
   "I have an hour of transcript and two minutes to brief my manager."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Short, plain output with date, people and owners.",
  "name": "Meeting summary",
  "version": "1.0.0",
@@ -56,6 +55,6 @@
   }
  },
  "files": {
-  "SKILL.md": "f90637dd78e290fea66c31de9878a860f18ff7a16b05006f445d547c7971235e"
+  "SKILL.md": "f50345a411f3c20d558ac37305af56dc1970af0485116d13f021b270b20ac9c3"
  }
 }

@@ -68,10 +68,10 @@
   }
  },
  "files": {
-  "SKILL.md": "23f2e5c0c6ef52c372f559f7324adcf6a17a93e6902b172e40f8843ed0965648",
+  "SKILL.md": "c33033a5083e73a734ac83ed8fb81703da13b22491879594a590fc3d74900639",
   "references/conversation_hook_quality.md": "669efb4fcf531245b8b943d511221adb60392bd664f228eb766ba0ea19d6a9ee",
   "references/hypothesis_testing_discipline.md": "7814176847ff6f2c19d652a4812f2feb0c2ac7023f841ace584414206e251170",
-  "references/subject_type_source_matrix.md": "b51be0301a0c49d1af182a6dbb425e6020600b2d0665c6b7427d6ab3da593933",
+  "references/subject_type_source_matrix.md": "29f9902c4d530a31627062103a5acb31e6cabc6e1887f444661acd242e722501",
   "scripts/citation_tracker.py": "4608a3c5d81e1c5b9b82590193fbf3862557a58ffbd3fcabb296daf79ec7d507",
   "scripts/disconfirming_evidence_balance.py": "53e38fca66cd7203663075ddfa1e84bf55a936c931e4bb320bba415fd53d9fb3"
  }

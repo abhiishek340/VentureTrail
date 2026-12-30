@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Generate CI pipeline YAML from detected stack data.
 
 Input sources:
@@ -127,10 +128,11 @@ def github_yaml(stack: Dict[str, Any]) -> str:
                 "    runs-on: ubuntu-latest",
                 "    steps:",
                 "      - uses: actions/checkout@v4",
+                *(["      - uses: pnpm/action-setup@v4"] if signals.get("pnpm_lock") else []),
                 "      - uses: actions/setup-node@v4",
                 "        with:",
                 "          node-version: '24'",
-                "          cache: 'npm'",
+                f"          cache: '{'pnpm' if signals.get('pnpm_lock') else 'yarn' if signals.get('yarn_lock') else 'npm'}'",
                 f"      - run: {select_node_install(signals)}",
             ]
         )

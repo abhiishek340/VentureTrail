@@ -1,8 +1,10 @@
-# CLI reference — `sg` / `ast-grep`
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
+# CLI reference — `sg` / `structural-code-rewrite`
 
 Compact reference for the underlying `sg` binary.
 
-> **Binary name on Linux**: prefer `ast-grep` over `sg` because `sg` collides with `setgroups` from `util-linux`.
+> **Binary name on Linux**: prefer `structural-code-rewrite` over `sg` because `sg` collides with `setgroups` from `util-linux`.
 
 ---
 

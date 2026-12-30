@@ -4,7 +4,7 @@ description: "The failing layer of an API call isolated: network, TLS, auth, for
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/rest-graphql-debug), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/optional-skills/software-development/rest-graphql-debug), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** names Hermes tools (terminal, read_file, delegate_task); map to your own agent tools.
 

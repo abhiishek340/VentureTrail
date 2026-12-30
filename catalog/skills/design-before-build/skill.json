@@ -35,7 +35,6 @@
   "Got a half-baked idea for a sync tool, talk it over with me first"
  ],
  "caveats": [
-  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
   "the optional visual companion server is not shipped"
  ],
  "notes": "Sizes the process to the task and lets trivial work skip it.",
@@ -60,7 +59,7 @@
   }
  },
  "files": {
-  "SKILL.md": "5de4effc3ddc2a4d019312b4eabc46d3d7cd78dd65b4dba9472cdfef29e091a4",
+  "SKILL.md": "23417a8998857a37b84afac9ca6d7c6bae3bd5155895ebc3327d7d52d27f19b5",
   "builder-check-prompt.md": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e"
  }
 }

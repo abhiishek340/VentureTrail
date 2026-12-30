@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Link Building Tactics
 
 Playbooks for each tactic in the SKILL.md table: how to find targets, what to send, and what to watch for. Outreach templates are in [prospecting-and-outreach.md](prospecting-and-outreach.md).
@@ -90,7 +92,7 @@ Writing for editorial sites your buyers read. The point is reach and credibility
 - Pitch topics where the author has real expertise and the site has a gap.
 - Write for sites with editorial standards, where an editor reviews submissions. Skip sites with a "write for us" page that accepts anything on any topic, and anyone selling guest-post slots.
 - Use a branded or plain-language link in the author bio and at most one contextual link where it helps the reader. Keyword-rich anchors in guest posts are a named example of link spam.
-- Expert quote requests and roundup contributions are lighter-weight versions of the same tactic; see **public-relations** for journalist request platforms.
+- Expert quote requests and roundup contributions are lighter-weight versions of the same tactic; see **press-relations** for journalist request platforms.
 
 ## Handoffs
 
@@ -98,9 +100,9 @@ These tactics have their own skills. Use them, then count the results here.
 
 | Tactic | Skill | What it adds for links and citations |
 |---|---|---|
-| Data-led digital PR, newsjacking, journalist requests | **public-relations** | Editorial links from news and trade press; the highest ceiling and the most effort |
-| Podcast guesting | **public-relations** | Show-notes links, and transcripts that AI engines can retrieve |
-| Startup, SaaS, AI, and MCP directories | **directory-submissions** | A foundation of relevant links and discovery |
+| Data-led digital PR, newsjacking, journalist requests | **press-relations** | Editorial links from news and trade press; the highest ceiling and the most effort |
+| Podcast guesting | **press-relations** | Show-notes links, and transcripts that AI engines can retrieve |
+| Startup, SaaS, AI, and MCP directories | **directory-submissions** (not in this catalog) | A foundation of relevant links and discovery |
 | G2, Capterra, and other review platforms | **referrals** | Review pages that AI engines cite for shortlists |
-| Reddit, Slack, Discord, and forums | **community-marketing** | Mentions in threads engines retrieve. Participate as yourself and disclose your affiliation; planted posts and sockpuppet accounts break platform rules and get removed |
-| Co-authored content and partner campaigns | **co-marketing** | Links from partners' audiences, with relevant reciprocal linking |
+| Reddit, Slack, Discord, and forums | **community-marketing** (not in this catalog) | Mentions in threads engines retrieve. Participate as yourself and disclose your affiliation; planted posts and sockpuppet accounts break platform rules and get removed |
+| Co-authored content and partner campaigns | **co-marketing** (not in this catalog) | Links from partners' audiences, with relevant reciprocal linking |

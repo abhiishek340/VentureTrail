@@ -4,7 +4,7 @@ description: "A suspected breach triaged, contained and documented, with evidenc
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/incident-response), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/incident-response), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** regulatory deadlines need legal confirmation; the text gives two start points for the clock, so count from discovery. the triage script's false-positive check matches names such as backup or dev, so real attacks can match; confirm every hit with the asset owner. California notice rules changed in 2026; confirm all deadlines and penalties with counsel.
 

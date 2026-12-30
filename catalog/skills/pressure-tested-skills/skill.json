@@ -36,8 +36,7 @@
  ],
  "caveats": [
   "bundled copy of vendor best-practice docs left out",
-  "needs sub-agents for testing",
-  "mentions sibling \"superpowers:\" skills; use the related entries here instead"
+  "needs sub-agents for testing"
  ],
  "notes": "A distinct test-first method focused on compliance.",
  "name": "Pressure tested skills",
@@ -66,12 +65,12 @@
   }
  },
  "files": {
-  "SKILL.md": "dfabdb56e530570fed52ae5605c43d55ff0b413c0f912abb99e3c9daec07fd55",
+  "SKILL.md": "a45036eba7311ce32bf27b917d51bcc1465aee7b290a20be3856308f306b9e10",
   "references/CLAUDE_MD_TESTING.md": "0b379a3415e185d3c434b3ad283d8aa132f3022c2a4f210f168865b5986bcef0",
-  "references/bulletproofing.md": "9423fe353eb4772fe9b6b899714a7ce5969426496d48873953a1513579a5c576",
-  "references/discovery.md": "05c6595e380f763f1f4822b2b40daf29db139f41b5c171a6ca3c9eb4a1513435",
-  "references/flowcharts.md": "4cb0ebe8d98729e527f03ba1b3fbdfc58297bae06eb11c07e1b4834b826bccbd",
+  "references/bulletproofing.md": "f4d5850d584a0a62e6123deb1208716de6e088327a6fbaec34eb442c6d4456eb",
+  "references/discovery.md": "331ed34d69125c4658dee10b9d11e64487e7cbfd278fa6ff8a0bbae9b3835754",
+  "references/flowcharts.md": "815a255f1cf9364d720b3016313229e6e1978b7e2c8e4709f2d3f961eb796fdb",
   "references/persuasion-principles.md": "a51bc9bf75189ea73a27b3fb504a2fdfdb966fb1f7f1cdf03203230a216ccc03",
-  "references/testing-skills-with-subagents.md": "f6e609f4565cb33afda7507a6945b2a7aa79c9e2b2e793599ffd797a5b12bd54"
+  "references/testing-skills-with-subagents.md": "d6252a52d4d4bd0492e17383d6ed774b82c3744729425c30969bd174b21ece34"
  }
 }

@@ -4,7 +4,7 @@ description: "Writes or reviews an investor deck slide by slide with a clear sto
 license: MIT
 ---
 
-> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/pitch-deck), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules.
+> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/pitch-deck), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads .agents/startup-context.md; ask the user instead when it is absent. mentions a pptx skill for file export.
 
@@ -18,7 +18,7 @@ license: MIT
 
 ## Context Required
 
-From `startup-context`: company one-liner, stage, product description, target customer, business model, traction metrics, team bios, fundraising history, and competitive landscape. If any of these are missing, prompt the founder before drafting slides.
+From `startup-context` (not in this catalog): company one-liner, stage, product description, target customer, business model, traction metrics, team bios, fundraising history, and competitive landscape. If any of these are missing, prompt the founder before drafting slides.
 
 From the user: target round size, target investor type (VC vs. angel), whether this is for a live pitch (fewer words, more visuals) or a send-ahead deck (more self-explanatory text).
 

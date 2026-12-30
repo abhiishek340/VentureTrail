@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Client Types — Variations by Business Model
 
 The 13-section plan structure stays consistent across client types. What changes is the **content emphasis** within each section. This doc names the dominant patterns by client archetype.
@@ -51,7 +53,7 @@ The 13-section plan structure stays consistent across client types. What changes
 - Tier upgrades, seat expansion, usage-based add-ons
 
 ### Skills emphasis
-- `cold-email`, `programmatic-seo`, `competitors`, `seo-audit`, `ai-seo`
+- `cold-email` (not in this catalog), `programmatic-seo`, `competitors`, `seo-audit`, `ai-search-optimization`
 - `ads` weighted toward LinkedIn + Google
 - `emails` for trial nurture + lifecycle
 - `pricing` for tier optimization
@@ -206,7 +208,7 @@ The 13-section plan structure stays consistent across client types. What changes
 
 ### Skills emphasis
 - `programmatic-seo` for city pages, vertical pages
-- `cold-email` for supply-side recruitment
+- `cold-email` (not in this catalog) for supply-side recruitment
 - `referrals` for both sides
 - `pricing` for take-rate decisions
 
@@ -257,7 +259,7 @@ The 13-section plan structure stays consistent across client types. What changes
 - `programmatic-seo` for docs
 - Less emphasis on traditional `ads`
 - Heavy `content-strategy` + technical content
-- `cold-email` to engineering leads at target companies
+- `cold-email` (not in this catalog) to engineering leads at target companies
 
 ### Tier-1 budget priority
 - Docs + technical content production
@@ -305,8 +307,8 @@ The 13-section plan structure stays consistent across client types. What changes
 
 ### Skills emphasis
 - Light traditional marketing
-- Heavy `product-marketing`, `sales-enablement`, `pricing`
-- `cold-email` to specific researchers / practitioners
+- Heavy `product-marketing-context`, `sales-enablement`, `pricing`
+- `cold-email` (not in this catalog) to specific researchers / practitioners
 - PR + investor marketing
 
 ### Tier-1 budget priority

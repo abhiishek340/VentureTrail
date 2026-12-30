@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # RFP Anti-Patterns — Failure Modes the Skill Refuses to Enable
 
 Eight common RFP-response failure modes. The percentages below are upstream figures with no title, date or link behind them; do not quote them as research.

@@ -4,7 +4,7 @@ description: "Reviewer comments checked against the code, then applied or answer
 license: MIT
 ---
 
-> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/receiving-code-review), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules.
+> Adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/receiving-code-review), MIT. Copyright (c) 2025 Jesse Vincent. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** replying in GitHub threads needs the gh CLI.
 

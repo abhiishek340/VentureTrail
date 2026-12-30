@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # QA Best Practices for React and Next.js
 
 Guidelines for writing maintainable tests, debugging failures, and measuring test quality.

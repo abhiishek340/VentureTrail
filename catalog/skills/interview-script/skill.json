@@ -32,9 +32,7 @@
   "Write questions that show whether people truly have this problem.",
   "Folks always tell me they love the idea and then never buy. How do I get honest answers in a chat?"
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Applies The Mom Test well, including questions to avoid.",
  "name": "Interview script",
  "version": "1.0.0",
@@ -56,6 +54,6 @@
   }
  },
  "files": {
-  "SKILL.md": "ae181500613bf9a2360c73c9015fc206ae282ac6a2ec146793335f8c5c2bc4ab"
+  "SKILL.md": "403005b62c58407fdb2faf725721b1f30d4ab368df08bd0fab2947f4bf59a778"
  }
 }

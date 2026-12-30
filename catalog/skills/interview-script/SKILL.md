@@ -4,9 +4,7 @@ description: "Prepares a customer interview guide that asks about past behaviour
 license: MIT
 ---
 
-> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-discovery/skills/interview-script), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules.
->
-> **Mind:** uses $ARGUMENTS as the input placeholder.
+> Adapted from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-product-discovery/skills/interview-script), MIT. Copyright (c) 2026 Pawel Huryn. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 
 ## Customer Interview Script
 
@@ -18,7 +16,7 @@ Customer interviews are one source in **Stage 1 (Explore)** of continuous discov
 
 ### Context
 
-You are preparing a customer interview script for research on **$ARGUMENTS**.
+You are preparing a customer interview script for research on what the person described.
 
 If the user provides files (personas, hypothesis lists, product briefs, or previous interview notes), read them first.
 

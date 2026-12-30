@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Signal Testing
 
 A signal is a hypothesis: "people showing this will reply more than people who don't." This reference covers how to test that against a control, what every signal-sourced lead has to carry so you can learn from it later, what finding each signal cost in real runs, and how to search public posts and transcripts without putting a misquote in copy.
@@ -29,7 +31,7 @@ Rules:
 4. **Say what the test can detect up front.** Small arms only catch large effects. With 19 leads per arm, the signal arm needs about 5 human replies against 0 for the control before the difference is unlikely to be chance (two-sided Fisher exact test, p < 0.05). With 80 per arm, it needs about 8 against 1. A test that comes back "no difference" at these sizes means "no large difference," not "the signal doesn't work."
 5. **Don't read it early.** Wait for the readout date, after the last follow-up has had time to land.
 
-A pilot with 19 leads per arm is worth running to catch a large effect cheaply. Treat anything smaller as direction, and confirm it on the next wave. For sample-size math beyond this, see the **ab-testing** skill.
+A pilot with 19 leads per arm is worth running to catch a large effect cheaply. Treat anything smaller as direction, and confirm it on the next wave. For sample-size math beyond this, see the **ab-test-design** skill.
 
 ## Required lead variables
 

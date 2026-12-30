@@ -4,7 +4,7 @@ description: "A shared folder of people, meetings, procedures and decisions an a
 license: MIT
 ---
 
-> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/company-brain), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules.
+> Adapted from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/company-brain), MIT. Copyright (c) 2026 Corey Haines. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** mentions sibling skills and paid meeting tools for optional sync. get consent before storing personal data. Sensitivity tags are labels, not access control: anyone who can open the folder can read every file. Get consent and check local rules before storing call transcripts or contact details.
 

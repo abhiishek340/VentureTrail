@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Rendered checks and the WCAG 2.2 criteria behind them
 
 Every blocking check in `rendered_audit.py` maps to one WCAG 2.2 success

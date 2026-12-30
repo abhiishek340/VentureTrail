@@ -34,7 +34,6 @@
   "We changed the welcome flow in April. Did later signups behave differently?"
  ],
  "caveats": [
-  "uses $ARGUMENTS as the input placeholder",
   "usually writes pandas code; the library must be available"
  ],
  "notes": "Data to findings workflow; product-analytics has a thinner method.",
@@ -58,6 +57,6 @@
   }
  },
  "files": {
-  "SKILL.md": "9cd0c492ca15b93556f5ba885f68384f10e4fcaa365d647e1bc63247bcaa46b7"
+  "SKILL.md": "b19111d22ceba068512f5926a3a13342cc43ce5eaff15b995a8ff215f8e23e5a"
  }
 }

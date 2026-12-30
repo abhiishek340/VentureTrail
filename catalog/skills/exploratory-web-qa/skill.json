@@ -24,8 +24,8 @@
  "permissions": [
   "write_files",
   "run_commands",
-  "browser",
-  "network"
+  "network",
+  "browser"
  ],
  "related": [
   "playwright-test-writing",
@@ -65,7 +65,7 @@
   }
  },
  "files": {
-  "SKILL.md": "cfc72999f8a308d7207f28135c206b0c5383c243230a4d36cd419e59ac20f9f0",
+  "SKILL.md": "77591720181020ed8f839247ca30271ad4edcb95068befa4fdb2e56f167dc648",
   "references/issue-taxonomy.md": "b90546fab5b59494ebea35b957ccc1d98bab8eaeaaa3529a142b15ea96df2b31",
   "templates/dogfood-report-template.md": "6db9127715d3d1482542e48dd2d71fcb25238e614b1e5739ec193fa143962a26"
  }

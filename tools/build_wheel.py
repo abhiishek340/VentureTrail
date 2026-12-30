@@ -38,7 +38,7 @@ def shipped():
     for part in ("skills/venture-trail", "catalog"):
         for path in sorted((ROOT/part).rglob("*")):
             name = path.relative_to(ROOT)
-            if path.is_file() and not path.is_symlink() and not SKIP & set(name.parts) and name.as_posix() not in ("catalog/selection.jsonl", "catalog/edits.jsonl"):
+            if path.is_file() and not path.is_symlink() and not SKIP & set(name.parts) and name.as_posix() != "catalog/selection.jsonl":
                 yield f"venturetrail/{name.as_posix()}", path.read_bytes()
     yield "venturetrail/THIRD_PARTY.md", (ROOT/"THIRD_PARTY.md").read_bytes()
 

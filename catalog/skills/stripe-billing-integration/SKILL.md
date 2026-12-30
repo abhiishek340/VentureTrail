@@ -4,7 +4,7 @@ description: "Stripe checkout, subscriptions, usage billing and webhooks that su
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/stripe-integration-expert), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/stripe-integration-expert), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** pins the 2024-04-10 API and old usage-record calls; check current Stripe docs. examples mostly Next.js. code targets Stripe API 2024-04-10; newer versions change usage records, invoice previews and period fields, so check Stripe's docs. only Next.js code is included, not Express or Django.
 
@@ -360,11 +360,14 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
 async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   if (!invoice.subscription) return
 
+  // The invoice's own period_end looks back, and a zero invoice can belong to a trial. Read both from the subscription.
+  const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string)
+
   await db.user.update({
-    where: { stripeSubscriptionId: invoice.subscription as string },
+    where: { stripeSubscriptionId: subscription.id },
     data: {
-      subscriptionStatus: "active",
-      stripeCurrentPeriodEnd: new Date(invoice.period_end * 1000),
+      subscriptionStatus: subscription.status,
+      stripeCurrentPeriodEnd: new Date(subscription.current_period_end * 1000),
     },
   })
 }

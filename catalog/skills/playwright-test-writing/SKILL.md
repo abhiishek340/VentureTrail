@@ -4,7 +4,7 @@ description: "Playwright browser tests for a flow, using stable selectors and yo
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/playwright-pro/skills/generate), MIT. Copyright (c) 2026 Reza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/playwright-pro/skills/generate), MIT. Copyright (c) 2026 Reza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** the template folder it mentions is not shipped.
 
@@ -14,7 +14,7 @@ Generate production-ready Playwright tests from a user story, URL, component nam
 
 ## Input
 
-`$ARGUMENTS` contains what to test. Examples:
+The request contains what to test. Examples:
 - `"user can log in with email and password"`
 - `"the checkout flow"`
 - `"src/components/UserProfile.tsx"`
@@ -24,7 +24,7 @@ Generate production-ready Playwright tests from a user story, URL, component nam
 
 ### 1. Understand the Target
 
-Parse `$ARGUMENTS` to determine:
+Parse the request to determine:
 - **User story**: Extract the behavior to verify
 - **Component path**: Read the component source code
 - **Page/URL**: Identify the route and its elements

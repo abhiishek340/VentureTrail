@@ -1,8 +1,10 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Fact Consistency: Do Your Own Sources Agree?
 
 [Answer accuracy](answer-accuracy.md) starts from what an assistant said and traces it back. This check starts from your side. When two of your own pages state a fact differently, an assistant can quote either one, and so can the chat or support bot on your own site. Fix those conflicts first and a whole class of "false" and "stale" verdicts disappears before you run a single prompt.
 
-It is also how you build the first claims ledger, the list the claim-drift loop in **marketing-loops** checks each product change against.
+It is also how you build the first claims ledger, the list the claim-drift loop in **marketing-loops** (not in this catalog) checks each product change against.
 
 ## Contents
 - [When to run it](#when-to-run-it)
@@ -42,7 +44,7 @@ Start with 10–20 facts that change a buying decision. Most of them sit in thes
 - **Site pages**: pricing, plan comparison, FAQ, feature and integration pages, security or trust page, comparison and alternative pages, ad landing pages
 - **Docs and legal**: help center, API docs, changelog, terms, order form template, DPA
 - **Old content**: blog posts, launch announcements, and webinar pages that mention a price or limit
-- **Machine-readable copies**: Product/Offer JSON-LD (see **schema**), `llms.txt` or a pricing markdown file, an OKF bundle (see [okf.md](okf.md))
+- **Machine-readable copies**: Product/Offer JSON-LD (see **schema** (not in this catalog)), `llms.txt` or a pricing markdown file, an OKF bundle (see [okf.md](okf.md))
 - **AI surfaces you run**: site chat, help-center bot, in-app assistant, any public agent or MCP endpoint
 - **Profiles**: G2, Capterra, app marketplaces, Crunchbase, LinkedIn (see [positioning-and-consensus.md](positioning-and-consensus.md))
 

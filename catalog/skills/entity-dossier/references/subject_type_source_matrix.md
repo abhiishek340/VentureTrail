@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Subject-Type Source Matrix — Person / Company / Nonprofit / Gov
 
 This reference answers exactly one decision: **given the subject type (Q2), what sources does the dossier query in what order?**

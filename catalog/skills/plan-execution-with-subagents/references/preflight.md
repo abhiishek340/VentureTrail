@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # The Pre-flight Scan
 
-Part of superpowers:subagent-driven-development. Run it once, before
+Part of plan-execution-with-subagents. Run it once, before
 dispatching Task 1.
 
 Before dispatching Task 1, scan the plan once for conflicts, writing down

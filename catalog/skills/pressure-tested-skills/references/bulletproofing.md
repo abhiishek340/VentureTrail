@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Bulletproofing Skills Against Rationalization
 
-Part of superpowers:writing-skills. Use it when the baseline failure is a
+Part of pressure-tested-skills. Use it when the baseline failure is a
 discipline failure: the agent knows the rule and skips it under pressure.
 
 ## Bulletproofing Skills Against Rationalization

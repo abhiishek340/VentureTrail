@@ -1,6 +1,8 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Pipeline & Funnel Math
 
-Load this when the user asks how much pipeline or how many leads they need, whether their coverage is enough, why conversion rates disagree between reports, or what marketing-sourced pipeline is worth. It covers planning backward from a bookings target, measuring stage conversion honestly, velocity, coverage, and the CRM data to pull. For which touch deserves credit, see the **attribution** skill. For CAC payback, see the **ads** skill's payback reference.
+Load this when the user asks how much pipeline or how many leads they need, whether their coverage is enough, why conversion rates disagree between reports, or what marketing-sourced pipeline is worth. It covers planning backward from a bookings target, measuring stage conversion honestly, velocity, coverage, and the CRM data to pull. For which touch deserves credit, see the **marketing-attribution** skill. For CAC payback, see the **paid-ads** skill's payback reference.
 
 ## Plan Backward From the Target
 
@@ -102,7 +104,7 @@ Agree on these definitions before reporting marketing's contribution:
 - **Lock the sourced field.** If reps can overwrite source after creation, sourced pipeline drifts toward whoever edits last.
 - **Never sum influenced pipeline across channels** and compare it to total pipeline. It will exceed 100% by design.
 - **Report "unknown" as its own row.** Spreading unknown-source deals proportionally across channels hides a tracking problem.
-- **Sourced is not incremental.** A deal marketing sourced might have arrived anyway. For whether a channel caused pipeline, use a holdout or incrementality test (see the **attribution** skill).
+- **Sourced is not incremental.** A deal marketing sourced might have arrived anyway. For whether a channel caused pipeline, use a holdout or incrementality test (see the **marketing-attribution** skill).
 
 ## What to Pull From the CRM
 

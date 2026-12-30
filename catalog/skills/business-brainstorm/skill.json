@@ -22,7 +22,8 @@
  ],
  "permissions": [
   "read_files",
-  "write_files"
+  "write_files",
+  "network"
  ],
  "related": [
   "founder-forcing-questions",
@@ -34,7 +35,6 @@
   "I already run two small products. Does this third idea fit or just distract me?"
  ],
  "caveats": [
-  "stores notes under ~/.config/makerskills; keep them in the project instead",
   "Domain availability needs web access; check the registrar before relying on it."
  ],
  "notes": "Nine-point scoring with a framework file; willing to say no.",
@@ -59,7 +59,7 @@
   }
  },
  "files": {
-  "SKILL.md": "00b7a42efc03a98d19029e20ebafeb3dc8f77254700f6d88572d4c4cf8c6f156",
-  "references/framework.md": "8beab787b549672290f34c918a606919d6d91fb3e1329465f1543b046f94a548"
+  "SKILL.md": "18462a9c236032e77458435f4c9c13b075ccea30d88ca10a303efd937ffe819c",
+  "references/framework.md": "39cecb8e2e6bf083384a6f6584ebbed66f9b6a38d08c0419779b222ee0962c96"
  }
 }

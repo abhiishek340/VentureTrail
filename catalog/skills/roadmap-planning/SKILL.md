@@ -4,7 +4,7 @@ description: "Turns a feature list into an outcome-based now, next and later roa
 license: MIT
 ---
 
-> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/roadmap-planning), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules.
+> Adapted from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/roadmap-planning), MIT. Copyright (c) 2025 Shawn Pang. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** reads .agents/startup-context.md; ask the user instead when it is absent.
 

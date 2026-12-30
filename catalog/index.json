@@ -782,7 +782,8 @@
 "projects, tasks and connections"
 ],
 "permissions": [
-"read_files"
+"read_files",
+"run_commands"
 ],
 "related": [
 "guided-weekly-review",
@@ -857,7 +858,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "founder-forcing-questions",
@@ -1587,7 +1589,7 @@
 "Prospects keep saying the other vendor is cheaper. What do we reply?"
 ],
 "origin": "adapted",
-"terms": "advantag approach area argument battlecard bold bullet capability capterra cheaper competitiv competitor concis confluenc counter deal differentiator easy excel featur fund hidden highlight icp important innovat lack landmin lose loss mitigat notion objection offering ownership plant position pric print proof prospect recent reddit rep research respond roi sale scannabl search sentiment spe strength tend tie tip weakness web win winner"
+"terms": "advantag approach area battlecard bold bullet capability capterra cheaper competitiv competitor concis confluenc counter deal differentiator easy excel featur fund hidden highlight icp important innovat lack landmin lose loss mark mitigat notion objection offering ownership plant position pric print proof prospect recent reddit rep research respond roi sale scannabl search sentiment spe strength tend tie tip weakness web win winner"
 },
 {
 "id": "competitor-monitoring",
@@ -1907,7 +1909,7 @@
 "I need a landing page for our free trial that does not sound salesy."
 ],
 "origin": "adapted",
-"terms": "analogy angl annotat benefit bolder broadest claim clarity cleverness copy copywrit copywriter cta declin decompos deliverabl destinat diagnosi differentiator discomfort doctyp eyebrow fact fold formula headlin hero hip homepag html latitud mailto memorabl microcopy opening orient passiv pepper preambl pun punchy ration reader rhetorical situat streamlin stuf subhead subheadlin submit suppli supportabl swap tast tell testimonial unlock visitor vocabulary voic"
+"terms": "analogy angl annotat argument benefit bolder broadest claim clarity cleverness copy copywrit copywriter cta declin decompos deliverabl destinat diagnosi differentiator discomfort doctyp eyebrow fact fold formula headlin hero hip homepag html latitud mailto memorabl microcopy opening orient passiv pepper preambl pun punchy ration reader situat streamlin stuf subhead subheadlin submit suppli supportabl swap tast tell testimonial unlock visitor vocabulary voic"
 },
 {
 "id": "culture-builder",
@@ -2003,7 +2005,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "user-personas",
@@ -2014,7 +2017,7 @@
 "Where do our patients get frustrated between booking and follow-up?"
 ],
 "origin": "adapted",
-"terms": "abandon acquisition adapt advocacy aha analytic argument awareness biggest churn com confus confusion considerat deeper delight drop emoji emotion excit experienc figjam foundat friction frustrat generic habit improv improvement indicator interact investment journey jtbd map media might mind miro moment onboard opportunity other pain payof persona point purchas regular retention stag survey thought ticket touchpoint transcript travel truth visual websit"
+"terms": "abandon acquisition adapt advocacy aha analytic awareness biggest churn com confus confusion considerat deeper delight drop emoji emotion excit experienc figjam foundat friction frustrat generic habit improv improvement indicator interact investment journey jtbd map media might mind miro moment onboard opportunity other pain payof persona point product purchas regular retention stag survey thought ticket touchpoint transcript travel truth visual websit"
 },
 {
 "id": "customer-research",
@@ -2448,7 +2451,8 @@
 "one recommended direction"
 ],
 "permissions": [
-"read_files"
+"read_files",
+"run_commands"
 ],
 "related": [
 "design-before-build",
@@ -2668,8 +2672,8 @@
 "permissions": [
 "write_files",
 "run_commands",
-"browser",
-"network"
+"network",
+"browser"
 ],
 "related": [
 "playwright-test-writing",
@@ -3078,7 +3082,7 @@
 "Look at my calendar and tell me what a CEO should not be doing."
 ],
 "origin": "adapted",
-"terms": "10th admin administrativ adrenalin altitud archetyp avoidanc blind board buildabl builder burnout calendar ceo coach coo coordinator cultur cynicism delegat deplet develop difficulty disloyalty distress drain energiz energy enthusiasm everyon exceptionalism executiv fault founder graham hardest headach imposter investor irreversibl leader leadership manag manager operator peak peer protect recovery recruit reflection scar seller spot succession syndrom think toolkit trap visionary"
+"terms": "10th admin administrativ adrenalin altitud archetyp avoidanc blind board buildabl builder burnout calendar ceo coach coo coordinator cultur cynicism delegat deplet develop difficulty disloyalty distress drain energiz energy enthusiasm everyon exceptionalism executiv fault founder graham hardest imposter investor irreversibl leader leadership manag manager operator peak peer protect recovery recruit reflection scar seller spot succession syndrom think toolkit transition trap visionary"
 },
 {
 "id": "founder-forcing-questions",
@@ -4252,7 +4256,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "meeting-discipline",
@@ -4263,7 +4268,7 @@
 "What did we decide in this meeting and who does what?"
 ],
 "origin": "adapted",
-"terms": "accessibl accountability accountabl action actionabl affect agenda align attend background blocker brief clarity clear collaborativ complex concern crack date determin disagreement discuss discussion due everyon extract fall graduat highlight inclusiv item jargon knowledg languag main manager meet mention note objectiv opinion own person personal privat raw regardless responsibl roadmap save school simpl spread stay summariz summary thorough topic transcript transform"
+"terms": "accessibl accountability accountabl action actionabl affect agenda align attend background blocker brief clarity clear collaborativ complex concern crack date decision determin disagreement discuss discussion due everyon extract fall graduat highlight inclusiv item jargon knowledg languag main manager meet mention note objectiv opinion own personal privat raw regardless responsibl roadmap save school simpl spread stay summariz summary thorough topic transcript transform"
 },
 {
 "id": "merger-acquisition-playbook",
@@ -4695,7 +4700,7 @@
 "What guarantee could we give without losing our shirt?"
 ],
 "origin": "adapted",
-"terms": "acquir additiv agency alex anatomy anonymiz audiencetap bonu bonus bro coach construction countdown coupon cours cring devalu diagnos discount eat equat exaggerat fake freelanc guarant hormozi inflat infomercial lever lift lower lowest lying manipulativ mastermind nuke offer perceiv productiz promis refund retainer saa sabersim sacrific scam scarcity sell six sooner sophisticat specificity specify swip teachabl timer undervalu urgency weak wise"
+"terms": "acquir additiv agency alex anatomy anonymiz audiencetap bonu bonus bro coach construction countdown coupon cours cring devalu diagnos discount eat equat exaggerat fake freelanc guarant hormozi inflat infomercial lever lift lower lowest lying manipulativ mastermind nuke offer packag perceiv productiz promis refund retainer saa sabersim sacrific scam scarcity sell six sooner sophisticat specificity specify teachabl timer undervalu urgency weak wise"
 },
 {
 "id": "okr-brainstorm",
@@ -4719,7 +4724,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "north-star-metric"
@@ -5248,7 +5254,7 @@
 "Cover the search page with end to end tests"
 ],
 "origin": "adapted",
-"terms": "absolut alongsid aren argument assertion auth await bare baseurl behavior checkout closest component config convention css descriptiv element explor extend fixtur form generat getbylabel getbyplaceholder getbyrol getbytestid getbytext goto happy heading import interaction javascript locator necessary object page password placeholder playwright production project prop proper purchas selector semantic setup spec src storagestat story testdir tsx typescript url use userprofil waitfortimeout"
+"terms": "absolut alongsid aren assertion auth await bare baseurl behavior checkout closest codebas component config convention css descriptiv element explor extend fixtur form generat getbylabel getbyplaceholder getbyrol getbytestid getbytext goto happy heading import interaction javascript locator necessary object page password placeholder playwright production project prop proper purchas selector semantic setup spec src storagestat story testdir tsx typescript url use userprofil waitfortimeout"
 },
 {
 "id": "porters-five-forces",
@@ -5307,7 +5313,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "user-stories",
@@ -5379,7 +5386,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "strategy-red-team",
@@ -5896,7 +5904,7 @@
 "I fixed it, now make sure it can never sneak back"
 ],
 "origin": "adapted",
-"terms": "admit again annoyanc assert assertion atomical behaviour behavioural bug buggy characterizat closur command concurrency consequenc copyright decorat defect deliberat exercis fake flaky green header infer inferstatu inject instantiat interleav invert investigat licens loader mirror mock modell observ observabl offender paranoia preserv probab proof proven ran record red regression restor revert rooagi smallest stabilizat structural suit unknown unobserv unproven widen writer"
+"terms": "admit again annoyanc argument assert assertion atomical behaviour behavioural bug buggy characterizat closur command concurrency consequenc copyright decorat defect deliberat exercis fake flaky green header infer inferstatu inject instantiat interleav invert investigat licens loader mirror mock modell observ observabl offender paranoia preserv probab proof proven ran record red regression restor revert rooagi smallest stabilizat structural suit unknown unobserv unproven widen"
 },
 {
 "id": "python-debugger",
@@ -6147,7 +6155,8 @@
 ],
 "permissions": [
 "read_files",
-"write_files"
+"write_files",
+"network"
 ],
 "related": [
 "product-launch"
@@ -6157,7 +6166,7 @@
 "Make our changelog readable for normal customers."
 ],
 "origin": "adapted",
-"terms": "according adjust affect api argument b2b benefit bug cach categoriz changelog checkout codenam concurrent condition consumer convert dashboard deprecat developer endpoint enhancement entir entry export fac faster focus friend generator git html improvement internal jargon jira less linear migrat note period polish prd professional race raw redi releas resolv screenshot spend sunset technical ticket tone traffic transform transformat visual voic"
+"terms": "according adjust affect another api b2b benefit bug cach categoriz changelog checkout codenam concurrent condition consumer convert dashboard deprecat developer endpoint enhancement entir entry export fac faster focus friend generator git html improvement internal jargon jira less linear migrat note period polish prd professional race raw redi releas resolv screenshot spend sunset technical ticket tone traffic transform transformat visual voic"
 },
 {
 "id": "release-notes-and-versioning",
@@ -6697,7 +6706,7 @@
 "I pushed my API key by accident"
 ],
 "origin": "adapted",
-"terms": "alert applicat assumerol aws azur backend certificat cloud consumer container credential csi describesecret documentdb dynamic echo env environment expiry exposur fals federat fingerprint gcp gitignor gitlab gitleak gitleaksignor hashicorp hsm iam incident init injection kubernet lambda leak liv manager mask nativ oidc pluggabl positiv provider rds recertificat repository revok rotat rotatesecret sdk secret sidecar stor syslog tighten tojson vault workload"
+"terms": "alert applicat assumerol aws azur backend certificat cloud consumer container credential csi describesecret documentdb dynamic echo env environment expiry exposur fals federat fingerprint gcp gitignor gitlab gitleak gitleaksignor hashicorp hsm iam incident init injection kubernet lambda leak liv manager mask nativ oidc pluggabl positiv provider rds recertificat redact repository revok rotat rotatesecret sdk secret sidecar stor syslog tighten vault workload"
 },
 {
 "id": "secure-coding-standards",
@@ -7245,7 +7254,7 @@
 "What can we realistically take on this sprint?"
 ],
 "origin": "adapted",
-"terms": "appropriat argument availability averag backlog blocker buffer bug calculat capacity clear commit complexity concentrat debt definition delivery depend dependency dependent estimat external help highest historical hour ideal identify knowledg markdown meet meeting member mitigat owner plan previou prioritiz priority pto pull reach ready refinement reserv risk roster save select sentenc sequenc slip sprint story suggest team tech uncertainty unexpect velocity"
+"terms": "appropriat availability averag backlog blocker buffer bug calculat capacity clear commit complexity concentrat debt definition delivery depend dependency dependent estimat external help highest historical hour ideal identify knowledg markdown meet meeting member mitigat owner person plan previou prioritiz priority pto pull reach ready refinement reserv risk roster save select sentenc sequenc slip sprint story suggest team tech uncertainty unexpect velocity"
 },
 {
 "id": "sql-query-tuning",
@@ -7504,7 +7513,7 @@
 "Find all empty catch blocks in the repo"
 ],
 "origin": "adapted",
-"terms": "ast bar bitwis byte cast cheat codemod compact cst def dry expand extension foo former function grep identifier idiom incomplet inlin inspect install internaliz jsx lang latter licens lint linux logger lsp misus node outgrow pars parseabl pitfall playground preview regex rewrit ruledir saw sgconfig shap shell silent stdin str strictness substr suitabl syntax tsx utildir var whenever yaml yml"
+"terms": "ast bitwis byte cast cheat codemod compact cst def dry expand extension foo former function grep identifier idiom incomplet inlin inspect install internaliz jsx lang latter licens lint linux logger lsp misus node outgrow pars parseabl pitfall playground preview regex rewrit ruledir saw sgconfig shap shell silent stdin str strictness structural substr suitabl syntax tsx utildir var whenever yaml yml"
 },
 {
 "id": "support-articles",
@@ -8028,7 +8037,7 @@
 "Our password reset mail looks broken in Outlook"
 ],
 "origin": "adapted",
-"terms": "600px alt analytic client com dark deliverability digest dkim dmarc domain email flexbox gdpr gmail grid hot hotmail html i18n imag inlin invoic ips localizat mail media mjml most notificat optimizat password plain postmark preview provider react reload resend reset send sender sendgrid server ses shortener spam spf styl subject tester text transactional typ unifi unsubscrib utm welcom wider width"
+"terms": "600px alt analytic client com compatibility dark deliverability digest dkim dmarc domain email flexbox gdpr gmail grid hot hotmail html i18n imag inlin invoic ips localizat mail media mjml most notificat optimizat password plain postmark preview provider react reload resend reset send sender sendgrid server ses shortener spam spf styl subject tester transactional typ unifi unsubscrib utm welcom wider width"
 },
 {
 "id": "ui-finish-check",
@@ -8470,7 +8479,7 @@
 "Show how the team has been working lately from the repo"
 ],
 "origin": "adapted",
-"terms": "10pm 11t0 14d 30d alphabetical anchor arrow author biggest bimodal breakdown bucket calculat chor cod commit comput consecutiv contributor criticism criticiz deepest deletion delta feat git great highlight histogram history hotspot hour insertion length loc micro midnight min night peak percentag prais prior ratio refactor retro retrospectiv session ship sinc solo streak teammat timezon total trailer trend tweetabl week window"
+"terms": "10pm 11t0 14d 30d alphabetical anchor argument arrow author biggest bimodal breakdown bucket calculat chor cod commit comput consecutiv contributor criticism criticiz deepest deletion delta feat git great highlight histogram history hotspot hour insertion length loc micro midnight min night peak prais prior ratio refactor retro retrospectiv session ship sinc solo streak teammat timezon total trailer trend tweetabl week window"
 },
 {
 "id": "zero-downtime-migration",

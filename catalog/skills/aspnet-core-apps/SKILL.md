@@ -4,7 +4,7 @@ description: "ASP.NET Core apps built or upgraded with the right app model and c
 license: Apache-2.0
 ---
 
-> Adapted from [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/aspnet-core), Apache-2.0. Copyright its authors. VentureTrail changed the header, links and working rules.
+> Adapted from [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/aspnet-core), Apache-2.0. Copyright its authors. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** written in March 2026 around .NET 10; check which release is current.
 

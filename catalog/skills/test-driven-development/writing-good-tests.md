@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in obra/superpowers. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Writing Good Tests
 
 **Load this reference when:** writing or changing tests, adding mocks, or
@@ -48,7 +50,7 @@ retried 5 times and the 6th attempt never happens."
 contains an exact line proves only that the source is the source. Run
 scripts against controlled inputs and assert outputs, side effects, or
 exit codes. Documents that instruct agents are tested by the consuming
-agent's behavior (superpowers:writing-skills); prose for humans earns no
+agent's behavior (pressure-tested-skills); prose for humans earns no
 test at all.
 
 **Your code, not the framework.** Test the contract your code makes at

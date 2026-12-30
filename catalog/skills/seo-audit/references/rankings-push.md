@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Rankings Push
 
 Audits find what's broken. This reference covers the next step: moving pages that already rank onto page one, and shipping new pages so they start strong. Both are cheaper than winning a query from nothing, because Google has already decided the site is relevant.
@@ -52,10 +54,10 @@ A new page should launch with everything it needs to be found, so it doesn't spe
 - [ ] One H1, aligned with the title
 - [ ] Self-referencing canonical
 - [ ] Added to the XML sitemap
-- [ ] Structured data where the page type supports it (see `schema`)
+- [ ] Structured data where the page type supports it (see `schema` (not in this catalog))
 - [ ] Main content present in the server-rendered HTML, not only after JavaScript runs
 - [ ] Indexable: no stray `noindex`, not blocked in robots.txt
-- [ ] Linked to the right conversion path (see `cro`)
+- [ ] Linked to the right conversion path (see `conversion-optimization`)
 
 After it ships, request indexing once in Search Console. Requesting again doesn't speed anything up. If the page isn't indexed after a few weeks, check the causes in the Indexation section of the audit instead of resubmitting.
 

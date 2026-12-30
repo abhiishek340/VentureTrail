@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Test Automation Patterns for React and Next.js
 
 Reusable patterns for structuring test code, mocking dependencies, and handling async operations.

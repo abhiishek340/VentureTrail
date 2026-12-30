@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """meeting_cost_calculator.py — Price a meeting in real dollars and gate whether it should exist.
 
-The `meetings` skill's first discipline: a meeting is a purchase. This script prices it
+The `meeting-discipline` skill's first discipline: a meeting is a purchase. This script prices it
 (attendees x minutes x hourly rate, optionally + a 23-minute refocus overhead per attendee,
 per Gloria Mark's interruption-recovery research) and then applies the should-this-exist gate:
 

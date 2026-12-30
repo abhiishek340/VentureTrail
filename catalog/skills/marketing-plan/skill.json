@@ -73,19 +73,19 @@
   }
  },
  "files": {
-  "SKILL.md": "d2e87633de1ab371c4e4315626f72b39639a88e3b28030b9c2e5364aab5b0ea8",
+  "SKILL.md": "e1d450517586d8361c5e2fa64f5c3b80256d0f33ad7b71cc7cd471d76fd7cb30",
   "references/aarrr-framework.md": "f90529cffbca655c3ed1f36581522d320ceb35aee00f75e1c1a38464bde3c33e",
-  "references/budget-planning.md": "6de543fdc9927013adffd1674c244da3cd9c616ff66b039c5ee8a70bf073dc41",
-  "references/client-types.md": "36f575bb199a55643a6207327d58a2e0456c59048ccbefff6400fa5d02d08d54",
+  "references/budget-planning.md": "624493a8df3355a2311f5971aba2f4065fe53d9df13276051da971e55a590b03",
+  "references/client-types.md": "bedb54870b553a7f44f6c30d000b8f5980cf71d43cbefec7ccb71c1cc10bc40c",
   "references/current-state-rubric.md": "c5e56fa2f53ad9e263526c8ef68197da7dbebdb12ec7c49bfc5de7bf75f89a37",
   "references/funding-stage-unlocks.md": "3c6fb3a2894cd5b619548c32f64c163137d07bcaf045f71d4dac32b553c1293b",
-  "references/growth-patterns.md": "3978061b5fe7626bc2068085da5a9afefb67d3ee51af1e50e999da3d90ba582e",
-  "references/idea-cross-reference.md": "ce84bc4ed133e88aa118f67eb995dbfb81139c37d5622d139fec5b8ea46eb017",
+  "references/growth-patterns.md": "a76c57e0ec69e860393d4885129d6db8437865e7fde4a8b6457b7626fb3b31e6",
+  "references/idea-cross-reference.md": "d76b532adca9cfefc515d1cff0f31e5ca9c7953300944aababa48ffb5ce56c00",
   "references/market-sizing.md": "1a9e8f351d0f8793ca5be0619fc1bebcc45b6077b3fdcabb5735913ce8efd8c8",
   "references/measurement-framework.md": "bc4fc074896f0ff9fb486d0b92e9a6429483f9aa6b2efd7701c9da090888430e",
-  "references/methodology.md": "7026d5ce0d6300808c50dca6139552d0e3bd2f76ad1ae920287a5335654cc260",
-  "references/ops-stack-mapping.md": "92bf47bfa16c73101c06cc3a6e28a54c4c0a4fcf89c0763a225a95ac8ec726b2",
-  "references/plan-template.md": "ada0b46ba0c523925f8943f9280004f2f97c258af06d896c8d213af5575bd9ae",
+  "references/methodology.md": "008ee221d3a6e42af35f42a4a6446c58c3054329cad74bbc3a0170727c2c960e",
+  "references/ops-stack-mapping.md": "7b7560e54d6ce7d011810139263397bb258ec682e0ed5d51b09487fecec991ee",
+  "references/plan-template.md": "42339ca4e1d10fc48e993df0d8aedd3215fad8cf30fa0fa16d7691e10c3b1a10",
   "references/team-and-agency-model.md": "e02651141fccbb65644da80b1e4a5cb69d8e13122c3fe200d5d6f5bf35a48c48"
  }
 }

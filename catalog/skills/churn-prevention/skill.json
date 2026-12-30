@@ -62,9 +62,9 @@
   }
  },
  "files": {
-  "SKILL.md": "18c81c2625ec5541e507e12fb5e9eee53cdb70cf3e9bb7ac36fa269a478e19aa",
-  "references/cancel-flow-patterns.md": "22a2c57de7cd21ed7856018d60a668f2c61057e807cc187d129932ed6992c667",
-  "references/dunning-playbook.md": "b2cb59b480aed203674875202a8005d12db082bd2bf43aa003004a0b14a7470c",
-  "references/retention-math.md": "268eeea05f0617155fbed2bd42198c28da9218dbc59bd83a5af05c6e94a17b42"
+  "SKILL.md": "4d3c836eca2cce37e40830e7d4f84519eb0345474aa2e34b3da32af96984d69d",
+  "references/cancel-flow-patterns.md": "3ed9eee46dc28cb376f815ff05d3ad27c915965e9c712be08dc50becedd905ff",
+  "references/dunning-playbook.md": "09c4a60016eab91f540973043cb48f7311a5185d108f3f445bd4bd22b3bbda34",
+  "references/retention-math.md": "43e652b342dd6bbf227573992c30aca6439a61605772e53635373da1306e6fae"
  }
 }

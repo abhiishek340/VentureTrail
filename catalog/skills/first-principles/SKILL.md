@@ -4,7 +4,7 @@ description: "Separates hard limits from habits and assumptions, then rebuilds a
 license: MIT
 ---
 
-> Adapted from [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS/tree/b0f3e2457e94c15e747c1f5bc0167ee46e916c66/LifeOS/install/skills/FirstPrinciples), MIT. Copyright (c) 2025-2026 Daniel Miessler. VentureTrail changed the header, links and working rules.
+> Adapted from [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS/tree/b0f3e2457e94c15e747c1f5bc0167ee46e916c66/LifeOS/install/skills/FirstPrinciples), MIT. Copyright (c) 2025-2026 Daniel Miessler. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** mentions optional LIFEOS customisation paths; ignore them. Prices and figures in the examples are illustrations, not current facts.
 

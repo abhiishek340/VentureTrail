@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in NousResearch/hermes-agent. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Pitfalls — what breaks patterns and how to fix them
 
 This is the failure-mode field guide. Check §1 first; the rest are less common.

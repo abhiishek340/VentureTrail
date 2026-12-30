@@ -63,11 +63,11 @@
   }
  },
  "files": {
-  "SKILL.md": "9cb1bdfee1a8eecf68fb5c0b0f69f10a880c1d15f1e7e71386d7c03d98ad8c34",
+  "SKILL.md": "938aed17941c6933c0b2381790d105ccb10680a6f4c72f092481d7785a862730",
   "assets/spend_intake_template.md": "f8c1558fc36d2cb797213779570fd7ea7f3874b249982d699ca66d90f9463499",
-  "references/procurement_anti_patterns.md": "1e2a8597ad2af2989245f3eb850c6db4a36d06510165de5150cf947357cd1f0e",
-  "references/saas_management_canon.md": "22b7a72e42fefbce5a73f0b846a61d2b4b87dd0d70ba88a628fed9a273b38eaa",
-  "references/spend_management_canon.md": "aa95bd76ca7a4e5ac7a83c9ed62434ce4de1837e29dfe18315cff2fd42690c6e",
+  "references/procurement_anti_patterns.md": "0e0e7d35f3ff2990f0c6ddb2db78a394557fc8d9c742f9bd4e1c3c64cd41c8db",
+  "references/saas_management_canon.md": "240e0eb1597972bc1cd4ad1bb64321f7c796bf7b5b2b0bc5d04e5110394e5d5b",
+  "references/spend_management_canon.md": "87fa0f3703b4f1221e0bf01fc41ddd04e28f8ce8bb97a4dd7d33f1b03e9eccb0",
   "scripts/purchasing_cycle_analyzer.py": "edd777baec057c336b9ea4d80069cd3f0b48763ed3b6c0036576bb7acbd983f4",
   "scripts/spend_categorizer.py": "cada266be1b811418f5425107a00cf3f3b837d714f7531ddfcea059ad0dac15a",
   "scripts/supplier_consolidation.py": "4918bbc449936220818c7415f329c45e3f72cade513eec1f21710abfdd58eb3d"

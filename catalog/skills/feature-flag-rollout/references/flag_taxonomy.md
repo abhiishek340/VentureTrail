@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Flag taxonomy — the 4 types
 
 Misclassifying a flag is the root cause of flag debt. Pick one type at the moment you create the flag.

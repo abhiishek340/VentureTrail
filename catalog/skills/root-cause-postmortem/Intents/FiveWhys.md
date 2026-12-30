@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in danielmiessler/LifeOS. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # FiveWhys
 
 A Five Whys causal chain (a tree where branches exist) from a precise problem statement down to actionable systemic root causes, with owned corrective actions.
@@ -49,6 +51,6 @@ Because [root], therefore [WHY 4], therefore [WHY 3], ..., therefore [problem].
 
 ## References
 
-Use [FaultTree.md](FaultTree.md) for safety-critical combinations or probability estimates, [KepnerTregoe.md](KepnerTregoe.md) for context-specific deviations. Crossing service boundaries may require the branching evidence graph in [Foundation.md](../Foundation.md), or Fishbone inside Postmortem.
+Use [FaultTree.md](FaultTree.md) for safety-critical combinations or probability estimates, [KepnerTregoe.md](KepnerTregoe.md) for context-specific deviations. Crossing service boundaries may require the branching evidence graph in [Foundation.md](../../root-cause-postmortem/Foundation.md), or Fishbone inside Postmortem.
 
 This intent nests within [Fishbone.md](Fishbone.md) category branches and [Postmortem.md](Postmortem.md) contributing threads. If it branches into structure, look at the wider system.

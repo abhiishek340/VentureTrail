@@ -4,7 +4,7 @@ description: "A running web app explored like a user, with bugs, screenshots and
 license: MIT
 ---
 
-> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/skills/software-development/dogfood), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules.
+> Adapted from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce/skills/software-development/dogfood), MIT. Copyright (c) 2025 Nous Research. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** written for the Hermes browser tool; use any browser automation. only test sites you control. the code uses another assistant's browser helpers; your assistant must translate it to its own browser tool.
 

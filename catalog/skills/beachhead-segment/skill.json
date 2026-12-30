@@ -31,9 +31,7 @@
   "Everyone seems like a potential customer and we are spreading thin. Help us focus on one group.",
   "Our first 40 users are all over the place. Which kind should we double down on to get a foothold?"
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Clear scoring criteria for the first market; no competing source covers it as directly.",
  "name": "Beachhead segment",
  "version": "1.0.0",
@@ -55,6 +53,6 @@
   }
  },
  "files": {
-  "SKILL.md": "004c71cf5749eba13ab999d571a0b66420cdaf25b12a5f6290005e75afd3ae5e"
+  "SKILL.md": "6a22ba82c29b1245832dbafe358b914e03316846dec8eff934bb5eebc3bdc310"
  }
 }

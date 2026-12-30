@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Customer Success Metrics and Benchmarks
 
 Rough upstream figures for key customer success metrics, by company size, customer segment, and industry. No study is named, so do not quote them as facts.

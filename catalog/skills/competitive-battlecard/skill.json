@@ -33,9 +33,7 @@
   "Prospects keep saying the other vendor is cheaper. What do we reply?",
   "I have a call tomorrow and they are also talking to our biggest rival. Prep me."
  ],
- "caveats": [
-  "uses $ARGUMENTS as the input placeholder"
- ],
+ "caveats": [],
  "notes": "Compact format sellers can use; admits where the competitor is stronger.",
  "name": "Competitive battlecard",
  "version": "1.0.0",
@@ -57,6 +55,6 @@
   }
  },
  "files": {
-  "SKILL.md": "8bf53d3d8af1bbca0cb0f0a6468708a57f9f53f7e357edc42af503f4c004a9b0"
+  "SKILL.md": "dc5e125fe719d04b7956af2b4c7c9944d3bbf34d9a30df77185c5fa104f3f9dd"
  }
 }

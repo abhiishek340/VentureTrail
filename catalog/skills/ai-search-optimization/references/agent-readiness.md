@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Agent Readiness — Can an Agent Reach, Navigate, and Parse Your Site?
 
 AI visibility work splits into two layers: what your content says (the rest of this skill) and whether an agent can *get to it at all*. This reference covers the second layer — the access/discovery/parseability audit — plus the emerging shift from agent-*readable* to agent-*actionable* sites.
@@ -69,7 +71,7 @@ For Cloudflare-hosted domains, [Search for Agents](https://developers.cloudflare
 
 ### 3. Parseability — once there, can the agent tell what the page is?
 
-- **Valid, substantive structured data** (JSON-LD — see the `schema` skill). Most agents read a page's text, not its `<script>` blocks, and Markdown converters may drop them — so **repeat every critical fact as visible text**. A price that exists only in JSON-LD or a hydration payload (e.g. the annual price behind a pricing toggle) goes unseen.
+- **Valid, substantive structured data** (JSON-LD — see the `schema` (not in this catalog) skill). Most agents read a page's text, not its `<script>` blocks, and Markdown converters may drop them — so **repeat every critical fact as visible text**. A price that exists only in JSON-LD or a hydration payload (e.g. the annual price behind a pricing toggle) goes unseen.
 - **Fenced, language-tagged code blocks.** When an agent's answer included code, 61% of the time it lifted lines verbatim from a page on the site.
 - **A Markdown representation of the page** (MAY). Agents requested Markdown on ~65% of web fetches, but format did **not** change task success in Ora's controlled experiment — nor did content negotiation or agent detection. Make the HTML work first; add a mirror second. Two implementations:
   - **Content negotiation**: serve compact Markdown at the *same canonical URL* when the request asks for `Accept: text/markdown`, with a `Vary` header keeping the HTML and Markdown cache entries separate. (This is how Is Agentic serves its own reports — agents get Markdown, browsers get HTML, one URL.)
@@ -99,7 +101,7 @@ Whichever path, test that each tool rejects bad input, that submissions land whe
 
 On an e-commerce site the high-intent action is the purchase, and it can fail at steps the reading checks above never request:
 
-- **Price and availability are machine-readable on the product page.** A `Product` with a nested `Offer` (`price`, `priceCurrency`, `availability`) in the initial HTML, per variant when variants differ in price or stock (see the `schema` skill).
+- **Price and availability are machine-readable on the product page.** A `Product` with a nested `Offer` (`price`, `priceCurrency`, `availability`) in the initial HTML, per variant when variants differ in price or stock (see the `schema` (not in this catalog) skill).
 - **`/cart` and `/checkout` answer an agent user agent.** CDN/WAF bot rules can differ by path, so a store can pass on the home page and still turn the agent away at checkout. Request those paths with a user-directed agent's user agent (`ChatGPT-User`, `Claude-User`, `Perplexity-User`) and look for a `200`, not a `403` or a challenge page. A `robots.txt` that disallows these paths for crawlers is normal and a separate question.
 - **Returns and shipping terms are structured** (`MerchantReturnPolicy`, `OfferShippingDetails`), so the agent can answer "can I send it back, and when does it arrive?" without leaving the conversation.
 - **If you've adopted a commerce protocol, it's reachable**: UCP, for example, publishes a manifest at `/.well-known/ucp`.

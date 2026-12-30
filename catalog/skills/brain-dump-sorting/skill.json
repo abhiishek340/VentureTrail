@@ -19,7 +19,8 @@
   "projects, tasks and connections"
  ],
  "permissions": [
-  "read_files"
+  "read_files",
+  "run_commands"
  ],
  "related": [
   "guided-weekly-review",
@@ -60,7 +61,7 @@
   }
  },
  "files": {
-  "SKILL.md": "85b5581cafc64ea3e22599d28515b1db9f1d555c96366590d106ad1cb8aa229c",
+  "SKILL.md": "0cd1ff7317cf3213d6d19c05094934a1fa0bf47a3a08748fab96cce627d6cf03",
   "references/complexity_matching.md": "125468961c4150e80f18b7e423af5fad51fbb0a7e661a26626f6f378f7c1fe69",
   "references/voice_preservation.md": "c0e03cdbfccda4663efa4f289d5096c5ad1f283ea7d52954a84ef5d8a01f4bd6",
   "references/workspace_detection.md": "36f47df2a927268fe060d159a3d020ed9bb4e3c9a1c5cc66cb468c230d4081b0",

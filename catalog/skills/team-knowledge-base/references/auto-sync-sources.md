@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Auto-sync sources
 
 Company brains benefit from automated capture. Manual capture works for early-stage teams; auto-sync becomes necessary as call volume + team size scale.

@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Minimum Path to Value (MPTV)
 
 **Minimum Path to Value (MPTV)** — the least number of steps to experience *enough* value to make a confident decision.

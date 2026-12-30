@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in openai/skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Versioning And Upgrades
 
 Primary docs:

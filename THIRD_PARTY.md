@@ -98,15 +98,15 @@ Copyright (c) 2026 ARCAS Systems · [MIT](catalog/licenses/ARCASSystems_FounderO
 
 ## Skills from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce)
 
-Copyright (c) 2025 Nous Research · [MIT](catalog/licenses/NousResearch_hermes-agent) · 14 skills
+Copyright (c) 2025 Nous Research; Copyright (c) 2026 Yeongyu Kim · [MIT](catalog/licenses/NousResearch_hermes-agent) · 14 skills
 
 ## Skills from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61)
 
-Copyright (c) 2025 Alireza Rezvani · [MIT](catalog/licenses/alirezarezvani_claude-skills) · 99 skills
+Copyright (c) 2025 Alireza Rezvani; Copyright (c) 2026 Reza Rezvani · [MIT](catalog/licenses/alirezarezvani_claude-skills) · 99 skills
 
 ## Skills from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070)
 
-Copyright 2026 Anthropic, PBC. · [Apache-2.0](catalog/licenses/anthropics_skills) · 3 skills
+Copyright 2026 Anthropic, PBC · [Apache-2.0](catalog/licenses/anthropics_skills) · 3 skills
 
 ## Skills from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2)
 
@@ -143,5 +143,21 @@ Copyright (c) 2026 Pawel Huryn · [MIT](catalog/licenses/phuryn_pm-skills) · 32
 ## Skills from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44)
 
 Copyright (c) 2025 Shawn Pang · [MIT](catalog/licenses/shawnpang_startup-founder-skills) · 21 skills
+
+## Work of others inside these skills
+
+The source projects credit these authors. The credits also stay in the files.
+
+| Skills | Credit |
+|---|---|
+| feasibility-spike, ui-mockup-variants | Get Shit Done, © 2025 Lex Christopherson, github.com/gsd-build/get-shit-done |
+| backend-service-development, deal-desk, forcing-question sections elsewhere, plan-grilling-with-adrs, process-bottleneck-map, rfp-response, session-handoff | Matt Pocock, github.com/mattpocock/skills |
+| proven-regression-test | RooAGI |
+| architecture-diagram | Cocoon AI |
+| markdown-knowledge-wiki (typed-graph.md) | codejunkie99 |
+| copywriting, copy-editing | Profound, github.com/retieedra-profound/skills-marketing-library |
+| copy-editing, product-marketing-context, tracking-plan | Wispr Flow, in the same library |
+| b2b-prospecting | eliasstravik's GTM engineering toolkit |
+| social-content | ScrapeCreators' outlier-post-finder |
 
 <!-- end of catalog -->

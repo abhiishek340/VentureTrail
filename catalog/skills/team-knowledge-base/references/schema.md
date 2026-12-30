@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/makerskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Company Brain schema (fallback)
 
 **Authoritative source: `<vault>/CLAUDE.md` or `<vault>/AGENTS.md`.** This file is a fallback used only when the vault has neither.

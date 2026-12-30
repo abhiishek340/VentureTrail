@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in coreyhaines31/marketingskills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Prospecting and Outreach
 
 How to build a prospect list, qualify it, write outreach people answer, and track it so nobody gets pitched twice.

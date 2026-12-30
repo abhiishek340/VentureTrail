@@ -4,7 +4,7 @@ description: "Researches one company or person against a stated hypothesis, incl
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/research/dossier/skills/dossier), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/research/dossier/skills/dossier), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** expects Node docx for output; Markdown is fine. citation tracker writes to ~/.dossier_sessions. names paid data tools; none are required. Checking a person for hiring, tenancy or credit has its own legal rules; this skill is not a background check service. Research logs stay in ~/.dossier_sessions until you delete them.
 

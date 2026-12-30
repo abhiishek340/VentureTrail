@@ -4,7 +4,7 @@ description: "A starter GitHub Actions or GitLab pipeline based on what the repo
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/ci-cd-pipeline-builder), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/skills/ci-cd-pipeline-builder), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** generated YAML is a baseline; check action versions. The generator always sets the npm cache; for pnpm or Yarn, change the cache setting and add the setup step.
 

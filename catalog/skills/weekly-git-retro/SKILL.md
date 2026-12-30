@@ -4,7 +4,7 @@ description: "An engineering retrospective drawn from git history, with trends a
 license: MIT
 ---
 
-> Adapted from [garrytan/gstack](https://github.com/garrytan/gstack/tree/63a5acfd39b77327eb29a43a392be78b6c000758/openclaw/skills/gstack-openclaw-retro), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules.
+> Adapted from [garrytan/gstack](https://github.com/garrytan/gstack/tree/63a5acfd39b77327eb29a43a392be78b6c000758/openclaw/skills/gstack-openclaw-retro), MIT. Copyright (c) 2026 Garry Tan. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** assumes branch origin/main. line and commit counts are poor measures of people; do not use for appraisal. Commit and line counts do not measure anyone's performance; do not use the result for staff reviews.
 

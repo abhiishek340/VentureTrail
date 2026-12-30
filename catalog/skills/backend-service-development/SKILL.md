@@ -4,7 +4,7 @@ description: "Backend endpoints, auth and database work designed and hardened in
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/senior-backend), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/senior-backend), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
 > **Mind:** load tester and API scaffolder are not shipped; use k6 or your framework generator. examples are Node and Postgres. the database tool reads SQL schema files only; it cannot connect to or migrate a live database. the decision script has no profiles here and gives no recommendation.
 
