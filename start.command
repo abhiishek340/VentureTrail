@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 for tool in git python3 caffeinate claude; do
   command -v "$tool" >/dev/null || { echo "Missing $tool. Install it before starting."; exit 1; }
 done
-python3 -c 'import sys;sys.exit(0 if sys.version_info >= (3,10) else "Python 3.10+ required")'
+python3 -c 'import sys;sys.exit(0 if sys.version_info >= (3,9) else "Python 3.9+ required")'
 if [[ ! -e .git ]]; then
   if git rev-parse --show-toplevel >/dev/null 2>&1; then
     echo 'Move this folder outside the enclosing Git project before launching.'

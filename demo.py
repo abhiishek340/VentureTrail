@@ -13,7 +13,9 @@ DATA = json.loads((HERE/"examples/pilot.json").read_text())
 def record(db, key, **override):
     values = DATA[key]
     item = vt.template(key, vt.current(db))
-    data = dict(zip(vt.STEPS[key]["fields"], values[:-1], strict=True))
+    fields = vt.STEPS[key]["fields"]
+    vt.require(len(fields) == len(values)-1, f"Example data for {key} does not match its fields")
+    data = dict(zip(fields, values[:-1]))
     day = "2025-04-25" if key in ("review","board") else "2025-03-26" if key in ("result","decide","spec","verify","launch") else "2025-03-01"
     data["sources"] = [dict(ref=values[-1],date=day,supports=f"Synthetic example for {key}")]
     data.update(override)

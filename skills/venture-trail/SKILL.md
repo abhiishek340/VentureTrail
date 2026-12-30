@@ -7,7 +7,7 @@ description: Use when a founder wants to assess a startup idea, test demand, che
 
 Start with the question the founder needs to answer. Stay in the current language. A direct answer should lead with a recommendation, its strongest supporting observation, the strongest counterexample and the cheapest useful next step. Explain any uncertainty.
 
-Use Python 3.10+ and the script relative to this skill's folder. Run it from the intended project directory. In the examples, replace VT with the absolute path of `scripts/vt.py` in this folder. No package install is needed. If shell access is unavailable, use the card index below and label the answer advisory.
+Use Python 3.9+ and the script relative to this skill's folder. Run it from the intended project directory. In the examples, replace VT with the absolute path of `scripts/vt.py` in this folder. No package install is needed. If shell access is unavailable, use the card index below and label the answer advisory.
 
 ## One question
 

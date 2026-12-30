@@ -116,6 +116,14 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(len(vt.current(db)),len(DATA))
             db.close()
 
+    def test_example_field_mismatch_is_reported(self):
+        DATA["brief"].insert(0,"extra")
+        try:
+            with self.assertRaisesRegex(ValueError,"does not match its fields"):
+                record(self.db,"brief")
+        finally:
+            DATA["brief"].pop(0)
+
     def test_cycle(self):
         vt.STEPS["brief"]["parents"].append("result")
         try:

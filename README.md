@@ -8,7 +8,7 @@ This is a local Python workflow engine and one portable agent skill. It combines
 
 ## Try it in one minute
 
-From this directory with Python 3.10 or newer, run
+From this directory with Python 3.9 or newer (the version macOS ships), run
 
 ```bash
 python3 vt.py check

@@ -1,4 +1,4 @@
-"""VentureTrail. Offline workflow records and prompts. Python 3.10+."""
+"""VentureTrail. Offline workflow records and prompts. Python 3.9+."""
 import argparse
 import datetime as dt
 import hashlib
