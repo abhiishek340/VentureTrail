@@ -48,7 +48,7 @@ define("calculation", "CAL", "A number that can be reproduced from its inputs.",
        title="text", formula="text", inputs="json", note="text?")
 define("task", "TSK", "One piece of work with a check for being done.",
        title="text", acceptance="text", priority="score", status="open|doing|done|dropped", owner="text",
-       due="date?")
+       due="date?", promised_to="text?")
 define("risk", "RSK", "Something that could go wrong at release and how to undo it.",
        title="text", likelihood="score", severity="score", mitigation="text", rollback="text",
        irreversible="text?", owner="text", status="open|mitigated|accepted")
@@ -61,11 +61,40 @@ define("receipt", "RCP", "A test report that was read and checked, tied to one r
 define("approval", "APR", "One person's review of the exact content of one record.",
        target="ref", content="text", reviewer="text", verdict="approved|rejected", note="text")
 
+# Memory. `origin` says how something came to be known, and an inference never counts as evidence.
+ORIGIN = "observed|stated|external|inferred|predicted"
+
+define("person", "PER", "Someone the project deals with. Keep only what the work needs.",
+       name="text", aliases="list?", role="text?", organization="text?", handles="list?", same_as="ref?", different_from="list?",
+       note="text?")
+define("company", "ORG", "An organization: customer, supplier, investor or rival.",
+       name="text", aliases="list?", kind="text?", handles="list?", same_as="ref?", different_from="list?", note="text?")
+define("product", "PRO", "Something offered or used.",
+       name="text", aliases="list?", kind="text?", handles="list?", same_as="ref?", different_from="list?", note="text?")
+define("fact", "FCT", "One value of one thing, and since when. A later value ends an earlier one.",
+       subject="text", attribute="text", value="text", unit="text?", period="text?", since="date?", until="date?", origin=ORIGIN,
+       observed="past?", ref="text?", expires="date?", note="text?")
+define("goal", "GOL", "What the project is trying to reach, with a number and a date where possible.",
+       statement="text", metric="text?", target="number?", actual="number?", start="number?", due="date?",
+       status="active|reached|missed|dropped", owner="text?", note="text?")
+define("constraint", "CON", "A limit that plans have to respect.",
+       statement="text", kind="budget|time|people|legal|technical|other", until="date?", owner="text?")
+define("lesson", "LES", "Something learned that should change what happens next time.",
+       statement="text", applies_to="text", origin=ORIGIN, learned="past", note="text?")
+define("preference", "PRF", "How someone wants things done.", statement="text", whose="text?", origin=ORIGIN, note="text?")
+define("meeting", "MTG", "What was discussed, decided and promised.",
+       title="text", observed="past", attendees="list", summary="text", open_questions="list?", file="text?")
+define("event", "EVT", "Something that happened, on a date.", title="text", observed="past", origin=ORIGIN, ref="text?", note="text?")
+define("share", "SHR", "Permission for other projects in this file to read one record.", record="ref", reason="text")
+
+ENTITIES = ("person", "company", "product")
+
 # Made only by reading a report or by a person reviewing, never typed in or edited.
-PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead"}
+PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead",
+             "share": "Use share and unshare instead"}
 
 # Editing these never changes what a dependent record concluded.
-SILENT = {"owner", "title", "note", "priority", "due", "file", "sha256", "suite"}
+SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite"}
 
 
 def check(type_, data, today):

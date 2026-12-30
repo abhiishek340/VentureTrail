@@ -108,6 +108,21 @@ class Project:
         data = dict(target=target, content=content, reviewer=reviewer, verdict=verdict, note=note)
         return self._add("approval", data, reason=f"{reviewer} {verdict} {target}", request=request)
 
+    def share(self, record, reason, request=None):
+        """Let other projects in this file read one record. Off unless a person does this."""
+        row = self.get(record)
+        require(row["op"] != "retract" and row["type"] not in model.PROTECTED, f"{record} cannot be shared")
+        require(not self.shares(record), f"{record} is shared already")
+        return self._add("share", dict(record=record, reason=reason), reason=f"Share {record}: {reason}", request=request)
+
+    def unshare(self, record, reason, request=None):
+        found = self.shares(record)
+        require(found, f"{record} is not shared")
+        return self.retract(found[0], reason, request=request)
+
+    def shares(self, record):
+        return [k for k, r in self.rows().items() if r["type"] == "share" and r["op"] != "retract" and r["data"]["record"] == record]
+
     def undo(self, change, reason=None, request=None, preview=False, token=None):
         """Put back what a change replaced, as a new change. Nothing is erased."""
         entries = {c["id"]: c for c in self.ledger.changes()}
@@ -264,8 +279,18 @@ def compute(record, type_, data, rows, today, inputs=(), stable=()):
         require(data["min_sample"] > 0, "The minimum sample must be at least 1")
         seen = any(r["type"] == "measurement" and r["data"]["experiment"] == record for r in rows.values())
         return stages.register(rows.get(record), data, stable, today, seen)
+    if "origin" in data and record in rows:
+        _raise_origin(rows[record]["data"].get("origin"), data["origin"], rows, inputs)
     rule = RULES.get(type_)
     return rule(data, rows, today, rows.get(record)) if rule else {}
+
+
+def _raise_origin(was, now, rows, inputs):
+    """An inference or prediction becomes knowledge only with evidence that is linked to it."""
+    guesses = ("inferred", "predicted")
+    if was in guesses and now not in guesses:
+        require(any(i.get("role") == "supports" and rows[i["from"]]["data"].get("origin") not in guesses for i in inputs),
+                "This was an inference. Link the evidence that shows it (supports:SRC-1) before calling it anything stronger.")
 
 
 def receipt_basis(data, rows, inputs):
@@ -282,8 +307,11 @@ def connect(rows, record, type_, data, links):
     """Turn links into recorded reads. Fills bound fields and refuses cycles."""
     links = [dict(link) for link in links]
     if type_ != "stage":
-        for name, kind in model.TYPES[type_]["fields"].items():
-            if kind == "ref" and data.get(name):
+        for name, kind in ((n, k.rstrip("?")) for n, k in model.TYPES[type_]["fields"].items()):
+            if kind == "ref" and data.get(name) and (type_ in model.ENTITIES or type_ == "share"):
+                require(data[name] in rows and rows[data[name]]["op"] != "retract" and data[name] != record, f"No record {data[name]!r} to point to")
+                require(type_ == "share" or rows[data[name]]["type"] == type_, f"{data[name]} is not a {type_}")
+            elif kind == "ref" and data.get(name):
                 links = [l for l in links if l.get("role") != "about"] + [{"from": data[name], "role": "about"}]
     inputs = stages.stage_inputs(record, rows) if type_ == "stage" else []
     seen = set()
@@ -461,7 +489,11 @@ def title(row):
     data = row["data"]
     if row["type"] == "stage":
         return NOUNS.get(row["record"], row["record"].title())
-    for name in ("title", "statement", "question", "hypothesis", "name", "participant", "lesson"):
+    if row["type"] == "fact" and data.get("attribute"):
+        return f"{data['subject']} · {data['attribute']}: {data['value']}"+(f" {data['unit']}" if data.get("unit") else "")
+    if row["type"] == "share":
+        return f"{data.get('record')} is shared with other projects"
+    for name in ("title", "statement", "question", "hypothesis", "name", "participant", "lesson", "subject"):
         if data.get(name):
             return data[name]
     return f"{row['type'].title()} for {data.get('experiment') or data.get('target') or row['record']}"

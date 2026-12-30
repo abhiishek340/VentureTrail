@@ -24,6 +24,18 @@ What the numbers do not show:
 
 The same script checks the ten cases below as far as an engine can. Eight have a fixed answer and give it. Two, *Segment mismatch* and *Time-limited founder*, need a reader or a model and are reported as not tested.
 
+## Finding what was recorded
+
+`python3 evaluation/memory.py` asks 26 questions of 22 synthetic records. The questions and answers were written before the first run, and the search was not adjusted to them afterwards.
+
+| Search | Right record first | Among the first five |
+|---|---|---|
+| Plain match | 70% | 83% |
+| Search of 1.0.0 | 35% | 35% |
+| Current | 87% | 91% |
+
+All three returned nothing for the three questions without an answer. The current search still misses a badly misspelled name and some questions that share no word with the record. It is a word search with names, aliases and spelling, not a search by meaning. Twenty-two records are few, so read this as a check against regressions.
+
 ## Browser checks
 
 Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, approving, withdrawing and changing the evidence of a record, a refused go, a stopped server, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.

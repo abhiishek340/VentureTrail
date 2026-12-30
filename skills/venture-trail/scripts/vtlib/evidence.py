@@ -141,6 +141,9 @@ def import_csv(project, name, raw, details, key=None, file=None, redact_secrets=
 
 
 def refuse_repeat(project, digest, name):
+    from .memory import erased_file
+    gone = erased_file(project.ledger, digest)
+    require(not gone, f"{name} has the content of {gone}, which was erased from this project on purpose")
     for row in project.rows().values():
         require(row["op"] == "retract" or row["data"].get("sha256") != digest,
                 f"{name} has the same content as {row['record']}, which is already in this project")

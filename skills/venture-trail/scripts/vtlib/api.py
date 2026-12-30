@@ -2,7 +2,7 @@
 import datetime as dt
 from pathlib import PurePath
 
-from . import evidence, graph, model, portable, release, reports, stages, views
+from . import evidence, graph, memory, model, portable, release, reports, stages, views
 from .engine import differences, links_of, title
 from .values import date, require
 
@@ -107,9 +107,9 @@ def template(project, query):
 
 def search(project, query):
     if query.get("as_of"):
-        return dict(hits=views.search(*project.past(date(query["as_of"], "as of")), query.get("q", "")))
+        return dict(hits=memory.find(*project.past(date(query["as_of"], "as of")), query.get("q", "")))
     rows = project.rows()
-    return dict(hits=views.search(rows, project.states(rows), query.get("q", "")))
+    return dict(hits=memory.find(rows, project.states(rows), query.get("q", ""), 20))
 
 
 def document(project, query):

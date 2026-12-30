@@ -8,6 +8,7 @@ from .receipts import current_runs
 from .values import require
 
 NOT_CUSTOMERS = "AI-generated or simulated material is not evidence from customers."
+NOT_EVIDENCE = "An inference or prediction is not evidence."
 
 
 def live(rows, type_=None):
@@ -18,7 +19,7 @@ def live(rows, type_=None):
 
 def simulated(row):
     data = row["data"]
-    return data.get("kind") == "ai_generated" or data.get("basis") == "simulated" or data.get("quality") == "synthetic"
+    return data.get("origin") in ("inferred", "predicted") or data.get("kind") == "ai_generated" or data.get("basis") == "simulated" or data.get("quality") == "synthetic"
 
 
 def quality(row):
@@ -36,7 +37,7 @@ def standing(rows, states, key):
         if states[origin]["state"] != "current":
             ignored.append(dict(record=origin, why="; ".join(r["text"] for r in states[origin]["reasons"]) or "Withdrawn"))
         elif simulated(source):
-            ignored.append(dict(record=origin, why=NOT_CUSTOMERS))
+            ignored.append(dict(record=origin, why=NOT_EVIDENCE if source["data"].get("origin") else NOT_CUSTOMERS))
         else:
             sides[role].append(dict(record=origin, title=title(source), quality=quality(source),
                                     observed=source["data"].get("observed")))
@@ -125,7 +126,8 @@ def _plain(docs, terms, limit):
 
 def interviews(rows, states):
     """Count people, not mentions. Simulated conversations are listed and left out of every count."""
-    kept, left_out, themes = {}, [], {}
+    from .memory import names
+    kept, left_out, themes, known = {}, [], {}, names(rows)
     for key, row in live(rows, "interview").items():
         if simulated(row):
             left_out.append(dict(record=key, why=NOT_CUSTOMERS))
@@ -134,21 +136,24 @@ def interviews(rows, states):
         else:
             kept[key] = row["data"]
             for tag in row["data"].get("tags") or ():
-                themes.setdefault(tag.strip().casefold(), {}).setdefault(person(row), []).append(key)
-    people = {person(rows[k]) for k in kept}
+                themes.setdefault(tag.strip().casefold(), {}).setdefault(person(row, known), []).append(key)
+    people = {person(rows[k], known) for k in kept}
     table = [dict(theme=t, people=len(who), of=len(people), records=sorted(k for ks in who.values() for k in ks))
              for t, who in themes.items()]
     segments = {}
-    for data in kept.values():
-        segments.setdefault(data["segment"], set()).add(data["participant"].strip().casefold())
+    for key, data in kept.items():
+        segments.setdefault(data["segment"], set()).add(person(rows[key], known))
     return dict(people=len(people), conversations=len(kept), themes=sorted(table, key=lambda t: (-t["people"], t["theme"])),
                 segments={k: len(v) for k, v in sorted(segments.items())}, left_out=left_out,
                 quotes=[dict(record=k, participant=d["participant"], quote=d["quote"]) for k, d in kept.items() if d.get("quote")],
                 past_behavior=[dict(record=k, participant=d["participant"], text=d["past_behavior"]) for k, d in kept.items()])
 
 
-def person(row):
-    return row["data"]["participant"].strip().casefold()
+def person(row, known=None):
+    """Who took part. Two names that a person marked as the same count once."""
+    name = row["data"]["participant"].strip().casefold()
+    hits = (known or {}).get(" ".join(re.findall(r"\w+", name)), ())
+    return next(iter(hits)) if len(hits) == 1 else name
 
 
 def assumptions(rows, states):
@@ -261,5 +266,5 @@ def timeline(ledger):
         touched.setdefault(r["change"], []).append(dict(record=r["record"], rev=r["rev"], op=r["op"]))
     changes = ledger.changes()
     standing = in_force(changes)
-    return [dict({k: c[k] for k in ("id", "at", "kind", "reason", "actor", "undoes")}, records=touched[c["id"]],
+    return [dict({k: c[k] for k in ("id", "at", "kind", "reason", "actor", "undoes")}, records=touched.get(c["id"], []),
                  undone=c["id"] not in standing) for c in changes]

@@ -9,7 +9,8 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, engine, evidence, finance, graph, guides, install, keep, model, portable, release, reports, server, stages, story, views
+from . import __version__, engine, evidence, finance, graph, guides, install, keep, memory, model, portable, release, reports, server, stages, story, views
+from .commands import COMMANDS, build, command, option
 from .guides import pretty
 from .store import Ledger
 from .values import date, require
@@ -31,25 +32,6 @@ class Context:
 
     def say(self, text, data=None):
         print(pretty(data) if self.args.json and data is not None else text)
-
-
-COMMANDS = {}
-
-
-def command(name, summary, writes=False, offline=False):
-    """Register a subcommand. `offline` commands never open a database."""
-    def register(run):
-        COMMANDS[name] = dict(run=run, help=summary, writes=writes, offline=offline, options=[])
-        return run
-    return register
-
-
-def option(*names, **settings):
-    def attach(run):
-        spec = next(c for c in COMMANDS.values() if c["run"] is run)
-        spec["options"].append((names, settings))
-        return run
-    return attach
 
 
 STAGE = dict(choices=stages.STEPS, metavar="STAGE")
@@ -259,11 +241,17 @@ def trace(ctx):
     ctx.say(tree(lines), lines)
 
 
+@option("--everywhere", action="store_true", help="also records that other projects in this file have shared")
 @option("--as-of", metavar="DATE", help="only what was recorded by this day")
 @option("words", nargs="+")
 @command("search", "Search all recorded text")
 def search(ctx):
-    hits = views.search(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), " ".join(ctx.args.words))
+    words = " ".join(ctx.args.words)
+    hits = memory.find(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), words, 20)
+    if ctx.args.everywhere:
+        asked = set(words.casefold().split())
+        hits += [dict(record=f"{s['project']}/{s['record']}", state=s["state"], title=s["title"], snippet="Shared by another project")
+                 for s in memory.shared_records(ctx.ledger) if asked & set(str(s["data"]).casefold().split())]
     ctx.say("\n".join(f"{h['record'].ljust(11)} {h['state'].ljust(9)} {h['title']}\n    {h['snippet']}" for h in hits)
             or "Nothing found.", hits)
 
@@ -599,6 +587,8 @@ def remove_skill(ctx):
         print("Kept because they were added or edited:", ", ".join(done["kept"]))
 
 
+from . import cmd_memory, cmd_skills  # noqa: E402,F401  pylint: disable=wrong-import-position,unused-import
+
 # Running ----------------------------------------------------------------------
 
 def read_json(name):
@@ -621,16 +611,12 @@ def parser():
     top.add_argument("--project", help="short name of the project, when the file holds several")
     top.add_argument("--json", action="store_true", help="print machine-readable results where available")
     top.add_argument("--request", help="a key that makes a repeated write safe")
-    sub = top.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
-    for name, spec in COMMANDS.items():
-        part = sub.add_parser(name, help=spec["help"], description=spec["help"])
-        for names, settings in spec["options"]:
-            part.add_argument(*names, **settings)
+    build(top)
     return top
 
 
 def execute(args):
-    spec = COMMANDS[args.cmd]
+    spec = COMMANDS[args.command]
     if spec["offline"]:
         return spec["run"](argparse.Namespace(args=args))
     if keep.is_starter(args.db):

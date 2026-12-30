@@ -54,6 +54,8 @@ Standard library only, in `skills/venture-trail/scripts/vtlib`:
 | `stages.py`, `model.py` | Stages with the fields each one reads; record types |
 | `state.py` | Whether a record is still good. The only module that decides it |
 | `engine.py` | Adding, correcting, undoing, previewing |
+| `memory.py` | Facts over time, names, search, questions about the past, sharing, erasing |
+| `catalog.py`, `router.py` | The skill catalog, choosing skills from a request |
 | `evidence.py`, `receipts.py`, `finance.py` | Files, test reports, formulas |
 | `views.py`, `release.py`, `reports.py` | What to show, readiness, drafts |
 | `portable.py`, `keep.py`, `install.py` | Export, backup and upgrade, the skill folder |
