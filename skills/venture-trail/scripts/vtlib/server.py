@@ -128,6 +128,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # Several windows can load all their files at the same moment.
     demo = False
 
     def __init__(self, database, base, port=0):
