@@ -108,3 +108,51 @@ def market_range(notes, currency, low, base, high, price_basis=None):
     if not price_basis:
         notes.append("No basis was given for the price.")
     return result
+
+
+# Cash -------------------------------------------------------------------------
+
+@formula("Month-by-month cash", "opening cash + receipts − payments, month by month; simple runway = opening cash ÷ "
+         "average monthly net burn without one-time items",
+         "currency cash start receipts payments", "one_time downside_pct")
+def runway(notes, currency, cash, start, receipts, payments, one_time=None, downside_pct=0):
+    unit(currency, "currency")
+    opening, first = number(cash, "cash"), date(start+"-01", "start (as YYYY-MM)")
+    require(isinstance(receipts, list) and isinstance(payments, list) and receipts
+            and len(receipts) == len(payments), "Give receipts and payments for the same months, at least one")
+    months = len(receipts)
+    one_time = one_time or [0]*months
+    require(isinstance(one_time, list) and len(one_time) == months, "one_time needs one amount per month")
+    got = [number(v, "receipts") for v in receipts]
+    paid = [number(v, "payments") for v in payments]
+    extra = [number(v, "one_time", None) for v in one_time]
+    cut = number(downside_pct, "downside_pct", 0, 100)/100
+
+    def scenario(share):
+        balance, series, empty = opening, [], None
+        for n in range(months):
+            balance += got[n]*share-paid[n]+extra[n]
+            label = month_name(first, n)
+            series.append(dict(month=label, closing_cash=out(balance)))
+            if balance < 0 and empty is None:
+                empty = label
+        burn = (sum(paid)-sum(got)*share)/months
+        return dict(first_negative_month=empty, average_net_burn=out(burn),
+                    simple_runway_months=out(opening/burn) if burn > 0 else None, months=series)
+    result = dict(currency=currency, base=scenario(Decimal(1)))
+    if cut:
+        result["downside"] = scenario(1-cut)
+    if any(extra):
+        notes.append("One-time items move the monthly balance but are left out of simple runway.")
+    if len(set(got)) > 1 and max(got) > 2*(sum(got)/months):
+        notes.append("Receipts are uneven. Trust the month-by-month balance over simple runway.")
+    if result["base"]["simple_runway_months"] is None:
+        notes.append("Average receipts cover payments in this window, so simple runway is not defined.")
+    if result["base"]["first_negative_month"] is None:
+        notes.append(f"Cash stays at or above zero for the {months} months given. Nothing is known beyond them.")
+    return result
+
+
+def month_name(first, offset):
+    year, month = divmod(first.year*12+first.month-1+offset, 12)
+    return f"{year:04d}-{month+1:02d}"

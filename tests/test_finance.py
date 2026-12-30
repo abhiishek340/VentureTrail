@@ -58,3 +58,40 @@ class MarketTests(FinanceCase):
                  high=self.case)
         self.bad("cannot be above 100", "market_range", currency="USD", low=self.case, base=self.case,
                  high=dict(self.case, reach_pct=101))
+
+
+class RunwayTests(FinanceCase):
+    def run_it(self, **changes):
+        inputs = dict(currency="USD", cash=18000, start="2026-01", receipts=[1000]*12, payments=[3000]*12)
+        return calculate("runway", dict(inputs, **changes))
+
+    def test_published_case(self):
+        result = self.run_it(downside_pct=50)
+        self.assertEqual(result["base"]["simple_runway_months"], 9)
+        self.assertEqual(result["downside"]["simple_runway_months"], 7.2)
+        self.assertEqual(result["base"]["first_negative_month"], "2026-10")
+        self.assertEqual(result["downside"]["first_negative_month"], "2026-08")
+
+    def test_seasonal_receipts_can_run_out_before_the_average_says(self):
+        result = self.run_it(cash=6000, receipts=[0, 0, 0, 0, 0, 36000]+[0]*6)
+        self.assertIsNone(result["base"]["simple_runway_months"])
+        self.assertEqual(result["base"]["first_negative_month"], "2026-03")
+        self.assertTrue(any("uneven" in n for n in result["notes"]))
+
+    def test_one_time_money_does_not_stretch_simple_runway(self):
+        result = self.run_it(one_time=[5000]+[0]*11)
+        self.assertEqual(result["base"]["simple_runway_months"], 9)
+        self.assertEqual(result["base"]["months"][0]["closing_cash"], 21000)
+
+    def test_covered_costs_give_no_number_and_no_promise(self):
+        result = self.run_it(receipts=[3000]*12)
+        self.assertIsNone(result["base"]["simple_runway_months"])
+        self.assertTrue(any("Nothing is known beyond" in n for n in result["notes"]))
+
+    def test_year_boundary(self):
+        months = self.run_it(start="2026-11")["base"]["months"]
+        self.assertEqual([m["month"] for m in months[:3]], ["2026-11", "2026-12", "2027-01"])
+
+    def test_periods_must_match(self):
+        self.bad("same months", "runway", currency="USD", cash=1, start="2026-01", receipts=[1], payments=[1, 2])
+        self.bad("calendar date", "runway", currency="USD", cash=1, start="2026-13", receipts=[1], payments=[1])
