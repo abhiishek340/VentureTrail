@@ -1,7 +1,7 @@
 """Documents built from records. Every line can be followed back to one."""
 from . import graph, views
 from .engine import title
-from .values import dumps
+from .values import dumps, require
 
 
 def cell(value):
@@ -69,4 +69,101 @@ def record_report(project, rows, states, day):
     gone = [k for k, r in rows.items() if r["op"] == "retract"]
     if gone:
         out.append("## Withdrawn\n\n"+"\n".join(f"- {k}: {cell(title(rows[k]))}" for k in gone))
+    return "\n\n".join(out)+"\n"
+
+
+# Working documents ----------------------------------------------------------------
+
+def bullet(rows, key, text):
+    return f"- {text} ({key})"
+
+
+def not_current(states, *keys):
+    """A warning line for each named stage that should not be relied on yet."""
+    return [f"> **Do not use yet.** {k}: {cell('; '.join(r['text'] for r in states[k]['reasons']))}."
+            for k in keys if k in states and states[k]["state"] != "current"]
+
+
+def build_plan(rows, states):
+    """Minimal specification, ordered work, risks and the way back."""
+    require("spec" in rows, "Record the spec stage first. It opens after a go decision.")
+    spec, decision = rows["spec"]["data"], rows["decide"]["data"]
+    out = ["# Build plan (draft)", *not_current(states, "decide", "spec"),
+           "## Why\n\n"+bullet(rows, "decide", f"{cell(decision['verdict'])}: {cell(decision['rationale'])}")
+           + "\n"+bullet(rows, "decide", f"Given up: {cell(decision['rejected'])}"),
+           "## Scope\n\n"+bullet(rows, "spec", cell(spec["scope"]))+"\n"+bullet(rows, "spec", "Not included: "+cell(spec["excluded"])),
+           "## Done when\n\n"+bullet(rows, "spec", cell(spec["acceptance"]))]
+    tasks = sorted(views.live(rows, "task").items(), key=lambda t: (t[1]["data"]["status"] in ("done", "dropped"),
+                                                                    -t[1]["data"]["priority"], t[0]))
+    out.append("## Work, most important first\n\n"+("\n".join(
+        f"- [{'x' if t['data']['status'] == 'done' else ' '}] {cell(t['data']['title'])} · {t['data']['status']} · "
+        f"{cell(t['data']['owner'])} · done when {cell(t['data']['acceptance'])} ({k})" for k, t in tasks) or
+        "No tasks recorded."))
+    risks = sorted(views.live(rows, "risk").items(), key=lambda r: -r[1]["data"]["likelihood"]*r[1]["data"]["severity"])
+    lines = [bullet(rows, "spec", f"{cell(spec['blocker'])}. Mitigation: {cell(spec['mitigation'])}")]
+    for k, r in risks:
+        d = r["data"]
+        beyond = f" Cannot be undone: {cell(d['irreversible'])}." if d.get("irreversible") else ""
+        lines.append(bullet(rows, k, f"{cell(d['title'])} · {d['status']} · {d['likelihood']*d['severity']} of 25. "
+                            f"Mitigation: {cell(d['mitigation'])}. Way back: {cell(d['rollback'])}.{beyond}"))
+    out.append("## Risks and the way back\n\n"+"\n".join(lines))
+    if "verify" in rows:
+        out.append("Rollback for the verified revision: "+cell(rows["verify"]["data"]["rollback"])+" (verify)")
+    return "\n\n".join(out)+"\n"
+
+
+def weekly(ledger, rows, states, day, since):
+    """What moved, what is stuck and who acts next, from the change log."""
+    changes = [c for c in views.timeline(ledger) if c["at"][:10] >= since.isoformat()]
+    out = [f"# Weekly review · {since} to {day}"]
+    for heading, kinds in (("Corrected", ("correct", "retract", "undo", "wording")), ("Added or decided", ("add", "stage"))):
+        lines = [f"- {c['at'][:10]} {cell(c['reason'])}"+(" (later undone)" if c["undone"] else "")+" · "
+                 + ", ".join(r["record"] for r in c["records"]) for c in changes if c["kind"] in kinds]
+        out.append(f"## {heading}\n\n"+("\n".join(lines) or "Nothing."))
+    todo = views.today(rows, states, day)
+    out.append("## Needs a person\n\n"+("\n".join(f"- {cell(i['title'])} ({i['record']}): {cell(i['why'])}. {cell(i['action'])}."
+                                                  for i in todo) or "Nothing."))
+    still = [k for k in views.live(rows) if states[k]["state"] == "stale"]
+    out.append("## Waiting on the above\n\n"+(", ".join(k for k in still if k not in {i["record"] for i in todo}) or "Nothing."))
+    soon = views.later(day, 7)
+    ahead = [(r["data"].get("due") or r["data"].get("revisit"), k) for k, r in views.live(rows).items()
+             if day.isoformat() < (r["data"].get("due") or r["data"].get("revisit") or "") <= soon
+             and r["data"].get("status") not in ("done", "dropped")]
+    out.append("## Next seven days\n\n"+("\n".join(f"- {when} {cell(title(rows[k]))} ({k})" for when, k in sorted(ahead)) or "Nothing dated."))
+    return "\n\n".join(out)+"\n"
+
+
+def board(rows, states, day):
+    """A draft board update that keeps outdated figures out and says which are missing."""
+    out = ["# Board update (draft, not sent)", f"Prepared {day}."]
+    if "board" in rows:
+        out += not_current(states, "board")
+        if states["board"]["state"] == "current":
+            d = rows["board"]["data"]
+            out.append(f"**{cell(d['headline'])}**\n\n- Progress: {cell(d['progress'])}\n- Biggest risk: {cell(d['risk'])}\n"
+                       f"- Request: {cell(d['ask'])} (board)")
+    else:
+        out.append("The board stage has not been recorded, so there is no headline or request yet.")
+    lines = []
+    for key in ("result", "decide", "finance"):
+        if key not in rows:
+            lines.append(f"- {key.title()}: not recorded")
+        elif states[key]["state"] != "current":
+            lines.append(f"- {key.title()}: withheld. {cell('; '.join(r['text'] for r in states[key]['reasons']))}")
+        elif key == "result":
+            plan, got = rows["experiment"]["data"], rows["result"]["data"]
+            lines.append(f"- {cell(plan['metric'])}: {show(got['value'])} against {plan['direction']} {show(plan['threshold'])} "
+                         f"({rows['result']['computed']['verdict']}, sample {got['sample']}, {rows['result']['computed'].get('timing')}) (result)")
+        elif key == "decide":
+            lines.append(f"- Decision: {rows[key]['data']['verdict']}. {cell(rows[key]['data']['rationale'])} (decide)")
+        else:
+            f, c = rows[key]["data"], rows[key]["computed"]
+            months = [show(c[n]["months_to_zero"]) if c[n]["months_to_zero"] is not None else "not falling" for n in ("base", "downside")]
+            lines.append(f"- Cash: {cell(f['currency'])} {show(f['cash'])}. Projection, months to zero at constant flows: {months[0]}, or "
+                         f"{months[1]} with receipts down {show(f['downside_pct'])}%. {cell(f['caveat'])} (finance)")
+    out.append("## Figures\n\n"+"\n".join(lines))
+    misses = [f"- {cell(rows[k]['data']['actual'])} against {cell(rows[k]['data']['expected'])}. Learned: {cell(rows[k]['data']['lesson'])} ({k})"
+              for k, r in views.live(rows, "outcome").items() if r["data"]["result"] in ("worse", "stopped")]
+    if misses:
+        out.append("## What fell short\n\n"+"\n".join(misses))
     return "\n\n".join(out)+"\n"
