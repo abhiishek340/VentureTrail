@@ -1,8 +1,8 @@
 """Record, correct, preview and undo. The rules behind every write."""
 import re
 
-from . import evidence, finance, graph, model, stages
-from .values import require, sha, dumps
+from . import evidence, finance, graph, model, receipts, stages
+from .values import dumps, fingerprint, is_text, require, sha
 
 # Results that follow from arithmetic. They recompute when a bound input moves.
 # Everything else is somebody's judgement and is only marked for review.
@@ -44,6 +44,10 @@ class Project:
     # Writing
 
     def add(self, type_, data, links=(), reason=None, request=None, preview=False):
+        require(type_ not in model.PROTECTED, f"A {type_} cannot be typed in. {model.PROTECTED.get(type_)}.")
+        return self._add(type_, data, links, reason, request, preview)
+
+    def _add(self, type_, data, links=(), reason=None, request=None, preview=False):
         reason = reason or f"Add {type_}"
         return self._write(reason, "add", dict(type=type_, data=data, links=list(links)), request, preview,
                            lambda ch: _add(ch, self.ledger.today(), type_, data, links))
@@ -54,6 +58,8 @@ class Project:
         def body(ch):
             row = self.get(record, ch.rows)
             require(row["op"] != "retract", f"{record} was withdrawn. Undo that first.")
+            require(row["type"] not in model.PROTECTED, f"A {row['type']} cannot be edited. "
+                                                        f"{model.PROTECTED.get(row['type'])}.")
             require(row["type"] != "stage" or not set(fields)-set(row["data"]), "Unknown field for this stage")
             data = {k: v for k, v in dict(row["data"], **fields).items() if v is not None}
             store(ch, self.ledger.today(), record, row["type"], data, links, wording, expect)
@@ -66,6 +72,36 @@ class Project:
             require(row["op"] != "retract", f"{record} is already withdrawn")
             ch.put(record, row["type"], keep_body(row), op="retract")
         return self._write(reason, "retract", dict(record=record), request, preview, body, token)
+
+    def import_receipt(self, name, raw, revision, file=None, request=None, preview=False):
+        """Record a test report for one product revision."""
+        require(is_text(revision), "Name the revision that was tested")
+        found = receipts.parse(raw, name)
+        now = self.ledger.clock()
+        require(not found["ran_at"] or found["ran_at"][:10] <= now.date().isoformat(), f"{name} is dated in the future")
+        for row in self.rows().values():
+            require(row["type"] != "receipt" or row["op"] == "retract" or row["data"]["sha256"] != found["sha256"],
+                    f"This report is already recorded as {row['record']} for revision {row['data'].get('revision')}. "
+                    "Run the tests again to get a new one.")
+        data = dict(found, title=f"{name} for {revision.strip()}", revision=revision.strip(), file=file,
+                    imported=now.date().isoformat())
+        return self._add("receipt", data, reason=f"Import test report {name}", request=request, preview=preview)
+
+    def content(self, record, rows=None):
+        """A short code for the exact content of a record. A review must quote it."""
+        row = self.get(record, rows)
+        return fingerprint(dict(data=row["data"], computed=row["computed"]))[:8]
+
+    def review(self, target, reviewer, verdict, note, content, request=None):
+        """Record a person's review of a record exactly as it stands."""
+        rows = self.rows()
+        row = self.get(target, rows)
+        require(self.states(rows)[target]["state"] == "current", f"{target} is not current. Update it before reviewing.")
+        require(row["type"] not in model.PROTECTED, f"A {row['type']} is not something to approve")
+        require(content == self.content(target, rows), f"{target} is not the version that was reviewed. Read it again and use "
+                                                       "the code shown with it.")
+        data = dict(target=target, content=content, reviewer=reviewer, verdict=verdict, note=note)
+        return self._add("approval", data, reason=f"{reviewer} {verdict} {target}", request=request)
 
     def undo(self, change, reason=None, request=None, preview=False, token=None):
         """Put back what a change replaced, as a new change. Nothing is erased."""
@@ -188,10 +224,21 @@ def store(ch, today, record, type_, data, links=None, wording=False, expect=None
 
 def compute(record, type_, data, rows, today, inputs=()):
     if type_ == "stage":
-        return stages.validate(record, data, {k: r for k, r in rows.items() if k in stages.STEPS}, today)
+        result = stages.validate(record, data, {k: r for k, r in rows.items() if k in stages.STEPS}, today)
+        return dict(result, basis=receipt_basis(data, rows, inputs)) if record == "verify" else result
     model.check(type_, data, today)
     rule = RULES.get(type_)
     return rule(data, rows, today, rows.get(record)) if rule else {}
+
+
+def receipt_basis(data, rows, inputs):
+    """Say whether a verification rests on a checked report or on someone's word."""
+    used = sorted({i["from"] for i in inputs if i["from"] in rows and rows[i["from"]]["type"] == "receipt"})
+    for key in used:
+        for field in ("revision", "passed", "failed", "skipped"):
+            require(data[field] == rows[key]["data"][field],
+                    f"{key} says {field} is {rows[key]['data'][field]}, not {data[field]}")
+    return "receipt "+", ".join(used) if used else "operator assertion"
 
 
 def connect(rows, record, type_, data, links):

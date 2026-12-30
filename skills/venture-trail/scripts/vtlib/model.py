@@ -54,6 +54,14 @@ define("risk", "RSK", "Something that could go wrong at release and how to undo 
 define("outcome", "OUT", "What happened after a decision, including a stop.",
        about="ref", expected="text", actual="text", observed="past", result="better|as_expected|worse|stopped",
        lesson="text")
+define("receipt", "RCP", "A test report that was read and checked, tied to one revision of the product.",
+       title="text", revision="text", format="junit|jest", passed="count", failed="count", skipped="count",
+       failures="json", ran_at="text?", imported="past", sha256="text", file="text?")
+define("approval", "APR", "One person's review of the exact content of one record.",
+       target="ref", content="text", reviewer="text", verdict="approved|rejected", note="text")
+
+# Made only by reading a report or by a person reviewing, never typed in or edited.
+PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead"}
 
 # Editing these never changes what a dependent record concluded.
 SILENT = {"owner", "title", "note", "priority", "due", "file", "sha256"}
