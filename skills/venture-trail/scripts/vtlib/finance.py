@@ -221,3 +221,54 @@ def unit_economics(notes, currency, period, price, variable_cost, churn_pct, acq
     return dict(currency=unit(currency, "currency"), period=unit(period, "period"), contribution=out(contribution),
                 acquisition_cost=out(cac), payback_periods=out(payback), lifetime_value=out(life),
                 lifetime_to_acquisition=out(ratio), horizon_value=out(capped))
+
+
+# Price and revenue ------------------------------------------------------------
+
+@formula("Purchases at each tested price", "conversion = bought ÷ offered; revenue per 100 offers = price × conversion × 100",
+         "currency points", "variable_cost")
+def price_sensitivity(notes, currency, points, variable_cost=0):
+    cost = number(variable_cost, "variable_cost")
+    require(isinstance(points, list) and points, "Give at least one tested price")
+    table = []
+    for p in points:
+        require(isinstance(p, dict) and set(p) == {"price", "offered", "bought"},
+                "Each point needs price, offered and bought")
+        price, offered, bought = number(p["price"], "price"), count(p["offered"], "offered"), count(p["bought"], "bought")
+        require(bought <= offered, "More purchases than offers. Count one offer per buyer.")
+        rate = bought/offered if offered else None
+        table.append(dict(price=out(price), offered=int(offered), conversion_pct=out(rate*100, 1) if offered else None,
+                          revenue_per_100=out(price*rate*100) if offered else None,
+                          contribution_per_100=out((price-cost)*rate*100) if offered else None))
+    table.sort(key=lambda r: r["price"])
+    require(len({r["price"] for r in table}) == len(table), "Combine results that share a price")
+    known = [r for r in table if r["offered"]]
+    if len(known) < len(table):
+        notes.append("A price that nobody was offered has no result.")
+    if any(r["offered"] < 30 for r in known):
+        notes.append("Fewer than 30 offers at some price. Differences between prices may be chance.")
+    if any(b["conversion_pct"] > a["conversion_pct"] for a, b in zip(known, known[1:])):
+        notes.append("Conversion rises with price somewhere. Check that the groups were comparable.")
+    best = max(known, key=lambda r: r["contribution_per_100"]) if len(known) > 1 else None
+    return dict(currency=unit(currency, "currency"), points=table, highest_contribution_price=best and best["price"])
+
+
+@formula("Recurring and one-time revenue after refunds",
+         "net = gross − refunds for each kind; annualised = net recurring × periods per year",
+         "currency period periods_per_year recurring one_time", "recurring_refunds one_time_refunds")
+def net_revenue(notes, currency, period, periods_per_year, recurring, one_time, recurring_refunds=0, one_time_refunds=0):
+    steady = number(recurring, "recurring")-number(recurring_refunds, "recurring_refunds")
+    single = number(one_time, "one_time")-number(one_time_refunds, "one_time_refunds")
+    periods = count(periods_per_year, "periods_per_year")
+    require(periods > 0, "periods_per_year must be at least 1")
+    total = steady+single
+    if single > 0:
+        notes.append("One-time revenue is not annualised.")
+    if steady < 0 or single < 0:
+        notes.append("Refunds exceed sales in this period. They may belong to an earlier one.")
+    if periods > 1:
+        notes.append("The annualised figure repeats one period and assumes no growth, churn or season.")
+    return dict(currency=unit(currency, "currency"), period=unit(period, "period"), net_recurring=out(steady),
+                net_one_time=out(single), net_total=out(total),
+                recurring_share_pct=out(steady/total*100, 1) if total > 0 and steady >= 0 and single >= 0 else None,
+                annualised_recurring=out(steady*periods))

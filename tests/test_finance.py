@@ -155,3 +155,40 @@ class UnitEconomicsTests(FinanceCase):
         r = self.run_it(acquisition_spend=0)
         self.assertEqual(r["payback_periods"], 0)
         self.assertIsNone(r["lifetime_to_acquisition"])
+
+
+class PriceTests(FinanceCase):
+    def test_best_price_uses_contribution_not_revenue(self):
+        points = [dict(price=10, offered=100, bought=50), dict(price=20, offered=100, bought=24)]
+        r = calculate("price_sensitivity", dict(currency="USD", points=points, variable_cost=8))
+        self.assertEqual([p["revenue_per_100"] for p in r["points"]], [500, 480])
+        self.assertEqual(r["highest_contribution_price"], 20)
+
+    def test_untested_price_and_small_sample(self):
+        points = [dict(price=10, offered=0, bought=0), dict(price=20, offered=5, bought=1)]
+        r = calculate("price_sensitivity", dict(currency="USD", points=points))
+        self.assertIsNone(r["points"][0]["conversion_pct"])
+        self.assertIsNone(r["highest_contribution_price"])
+        self.assertTrue(any("30 offers" in n for n in r["notes"]))
+
+    def test_impossible_counts(self):
+        self.bad("More purchases", "price_sensitivity", currency="USD", points=[dict(price=1, offered=1, bought=2)])
+
+
+class RevenueTests(FinanceCase):
+    base = dict(currency="USD", period="month", periods_per_year=12, recurring=1000, one_time=5000)
+
+    def test_one_time_revenue_is_not_annualised(self):
+        r = calculate("net_revenue", dict(self.base, recurring_refunds=100))
+        self.assertEqual((r["net_recurring"], r["annualised_recurring"], r["net_total"]), (900, 10800, 5900))
+        self.assertEqual(r["recurring_share_pct"], 15.3)
+
+    def test_refunds_beyond_sales(self):
+        r = calculate("net_revenue", dict(self.base, recurring_refunds=1500))
+        self.assertEqual(r["net_recurring"], -500)
+        self.assertIsNone(r["recurring_share_pct"])
+        self.assertTrue(any("exceed sales" in n for n in r["notes"]))
+
+    def test_no_revenue(self):
+        r = calculate("net_revenue", dict(self.base, recurring=0, one_time=0))
+        self.assertIsNone(r["recurring_share_pct"])
