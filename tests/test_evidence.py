@@ -52,3 +52,26 @@ class InstructionTests(unittest.TestCase):
     def test_normal_speech_is_not(self):
         text = "Our agent sends the email on Friday.\nI ignore reminders.\nThe instructions were unclear."
         self.assertEqual(evidence.find_orders(text), [])
+
+
+class CsvTests(unittest.TestCase):
+    def test_repeated_key_is_excluded_with_a_reason(self):
+        data = evidence.parse_csv("order,site\n1001,A\n1002,B\n1001,A\n", "order")
+        self.assertEqual([r["excluded"] for r in data["rows"]], [None, None, "Repeats order 1001 from row 1"])
+
+    def test_same_buyer_with_another_order_number_is_only_a_question(self):
+        data = dict(evidence.parse_csv("order,site,paid\n1,A,240\n2,B,240\n3,b,240\n", "order"), key="order")
+        self.assertTrue(all(r["excluded"] is None for r in data["rows"]))
+        self.assertEqual([(d["row"], d["like"]) for d in evidence.likely_duplicates(data)], [(3, 2)])
+
+    def test_quoted_commas_and_blank_lines(self):
+        data = evidence.parse_csv('id,name\n\n1,"Town, North"\n')
+        self.assertEqual(data["rows"][0]["values"], {"id": "1", "name": "Town, North"})
+
+    def test_malformed_tables_name_the_row(self):
+        for text, why in (("a,b\n1\n", "Row 1 has 1 values for 2 columns"), ("a,a\n1,2\n", "its own name"),
+                          ("a,b\n", "at least one row"), ('a,b\n1,"x\n', "cannot be read"), ("a\n1\n", "No column 'k'")):
+            with self.assertRaisesRegex(ValueError, why):
+                evidence.parse_csv(text, "k" if "No column" in why else None)
+        with self.assertRaisesRegex(ValueError, "Row 2 has no a"):
+            evidence.parse_csv("a,b\n1,2\n,3\n", "a")

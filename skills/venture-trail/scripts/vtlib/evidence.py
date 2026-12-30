@@ -1,4 +1,6 @@
 """Bring local files in as evidence. Content is stored as data and never followed."""
+import csv
+import io
 import re
 from pathlib import Path
 
@@ -64,3 +66,48 @@ def guard(text, name, remove=False):
 def find_orders(text):
     """Lines that read like instructions to an assistant, as (line number, text)."""
     return [(n, line.strip()[:160]) for n, line in enumerate(text.splitlines(), 1) if ORDERS.search(line)]
+
+
+# Tables -----------------------------------------------------------------------
+
+def parse_csv(text, key=None):
+    """Turn CSV text into dataset rows. Repeated keys are excluded and kept visible."""
+    try:
+        table = [r for r in csv.reader(io.StringIO(text), strict=True) if any(c.strip() for c in r)]
+    except csv.Error as error:
+        raise ValueError(f"This CSV cannot be read: {error}") from None
+    require(len(table) > 1, "The CSV needs a header and at least one row")
+    require(len(table)-1 <= MAX_ROWS, f"The CSV has more than {MAX_ROWS} rows")
+    columns = [c.strip() for c in table[0]]
+    require(all(columns) and len(set(columns)) == len(columns), "Every column needs its own name")
+    require(key is None or key in columns, f"No column {key!r}. Columns: {', '.join(columns)}")
+    rows, seen = [], {}
+    for n, cells in enumerate(table[1:], 1):
+        require(len(cells) == len(columns), f"Row {n} has {len(cells)} values for {len(columns)} columns")
+        values = dict(zip(columns, (c.strip() for c in cells)))
+        mark = None
+        if key:
+            require(values[key], f"Row {n} has no {key}")
+            first = seen.setdefault(values[key].casefold(), n)
+            if first != n:
+                mark = f"Repeats {key} {values[key]} from row {first}"
+        rows.append(dict(values=values, excluded=mark))
+    return dict(columns=columns, rows=rows)
+
+
+def likely_duplicates(data):
+    """Counted rows that match an earlier one in everything except the key.
+
+    These are questions for a person. A buyer can place the same order twice.
+    """
+    seen, found = {}, []
+    if len(data["columns"]) < 2 or not data.get("key"):
+        return found
+    for n, row in enumerate(data["rows"], 1):
+        if row["excluded"] is None:
+            rest = tuple(str(v).casefold() for k, v in sorted(row["values"].items()) if k != data["key"])
+            first = seen.setdefault(rest, n)
+            if first != n:
+                found.append(dict(row=n, like=first, key=row["values"][data["key"]],
+                                  text=f"Row {n} matches row {first} in everything except {data['key']}"))
+    return found
