@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT/"skills/venture-trail/scripts"))
 from vtlib import __version__, evidence  # noqa: E402  pylint: disable=wrong-import-position
 
 # Only what is named here is shipped. The build brief and its launcher are for maintainers.
-PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
+PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
          "pyproject.toml", "sources.lock.json", ".github", "benchmarks", "catalog", "docs", "evaluation", "examples", "skills", "tests", "tools"]
 NEVER = {"__pycache__", ".DS_Store", ".git", ".work", ".venturetrail", ".venv", "dist", "installed.json"}
 KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ""}
