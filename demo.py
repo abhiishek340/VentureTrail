@@ -50,7 +50,7 @@ if __name__ == "__main__":
     vt.save(db,record(db,"result",value=2,limitation="One order was a duplicate."))
     print("\n## Correction · One of three orders was a duplicate")
     print("Recomputed result:",vt.current(db)["result"]["computed"]["verdict"])
-    states = vt.graph.evaluate(vt.current(db))
+    states = vt.judged(vt.current(db))
     for k,s in states.items():
         if s["state"] == "stale":
             print(f"Reopen {k}:","; ".join(r["text"] for r in s["reasons"]))

@@ -52,6 +52,7 @@ Standard library only, in `skills/venture-trail/scripts/vtlib`:
 | `values.py`, `store.py` | Checks and fingerprints; the ledger |
 | `graph.py` | Which records are current and why. Pure functions |
 | `stages.py`, `model.py` | Stages with the fields each one reads; record types |
+| `state.py` | Whether a record is still good. The only module that decides it |
 | `engine.py` | Adding, correcting, undoing, previewing |
 | `evidence.py`, `receipts.py`, `finance.py` | Files, test reports, formulas |
 | `views.py`, `release.py`, `reports.py` | What to show, readiness, drafts |
@@ -64,7 +65,8 @@ The terminal and the browser call the same functions. `web/` is plain HTML, CSS 
 
 - Reading never creates a file.
 - A missing or zero denominator gives no number and the reason, never a default.
-- An experiment measured before its rule was fixed is labelled retrospective.
+- An experiment measured before its method was fixed is labelled retrospective. A changed method is a new protocol version, and results name the version that judged them.
+- A stage saved before a dependency was tracked gets it when read, as it stood when the stage was saved. The file is not rewritten.
 - Simulated conversations never count as customers.
 - Repeated orders found by their key are left out visibly. Lookalikes are pointed out and still counted, because only a person knows.
 - Text from files is data. It is never run, and text that addresses an assistant is flagged.

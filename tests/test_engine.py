@@ -79,7 +79,7 @@ class WorkflowTests(unittest.TestCase):
     def test_threshold_moved_after_the_result_is_visible(self):
         self.update("experiment",threshold=2)
         self.assertIn("decide",self.stale())
-        why = vt.graph.evaluate(vt.current(self.db))["result"]["reasons"]
+        why = vt.judged(vt.current(self.db))["result"]["reasons"]
         self.assertEqual([r["text"] for r in why],["experiment · threshold changed from 3 to 2"])
 
     def test_test_planned_after_measuring_is_labelled(self):

@@ -1,6 +1,7 @@
 """Is a release supported by evidence? Lists what is missing. Nothing is published."""
 import datetime as dt
 
+from .receipts import current_runs, same_revision
 from .views import live
 
 MAX_AGE_DAYS = 7
@@ -24,7 +25,7 @@ def readiness(rows, states, day):
           why("decide") if not ok("decide") else f"Decision: {rows['decide']['data']['verdict']}", ["decide"])
     check("The launch draft is current", ok("launch"), why("launch"), ["launch"])
     revision = rows["launch"]["data"]["revision"] if "launch" in rows else None
-    proof = [k for k, r in live(rows, "receipt").items() if r["data"]["revision"] == revision]
+    proof = [k for k, r in live(rows, "receipt").items() if same_revision(r["data"]["revision"], revision)]
     linked = sorted({i["from"] for i in rows.get("verify", {}).get("inputs", ()) if i["from"] in proof})
     if not ok("verify"):
         check("Verification is current", False, why("verify"), ["verify"])
@@ -32,13 +33,15 @@ def readiness(rows, states, day):
         check("Verification rests on a test report", False,
               "Counts were typed in. Import the test report and link it to the verification.", ["verify"])
     else:
-        receipt = rows[linked[-1]]["data"]
-        check("Tests passed for this revision", receipt["failed"] == receipt["skipped"] == 0,
-              f"{receipt['passed']} passed, {receipt['failed']} failed, {receipt['skipped']} skipped for {revision}", linked)
-        ran = receipt.get("ran_at")
-        age = (day-dt.date.fromisoformat(ran[:10])).days if ran else None
+        runs = current_runs(rows, revision)
+        used = [r["record"] for r in runs]
+        named = len(runs) > 1
+        check("Tests passed for this revision", all(r["ok"] for r in runs),
+              "; ".join((f"{r['suite']}: " if named else "")+r["why"] for r in runs if not r["ok"] or all(s["ok"] for s in runs)), used)
+        ages = [(day-dt.date.fromisoformat(r["ran_at"][:10])).days if r["ran_at"] else None for r in runs]
+        age = None if None in ages else max(ages)
         check("The test report is recent", age is not None and age <= MAX_AGE_DAYS,
-              "The report has no time in it" if age is None else f"Tests ran {age} day{'' if age == 1 else 's'} ago (limit {MAX_AGE_DAYS})", linked)
+              "A report has no time in it" if age is None else f"Tests ran {age} day{'' if age == 1 else 's'} ago (limit {MAX_AGE_DAYS})", used)
     reviews = {k: r["data"] for k, r in live(rows, "approval").items() if r["data"]["target"] == "launch"}
     valid = [k for k in reviews if states[k]["state"] == "current"]
     refused = [k for k in valid if reviews[k]["verdict"] == "rejected"]

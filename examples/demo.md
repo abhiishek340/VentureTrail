@@ -67,7 +67,7 @@ Computed
 
 Computed
 
-    {"registered": "2025-03-01"}
+    {"protocol": 1, "registered": "2025-03-01"}
 
 - 2025-03-01 · Fictional study design v1 — Synthetic example for experiment
 
@@ -83,7 +83,7 @@ Computed
 
 Computed
 
-    {"timing": "pre-registered", "verdict": "met"}
+    {"protocol": 1, "timing": "pre-registered", "verdict": "met"}
 
 - 2025-03-26 · Fictional pilot register rows 1–10 — Synthetic example for result
 

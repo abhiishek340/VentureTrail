@@ -37,7 +37,8 @@ define("competitor", "CMP", "An alternative the buyer has today, including doing
        period="text?", strength="text", weakness="text", observed="past", ref="text")
 define("experiment", "EXP", "A test with its pass rule fixed before measuring.",
        hypothesis="text", rival="text", method="text", metric="text", direction=">=|<=", threshold="number",
-       min_sample="count", deadline="date", owner="text?", stop_rule="text?")
+       min_sample="count", deadline="date", population="text?", eligibility="text?", measurement="text?", owner="text?",
+       stop_rule="text?")
 define("measurement", "MEA", "What an experiment measured.",
        experiment="ref", value="number", sample="count", observed="past", limitation="text")
 define("decision", "DEC", "A choice among named options, with what it costs to choose it.",
@@ -56,7 +57,7 @@ define("outcome", "OUT", "What happened after a decision, including a stop.",
        lesson="text")
 define("receipt", "RCP", "A test report that was read and checked, tied to one revision of the product.",
        title="text", revision="text", format="junit|jest", passed="count", failed="count", skipped="count",
-       failures="json", ran_at="text?", imported="past", sha256="text", file="text?")
+       failures="json", ran_at="text?", imported="past", sha256="text", file="text?", suite="text?")
 define("approval", "APR", "One person's review of the exact content of one record.",
        target="ref", content="text", reviewer="text", verdict="approved|rejected", note="text")
 
@@ -64,7 +65,7 @@ define("approval", "APR", "One person's review of the exact content of one recor
 PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead"}
 
 # Editing these never changes what a dependent record concluded.
-SILENT = {"owner", "title", "note", "priority", "due", "file", "sha256"}
+SILENT = {"owner", "title", "note", "priority", "due", "file", "sha256", "suite"}
 
 
 def check(type_, data, today):

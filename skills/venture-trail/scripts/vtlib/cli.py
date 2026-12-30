@@ -24,6 +24,11 @@ class Context:
         self.args, self.ledger = args, ledger
         self.project = engine.Project(ledger, base=Path.cwd())
 
+    def now(self):
+        """The latest records with their states."""
+        rows = self.ledger.rows()
+        return rows, self.project.states(rows)
+
     def say(self, text, data=None):
         print(pretty(data) if self.args.json and data is not None else text)
 
@@ -88,20 +93,20 @@ def status(ctx):
 @option("step", **STAGE)
 @command("next", "Say what to do next for a goal")
 def next_(ctx):
-    print(stages.next_step(ctx.args.step, ctx.ledger.rows()))
+    print(stages.next_step(ctx.args.step, *ctx.now()))
 
 
 @option("step", **STAGE)
 @command("template", "Print an empty record for a stage")
 def template(ctx):
-    print(pretty(stages.template(ctx.args.step, ctx.ledger.rows())))
+    print(pretty(stages.template(ctx.args.step, *ctx.now())))
 
 
 @option("step", **STAGE)
 @command("prompt", "Print the prompt for a stage with its inputs and guides")
 def prompt(ctx):
     guides.audit()
-    print(guides.prompt(ctx.args.step, ctx.ledger.rows()))
+    print(guides.prompt(ctx.args.step, *ctx.now()))
 
 
 @option("file", help="JSON file, or - for standard input")
@@ -115,7 +120,7 @@ def save(ctx):
 
 @command("report", "Print the stage-by-stage report")
 def report(ctx):
-    print(guides.report(ctx.ledger.rows()))
+    print(guides.report(*ctx.now()))
 
 
 @command("history", "Print every revision as JSON")
@@ -258,8 +263,7 @@ def trace(ctx):
 @option("words", nargs="+")
 @command("search", "Search all recorded text")
 def search(ctx):
-    rows = ctx.ledger.rows(date(ctx.args.as_of) if ctx.args.as_of else None)
-    hits = views.search(rows, ctx.project.states(rows), " ".join(ctx.args.words))
+    hits = views.search(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), " ".join(ctx.args.words))
     ctx.say("\n".join(f"{h['record'].ljust(11)} {h['state'].ljust(9)} {h['title']}\n    {h['snippet']}" for h in hits)
             or "Nothing found.", hits)
 
@@ -399,6 +403,7 @@ def local_name(path):
     return full.relative_to(base).as_posix() if base in full.parents else str(full)
 
 
+@option("--vanished", choices=("excluded", "counted"), help="if one of several identical rows is gone: was it the excluded one or a counted one?")
 @option("--redact", action="store_true")
 @option("--wording", action="store_true", help="the file changed only in spelling")
 @option("--file", type=Path, help="read this file instead of the original path")
@@ -412,19 +417,20 @@ def refresh(ctx):
     require(raw is not None, f"No file at {where}. Name it with --file.")
 
     def act(request, **o):
-        return evidence.reimport(ctx.project, a.record, raw, a.reason, wording=a.wording, redact_secrets=a.redact, **o)
+        return evidence.reimport(ctx.project, a.record, raw, a.reason, wording=a.wording, redact_secrets=a.redact, vanished=a.vanished, **o)
     preview_or_apply(ctx, act)
 
 
 correction(refresh)
 
 
+@option("--suite", metavar="NAME", help="which tests these are (default: the file name). A newer report replaces an older one of the same suite")
 @option("--revision", required=True, help="the commit or version that was tested")
 @option("file", type=Path)
 @command("receipt", "Import a JUnit XML or Jest/Vitest JSON test report", writes=True)
 def receipt(ctx):
     a = ctx.args
-    result = ctx.project.import_receipt(a.file.name, a.file.read_bytes(), a.revision, local_name(a.file), a.request)
+    result = ctx.project.import_receipt(a.file.name, a.file.read_bytes(), a.revision, local_name(a.file), a.request, suite=a.suite)
     done(ctx, result)
     d = ctx.ledger.rows()[result.record]["data"]
     if not a.json:

@@ -12,6 +12,7 @@ import sqlite3
 import uuid
 from pathlib import Path
 
+from . import stages
 from .values import dumps, is_text, require, sha
 
 SCHEMA = 2
@@ -140,12 +141,12 @@ class Ledger:
         UTC are visible, so later knowledge cannot leak into the view.
         """
         project = self.project()
-        latest = {}
+        history = {}
         if project:
             for row in self._revisions(project["id"]):
                 if as_of is None or row["recorded"][:10] <= as_of.isoformat():
-                    latest[row["record"]] = row
-        return latest
+                    history.setdefault(row["record"], []).append(row)
+        return stages.inherit({k: dict(v[-1]) for k, v in history.items()}, history)
 
     def history(self, record=None):
         project = self.project()

@@ -50,7 +50,7 @@ class AddTests(RecordCase):
         self.ledger.clock.set("2026-03-10")
         data = dict(experiment="EXP-1", value=3, sample=10, observed="2026-03-09", limitation="Referrals")
         self.p.add("measurement", data)
-        self.assertEqual(self.p.get("MEA-1")["computed"], dict(verdict="met", timing="pre-registered"))
+        self.assertEqual(self.p.get("MEA-1")["computed"], dict(verdict="met", timing="pre-registered", protocol=1))
         self.p.add("measurement", dict(data, observed="2026-02-09"))
         self.assertEqual(self.p.get("MEA-2")["computed"]["timing"], "retrospective")
         with self.assertRaisesRegex(ValueError, "No record 'EXP-9'"):

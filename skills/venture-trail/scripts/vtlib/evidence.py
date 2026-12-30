@@ -146,7 +146,7 @@ def refuse_repeat(project, digest, name):
                 f"{name} has the same content as {row['record']}, which is already in this project")
 
 
-def reimport(project, record, raw, reason, wording=False, redact_secrets=False, preview=False, token=None):
+def reimport(project, record, raw, reason, wording=False, redact_secrets=False, vanished=None, preview=False, token=None):
     """Bring a changed file up to date as a new revision of the same record."""
     row = project.get(record)
     require(row["type"] in ("source", "dataset") and row["data"].get("sha256"), f"{record} was not imported from a file")
@@ -155,14 +155,74 @@ def reimport(project, record, raw, reason, wording=False, redact_secrets=False, 
     if row["type"] == "source":
         fields = dict(text=text, sha256=digest)
     else:
-        fields = dict(parse_csv(text, row["data"].get("key")), sha256=digest)
-        # Exclusions a person made carry over to rows with identical values.
-        automatic = f"Repeats {row['data'].get('key')} "
-        marks = {repr(sorted(r["values"].items())): r["excluded"] for r in row["data"]["rows"]
-                 if r["excluded"] and not r["excluded"].startswith(automatic)}
-        for r in fields["rows"]:
-            r["excluded"] = r["excluded"] or marks.get(repr(sorted(r["values"].items())))
+        key = row["data"].get("key")
+        fields = dict(parse_csv(text, key), sha256=digest)
+        carry_exclusions(row["data"]["rows"], fields["rows"], key, vanished)
     return project.update(record, fields, reason, wording=wording, preview=preview, token=token)
+
+
+REPEAT = "Repeats "
+
+
+def carry_exclusions(old, new, key, vanished=None):
+    """Apply earlier decisions about rows to a newer copy of the table, in place.
+
+    Identical rows cannot be told apart, so what carries over is how many copies are left out. An edited row
+    is recognised by its key. If a copy is gone and the rest had different decisions, a person says which went.
+    """
+    def same(row):
+        return tuple(sorted(row["values"].items()))
+
+    def name(row):
+        return row["values"].get(key, "").casefold() if key else None
+
+    def automatic(mark):
+        return bool(key and mark and mark.startswith(f"{REPEAT}{key} "))
+    marks = {}
+    for row in old:
+        marks.setdefault(same(row), []).append(row["excluded"])
+    copies = {}
+    for row in new:
+        copies.setdefault(same(row), []).append(row)
+    settled, gone = set(), {}
+    for values, was in marks.items():
+        now = copies.get(values, [])
+        while len(now) < len(was) and any(map(automatic, was)):  # A repeat left out by its key is the first to go.
+            was.remove(next(filter(automatic, was)))
+        if now and len(now) < len(was) and len({m is None for m in was}) > 1:
+            require(vanished in ("excluded", "counted"),
+                    f"{len(was)} identical rows ({', '.join(v for _, v in values)}) became {len(now)}, and "
+                    f"{sum(m is not None for m in was)} of them was excluded. VentureTrail cannot tell which is gone. "
+                    "Say whether the missing one was excluded or counted (--vanished excluded, or --vanished counted).")
+            was = sorted(was, key=lambda m: (m is None) == (vanished == "counted"))
+        for row, mark in zip(now, was):
+            row["excluded"] = mark
+            settled.add(id(row))
+        if key and not now:
+            gone.setdefault(dict(values)[key].casefold(), []).extend(was)
+    fresh = {}
+    for row in new:
+        if key and id(row) not in settled:
+            fresh.setdefault(name(row), []).append(row)
+    for order, rows in fresh.items():
+        if len(rows) == len(gone.get(order, ())) == 1:  # One row left and one arrived under this key: it was edited.
+            rows[0]["excluded"] = gone[order][0]
+            settled.add(id(rows[0]))
+    groups = {}
+    for n, row in enumerate(new, 1):
+        if key:
+            groups.setdefault(name(row), []).append((n, row))
+    for rows in groups.values():  # Number the automatic marks again, and never leave a key with only automatic marks.
+        counted = next((n for n, r in rows if id(r) in settled and r["excluded"] is None), None)
+        decided = any(id(r) in settled and r["excluded"] and not automatic(r["excluded"]) for _, r in rows)
+        for n, row in rows:
+            if id(row) in settled and not automatic(row["excluded"]):
+                continue
+            if counted is None and not decided:
+                counted, row["excluded"] = n, None
+            elif n != counted:
+                other = counted or next(m for m, r in rows if m != n and r["excluded"])
+                row["excluded"] = f"{REPEAT}{key} {row['values'][key]} from row {other}"
 
 
 def file_problem(row, base):

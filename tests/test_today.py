@@ -3,13 +3,14 @@ import datetime as dt
 from story import build
 from test_engine_records import CLAIM, SOURCE, RecordCase
 from vtlib import views
+from vtlib.state import assess
 
 
 class TodayTests(RecordCase):
     def items(self, p=None, day=None):
         p = p or self.p
         day = day or p.ledger.today()
-        return views.today(p.rows(), p.states(today=day), day)
+        return views.today(p.rows(), assess(p.rows(), day), day)
 
     def story(self):
         p = build()

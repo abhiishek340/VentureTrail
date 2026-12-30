@@ -23,12 +23,12 @@ class StoryTests(unittest.TestCase):
 
     def test_the_duplicate_is_hinted_not_decided(self):
         self.assertEqual([d["row"] for d in evidence.likely_duplicates(self.p.get("DAT-1")["data"])], [3])
-        self.assertEqual(self.p.get("result")["computed"], dict(verdict="met", timing="pre-registered"))
+        self.assertEqual(self.p.get("result")["computed"], dict(verdict="met", timing="pre-registered", protocol=1))
 
     def test_correction_and_recovery(self):
         change = self.p.exclude("DAT-1", 3, "Same order sent twice")
         self.assertEqual(change.impact["reopened"], ["decide", "spec", "verify", "launch", "APR-1"])
         self.assertFalse(self.ready()["ready"])
-        self.assertEqual(stages.status(self.p.rows())["finance"], "current")
+        self.assertEqual(stages.status(self.p.rows(), self.p.states())["finance"], "current")
         self.p.undo(change.change)
         self.assertTrue(self.ready()["ready"])

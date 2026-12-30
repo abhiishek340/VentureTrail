@@ -100,3 +100,60 @@ def _moment(text, name):
         raise ValueError(f"{name} has an unreadable time {text!r}") from None
     # JUnit times without a zone are local by convention.
     return moment.astimezone(dt.timezone.utc).isoformat()
+
+
+# Current evidence ---------------------------------------------------------------
+
+def same_revision(a, b):
+    """Equal names, or a commit hash and its first seven or more digits."""
+    a, b = str(a).strip(), str(b).strip()
+    short, long = sorted((a.casefold(), b.casefold()), key=len)
+    return a == b or bool(re.fullmatch(r"[0-9a-f]{7,40}", short) and re.fullmatch(r"[0-9a-f]{40}", long) and long.startswith(short))
+
+
+def suite_of(data):
+    return data.get("suite") or data["title"].rsplit(" for ", 1)[0]
+
+
+def current_runs(rows, revision):
+    """The report that counts for each suite of a revision, as dicts with suite, record, ok, ran_at and why.
+
+    The newest report of a suite replaces older ones. When that cannot be decided, `ok` is False and `why`
+    says what a person has to settle. A different suite never replaces another.
+    """
+    suites = {}
+    for key, row in rows.items():
+        if row["type"] == "receipt" and row["op"] != "retract" and same_revision(row["data"]["revision"], revision):
+            suites.setdefault(suite_of(row["data"]).casefold(), []).append((key, row["data"]))
+    return [_settle(runs) for runs in suites.values()]
+
+
+def _settle(runs):
+    def clean(data):
+        return data["failed"] == data["skipped"] == 0
+
+    def total(data):
+        return data["passed"]+data["failed"]+data["skipped"]
+
+    def counts(key, data):
+        return f"{key}: {data['passed']} passed, {data['failed']} failed, {data['skipped']} skipped"
+    unsure = "Run the whole suite again, or withdraw the report that does not count"
+    runs = sorted(runs, key=lambda r: r[1].get("ran_at") or "")
+    key, newest = runs[-1]
+    base = dict(suite=suite_of(newest), record=key, ran_at=newest.get("ran_at"), records=[k for k, _ in runs])
+    bad = [(k, d) for k, d in runs if not clean(d)]
+    if not bad:
+        return dict(base, ok=True, why=counts(key, newest))
+    if clean(newest) or len(bad) < len(runs):
+        undated = [k for k, d in runs if not d.get("ran_at")]
+        if undated:
+            return dict(base, ok=False, why=f"{', '.join(k for k, _ in runs)} disagree and {', '.join(undated)} has no time in it. {unsure}")
+        tied = [k for k, d in runs if d["ran_at"] == newest["ran_at"]]
+        if len({clean(d) for k, d in runs if k in tied}) > 1:
+            return dict(base, ok=False, why=f"{', '.join(tied)} disagree and ran at the same time. {unsure}")
+    if not clean(newest):
+        return dict(base, ok=False, why=counts(key, newest))
+    larger = [k for k, d in bad if total(d) > total(newest)]
+    if larger:
+        return dict(base, ok=False, why=f"{key} passed but ran fewer tests than {larger[-1]}, which failed. {unsure}")
+    return dict(base, ok=True, why=counts(key, newest))

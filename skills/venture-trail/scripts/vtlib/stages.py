@@ -1,19 +1,19 @@
 """The thirteen decision stages: fields, rules, gates and templates."""
 from . import graph
-from .values import date, is_number, is_text, require, sha, dumps
+from .values import date, dumps, fingerprint, is_number, is_text, require, sha
 
-WORKFLOW = 2  # Stored with every stage. Raise it when fields or reads change.
+WORKFLOW = 3  # Stored with every stage. Raise it when fields or reads change.
 STEPS = {}
 
 
-def stage(name, reads, cards, fields, task):
+def stage(name, reads, cards, fields, task, optional=""):
     """`reads` lists the parent fields this stage relies on, as "parent: field field; ..."."""
     needs = {}
     for part in filter(None, reads.split(";")):
         parent, names = part.split(":")
         needs[parent.strip()] = names.split()
     STEPS[name] = dict(parents=list(needs), needs=needs, cards=cards.split(),
-                       fields=fields.split(), task=task)
+                       fields=fields.split(), optional=optional.split(), task=task)
 
 
 stage("brief", "", "profile", "buyer pain alternative objective constraint",
@@ -28,15 +28,15 @@ stage("market", "research: finding contrary", "market competition", "segment acc
       "Bound a single segment from the bottom up. Use whole paying accounts, annual price in "
       "one currency, and reachable accounts over one year. Defend capacity and compare "
       "the cheapest substitute. Identify the most fragile estimate.")
-stage("experiment", "research: finding contrary uncertainty", "risk protocol rivals sandbox",
+stage("experiment", "research: finding contrary uncertainty; brief: objective constraint", "risk protocol rivals sandbox",
       "hypothesis rival method metric direction threshold min_sample deadline",
       "Design the cheapest reversible test that distinguishes two explanations. Lock "
       "a numeric threshold, units, minimum sample and deadline before measuring. "
-      "Use direction >= or <=. Record a plan only.")
-stage("result", "experiment: hypothesis method metric direction threshold min_sample deadline", "protocol proof", "value sample observed limitation",
+      "Use direction >= or <=. Record a plan only.", optional="population eligibility measurement")
+stage("result", "experiment: hypothesis method metric direction threshold min_sample deadline population eligibility measurement", "protocol proof", "value sample observed limitation",
       "Record actual observations in the planned units, sample count and ISO date. "
       "Name the main threat to interpretation. An existing retrospective test must be labelled.")
-stage("decide", "result: value sample observed limitation computed.verdict computed.timing", "viability decision",
+stage("decide", "result: value sample observed limitation computed.verdict computed.timing; brief: objective constraint", "viability decision",
       "verdict rationale rejected downside owner revisit",
       "Choose go, wait or stop. Compare the alternative and accepted cost. "
       "Use the measured result over any scorecard. Go needs the threshold and sample "
@@ -48,7 +48,7 @@ stage("finance", "pricing: unit offer", "model cash", "currency cash monthly_in 
       "Use opening unrestricted cash and constant monthly cash flows in one currency. "
       "Specify a downside percentage reduction in receipts (0 to 100). Identify timing "
       "or seasonality risks. This is a scenario, not a promise.")
-stage("spec", "decide: verdict rationale rejected downside", "prd premortem", "scope excluded acceptance blocker mitigation",
+stage("spec", "decide: verdict rationale rejected downside; brief: objective constraint", "prd premortem", "scope excluded acceptance blocker mitigation",
       "Specify the smallest user-visible change, explicit exclusion, observable acceptance "
       "test and a plausible launch failure with an owner for mitigation.")
 stage("verify", "spec: scope excluded acceptance", "cases tdd proof impact",
@@ -73,7 +73,9 @@ stage("board", "finance: currency cash monthly_in monthly_out downside_pct cavea
 COUNTS = {"sample", "min_sample", "accounts", "reachable", "passed", "failed", "skipped"}
 NUMBERS = COUNTS | {"value", "threshold", "cash", "monthly_in", "monthly_out", "downside_pct", "annual_price"}
 DATES = {"deadline", "observed", "revisit"}
-RULE = ("metric", "direction", "threshold", "min_sample", "deadline")
+# Everything that decides what data an experiment collects and how it is judged. Changing one starts a new protocol.
+PROTOCOL = ("hypothesis", "population", "eligibility", "method", "measurement", "metric", "direction", "threshold", "min_sample",
+            "deadline", "stop_rule")
 
 # A stage opens only when this earlier answer allows it.
 GATES = {"spec": ("decide", "verdict", "go", "Decision is not go"),
@@ -120,10 +122,11 @@ def check_sources(sources, today):
         require(date(s["date"]) <= today, "Future evidence")
 
 
-def validate(key, data, rows, today):
+def validate(key, data, rows, today, stable=()):
     """Check a stage record and return its computed results."""
-    fields = STEPS[key]["fields"]
-    require(isinstance(data, dict) and set(data) == set(fields) | {"sources"}, "Use the exact template fields")
+    fields, optional = STEPS[key]["fields"], STEPS[key]["optional"]
+    require(isinstance(data, dict) and set(data)-set(optional) == set(fields) | {"sources"}, "Use the exact template fields")
+    require(all(is_text(data[f]) for f in optional if f in data), f"Leave out or fill in: {', '.join(optional)}")
     check_sources(data["sources"], today)
     for field in fields:
         v = data[field]
@@ -135,24 +138,48 @@ def validate(key, data, rows, today):
             date(v, field)
         else:
             require(is_text(v), f"Missing {field}")
+    if key == "experiment":
+        return _experiment(data, rows, today, stable)
     return RULES[key](data, rows, today) if key in RULES else {}
 
 
-def _experiment(d, rows, today):
+def register(old, data, stable, today, seen):
+    """The date a protocol was fixed, and which version it is. `seen` says data already existed.
+
+    A spelling fix keeps its fingerprints in `stable`, so it is not a new protocol.
+    """
+    if old and "registered" in old["computed"]:
+        if all(graph.print_of(old, f) == (dict(stable).get(f) or fingerprint(data.get(f))) for f in PROTOCOL):
+            return dict(dict(protocol=1), **old["computed"])
+    version = old["computed"].get("protocol", 1)+1 if old else 1
+    return dict(registered=today.isoformat(), protocol=version, **(dict(amended_after_data=True) if seen and old else {}))
+
+
+def timing(plan, observed):
+    """Was the protocol fixed before the data? Dates cannot order two events on one day, so that is said."""
+    if not plan.get("registered"):
+        return "unknown"
+    if observed == plan["registered"]:
+        return "retrospective" if plan.get("amended_after_data") else "same day"
+    return "retrospective" if observed < plan["registered"] else "pre-registered"
+
+
+def bound(plan):
+    """The protocol version an observation was judged by."""
+    return dict(protocol=plan["protocol"]) if "protocol" in plan else {}
+
+
+def _experiment(d, rows, today, stable):
     require(d["direction"] in {">=", "<="} and d["min_sample"] > 0, "Invalid experiment rule")
-    old = rows.get("experiment")
-    same = old and all(old["data"][f] == d[f] for f in RULE)
-    return {"registered": old["computed"]["registered"] if same and "registered" in old["computed"]
-            else today.isoformat()}
+    return register(rows.get("experiment"), d, stable, today, "result" in rows)
 
 
 def _result(d, rows, today):
     plan = rows["experiment"]
     require(date(d["observed"]) <= today, "Observation is in the future")
     require(d["sample"] > 0, "No observations")
-    registered = plan["computed"].get("registered")
-    timing = "unknown" if not registered else "retrospective" if d["observed"] < registered else "pre-registered"
-    return {"verdict": judge(plan["data"], d["value"], d["sample"], d["observed"]), "timing": timing}
+    return dict(verdict=judge(plan["data"], d["value"], d["sample"], d["observed"]),
+                timing=timing(plan["computed"], d["observed"]), **bound(plan["computed"]))
 
 
 def _decide(d, rows, today):
@@ -187,13 +214,12 @@ def _launch(d, rows, today):
     return {}
 
 
-RULES = dict(experiment=_experiment, result=_result, decide=_decide, market=_market,
+RULES = dict(result=_result, decide=_decide, market=_market,
              finance=_finance, verify=_verify, launch=_launch)
 
 
-def status(rows, states=None):
-    """State of each stage: current, stale, ready or blocked."""
-    known = states or graph.evaluate(rows)
+def status(rows, known):
+    """State of each stage: current, stale, ready or blocked. `known` comes from state.assess."""
     result = {}
     for key, spec in STEPS.items():
         blocked = any(result[p] != "current" for p in spec["parents"]) or bool(gate(key, rows))
@@ -208,7 +234,32 @@ def stage_inputs(key, rows):
     return [graph.reads(rows[parent], field) for parent, fields in STEPS[key]["needs"].items() for field in fields]
 
 
-def template(key, rows, states=None):
+def inherit(rows, history):
+    """Fill in what older revisions did not record. Changes only the rows in memory.
+
+    A stage saved before a dependency was tracked is given it, as it stood when the stage was saved. An
+    experiment whose method changed under its first registration date gets the date of that change.
+    """
+    for key, row in rows.items():
+        if row["op"] == "retract":
+            continue
+        if row["type"] == "stage":
+            have = {(i["from"], i["field"]) for i in row["inputs"] if "role" not in i}
+            for parent, fields in STEPS[key]["needs"].items():
+                before = [r for r in history.get(parent, ()) if r["id"] < row["id"]]
+                if before:
+                    row["inputs"] = row["inputs"]+[graph.reads(before[-1], f, added=True) for f in fields if (parent, f) not in have]
+        if (key == "experiment" or row["type"] == "experiment") and "registered" in row["computed"] and "protocol" not in row["computed"]:
+            start, prints = row, [graph.print_of(row, f) for f in PROTOCOL]
+            for earlier in reversed(history[key]):
+                if [graph.print_of(earlier, f) for f in PROTOCOL] != prints:
+                    row["computed"] = dict(row["computed"], registered=max(row["computed"]["registered"], start["recorded"][:10]))
+                    break
+                start = earlier
+    return rows
+
+
+def template(key, rows, states):
     current = status(rows, states)
     parents = STEPS[key]["parents"]
     waiting = [p for p in parents if current[p] != "current"]
@@ -216,6 +267,7 @@ def template(key, rows, states=None):
     unmet = gate(key, rows)
     require(not unmet, unmet)
     data = {f: None if f in NUMBERS else "" for f in STEPS[key]["fields"]}
+    data.update(dict.fromkeys(STEPS[key]["optional"], ""))
     data["sources"] = [{"ref": "", "date": "", "supports": ""}]
     # Bind the draft to the exact input revisions of this project.
     lineage = [[rows[p][f] for f in ("id", "data", "computed", "recorded")] for p in route(key) if p in rows]
@@ -223,12 +275,12 @@ def template(key, rows, states=None):
                 parents={p: rows[p]["id"] for p in parents}, data=data)
 
 
-def next_step(goal, rows):
-    states = status(rows)
+def next_step(goal, rows, known):
+    states = status(rows, known)
     for key in route(goal):
         if states[key] != "current":
             try:
-                template(key, rows)
+                template(key, rows, known)
             except ValueError as error:
                 return f"Blocked at {key}. {error}"
             return f"{key} ({states[key]}) — {STEPS[key]['task']}"

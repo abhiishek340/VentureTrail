@@ -1,5 +1,17 @@
 # Changes
 
+## Unreleased
+
+Fixed:
+
+- **A newer failing test report now blocks a release.** The newest report of each suite counts, and every suite must pass. A smaller rerun, a report without a time, or two reports from the same moment that disagree need a person. Use `receipt --suite NAME` when a rerun has another file name.
+- **Changed goals and limits reopen the experiment, the decision and the plan.** Projects saved with 1.0.0 are covered without being rewritten.
+- **Refreshing a table keeps the number of rows you left out.** Two identical sales with one excluded used to become two excluded. If a copy is gone and VentureTrail cannot tell which, it asks (`refresh --vanished`).
+- **Every command, report and screen gives the same state.** `next`, `report`, `prompt` and `template` missed expired sources. A search with `--as-of` is judged by that day.
+- **A changed method starts a new protocol.** Data measured before it is labelled retrospective, and data from the same day is no longer called pre-registered. Records that 1.0.0 labelled wrongly are pointed out.
+- Several edits of one record can be undone one after the other.
+- An edit that changes nothing no longer reports a change number.
+
 ## 1.0.0 · 30 December 2026
 
 The first full release. It replaces the starter workflow and upgrades its files.

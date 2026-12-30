@@ -8,6 +8,9 @@ again. It says nothing about whether people decide better.
 `needs` was written by hand before the first run, from the text of examples/pilot.json. The
 rule: a stage needs another look when one of its own sentences or numbers would be wrong or
 unsupported after the change. One person applied it, so treat small differences as opinion.
+
+Changed afterwards: "Five engineer days" was first listed as needing nothing. An outside review showed that
+goals and limits do bear on a decision and its plan, so that entry was corrected and the goal case added.
 """
 import argparse
 from pathlib import Path
@@ -36,7 +39,10 @@ CHANGES = [
          fields=dict(contrary="Four use a free booking tool and would not switch"), needs=""),
     dict(name="The directory lists 210 libraries, not 200", stage="market", fields=dict(accounts=210), needs=""),
     dict(name="Opening cash was 15,000, not 18,000", stage="finance", fields=dict(cash=15000), needs=""),
-    dict(name="Five engineer days are available, not two", stage="brief", fields=dict(constraint="Five engineer days"), needs=""),
+    dict(name="Five engineer days are available, not two", stage="brief", fields=dict(constraint="Five engineer days"),
+         needs="decide spec"),
+    dict(name="The goal becomes ten paid pilots, not three", stage="brief", fields=dict(objective="Get ten paid pilots"),
+         needs="experiment decide"),
     dict(name="Another person will review the decision, later", stage="decide", fields=dict(owner="Kim", revisit="2025-05-25"), needs=""),
     dict(name="A spelling fix in the brief", stage="brief", wording=True,
          fields=dict(pain="Manually chasing overdue equipmment costs two hours a week"), needs=""),

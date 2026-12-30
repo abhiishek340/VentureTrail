@@ -161,5 +161,5 @@ def _convert(ledger, events):
                    (id_, project, step, "stage", rev, change, "set", text, event["recorded"], prev, digest))
         prev = digest
         rows[step] = dict(body, id=id_, record=step, type="stage", rev=rev, op="set", recorded=event["recorded"])
-    graph.evaluate(rows)
+    graph.order(rows)
     db.execute("COMMIT")

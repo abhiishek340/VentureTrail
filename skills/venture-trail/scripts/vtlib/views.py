@@ -3,7 +3,8 @@ import datetime as dt
 import re
 import sqlite3
 
-from .engine import title
+from .engine import in_force, title
+from .receipts import current_runs
 from .values import require
 
 NOT_CUSTOMERS = "AI-generated or simulated material is not evidence from customers."
@@ -226,6 +227,10 @@ def today(rows, states, day):
             item(6, key, f"Expires on {d['expires']}", "Check it again", d["expires"])
         elif kind == "assumption" and d["status"] == "failed" and not used(rows, key):
             item(4, key, "A failed assumption is not linked to any decision", "Link it or explain why it does not matter")
+    if "verify" in live(rows) and states["verify"]["state"] == "current" and rows["verify"]["computed"]["clean"]:
+        failing = [r for r in current_runs(rows, rows["verify"]["data"]["revision"]) if not r["ok"]]
+        if failing:
+            item(1, "verify", "; ".join(f"{r['suite']}: {r['why']}" for r in failing), "Fix it, or settle which report counts")
     for test in experiments(rows, states, day):
         if test["overdue"]:
             item(3, test["record"], f"The test ended on {test['deadline']} with no result", "Record the result, or stop it",
@@ -255,6 +260,6 @@ def timeline(ledger):
     for r in ledger.history():
         touched.setdefault(r["change"], []).append(dict(record=r["record"], rev=r["rev"], op=r["op"]))
     changes = ledger.changes()
-    undone = {c["undoes"] for c in changes if c["undoes"]}
+    standing = in_force(changes)
     return [dict({k: c[k] for k in ("id", "at", "kind", "reason", "actor", "undoes")}, records=touched[c["id"]],
-                 undone=c["id"] in undone) for c in changes]
+                 undone=c["id"] not in standing) for c in changes]

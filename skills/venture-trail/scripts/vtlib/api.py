@@ -89,6 +89,7 @@ def field_kinds(key, type_):
         return dict(model.TYPES[type_]["fields"])
     fields = {f: "count" if f in stages.COUNTS else "number" if f in stages.NUMBERS else "date" if f in stages.DATES else "text"
               for f in stages.STEPS[key]["fields"]}
+    fields.update({f: "text?" for f in stages.STEPS[key]["optional"]})
     fields.update({f: v for f, v in dict(verdict="go|wait|stop", direction=">=|<=").items() if f in fields})
     return fields
 
@@ -100,11 +101,14 @@ def types(project, query):
 
 
 def template(project, query):
-    return stages.template(query["stage"], project.rows())
+    rows = project.rows()
+    return stages.template(query["stage"], rows, project.states(rows))
 
 
 def search(project, query):
-    rows = project.rows(date(query["as_of"], "as of") if query.get("as_of") else None)
+    if query.get("as_of"):
+        return dict(hits=views.search(*project.past(date(query["as_of"], "as of")), query.get("q", "")))
+    rows = project.rows()
     return dict(hits=views.search(rows, project.states(rows), query.get("q", "")))
 
 
@@ -183,7 +187,7 @@ def import_(project, body):
 
 def receipt(project, body):
     return _saved(project.import_receipt(PurePath(body["name"]).name, body["content"].encode(), body["revision"],
-                                         request=body.get("request")))
+                                         suite=body.get("suite"), request=body.get("request")))
 
 
 def review(project, body):

@@ -293,6 +293,9 @@ async function addRecord(type, preset = {}) {
   syncBinding(box);
 }
 
+const TIMING = {"pre-registered": "Rule fixed beforehand", "same day": "Rule fixed the same day, so the order is not known",
+  retrospective: "Retrospective: the method was set or changed afterwards"};
+
 async function recordStage(stage) {
   types ||= await call("types");
   const item = await call("template", null, {stage});
@@ -347,9 +350,10 @@ function importFile() {
 function importReceipt() {
   dialog("Import a test report", h("div", {}, h("p", {class: "lead"}, "JUnit XML, or JSON from Jest or Vitest. Incomplete reports and runs without tests are refused."),
     h("div", {class: "field"}, h("label", {for: "field-file"}, "Report file"), h("input", {id: "field-file", type: "file", name: "file", accept: ".xml,.json", required: true})),
-    input("revision", "Revision that was tested", {hint: "The commit or version"})), "Import", async (data) => {
+    input("revision", "Revision that was tested", {hint: "The commit or version"}),
+    input("suite", "Which tests these are", {required: false, hint: "Left blank, the file name. A newer report replaces the older one of the same tests, and other tests must pass as well"})), "Import", async (data) => {
     const file = data.get("file");
-    const done = await call("receipt", {name: file.name, content: await file.text(), revision: data.get("revision"), request: crypto.randomUUID()});
+    const done = await call("receipt", {name: file.name, content: await file.text(), revision: data.get("revision"), suite: data.get("suite"), request: crypto.randomUUID()});
     return async () => { await refresh(); go("record/" + done.records[0]); };
   });
 }
@@ -427,7 +431,7 @@ const views = {
       section("Experiments", null, state.experiments.length ? list(state.experiments, (e) => h("li", {class: e.results.length ? e.state : e.overdue ? "stale" : "ready"},
         h("div", {class: "line"}, link(e.record, e.hypothesis), e.overdue ? tag("Overdue", "warn") : null),
         h("p", {class: "detail"}, `${e.metric}: ${e.rule.replace(">= ", "at least ").replace("<= ", "at most ")}`),
-        e.results.length ? e.results.map((r) => h("p", {}, link(r.record, `Measured ${r.value} from ${r.sample} on ${r.observed}`), " ", tag(r.verdict), " ", r.timing === "pre-registered" ? "Rule fixed beforehand" : "Retrospective: the rule came later")) :
+        e.results.length ? e.results.map((r) => h("p", {}, link(r.record, `Measured ${r.value} from ${r.sample} on ${r.observed}`), " ", tag(r.verdict), " ", TIMING[r.timing] || "Not known whether the rule came first")) :
           h("p", {class: "detail"}, `No result yet. Ends ${e.deadline}.`)), {class: "trail"}) : empty("No tests yet. Plan the cheapest one that could prove you wrong.")),
       section("Assumptions, riskiest first", null, state.assumptions.length ? h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, "Needs to be true"), h("th", {scope: "col", class: "figure"}, "Risk (of 25)"), h("th", {scope: "col"}, "Status"), h("th", {scope: "col"}, "How to test"))),
         h("tbody", {}, state.assumptions.map((a) => h("tr", {}, h("td", {}, link(a.record, a.statement)), h("td", {class: "figure"}, a.priority), h("td", {}, say(a.status)), h("td", {}, a.test || "Not planned")))))) :

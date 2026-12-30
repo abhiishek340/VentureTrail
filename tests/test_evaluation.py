@@ -11,8 +11,8 @@ class ReplayTests(unittest.TestCase):
     def test_totals(self):
         results = replay.compare()
         starter, current = (replay.totals(results, k) for k in ("starter", "current"))
-        self.assertEqual((starter["missed"], starter["unneeded"]), (0, 52))
-        self.assertEqual((current["missed"], current["unneeded"]), (0, 18))
+        self.assertEqual((starter["missed"], starter["unneeded"]), (0, 60))
+        self.assertEqual((current["missed"], current["unneeded"]), (0, 30))
         page = (ROOT/"docs/Evaluation.md").read_text(encoding="utf-8")
         for t in (starter, current):
             self.assertIn(f"| {t['missed']} of {t['needed']} | {t['unneeded']} |", page)

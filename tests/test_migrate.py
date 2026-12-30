@@ -36,7 +36,7 @@ class MigrationTests(TempCase):
         history = ledger.history()
         self.assertEqual([h["data"] for h in history], [e["data"] for e in EVENTS])
         self.assertEqual([h["recorded"] for h in history], [e["recorded"] for e in EVENTS])
-        states = stages.status(ledger.rows())
+        states = stages.status(ledger.rows(), Project(ledger).states())
         self.assertEqual({k for k, v in states.items() if v == "stale"},
                          {"decide", "spec", "verify", "launch", "review", "board"})
 

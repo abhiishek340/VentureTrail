@@ -34,9 +34,35 @@ class DuplicateOrderTests(unittest.TestCase):
         kept = {u["record"] for u in effect["unaffected"]}
         self.assertEqual(kept, {"brief", "research", "market", "experiment", "pricing", "finance"})
 
+    def test_several_edits_of_one_record_can_be_undone_and_redone(self):
+        cash = lambda: self.p.get("finance")["data"]["cash"]
+        first, second = (self.p.update("finance", {"cash": n}, "Count").change for n in (1, 2))
+        with self.assertRaisesRegex(ValueError, f"edited again in change {second}"):
+            self.p.undo(first)
+        back = self.p.undo(second).change
+        self.assertEqual(cash(), 1)
+        with self.assertRaisesRegex(ValueError, "already undone"):
+            self.p.undo(second)
+        self.p.undo(first)
+        self.assertEqual(cash(), 18000)
+        with self.assertRaisesRegex(ValueError, "already undone"):
+            self.p.undo(first)
+        self.assertIn(back, [c["id"] for c in self.p.ledger.changes()])
+
+    def test_undoing_an_undo_brings_the_change_back(self):
+        from vtlib import views
+        first = self.p.update("finance", {"cash": 1}, "Count").change
+        self.p.undo(self.p.undo(first).change)
+        self.assertEqual(self.p.get("finance")["data"]["cash"], 1)
+        self.assertFalse(next(c for c in views.timeline(self.p.ledger) if c["id"] == first)["undone"])
+
+    def test_an_edit_without_effect_has_no_change_number(self):
+        """The number would be reused by the next change, so undoing it could undo somebody else's work."""
+        self.assertIsNone(self.p.update("finance", {}, "Nothing new").change)
+
     def test_stage_status_agrees_with_record_states(self):
-        self.assertEqual(stages.status(self.p.rows())["launch"], "current")
-        self.assertEqual(stages.status(self.p.rows()), dict(stages.status(self.p.rows(), self.p.states())))
+        self.assertEqual(stages.status(self.p.rows(), self.p.states())["launch"], "current")
+        self.assertEqual({k for k, v in stages.status(self.p.rows(), self.p.states()).items() if v == "stale"}, set())
 
     def test_the_excluded_row_stays_with_its_reason(self):
         self.p.exclude("DAT-1", 3, "Duplicate of 1002")

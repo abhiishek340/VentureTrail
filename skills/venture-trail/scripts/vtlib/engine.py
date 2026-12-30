@@ -1,7 +1,8 @@
 """Record, correct, preview and undo. The rules behind every write."""
 import re
 
-from . import evidence, finance, graph, model, receipts, stages
+from . import finance, graph, model, receipts, stages
+from .state import assess, version
 from .values import dumps, fingerprint, is_text, require, sha
 
 # Results that follow from arithmetic. They recompute when a bound input moves.
@@ -27,14 +28,13 @@ class Project:
     def rows(self, as_of=None):
         return self.ledger.rows(as_of)
 
-    def states(self, rows=None, today=None):
-        rows = self.rows() if rows is None else rows
-        today = today or self.ledger.today()
-        return graph.evaluate(rows, lambda row: expiry(row, today)+self.file_reasons(row)+outdated_review(row, rows))
+    def states(self, rows=None):
+        return assess(self.rows() if rows is None else rows, self.ledger.today(), self.base)
 
-    def file_reasons(self, row):
-        problem = self.base is not None and evidence.file_problem(row, self.base)
-        return [dict(kind="file", source=row["record"], text=problem)] if problem else []
+    def past(self, day):
+        """The rows and states as they were at the end of a past day. Files on disk are not consulted."""
+        rows = self.rows(day)
+        return rows, assess(rows, day)
 
     def get(self, record, rows=None):
         rows = self.rows() if rows is None else rows
@@ -63,7 +63,8 @@ class Project:
             require(row["op"] != "retract", f"{record} was withdrawn. Undo that first.")
             require(row["type"] not in model.PROTECTED, f"A {row['type']} cannot be edited. "
                                                         f"{model.PROTECTED.get(row['type'])}.")
-            require(row["type"] != "stage" or not set(fields)-set(row["data"]), "Unknown field for this stage")
+            require(row["type"] != "stage" or not set(fields)-set(row["data"])-set(stages.STEPS[record]["optional"]),
+                    "Unknown field for this stage")
             data = {k: v for k, v in dict(row["data"], **fields).items() if v is not None}
             store(ch, self.ledger.today(), record, row["type"], data, relink(row, links or (), unlink), wording, expect)
         payload = dict(record=record, fields=fields, wording=wording, links=links, unlink=list(unlink))
@@ -76,8 +77,8 @@ class Project:
             ch.put(record, row["type"], keep_body(row), op="retract")
         return self._write(reason, "retract", dict(record=record), request, preview, body, token)
 
-    def import_receipt(self, name, raw, revision, file=None, request=None, preview=False):
-        """Record a test report for one product revision."""
+    def import_receipt(self, name, raw, revision, file=None, request=None, preview=False, suite=None):
+        """Record a test report for one product revision. Reports of one suite replace each other, others must all pass."""
         require(is_text(revision), "Name the revision that was tested")
         found = receipts.parse(raw, name)
         now = self.ledger.clock()
@@ -86,7 +87,7 @@ class Project:
             require(row["type"] != "receipt" or row["op"] == "retract" or row["data"]["sha256"] != found["sha256"],
                     f"This report is already recorded as {row['record']} for revision {row['data'].get('revision')}. "
                     "Run the tests again to get a new one.")
-        data = dict(found, title=f"{name} for {revision.strip()}", revision=revision.strip(), file=file,
+        data = dict(found, title=f"{name} for {revision.strip()}", revision=revision.strip(), file=file, suite=(suite or name).strip(),
                     imported=now.date().isoformat())
         return self._add("receipt", data, reason=f"Import test report {name}", request=request, preview=preview)
 
@@ -109,8 +110,11 @@ class Project:
 
     def undo(self, change, reason=None, request=None, preview=False, token=None):
         """Put back what a change replaced, as a new change. Nothing is erased."""
-        entry = next((c for c in self.ledger.changes() if c["id"] == change), None)
+        entries = {c["id"]: c for c in self.ledger.changes()}
+        entry = entries.get(change)
         require(entry, f"No change {change} in this project")
+        standing = in_force(entries.values())
+        require(change in standing, f"Change {change} was already undone")
         history = self.ledger.history()
 
         def body(ch):
@@ -118,8 +122,9 @@ class Project:
             for record in targets:
                 revisions = [r for r in history if r["record"] == record]
                 latest = ch.rows[record]
-                require(latest["change"] == change, f"{record} was edited again in change {latest['change']}. "
-                                                    "Undo that one first.")
+                later = [r["change"] for r in revisions if r["change"] > change and r["change"] in standing
+                         and entries[r["change"]]["undoes"] is None]
+                require(not later, f"{record} was edited again in change {later[-1] if later else ''}. Undo that one first.")
                 earlier = [r for r in revisions if r["change"] < change]
                 if earlier:
                     ch.put(record, latest["type"], keep_body(earlier[-1]), op=earlier[-1]["op"])
@@ -176,8 +181,8 @@ class Project:
             before = dict(ch.rows)
             body(ch)
             settle(ch, self.ledger.today())
-            effect = impact(before, ch.rows, self.ledger.today())
-        return Result(None if preview else ch.id, ch.touched, effect, ticket, False)
+            effect = impact(before, ch.rows, self.states)
+        return Result(ch.id if ch.touched and not preview else None, ch.touched, effect, ticket, False)
 
 
 class Result:
@@ -190,30 +195,15 @@ class Result:
         return self.touched[0] if self.touched else None
 
 
-def expiry(row, today):
-    end = row["data"].get("expires")
-    if end and end < today.isoformat():
-        return [dict(kind="expired", source=row["record"], text=f"Expired on {end}. Check it again.")]
-    return []
-
-
-def version(rows, record):
-    """A code for a record's content and for every field read on the way down to its evidence.
-
-    Confirming a record against changed evidence keeps its text but gives a new code, so an
-    approval given for the old evidence does not carry over.
-    """
-    row = rows[record]
-    below = graph.upstream(rows, record) | {record}
-    read = sorted((key, i["from"], i["field"], i["print"]) for key in below for i in rows[key].get("inputs", ()))
-    return fingerprint(dict(data=row["data"], computed=row["computed"], read=[list(r) for r in read]))[:8]
-
-
-def outdated_review(row, rows):
-    target = row["data"].get("target") if row["type"] == "approval" else None
-    if target is None or rows[target]["op"] == "retract" or version(rows, target) == row["data"]["content"]:
-        return []
-    return [dict(kind="reviewed", source=target, text=f"This review was for an earlier version of {target} or its evidence")]
+def in_force(changes):
+    """Ids of changes that no standing change has undone. Undoing an undo brings the first change back."""
+    undone, result = set(), set()
+    for entry in sorted(changes, key=lambda c: -c["id"]):
+        if entry["id"] not in undone:
+            result.add(entry["id"])
+            if entry["undoes"]:
+                undone.add(entry["undoes"])
+    return result
 
 
 def keep_body(row):
@@ -253,8 +243,10 @@ def store(ch, today, record, type_, data, links=None, wording=False, expect=None
     stable = wording_prints(old, data) if wording else kept_prints(old, data)
     links = links_of(old) if links is None else links
     data = dict(data)
+    if type_ == "stage":  # An optional field left blank is the same as one left out.
+        data = {k: v for k, v in data.items() if v != "" or k not in stages.STEPS[record]["optional"]}
     inputs = connect(ch.rows, record, type_, data, links)
-    computed = compute(record, type_, data, ch.rows, today, inputs)
+    computed = compute(record, type_, data, ch.rows, today, inputs, stable)
     body = dict(data=data, computed=computed, inputs=inputs, stable=stable)
     if type_ == "stage":
         body.update(workflow=stages.WORKFLOW, parents={p: ch.rows[p]["id"] for p in stages.STEPS[record]["parents"]})
@@ -263,11 +255,15 @@ def store(ch, today, record, type_, data, links=None, wording=False, expect=None
     return ch.put(record, type_, body, expect=expect)
 
 
-def compute(record, type_, data, rows, today, inputs=()):
+def compute(record, type_, data, rows, today, inputs=(), stable=()):
     if type_ == "stage":
-        result = stages.validate(record, data, {k: r for k, r in rows.items() if k in stages.STEPS}, today)
+        result = stages.validate(record, data, {k: r for k, r in rows.items() if k in stages.STEPS}, today, stable)
         return dict(result, basis=receipt_basis(data, rows, inputs)) if record == "verify" else result
     model.check(type_, data, today)
+    if type_ == "experiment":
+        require(data["min_sample"] > 0, "The minimum sample must be at least 1")
+        seen = any(r["type"] == "measurement" and r["data"]["experiment"] == record for r in rows.values())
+        return stages.register(rows.get(record), data, stable, today, seen)
     rule = RULES.get(type_)
     return rule(data, rows, today, rows.get(record)) if rule else {}
 
@@ -418,9 +414,9 @@ def settle(ch, today):
             ch.put(key, row["type"], dict(keep_body(row), data=data, computed=computed, inputs=inputs), op="recompute")
 
 
-def impact(before, after, today):
+def impact(before, after, assess_rows):
     """What a change does to every record: values that moved and states that flipped."""
-    states = [graph.evaluate(rows, lambda row, rows=rows: expiry(row, today)+outdated_review(row, rows)) for rows in (before, after)]
+    states = [assess_rows(rows) for rows in (before, after)]
     affected, unaffected = [], []
     for key in graph.order(after):
         row, old = after[key], before.get(key)
@@ -488,18 +484,12 @@ def _assumption(data, rows, today, old):
     return dict(priority=data["impact"]*data["uncertainty"])
 
 
-def _experiment(data, rows, today, old):
-    require(data["min_sample"] > 0, "The minimum sample must be at least 1")
-    same = old and all(old["data"].get(f) == data[f] for f in stages.RULE)
-    return dict(registered=old["computed"]["registered"] if same else today.isoformat())
-
-
 def _measurement(data, rows, today, old):
     plan = rows.get(data["experiment"])
     require(plan and plan["type"] == "experiment", f"{data['experiment']} is not an experiment")
     require(data["sample"] > 0, "No observations")
-    timing = "retrospective" if data["observed"] < plan["computed"]["registered"] else "pre-registered"
-    return dict(verdict=stages.judge(plan["data"], data["value"], data["sample"], data["observed"]), timing=timing)
+    return dict(verdict=stages.judge(plan["data"], data["value"], data["sample"], data["observed"]),
+                timing=stages.timing(plan["computed"], data["observed"]), **stages.bound(plan["computed"]))
 
 
 def _decision(data, rows, today, old):
@@ -525,5 +515,5 @@ def _calculation(data, rows, today, old):
     return finance.calculate(data["formula"], data["inputs"])
 
 
-RULES = dict(approval=_approval, calculation=_calculation, dataset=_dataset, assumption=_assumption, experiment=_experiment, measurement=_measurement,
+RULES = dict(approval=_approval, calculation=_calculation, dataset=_dataset, assumption=_assumption, measurement=_measurement,
              decision=_decision, source=_source)
