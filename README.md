@@ -4,7 +4,7 @@
 
 VentureTrail is a workspace for founders, engineers, product managers and operators who work with an AI assistant. It keeps goals, evidence, decisions and lessons in one file on your computer, brings 234 written methods from open-source projects, and turns a request into steps with roles, checks and your approval.
 
-![Today, drawn as a map. The steps of a project are waypoints on a route up to a summit. An order turned out to be a duplicate, so the route is broken from the decision on, while pricing and finances still stand.](docs/images/today.png)
+![Today, with the steps of a project as a trail on a map. An order turned out to be a duplicate, so the trail is broken from the decision on, while pricing and finances still stand. The decision comes first and has the main button.](docs/images/today.png)
 
 It needs Python 3.9 or newer, the version macOS includes. No account, no packages, no telemetry. It connects to the internet only when you ask it to read GitHub or to use a model.
 
@@ -76,6 +76,8 @@ No second subscription is needed. If you want steps answered without a session, 
 
 ![A question worked through in steps. What is already recorded was collected first, and two steps can start.](docs/images/run.png)
 
+It works in light and dark, and on a phone-sized window. [More pictures](docs/visual-qa.md)
+
 ## What it does not do
 
 - **It is not shown to give better answers.** In our comparison a plain model, a single skill and VentureTrail did equally well when all facts were in the question. Its use should show when facts are spread over months and change, and that is not yet tested with real people. [Evaluation](docs/Evaluation.md)
@@ -90,7 +92,7 @@ Where [other projects are ahead](docs/research/COMPETITIVE_ANALYSIS.md) is writt
 
 ## More
 
-[How it works](docs/Architecture.md) · [Privacy and security](docs/Privacy.md) · [Backup and recovery](docs/Recovery.md) · [What is verified, and what comes next](docs/ROADMAP.md) · [Research](docs/research/REPOSITORY_MATRIX.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)
+[How it works](docs/Architecture.md) · [The interface](docs/design-system.md) · [Accessibility](docs/accessibility.md) · [Privacy and security](docs/Privacy.md) · [Backup and recovery](docs/Recovery.md) · [What is verified, and what comes next](docs/ROADMAP.md) · [Research](docs/research/REPOSITORY_MATRIX.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)
 
 Check your copy with `python3 tools/verify.py`. It takes about a minute and a half, needs no network, and lists what it did not check.
 

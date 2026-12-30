@@ -8,6 +8,8 @@ python3 -m unittest discover -s tests -k correction     # one topic
 python3 vt.py demo     # look at a change to the interface
 ```
 
+For a change to the interface, also run the browser check in [docs/visual-qa.md](docs/visual-qa.md). It needs Node and two packages, in a folder of your choice.
+
 [docs/Architecture.md](docs/Architecture.md) says where things are and which rules hold everywhere.
 
 ## What a change needs
