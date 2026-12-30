@@ -2,7 +2,7 @@
 import datetime as dt
 from pathlib import PurePath
 
-from . import evidence, graph, memory, model, portable, release, reports, stages, views
+from . import api_work, evidence, graph, memory, model, portable, release, reports, runs, stages, views
 from .engine import differences, links_of, title
 from .values import date, require
 
@@ -22,7 +22,7 @@ def state(project, query):
     current = stages.status(rows, states)
     return dict(
         projects=projects, project=selected, paths=stages.PATHS, day=day.isoformat(),
-        today=views.today(rows, states, day), next=dict(record=where, advice=advice, stage=where in stages.STEPS),
+        today=views.today(rows, states, day), waiting=runs.attention(project, rows, states), next=dict(record=where, advice=advice, stage=where in stages.STEPS),
         stages=[dict(stage=k, state=v, detail=headline(rows[k]) if k in rows else "") for k, v in current.items()],
         records=[dict(record=k, type=r["type"], title=title(r), state=states[k]["state"], detail=headline(r),
                       reasons=[c["text"] for c in states[k]["reasons"]], observed=r["data"].get("observed"),
@@ -194,6 +194,6 @@ def review(project, body):
     return _saved(project.review(body["id"], body["reviewer"], body["verdict"], body["note"], body["code"], body.get("request")))
 
 
-READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export)
+READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export, **api_work.READS)
 WRITES = dict(preview=preview, apply=apply, add=add, stage=stage, start=start, receipt=receipt, review=review,
-              **{"import": import_})
+              **{"import": import_}, **api_work.WRITES)

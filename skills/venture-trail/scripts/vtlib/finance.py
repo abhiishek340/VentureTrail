@@ -430,3 +430,25 @@ def investment(notes, currency, cost, yearly_flows, rate_pct):
     if payback is None:
         notes.append("The flows never add up to the cost")
     return dict(currency=currency, net_present_value=out(value), payback_years=out(payback, 1) if payback is not None else None)
+
+
+# One complete set of inputs per formula, with invented round numbers. The browser builds its forms from their shape. ----
+
+EXAMPLES = dict(
+    runway=dict(currency="USD", cash=18000, start="2026-01", receipts=[1000, 1500, 2000], payments=[3000, 3000, 3200], one_time=[0, -500, 0], downside_pct=50),
+    break_even=dict(currency="USD", fixed_cost=5000, price=50, variable_cost=10),
+    unit_economics=dict(currency="USD", period="month", price=50, variable_cost=10, churn_pct=5, acquisition_spend=2000, new_customers=20),
+    mrr_bridge=dict(currency="USD", start=10000, new=1500, expansion=400, contraction=200, churned=500),
+    net_revenue=dict(currency="USD", period="month", periods_per_year=12, recurring=4000, one_time=600, recurring_refunds=100, one_time_refunds=0),
+    burn_multiple=dict(currency="USD", net_burn=60000, net_new_arr=40000),
+    budget_variance=dict(currency="USD", lines=[dict(name="Subscriptions", plan=5000, actual=4600, kind="income"), dict(name="Hosting", plan=400, actual=450, kind="cost")]),
+    price_sensitivity=dict(currency="USD", points=[dict(price=20, offered=40, bought=12), dict(price=30, offered=40, bought=9)], variable_cost=5),
+    market_range=dict(currency="USD", low=dict(accounts=200, reach_pct=5, annual_price=240), base=dict(accounts=200, reach_pct=12, annual_price=240), high=dict(accounts=200, reach_pct=20, annual_price=300)),
+    retention=dict(cohorts={"2026-01": [40, 30, 26], "2026-02": [50, 41]}),
+    funnel=dict(steps=[dict(name="Visited", people=1000), dict(name="Signed up", people=120), dict(name="Paid", people=18)]),
+    ab_sample_size=dict(baseline_pct=10, smallest_change_pct=2, confidence_pct=95, power_pct=80),
+    ab_result=dict(a_people=1000, a_conversions=100, b_people=1000, b_conversions=125, confidence_pct=95),
+    pipeline=dict(currency="USD", deals=[dict(name="Alder Falls", amount=2400, chance_pct=60), dict(name="Birch Bay", amount=1200, chance_pct=25)], target=5000),
+    dilution={"currency": "USD", "pre_money": 4000000, "raise": 1000000, "holders": [dict(name="Founders", pct=90), dict(name="Early team", pct=10)], "pool_pct": 10},
+    investment=dict(currency="USD", cost=10000, yearly_flows=[4000, 5000, 5000], rate_pct=10),
+)

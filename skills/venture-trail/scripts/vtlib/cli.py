@@ -523,6 +523,9 @@ def calc(ctx):
             print(f"{name.ljust(18)} {spec['purpose']}\n{' '*19}needs {', '.join(spec['required'])}"
                   + (f"; optional {', '.join(spec['optional'])}" if spec["optional"] else ""))
         return
+    if not a.file and a.formula in finance.EXAMPLES:
+        print(f"{finance.FORMULAS[a.formula]['purpose']}: {finance.FORMULAS[a.formula]['text']}\n\nGive the inputs as a JSON file, or - for standard input. An example:\n{pretty(finance.EXAMPLES[a.formula])}")
+        return
     require(a.file, "Give the inputs as a JSON file, or - for standard input")
     print(pretty(finance.calculate(a.formula, read_json(a.file))))
 
