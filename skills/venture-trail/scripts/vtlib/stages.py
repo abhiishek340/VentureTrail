@@ -310,7 +310,7 @@ def suggest(path, rows, states):
             if kind not in kinds and not (kind == "source" and kinds & {"dataset", "interview"}):
                 return kind, advice
         return None, "Look again on the review date, or when the evidence changes"
-    stopped = "decide" in rows and rows["decide"]["data"]["verdict"] != "go" and states["decide"]["state"] == "current"
+    stopped = "decide" in rows and states["decide"]["state"] == "current" and rows["decide"]["data"]["verdict"] != "go"
     current = status(rows, states)
     for goal in PATHS[path]["goals"]:
         if stopped and goal == "launch":

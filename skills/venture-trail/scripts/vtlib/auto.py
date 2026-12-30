@@ -15,7 +15,7 @@ def compute(project, what, goal):
 def _recall(project, rows, states, day, goal):
     from .runs import OWN  # pylint: disable=import-outside-toplevel
     kept = {k: r for k, r in rows.items() if r["type"] not in OWN}
-    hits = [h for h in memory.find(kept, states, goal, 10) if states[h["record"]]["state"] != "retracted"] if kept else []
+    hits = [h for h in memory.find(kept, states, goal, 10, day=day) if states[h["record"]]["state"] != "retracted"] if kept else []
     good = [h for h in hits if states[h["record"]]["state"] == "current"]
     old = [f"{h['record']}: {'; '.join(r['text'] for r in states[h['record']]['reasons'])}" for h in hits if h not in good]
     return dict(summary=f"{len(good)} records match this goal" if good else "Nothing recorded matches this goal, so the work starts without evidence",

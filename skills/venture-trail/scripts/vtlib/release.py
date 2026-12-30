@@ -20,11 +20,14 @@ def readiness(rows, states, day):
     def why(key):
         if key not in rows:
             return f"No {key} has been recorded"
+        if rows[key]["op"] == "retract":
+            return f"The {key} was withdrawn"
         return "; ".join(r["text"] for r in states[key]["reasons"]) or "Current"
     check("The decision still stands", ok("decide") and rows["decide"]["data"]["verdict"] == "go",
           why("decide") if not ok("decide") else f"Decision: {rows['decide']['data']['verdict']}", ["decide"])
     check("The launch draft is current", ok("launch"), why("launch"), ["launch"])
-    revision = rows["launch"]["data"]["revision"] if "launch" in rows else None
+    draft = live(rows).get("launch", {}).get("data", {})
+    revision = draft.get("revision")
     proof = [k for k, r in live(rows, "receipt").items() if same_revision(r["data"]["revision"], revision)]
     linked = sorted({i["from"] for i in rows.get("verify", {}).get("inputs", ()) if i["from"] in proof})
     if not ok("verify"):
@@ -45,7 +48,7 @@ def readiness(rows, states, day):
     reviews = {k: r["data"] for k, r in live(rows, "approval").items() if r["data"]["target"] == "launch"}
     valid = [k for k in reviews if states[k]["state"] == "current"]
     refused = [k for k in valid if reviews[k]["verdict"] == "rejected"]
-    owner = rows["launch"]["data"]["owner"].strip().casefold() if "launch" in rows else ""
+    owner = draft.get("owner", "").strip().casefold()
     independent = [k for k in valid if reviews[k]["reviewer"].strip().casefold() != owner]
     check("Someone other than the owner approved this draft", independent and not refused,
           f"Rejected in {', '.join(refused)}" if refused else f"Approved by {reviews[independent[-1]]['reviewer']}" if independent

@@ -23,7 +23,7 @@ LABELS = dict(observed="Observed fact", stated="Statement by a person", external
 
 # How well something is known ------------------------------------------------------
 
-def label(rows, states, key):
+def label(rows, states, key, day=None):
     """One plain description of what kind of knowledge a record is, right now."""
     row, state = rows[key], states[key]
     if row["op"] == "retract":
@@ -32,11 +32,13 @@ def label(rows, states, key):
         return "Outdated: "+"; ".join(r["text"] for r in state["reasons"])
     data = row["data"]
     if row["type"] == "fact":
-        phase = next((f for line in fact_lines(rows, states) for f in line["values"] if f["record"] == key), None)
+        phase = next((f for line in fact_lines(rows, states, day) for f in line["values"] if f["record"] == key), None)
         if phase and phase["phase"] == "conflict":
             return "Contradicted by "+", ".join(phase["against"])
         if phase and phase["phase"] == "past":
             return f"No longer true since {phase['until']}"
+        if phase and phase["phase"] == "future":
+            return f"Expected from {phase['since']}"
     if row["type"] in ("claim", "assumption"):
         verdict = views.standing(rows, states, key)["verdict"]
         return dict(unsupported="Unverified claim", contradicted="Contradicted claim", contested="Contested claim", supported="Supported claim",
@@ -146,6 +148,7 @@ def fact_lines(rows, states=None, day=None):
         first = rows[keys[0]]["data"]
         dated = sorted((k for k in keys if rows[k]["data"].get("since")), key=lambda k: (rows[k]["data"]["since"], k))
         undated = [k for k in keys if not rows[k]["data"].get("since")]
+        ended = {k for k in undated if rows[k]["data"].get("until") and (not day or rows[k]["data"]["until"] <= today)}
         values = []
         for key in dated:
             d = rows[key]["data"]
@@ -154,13 +157,14 @@ def fact_lines(rows, states=None, day=None):
             until = min(filter(None, (following, d.get("until"))), default=None)
             against = [k for k in dated if k != key and rows[k]["data"]["since"] == d["since"] and differs(rows[k]["data"]["value"], d["value"])]
             if not until:  # The value in force now also disagrees with one that has no date.
-                against += [k for k in undated if differs(rows[k]["data"]["value"], d["value"])]
+                against += [k for k in undated if k not in ended and d["since"] <= today and differs(rows[k]["data"]["value"], d["value"])]
             phase = "conflict" if against else "future" if d["since"] > today and day else "past" if until and (not day or until <= today) else "now"
             values.append(dict(record=key, value=d["value"], since=d["since"], until=until, phase=phase, against=against, origin=d["origin"]))
         for key in undated:
             d = rows[key]["data"]
-            against = [k for k in keys if k != key and differs(rows[k]["data"]["value"], d["value"])]
-            values.append(dict(record=key, value=d["value"], since=None, until=d.get("until"), phase="conflict" if against else "now",
+            against = [] if key in ended else [k for k in undated if k != key and k not in ended and differs(rows[k]["data"]["value"], d["value"])]
+            against += [v["record"] for v in values if key in v["against"]]
+            values.append(dict(record=key, value=d["value"], since=None, until=d.get("until"), phase="conflict" if against else "past" if key in ended else "now",
                                against=against, origin=d["origin"]))
         for v in values:
             v["state"] = states[v["record"]]["state"] if states else "current"
@@ -172,6 +176,9 @@ def differs(a, b):
     def number(text):
         cleaned = re.sub(r"[,\s$€£%]", "", str(text))
         return float(cleaned) if re.fullmatch(r"[-+]?\d+(\.\d+)?", cleaned) else None
+    marks = [set(re.findall(r"[$€£%]", str(text))) for text in (a, b)]
+    if all(marks) and marks[0] != marks[1]:
+        return True
     x, y = number(a), number(b)
     return x != y if x is not None and y is not None else plain(a) != plain(b)
 
@@ -218,7 +225,7 @@ def restatements(rows, limit=20):
 FUSE = 60  # Rank fusion constant. Large enough that one list cannot decide alone.
 
 
-def find(rows, states, query, limit=10, types=None):
+def find(rows, states, query, limit=10, types=None, day=None):
     """Search by words, names and misspellings, and say which of them matched.
 
     Every word must match first. Records with only some of the words are offered when nothing has them all.
@@ -258,7 +265,7 @@ def find(rows, states, query, limit=10, types=None):
         score[key] *= 1 if states[key]["state"] == "current" else .97
     best = sorted(score, key=lambda k: (-score[k], k))[:limit]
     text = {k: body for k, _, body in docs}
-    return [dict(record=k, type=rows[k]["type"], title=title(rows[k]), state=states[k]["state"], matched=how[k], label=label(rows, states, k),
+    return [dict(record=k, type=rows[k]["type"], title=title(rows[k]), state=states[k]["state"], matched=how[k], label=label(rows, states, k, day),
                  observed=rows[k]["data"].get("observed") or rows[k]["data"].get("since"), snippet=around(text[k], useful+said)) for k in best]
 
 
@@ -347,7 +354,7 @@ def recall(project, question, shared=()):
         handlers[kind](project, rows, states, topic, day, answer, shared)
     else:
         view, judged = (project.past(day) if day and kind == "past" else (rows, states))
-        hits = find(view, judged, topic or question) if view else []
+        hits = find(view, judged, topic or question, day=day if kind == "past" else today) if view else []
         for hit in hits[:6]:
             _line(answer, hit["record"], f"{hit['title']} ({hit['record']}{', '+hit['label'] if hit['label'] else ''})")
     if kind in ("search", "decided", "why") and topic:
@@ -501,24 +508,75 @@ def shared_records(ledger):
 GONE = "[erased]"
 
 
+def erased(row):
+    """Its content was removed for good, so only the place in the history is left."""
+    return row["op"] == "retract" and GONE in row["data"].values() and len(row["data"]) == 1
+
+
+def _own_texts(history):
+    """Wording of a record that is long enough to recognize elsewhere."""
+    found = set()
+    for row in history:
+        kinds = TYPES.get(row["type"], {}).get("fields", {})
+        values = [title(row)]+[v for k, v in row["data"].items() if isinstance(v, str) and k not in ("subject", "attribute", "sha256") and kinds.get(k, "text").startswith("text")]
+        found |= {" ".join(v.casefold().split()) for v in values if v and len(v.strip()) >= 8}
+    return found-{GONE}
+
+
+def _tells(text, record, own):
+    """Does this text name the record or repeat its wording?"""
+    flat = " ".join(str(text).casefold().split())
+    return bool(re.match(r"[A-Z]{3}-\d", record) and re.search(rf"\b{re.escape(record)}\b", str(text))) or any(t in flat for t in own)
+
+
+def _scrub(value, record, own):
+    """Take what a step result says about a record out of it, line by line."""
+    if isinstance(value, dict):
+        about = value.get("basis") == record
+        return {k: GONE if about and isinstance(v, str) and k not in ("basis", "verdict") else v if k in ("basis", "verdict") else _scrub(v, record, own) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_scrub(v, record, own) for v in value]
+    if isinstance(value, str) and _tells(value, record, own):
+        lines = value.split("\n")
+        left = [GONE if _tells(line, record, own) else line for line in lines]
+        return "\n".join(left) if left != lines else GONE
+    return value
+
+
+def _clean_step(data, record, own):
+    return dict(data, **{k: _scrub(data[k], record, own) for k in ("result", "problem") if k in data})
+
+
 def erase_plan(ledger, record):
-    """What erasing a record removes, and what it cannot reach."""
-    rows, history = ledger.rows(), ledger.history(record)
+    """What erasing a record removes, and what it cannot reach. Every revision counts, also of withdrawn records."""
+    rows, everything = ledger.rows(), ledger.history()
+    history = [r for r in everything if r["record"] == record]
     require(history, f"No record {record!r} in this project")
+    own = _own_texts(history)
+    copies, named, steps = {}, {}, {}
+    for row in everything:
+        key = row["record"]
+        if key == record:
+            continue
+        if any(i["from"] == record and i.get("to") for i in row.get("inputs", ())):
+            copies[key] = True
+        if row["type"] == "step" and _clean_step(row["data"], record, own) != row["data"]:
+            steps[key] = True
+        elif row["type"] != "step" and _tells(dumps(row["data"]), record, own):
+            named[key] = True
     users = [k for k in graph.downstream(rows, record) if rows[k]["op"] != "retract"]
-    copies = [k for k in users if any(i["from"] == record and i.get("to") for i in rows[k]["inputs"])]
-    named = [k for k, r in rows.items() if k != record and re.search(rf"\b{re.escape(record)}\b", dumps(r["data"]))]
-    base = max(r["id"] for r in ledger.history())
-    return dict(record=record, revisions=len(history), used_by=users, copies=copies, mentioned=named, code=sha(f"{record}:{base}")[:8],
-                beyond=["Backups, exports and copies of this file", "The original file, if the record was imported",
-                        "Text that someone retyped in another record"])
+    later = [k for k in dict.fromkeys(d for s in steps for d in graph.downstream(rows, s)) if k not in steps and k != record]
+    return dict(record=record, revisions=len(history), used_by=users, copies=list(copies), mentioned=list(named), steps=list(steps), later=later,
+                code=sha(f"{record}:{everything[-1]['id']}")[:8],
+                beyond=["Backups, exports and copies of this file", "Reports saved as files, such as those in .venturetrail/reports",
+                        "The original file, if the record was imported", "Text that someone retyped or reworded in another record"])
 
 
 def erase(ledger, record, code):
     """Remove every revision's content for good. The place in the history stays, so the rest still verifies."""
     plan = erase_plan(ledger, record)
     require(code == plan["code"], "The project changed after the preview. Look at it again.")
-    require(not plan["copies"], f"{', '.join(plan['copies'])} took values from {record}. Erase or withdraw and erase them first.")
+    require(not plan["copies"], f"{', '.join(plan['copies'])} took values from {record}. Erase them first, even if they were withdrawn.")
     db, project = ledger.db, ledger.project()["id"]
     triggers = [r[0] for r in db.execute("SELECT sql FROM sqlite_master WHERE type='trigger'")]
     db.execute("PRAGMA secure_delete=ON")
@@ -529,27 +587,35 @@ def erase(ledger, record, code):
             db.execute(f"DROP TRIGGER {name}")
         key, blocked = secrets.token_hex(16), []
         type_ = db.execute("SELECT type FROM revisions WHERE project=? AND record=? LIMIT 1", (project, record)).fetchone()[0]
-        head = next((f for f in ("title", "statement", "question", "hypothesis", "name", "participant", "subject", "lesson") if f in TYPES.get(type_, {}).get("fields", ())), "title")
-        prev, own = "", set()
+        head = next((f for f in ("title", "statement", "question", "hypothesis", "name", "participant", "subject", "lesson", "goal") if f in TYPES.get(type_, {}).get("fields", ())), "title")
+        prev, own, cleaned = "", set(), {record}
+        texts = _own_texts(ledger.history(record))
+        frame = _step_left(ledger.rows(), record) if type_ == "step" else None
         for id_, name, kind, rev, change, op, body, at in db.execute("SELECT id, record, type, rev, change, op, body, recorded FROM revisions WHERE project=? "
                                                                      "ORDER BY id", (project,)).fetchall():
             row = json.loads(body)
             if name == record:
                 if row["data"].get("sha256"):
                     blocked.append(row["data"]["sha256"])
-                row, op = dict(data={head: GONE}, computed={}, inputs=[]), "retract"
+                row, op = (dict(row, data=frame(row["data"]), inputs=[]), op) if frame else (dict(data={head: GONE}, computed={}, inputs=[]), "retract")
                 own.add(change)
             else:
+                if kind == "step" and _clean_step(row["data"], record, texts) != row["data"]:
+                    row["data"] = _clean_step(row["data"], record, texts)
+                    cleaned.add(name)
                 for link in row.get("inputs", ()):
-                    if link["from"] == record:
+                    if link["from"] in cleaned:
                         link.update(was=GONE, print=sha(key+link["print"])[:16])
-            text = dumps(row) if name == record or any(i["from"] == record for i in row.get("inputs", ())) else body
+            text = dumps(row) if name in cleaned or any(i["from"] in cleaned for i in row.get("inputs", ())) else body
             digest = seal(project, name, kind, rev, change, op, text, at, prev)
             db.execute("UPDATE revisions SET op=?, body=?, prev=?, sha=? WHERE id=?", (op, text, prev, digest, id_))
             prev = digest
         for change in own:
             others = db.execute("SELECT COUNT(*) FROM revisions WHERE change=? AND record<>?", (change, record)).fetchone()[0]
             db.execute("UPDATE changes SET reason=?, request_sha=NULL WHERE id=?", (f"{GONE} {record}" if not others else f"{GONE}, with other records", change))
+        for change, reason in db.execute("SELECT id, reason FROM changes WHERE project=?", (project,)).fetchall():
+            if change not in own and any(t in " ".join(reason.casefold().split()) for t in texts):
+                db.execute("UPDATE changes SET reason=? WHERE id=?", (GONE, change))
         note = json.dumps(dict(erased=record, key=key, files=[hmac.new(key.encode(), d.encode(), hashlib.sha256).hexdigest() for d in blocked]))
         db.execute("INSERT INTO changes(project, at, kind, reason, actor, request) VALUES(?,?,?,?,?,?)",
                    (project, ledger.clock().isoformat(), "erase", f"Erase {record}", "operator", note))
@@ -562,6 +628,19 @@ def erase(ledger, record, code):
         raise
     db.execute("VACUUM")
     return plan
+
+
+def _step_left(rows, record):
+    """What stays of an erased step: that it was tried, and what it cost. Otherwise erasing would allow a second try."""
+    run = rows.get(rows[record]["data"].get("run"), {})
+    plan = next((s for s in run.get("data", {}).get("steps", ()) if s["key"] == rows[record]["data"].get("key")), {})
+
+    def left(data):
+        kept = {k: data[k] for k in ("run", "key", "role", "attempt", "phase", "by", "usage") if k in data}
+        if data.get("phase") == "done":
+            kept["phase"] = "skipped" if plan.get("effect") else "failed"
+        return dict(kept, title=GONE, **({"problem": GONE} if kept.get("phase") != "started" else {}))
+    return left
 
 
 def erased_file(ledger, digest):

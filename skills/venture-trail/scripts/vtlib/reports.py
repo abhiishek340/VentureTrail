@@ -30,7 +30,7 @@ def lines_for(rows, states, key):
             continue
         body.append(f"- {graph.label(name).capitalize()}: {show(value)}")
     if row["type"] == "dataset":
-        for n, r in enumerate(row["data"]["rows"], 1):
+        for n, r in enumerate(row["data"].get("rows", ()), 1):
             if r["excluded"]:
                 body.append(f"- Row {n} is not counted: {cell(r['excluded'])}")
     for name, value in row["computed"].items():

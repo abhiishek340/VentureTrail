@@ -35,6 +35,8 @@ def state(project, query):
 
 def headline(row):
     """The one line that matters most about a record."""
+    if memory.erased(row):
+        return "Erased"
     d, c = row["data"], row["computed"]
     if row["record"] == "result" or row["type"] == "measurement":
         return f"{d['value']} from {d['sample']} observations: {c['verdict']}"
@@ -68,7 +70,7 @@ def record(project, query):
     revisions = project.ledger.history(key)
     changes = {c["id"]: c for c in project.ledger.changes()}
     lines = {n: [d["text"] for d in evidence.likely_duplicates(row["data"]) if d["row"] == n]
-             for n in range(1, len(row["data"]["rows"])+1)} if row["type"] == "dataset" else {}
+             for n in range(1, len(row["data"]["rows"])+1)} if row["type"] == "dataset" and not memory.erased(row) else {}
     used = [dict(record=k, title=title(rows[k]), state=states[k]["state"]) for k in graph.downstream(rows, key)
             if rows[k]["op"] != "retract"]
     return dict(record=key, type=row["type"], title=title(row), data=row["data"], computed=row["computed"], rev=row["rev"],
@@ -107,9 +109,9 @@ def template(project, query):
 
 def search(project, query):
     if query.get("as_of"):
-        return dict(hits=memory.find(*project.past(date(query["as_of"], "as of")), query.get("q", "")))
+        return dict(hits=memory.find(*project.past(date(query["as_of"], "as of")), query.get("q", ""), day=date(query["as_of"], "as of")))
     rows = project.rows()
-    return dict(hits=memory.find(rows, project.states(rows), query.get("q", ""), 20))
+    return dict(hits=memory.find(rows, project.states(rows), query.get("q", ""), 20, day=project.ledger.today()))
 
 
 def document(project, query):

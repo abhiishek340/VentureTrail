@@ -247,7 +247,7 @@ def trace(ctx):
 @command("search", "Search all recorded text")
 def search(ctx):
     words = " ".join(ctx.args.words)
-    hits = memory.find(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), words, 20)
+    hits = memory.find(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), words, 20, day=date(ctx.args.as_of) if ctx.args.as_of else ctx.ledger.today())
     if ctx.args.everywhere:
         hits += [dict(record=f"{s['project']}/{s['record']}", state=s["state"], title=s["title"], snippet="Shared by another project")
                  for s in memory.match_shared(memory.shared_records(ctx.ledger), words)]

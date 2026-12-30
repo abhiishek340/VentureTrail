@@ -106,7 +106,9 @@ def erase(ctx):
     plan = memory.erase_plan(ctx.ledger, a.record)
     out = [f"This removes the content of {a.record} from all {plan['revisions']} revision(s) for good. It cannot be undone.",
            "Records that used it will need review: "+(", ".join(plan["used_by"]) or "none")]
-    out += [f"First withdraw and erase {', '.join(plan['copies'])}: they took values from it."] if plan["copies"] else []
-    out += [f"Its number is mentioned in {', '.join(plan['mentioned'])}."] if plan["mentioned"] else []
+    out += [f"First erase {', '.join(plan['copies'])}, even if withdrawn: they took values from it."] if plan["copies"] else []
+    out += [f"These repeat its number or wording and stay as they are: {', '.join(plan['mentioned'])}. Read them, and correct or erase them if needed."] if plan["mentioned"] else []
+    out += [f"What these steps say about it is erased too: {', '.join(plan['steps'])}."] if plan["steps"] else []
+    out += [f"These were made from such steps and may reword it: {', '.join(plan['later'])}. Read them, and erase them if needed."] if plan["later"] else []
     out += ["VentureTrail cannot reach: "+"; ".join(plan["beyond"])+".", f"\nNothing is erased yet. To go on: erase {a.record} --confirm {plan['code']}"]
     ctx.say("\n".join(out), plan)

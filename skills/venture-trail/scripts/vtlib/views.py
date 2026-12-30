@@ -81,7 +81,7 @@ def words_of(row):
     parts = [str(v) for k, v in data.items() if isinstance(v, str) and k not in ("sha256", "file")]
     parts += [" ".join(v) for v in data.values() if isinstance(v, list) and v and isinstance(v[0], str)]
     if row["type"] == "dataset":
-        parts += [" ".join(r["values"].values()) for r in data["rows"]]
+        parts += [" ".join(map(str, r["values"].values())) for r in data["rows"]]
     parts += [f"{s['ref']} {s['supports']}" for s in data.get("sources", ())]
     return "\n".join(parts)
 
@@ -183,12 +183,12 @@ def experiments(rows, states, today):
     """Every planned test with its measurements, including the experiment stage."""
     table = []
     plans = live(rows, "experiment")
-    if "experiment" in rows:
+    if "experiment" in live(rows):
         plans = dict(plans, experiment=rows["experiment"])
     for key, row in plans.items():
         d = row["data"]
         found = [k for k, r in live(rows, "measurement").items() if r["data"]["experiment"] == key]
-        if key == "experiment" and "result" in rows:
+        if key == "experiment" and "result" in live(rows):
             found.append("result")
         results = [dict(record=k, value=rows[k]["data"]["value"], sample=rows[k]["data"]["sample"],
                         observed=rows[k]["data"]["observed"], state=states[k]["state"],
@@ -255,7 +255,7 @@ def later(day, days):
 def reviewed(rows, key):
     """Has an outcome or review been recorded since the review date of a decision?"""
     due = rows[key]["data"]["revisit"]
-    if key == "decide" and "review" in rows and rows["review"]["recorded"][:10] >= due:
+    if key == "decide" and "review" in live(rows) and rows["review"]["recorded"][:10] >= due:
         return True
     return any(r["data"]["about"] == key and r["data"]["observed"] >= due for r in live(rows, "outcome").values())
 
