@@ -477,7 +477,7 @@ const views = {
         editable ? h("div", {class: "row gap"}, item.type === "stage" ? button("Record again", () => attempt(() => recordStage(item.record)), item.state === "stale" ? "main" : "") : null,
           item.type === "dataset" ? button("Work out a figure", () => countRows(item), "main") : null, button("Correct", () => correct(item)), item.state === "current" && ["launch", "spec", "decide"].includes(item.record) ? button("Review and approve", () => reviewRecord(item)) : null,
           item.type !== "stage" ? button("Withdraw", () => askReason(`Withdraw ${item.title}?`, {action: "withdraw", id: item.record}), "plain") : null,
-          item.state === "stale" && item.type !== "stage" ? button("Still holds", () => attempt(() => stillHolds(item)), "plain") : null) : null),
+          item.state === "stale" ? button("Still holds", () => attempt(() => stillHolds(item)), "plain") : null) : null),
       item.reasons.length ? h("section", {class: "banner"}, h("h2", {}, "Why this needs another look"), list(item.reasons, (r) => h("li", {}, sentence(r.text), r.kind === "upstream" ? [" ", link(r.source, "Open it")] : null))) : null,
       item.warnings.length ? h("section", {class: "banner"}, h("h2", {}, "This text talks to an assistant"), h("p", {}, "It is kept as text and never followed."), list(item.warnings, (w) => h("li", {}, `Line ${w.line}: ${w.text}`))) : null,
       item.standing ? sides(item) : null,
