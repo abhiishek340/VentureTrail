@@ -1,0 +1,95 @@
+"""Typed records kept beside the thirteen stages.
+
+A field kind is one of: text, number, count, money, score (1 to 5), percent,
+date, past (a date that is not in the future), list, json, ref, or a|b|c for a
+fixed choice. A trailing ? makes the field optional.
+"""
+from .values import date, is_number, is_text, require
+
+TYPES = {}
+
+
+def define(name, prefix, purpose, /, **fields):
+    TYPES[name] = dict(prefix=prefix, purpose=purpose, fields=fields)
+
+
+QUALITY = "firsthand|reported|inferred|synthetic"
+
+define("source", "SRC", "Where something was learned: an interview, document, page or note.",
+       title="text", kind="interview|document|web|analytics|note|ai_generated", ref="text", observed="past",
+       quality=QUALITY, scope="text?", geography="text?", units="text?", owner="text?", expires="date?",
+       limitation="text?", file="text?", sha256="text?", text="text?")
+define("dataset", "DAT", "Rows that are counted or added up, such as orders. A wrong row is excluded, never erased.",
+       title="text", ref="text", observed="past", quality=QUALITY, key="text?", columns="list", rows="json",
+       geography="text?", units="text?", owner="text?", expires="date?", limitation="text?", file="text?",
+       sha256="text?")
+define("claim", "CLM", "A statement someone could check, with evidence for and against it.",
+       statement="text", kind="fact|belief|estimate", scope="text?", geography="text?", period="text?",
+       confidence_basis="text?", owner="text?", expires="date?")
+define("assumption", "ASM", "Something the plan needs to be true that has not been shown yet.",
+       statement="text", impact="score", uncertainty="score", status="open|testing|held|failed", test="text?",
+       owner="text?")
+define("interview", "INT", "One conversation. Use a participant code, not a name.",
+       participant="text", observed="past", segment="text", basis="firsthand|reported|simulated",
+       past_behavior="text", current_solution="text?", quote="text?", tags="list?", limitation="text?")
+define("competitor", "CMP", "An alternative the buyer has today, including doing nothing.",
+       name="text", kind="direct|substitute|do_nothing", offer="text", price="money?", currency="text?",
+       period="text?", strength="text", weakness="text", observed="past", ref="text")
+define("experiment", "EXP", "A test with its pass rule fixed before measuring.",
+       hypothesis="text", rival="text", method="text", metric="text", direction=">=|<=", threshold="number",
+       min_sample="count", deadline="date", owner="text?", stop_rule="text?")
+define("measurement", "MEA", "What an experiment measured.",
+       experiment="ref", value="number", sample="count", observed="past", limitation="text")
+define("decision", "DEC", "A choice among named options, with what it costs to choose it.",
+       question="text", options="list", verdict="go|wait|stop", choice="text", rationale="text",
+       opportunity_cost="text", downside="text", owner="text", revisit="date")
+define("calculation", "CAL", "A number that can be reproduced from its inputs.",
+       title="text", formula="text", inputs="json", note="text?")
+define("task", "TSK", "One piece of work with a check for being done.",
+       title="text", acceptance="text", priority="score", status="open|doing|done|dropped", owner="text",
+       due="date?")
+define("risk", "RSK", "Something that could go wrong at release and how to undo it.",
+       title="text", likelihood="score", severity="score", mitigation="text", rollback="text",
+       irreversible="text?", owner="text", status="open|mitigated|accepted")
+define("outcome", "OUT", "What happened after a decision, including a stop.",
+       about="ref", expected="text", actual="text", observed="past", result="better|as_expected|worse|stopped",
+       lesson="text")
+
+# Editing these never changes what a dependent record concluded.
+SILENT = {"owner", "title", "note", "priority", "due"}
+
+
+def check(type_, data, today):
+    """Validate the shape of a record. Unknown fields are errors."""
+    require(type_ in TYPES, f"Unknown record type {type_!r}. Use one of: {', '.join(TYPES)}")
+    fields = TYPES[type_]["fields"]
+    require(isinstance(data, dict), "Record data must be an object")
+    extra = sorted(set(data)-set(fields))
+    require(not extra, f"Unknown field for a {type_}: {', '.join(extra)}")
+    for name, kind in fields.items():
+        if data.get(name) is None:
+            require(kind.endswith("?"), f"Missing {name} for a {type_}")
+            continue
+        check_field(name, kind.rstrip("?"), data[name], today)
+
+
+def check_field(name, kind, v, today):
+    if kind in ("text", "ref"):
+        require(is_text(v), f"Missing {name}")
+    elif "|" in kind or kind in (">=", "<="):
+        require(isinstance(v, str) and v in kind.split("|"), f"{name} must be one of: {', '.join(kind.split('|'))}")
+    elif kind in ("number", "money", "percent"):
+        require(is_number(v), f"{name} must be a number")
+        require(kind == "number" or v >= 0, f"{name} cannot be negative")
+        require(kind != "percent" or v <= 100, f"{name} is a percentage from 0 to 100")
+    elif kind in ("count", "score"):
+        require(type(v) is int, f"{name} must be a whole number")
+        require(v >= 0, f"{name} cannot be negative")
+        require(kind != "score" or 1 <= v <= 5, f"{name} is a score from 1 to 5")
+    elif kind in ("date", "past"):
+        day = date(v, name)
+        require(kind != "past" or day <= today, f"{name} is in the future")
+    elif kind == "list":
+        require(isinstance(v, list) and v and all(is_text(x) for x in v), f"{name} must be a list of short texts")
+    else:
+        require(kind == "json" and isinstance(v, (dict, list)), f"{name} must be structured data")
