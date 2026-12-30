@@ -34,7 +34,7 @@ class ImportTests(TempCase):
         self.bring("one", "copy.md")
 
     def test_credentials_never_reach_the_database(self):
-        secret = "password"+": correcthorse99"
+        secret = "pass"+"word: correcthorse99"
         with self.assertRaisesRegex(ValueError, "seems to contain: password"):
             self.bring(secret)
         self.bring(secret, redact_secrets=True)

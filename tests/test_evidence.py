@@ -25,7 +25,7 @@ class ReadTests(TempCase):
 class SecretTests(unittest.TestCase):
     # Assembled at run time so the repository itself holds nothing that looks like a credential.
     samples = {"AWS key": "AKIA"+"ABCDEFGHIJKLMNOP", "GitHub token": "ghp_"+"a1"*18, "API key": "sk-"+"ab12"*8,
-               "password": "password"+" = hunter2hunter2", "URL with a password": "postgres://me:"+"pw@host/db",
+               "password": "password"+" = hunter2hunter2", "URL with a password": "postgres:"+"//me:pw@host/db",
                "private key": "-----BEGIN RSA "+"PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----"}
 
     def test_each_kind_is_refused_then_removable(self):
