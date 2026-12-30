@@ -8,7 +8,7 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import engine, evidence, finance, graph, guides, keep, model, portable, release, reports, server, stages, story, views
+from . import engine, evidence, finance, graph, guides, install, keep, model, portable, release, reports, server, stages, story, views
 from .guides import pretty
 from .store import Ledger
 from .values import date, require
@@ -565,6 +565,25 @@ def demo(ctx):
         with closing(Ledger(path)) as ledger:
             story.build(ledger)
         run_server(path, True, ctx.args.no_open, ctx.args.port)
+
+
+@option("--update", action="store_true", help="replace an unedited copy that this command installed")
+@option("--to", type=Path, required=True, metavar="FOLDER",
+        help=".claude/skills or ~/.claude/skills for Claude Code, .agents/skills or ~/.agents/skills for Codex")
+@command("install", "Copy the skill into a skills folder that you name. Changes nothing else", offline=True)
+def install_skill(ctx):
+    done = install.install(ctx.args.to, ctx.args.update)
+    print(f"Copied {done['files']} files to {done['home']}\nStart a new session in the assistant so it finds the skill.\n"
+          f"To take it away: python3 vt.py remove --from {ctx.args.to}")
+
+
+@option("--from", dest="folder", type=Path, required=True, metavar="FOLDER", help="the same folder given to `install`")
+@command("remove", "Remove an installed copy. Files you edited are kept", offline=True)
+def remove_skill(ctx):
+    done = install.remove(ctx.args.folder)
+    print(f"Removed {done['removed']} files from {done['home']}. Projects are stored elsewhere and were not touched.")
+    if done["kept"]:
+        print("Kept because they were added or edited:", ", ".join(done["kept"]))
 
 
 # Running ----------------------------------------------------------------------
