@@ -1,4 +1,5 @@
 import json
+import signal
 import subprocess
 import sys
 
@@ -207,8 +208,13 @@ class ReleaseCommandTests(CliCase):
 
 class BrowserCommandTests(CliCase):
     def start(self, *args):
-        process = subprocess.Popen([sys.executable, str(ROOT/"vt.py"), *args, "--no-open"], cwd=self.dir,
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        # A background shell ignores Control-C and children inherit that, so set it back for the child.
+        earlier = signal.signal(signal.SIGINT, signal.default_int_handler)
+        try:
+            process = subprocess.Popen([sys.executable, str(ROOT/"vt.py"), *args, "--no-open"], cwd=self.dir,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        finally:
+            signal.signal(signal.SIGINT, earlier)
         self.addCleanup(process.stderr.close)
         self.addCleanup(process.stdout.close)
         lines = [process.stdout.readline() for _ in range(3)]
@@ -216,7 +222,6 @@ class BrowserCommandTests(CliCase):
 
     def test_demo_cleans_up_when_its_terminal_closes(self):
         import os
-        import signal
         from unittest import mock
         for number in (signal.SIGTERM, signal.SIGHUP):
             with mock.patch.dict(os.environ, TMPDIR=str(self.dir)):
@@ -227,7 +232,6 @@ class BrowserCommandTests(CliCase):
             self.assertEqual(list(self.dir.iterdir()), [])
 
     def test_demo_answers_and_cleans_up(self):
-        import signal
         import urllib.request
         process, address = self.start("demo")
         base, key = address.split("/#key=")

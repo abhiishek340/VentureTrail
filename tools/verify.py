@@ -7,6 +7,7 @@ Exits with an error if any part fails, or if no tests ran. Uses no network. Ends
 did not check, because a pass covers only what ran.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import difflib
 import hashlib
@@ -37,8 +38,10 @@ def sources(root):
 
 
 def tests(root):
-    """Run in a child process, so the copy under test is the one imported."""
-    found = json.loads(python(root, "tools/verify.py", "--tests"))
+    """Run in two child processes, so the copy under test is the one imported and two cores share the work."""
+    with ThreadPoolExecutor(2) as pool:
+        parts = [json.loads(out) for out in pool.map(lambda part: python(root, "tools/verify.py", "--tests", part), "01")]
+    found = dict(ran=sum(p["ran"] for p in parts), problems=sum((p["problems"] for p in parts), []), skipped=sum((p["skipped"] for p in parts), []))
     if not found["ran"]:
         raise SystemExit("FAILED: no tests ran")
     if found["problems"]:
@@ -47,8 +50,14 @@ def tests(root):
     return f"{found['ran']} tests ran, 0 failed, {len(found['skipped'])} skipped{skipped}"
 
 
-def run_tests():
-    suite = unittest.defaultTestLoader.discover(str(ROOT/"tests"))
+def each(suite):
+    for item in suite:
+        yield from each(item) if isinstance(item, unittest.TestSuite) else [item]
+
+
+def run_tests(part):
+    """Run every other test, starting at `part`. Together the two parts are the whole suite."""
+    suite = unittest.TestSuite(list(each(unittest.defaultTestLoader.discover(str(ROOT/"tests"))))[part::2])
     output = io.StringIO()
     with contextlib.redirect_stdout(output):
         result = unittest.TextTestRunner(stream=output, verbosity=0).run(suite)
@@ -79,10 +88,10 @@ def check(root, title):
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument("--here", action="store_true", help="skip the archive")
-    options.add_argument("--tests", action="store_true", help=argparse.SUPPRESS)
+    options.add_argument("--tests", type=int, choices=(0, 1), help=argparse.SUPPRESS)
     args = options.parse_args()
-    if args.tests:
-        run_tests()
+    if args.tests is not None:
+        run_tests(args.tests)
         return
     start = time.time()
     print(f"Python {sys.version.split()[0]} on {sys.platform}")
