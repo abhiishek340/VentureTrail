@@ -1,11 +1,21 @@
 # Changes
 
-## Unreleased
+## 1.2.0 · 30 December 2026
 
-- **A new interface.** Today is a map: each step is a waypoint on a route, drawn over terrain that is different for every project. When a fact changes, the route breaks at the steps that need another look. Every page has its strip of the map, in light and dark.
-- Movement shows where you went, what opened and what a change reaches. It stops when the system asks for less motion.
-- The typeface National Park is included and served locally. Nothing is loaded from elsewhere.
+A new look. Files of 1.0.0 and 1.1.0 open unchanged, and all commands stay the same.
+
+- **A new interface** for every page, built on one set of colours, sizes and pieces. Today shows the project as a trail on a map that is different for every project. When a fact changes, the trail breaks at the steps that need another look, and the first thing to decide has the only filled button.
+- **Light, dark or like the system**, chosen in the menu and remembered.
+- **Phones and small windows** get a menu that slides in, larger buttons and a simpler map.
+- **Goals and tasks** can be filtered and sorted, and a task marked as done. **Claims** show the evidence for and against next to each other. **History** is grouped by day and shows old and new values. **Release** separates what is missing from what is in order. **Evidence** can be filtered by kind.
+- **Forms** say next to the field what is missing, and do not throw away typed text at the first click.
+- **⌘K or Ctrl K** also finds actions, and works from the menu.
+- Movement shows where you went and what a change reaches. It stops when the system asks for less motion.
+- `tools/browser_check.js` checks layout, accessibility and 46 uses in a real browser. It is optional and needs two packages that VentureTrail itself does not.
 - A step you give back says so, instead of "handed out and never came back".
+- Several windows opened at once no longer fail to load.
+
+Known limits: checked in Chromium and in WebKit, the engine of Safari, but not in Firefox, on real phones or with a screen reader. The limits of 1.1.0 still apply.
 
 ## 1.1.0 · 30 December 2026
 

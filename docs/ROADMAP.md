@@ -1,6 +1,6 @@
 # What works, and how it was checked
 
-State at 1.1.0. *Journey* means `tools/journey.py`, which walks through the product as a new user. *Ten journeys* means `tools/journeys.py`. *Tests* names the file in `tests/`. `python3 tools/verify.py` runs both, here and in a clean copy taken from the release archive.
+State at 1.2.0. *Journey* means `tools/journey.py`, which walks through the product as a new user. *Ten journeys* means `tools/journeys.py`. *Tests* names the file in `tests/`. `python3 tools/verify.py` runs both, here and in a clean copy taken from the release archive.
 
 | What a person can do | Evidence |
 |---|---|
@@ -18,7 +18,7 @@ State at 1.1.0. *Journey* means `tools/journey.py`, which walks through the prod
 | Back up, restore and check for damage | Journey 11, `test_keep` |
 | Upgrade a file from the first release | `test_migrate` |
 | Hand over an export that others can recompute | Journey 12, `test_portable` |
-| Do all of it in a browser that only this computer can reach | `test_server`, `test_api`, `test_api_work`, `test_web`; by hand in Chrome |
+| Do all of it in a browser that only this computer can reach | `test_server`, `test_api`, `test_api_work`, `test_web`; `tools/browser_check.js` in Chromium and WebKit |
 | Ask in plain words and get a plan, an answer or an honest "not sure" | `test_router`, `test_runs`, `evaluation/routing.py` |
 | Work through a plan with checked answers, objections and approval | Ten journeys: startup, engineering, approval; `test_runs` |
 | Prepare a launch that cannot be sent before approval | Ten journeys: marketing |
@@ -36,7 +36,7 @@ State at 1.1.0. *Journey* means `tools/journey.py`, which walks through the prod
 - **Whether the skills help.** They were read, not measured, and by AI reviewers.
 - Live calls to codex, anthropic, openai, gemini and ollama. Their commands and requests are tested against stand-ins.
 - A live session with the installed skill in Claude Code or Codex.
-- Windows, Linux desktop browsers, Firefox, Safari and screen readers.
+- Windows, Linux desktop browsers, Firefox, Safari itself (only its engine was tested), real phones and screen readers.
 
 ## Next, in this order
 
@@ -44,7 +44,7 @@ State at 1.1.0. *Journey* means `tools/journey.py`, which walks through the prod
 2. **Test where it should help:** facts recorded over weeks, some later corrected, more than fits in one question.
 3. **Measure the twenty most used skills** against a plain request. Remove those that do not earn their cost.
 4. Point out likely missing links when a conclusion quotes a number that no input holds.
-5. Test with a screen reader and in other browsers, and script the main browser journey.
+5. Test with people who use a screen reader, and in Firefox.
 6. Keep states in the file, once someone has a project that needs it.
 7. Reading from a calendar and a mailbox, read-only and one at a time, if people ask for it.
 
