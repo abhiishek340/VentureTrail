@@ -69,3 +69,12 @@ class GraphTests(unittest.TestCase):
     def test_downstream_is_transitive_and_ordered(self):
         self.assertEqual(graph.downstream(self.rows, "a"), ["b", "c", "d"])
         self.assertEqual(graph.downstream(self.rows, "c"), [])
+
+
+class ScaleTests(unittest.TestCase):
+    def test_a_long_chain_is_judged(self):
+        link = lambda n: [{"from": str(n-1), "field": "x", "print": graph.fingerprint(None), "was": ""}] if n else []
+        rows = {str(n): dict(record=str(n), op="set", data={}, inputs=link(n)) for n in reversed(range(5000))}
+        self.assertEqual(graph.order(rows)[:3], ["0", "1", "2"])
+        self.assertEqual(len(graph.downstream(rows, "0")), 4999)
+        self.assertEqual({s["state"] for s in graph.evaluate(rows).values()}, {"current"})

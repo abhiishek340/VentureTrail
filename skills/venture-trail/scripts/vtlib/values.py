@@ -1,5 +1,6 @@
 """Validation and comparison of single values. No storage, no clock."""
 import datetime as dt
+import functools
 import hashlib
 import json
 import math
@@ -70,4 +71,11 @@ def fingerprint(value):
     Case, repeated spaces and trailing punctuation do not count as a change.
     Anything else does, including a changed digit or a "not".
     """
+    if value is None or isinstance(value, (str, int)):
+        return _simple_print(type(value), value)
+    return sha(dumps(_loose(canonical(value))))[:16]
+
+
+@functools.lru_cache(maxsize=50_000)
+def _simple_print(kind, value):  # `kind` keeps True apart from 1.
     return sha(dumps(_loose(canonical(value))))[:16]

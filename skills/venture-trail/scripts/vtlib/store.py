@@ -141,24 +141,24 @@ class Ledger:
         UTC are visible, so later knowledge cannot leak into the view.
         """
         project = self.project()
-        history = {}
-        if project:
-            for row in self._revisions(project["id"]):
-                if as_of is None or row["recorded"][:10] <= as_of.isoformat():
-                    history.setdefault(row["record"], []).append(row)
-        return stages.inherit({k: dict(v[-1]) for k, v in history.items()}, history)
+        if not project:
+            return {}
+        end = (as_of+dt.timedelta(days=1)).isoformat() if as_of else "9999"
+        query = ("SELECT r.id, r.record, r.type, r.rev, r.change, r.op, r.body, r.recorded FROM revisions r JOIN "
+                 "(SELECT MAX(id) AS last, MIN(id) AS first FROM revisions WHERE project=? AND recorded<? GROUP BY record) m "
+                 "ON r.id=m.last ORDER BY m.first")
+        rows = {r[1]: _row(r) for r in self.db.execute(query, (project["id"], end))}
+        return stages.inherit(rows, lambda record: [r for r in self._revisions(project["id"], record) if r["recorded"] < end])
 
     def history(self, record=None):
         project = self.project()
-        return [r for r in self._revisions(project["id"]) if record in (None, r["record"])] if project else []
+        return list(self._revisions(project["id"], record)) if project else []
 
-    def _revisions(self, project_id):
+    def _revisions(self, project_id, record=None):
         query = ("SELECT id, record, type, rev, change, op, body, recorded FROM revisions "
-                 "WHERE project=? ORDER BY id")
-        for r in self.db.execute(query, (project_id,)):
-            row = dict(zip(("id", "record", "type", "rev", "change", "op"), r))
-            row.update(json.loads(r[6]), recorded=r[7])
-            yield row
+                 f"WHERE project=?{'' if record is None else ' AND record=?'} ORDER BY id")
+        for r in self.db.execute(query, (project_id, *(() if record is None else (record,)))):
+            yield _row(r)
 
     def changes(self):
         project = self.project()
@@ -187,7 +187,7 @@ class Change:
         self.ledger, self.preview, self.replayed = ledger, preview, False
         self.meta = dict(kind=kind, reason=reason.strip(), actor=actor.strip(), request=request, undoes=undoes,
                          request_sha=sha(dumps(payload)) if request else None)
-        self.id = None
+        self.id = self.seal = None
         self.touched = []
 
     def __enter__(self):
@@ -223,12 +223,14 @@ class Change:
             require((old["id"] if old else 0) == expect,
                     f"{record} changed since you read it. Review the current version and try again.")
         require(not old or old["type"] == type_, f"{record} is a {old['type'] if old else ''}, not a {type_}")
-        prev = self.ledger.db.execute("SELECT sha FROM revisions WHERE project=? ORDER BY id DESC LIMIT 1",
-                                      (self.project,)).fetchone()
-        prev = prev[0] if prev else ""
+        if self.seal is None:  # Read once. This change holds the write lock, so nobody else can add one.
+            last = self.ledger.db.execute("SELECT sha FROM revisions WHERE id=(SELECT MAX(id) FROM revisions WHERE project=?)",
+                                          (self.project,)).fetchone()
+            self.seal = last[0] if last else ""
+        prev = self.seal
         rev = old["rev"]+1 if old else 1
         text = dumps(body)
-        digest = seal(self.project, record, type_, rev, self.id, op, text, self.at, prev)
+        self.seal = digest = seal(self.project, record, type_, rev, self.id, op, text, self.at, prev)
         id_ = self.ledger.db.execute(
             "INSERT INTO revisions(project, record, type, rev, change, op, body, recorded, prev, sha) "
             "VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -244,6 +246,12 @@ class Change:
         keep = kind is None and not self.preview and self.touched
         self.ledger.db.execute("COMMIT" if keep else "ROLLBACK")
         return False
+
+
+def _row(found):
+    row = dict(zip(("id", "record", "type", "rev", "change", "op"), found))
+    row.update(json.loads(found[6]), recorded=found[7])
+    return row
 
 
 def seal(*parts):

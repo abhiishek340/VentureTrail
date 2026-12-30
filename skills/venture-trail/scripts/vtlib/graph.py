@@ -44,22 +44,25 @@ def reads(row, field, **extra):
 
 def order(rows):
     """Record ids with every dependency before its dependents."""
-    done, active = [], []
-    seen = set()
-
-    def visit(key):
-        if key in seen or key not in rows:
-            return
-        require(key not in active, "Circular dependency: " + " → ".join(active[active.index(key):]+[key])
-                if key in active else "")
-        active.append(key)
-        for link in rows[key].get("inputs", ()):
-            visit(link["from"])
-        active.pop()
-        seen.add(key)
-        done.append(key)
-    for key in rows:
-        visit(key)
+    done, seen = [], set()
+    for start in rows:
+        if start in seen:
+            continue
+        path, active = [(start, iter(rows[start].get("inputs", ())))], {start}
+        while path:  # A loop, because a long chain of records would exhaust a recursive walk.
+            key, links = path[-1]
+            origin = next((i["from"] for i in links if i["from"] not in seen and i["from"] in rows), None)
+            if origin is None:
+                path.pop()
+                active.discard(key)
+                seen.add(key)
+                done.append(key)
+                continue
+            if origin in active:
+                names = [k for k, _ in path]
+                raise ValueError("Circular dependency: "+" → ".join(names[names.index(origin):]+[origin]))
+            active.add(origin)
+            path.append((origin, iter(rows[origin].get("inputs", ()))))
     return done
 
 
@@ -100,11 +103,17 @@ def evaluate(rows, extra=None):
 
 def downstream(rows, start):
     """Everything that depends on `start`, directly or not, in dependency order."""
-    hit = {start}
-    for key in order(rows):
-        if any(link["from"] in hit for link in rows[key].get("inputs", ())):
-            hit.add(key)
-    return [k for k in order(rows) if k in hit and k != start]
+    readers = {}
+    for key, row in rows.items():
+        for link in row.get("inputs", ()):
+            readers.setdefault(link["from"], set()).add(key)
+    hit, todo = {start}, [start]
+    while todo:
+        for key in readers.get(todo.pop(), ()):
+            if key not in hit:
+                hit.add(key)
+                todo.append(key)
+    return [k for k in order({k: rows[k] for k in rows if k in hit}) if k != start]
 
 
 def upstream(rows, start):

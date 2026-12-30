@@ -239,6 +239,7 @@ def inherit(rows, history):
 
     A stage saved before a dependency was tracked is given it, as it stood when the stage was saved. An
     experiment whose method changed under its first registration date gets the date of that change.
+    `history(record)` returns the revisions of one record and is only asked when something is missing.
     """
     for key, row in rows.items():
         if row["op"] == "retract":
@@ -246,12 +247,13 @@ def inherit(rows, history):
         if row["type"] == "stage":
             have = {(i["from"], i["field"]) for i in row["inputs"] if "role" not in i}
             for parent, fields in STEPS[key]["needs"].items():
-                before = [r for r in history.get(parent, ()) if r["id"] < row["id"]]
+                missing = [f for f in fields if (parent, f) not in have]
+                before = [r for r in history(parent) if r["id"] < row["id"]] if missing else []
                 if before:
-                    row["inputs"] = row["inputs"]+[graph.reads(before[-1], f, added=True) for f in fields if (parent, f) not in have]
+                    row["inputs"] = row["inputs"]+[graph.reads(before[-1], f, added=True) for f in missing]
         if (key == "experiment" or row["type"] == "experiment") and "registered" in row["computed"] and "protocol" not in row["computed"]:
             start, prints = row, [graph.print_of(row, f) for f in PROTOCOL]
-            for earlier in reversed(history[key]):
+            for earlier in reversed(history(key)):
                 if [graph.print_of(earlier, f) for f in PROTOCOL] != prints:
                     row["computed"] = dict(row["computed"], registered=max(row["computed"]["registered"], start["recorded"][:10]))
                     break

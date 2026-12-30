@@ -71,4 +71,4 @@ The terminal and the browser call the same functions. `web/` is plain HTML, CSS 
 - Repeated orders found by their key are left out visibly. Lookalikes are pointed out and still counted, because only a person knows.
 - Text from files is data. It is never run, and text that addresses an assistant is flagged.
 
-Saving takes about 1 ms in a small project and 0.1 s with 1,400 records. Beyond a few thousand it will feel slow.
+Saving takes about 3 ms in a small project, 33 ms with 1,000 records and 0.4 s with 10,000, on an Apple silicon Mac. `python3 benchmarks/scale.py` measures it.

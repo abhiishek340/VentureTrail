@@ -292,7 +292,7 @@ def connect(rows, record, type_, data, links):
         require(set(link) <= {"from", "field", "to", "role"} and role in ROLES, f"Unusable link {link}")
         require(origin in rows, f"No record {origin!r} in this project")
         require(rows[origin]["op"] != "retract", f"{origin} was withdrawn and cannot be used")
-        require(origin != record and origin not in graph.downstream(rows, record),
+        require(origin != record and (record not in rows or record not in graph.upstream(rows, origin)),
                 f"{origin} already depends on {record}. That link would be circular.")
         names = [link["field"]] if link.get("field") else material(rows[origin])
         if link.get("to"):
