@@ -1,12 +1,12 @@
 # VentureTrail
 
-**When a fact turns out to be wrong, which of your decisions still stand?**
+**Ask for what you need. Work through it in checked steps. Know which decisions still stand when a fact changes.**
 
-A team needs three paid pilots before it builds. Three come in, so it decides to go, writes a plan and drafts a launch. Then one payment turns out to be a duplicate. VentureTrail shows that the decision, plan, test run and launch need another look, says why, and leaves the market and cash work alone.
+VentureTrail is a workspace for founders, engineers, product managers and operators who work with an AI assistant. It keeps goals, evidence, decisions and lessons in one file on your computer, brings 234 written methods from open-source projects, and turns a request into steps with roles, checks and your approval.
 
-![A correction previewed before it is saved: paid pilots fall from 3 to 2, the result changes from met to missed, and five conclusions need another look.](docs/images/preview.png)
+![Leaving out a duplicate order: before anything is saved, you see the count fall from 3 to 2, the result change from met to missed, and eight conclusions that need another look.](docs/images/preview.png)
 
-It runs on your computer with Python 3.9 or newer, the version macOS includes. No account, no installation, no network requests. Your records are one file in your project folder.
+It needs Python 3.9 or newer, the version macOS includes. No account, no packages, no telemetry. It connects to the internet only when you ask it to read GitHub or to use a model.
 
 ## Try it
 
@@ -16,75 +16,73 @@ cd VentureTrail
 python3 vt.py demo
 ```
 
-A guided example opens in your browser. It takes about five minutes, uses made-up data and leaves nothing behind. To stay in the terminal, read [a correction from start to end](examples/correction.md).
+A guided example opens in your browser. It takes about five minutes, uses made-up data and leaves nothing behind.
 
-## Use it for your own decision
-
-In the folder of your project, with the path to where you cloned it:
+## Use it for your own work
 
 ```bash
-python3 ~/VentureTrail/vt.py serve
+pip install ~/VentureTrail      # optional. Without it, "vt" is: python3 ~/VentureTrail/vt.py
+cd my-project
+vt init "Library pilots"
+vt ask "Should we raise the price?"
+vt serve
 ```
 
-That opens the interface. The same work in the terminal:
+`ask` answers from what is recorded, or shows a plan: which steps, which role, which method, and where you approve. Nothing starts until you add `--start`. `serve` opens the same project in the browser.
 
-```bash
-vt() { python3 ~/VentureTrail/vt.py "$@"; }
-vt new "Library pilots"
-vt import orders.csv --observed 2026-12-20 --quality firsthand --key order
-vt add claim statement="Libraries pay for a pilot" kind=belief --link supports:DAT-1
-vt today
-```
+| You are | Start with | Example from a real run |
+|---|---|---|
+| Founder | `vt ask "Is my idea worth building?"` | [Go on or wait](examples/founder.md) |
+| Engineer | `vt ask "Fix the crash when the cart is empty"` | [A bug fixed in checked steps](examples/engineer.md) |
+| Product manager | `vt add interview`, then `vt evidence` | [What three interviews show](examples/product.md) |
+| Operator | `vt onboard`, then `vt weekly` | [A week in order](examples/operator.md) |
 
-`vt today` always says what needs a decision and what to do next. `vt --help` lists every command.
-
-| You want to | Command |
-|---|---|
-| Ask one question without saving anything | `vt guide pricing` (or any stage from `vt list`) |
-| Record a stage, such as an experiment or a decision | `vt template decide`, then `vt save -` |
-| Leave out a wrong row and see the effect first | `vt exclude DAT-1 3 --reason "Billed twice"` |
-| Follow a conclusion down to its evidence | `vt trace decide` |
-| Take back any change | `vt timeline`, then `vt undo NUMBER --reason "..."` |
-| Check cash, price or unit economics | `vt calc` lists the formulas |
-| Bring in a test report and check a release | `vt receipt report.xml --revision COMMIT`, then `vt ready` |
-| Draft a board update or decision record | `vt document board` |
-| Give someone a file they can recompute | `vt export out.json`, then they run `check-export` |
-
-![The landing page shows one decision to look at and the trail of steps behind it.](docs/images/today.png)
-
-## Use it with Claude Code or Codex
-
-Copy the skill into the folder your assistant reads. Name the folder yourself. Nothing else is written, and an existing copy is never replaced without asking.
+## With Claude Code, Codex or another assistant
 
 ```bash
 python3 vt.py install --to ~/.claude/skills     # Claude Code
 python3 vt.py install --to ~/.agents/skills     # Codex
 ```
 
-Start a new session and ask, for example, "One of those orders was a duplicate. What does that change?" Remove it with `python3 vt.py remove --from FOLDER`. Files you edited stay.
+Start a new session and ask in your own words. The assistant chooses methods and does the steps, VentureTrail checks and records them. This is the best way to use it: an assistant finds the right method far more often than the offline search does. Assistants that speak the Model Context Protocol can use `vt mcp`. Remove the skill with `vt remove --from FOLDER`.
 
-For any other assistant, point it at [SKILL.md](skills/venture-trail/SKILL.md). Codex 0.180.0 was seen to find the installed skill. A live session has not been tested in either host. The assistant sees what you show it, so its own privacy terms apply.
+No second subscription is needed. If you want steps answered without a session, `vt run auto RUN-1 --with claude` uses a model you already have, within limits on calls, time and money. It says what will be sent and where, and asks first.
+
+## What is inside
+
+| | |
+|---|---|
+| **Memory** | Facts with a start and an end, people and companies under several names, lessons, contradictions, sharing between projects, erasing for good |
+| **Evidence** | Files, tables, interviews and test reports. Claims with both sides, and how independent the sources are |
+| **Corrections** | Figures are worked out again. Judgements that used the changed field are marked, everything else is left alone. Every change can be undone |
+| **Work in steps** | [15 plans and 19 roles](docs/Workflows.md). Each role has its own inputs and must hand over certain things, or the result is refused |
+| **Approval** | Tied to the exact text you read. An interrupted send or deploy is asked about, never repeated by itself |
+| **Skills** | [234 in 35 areas](docs/Skills.md), each with source, license and [exact revision](docs/provenance/CATALOG.md). Write your own with `vt skills create` |
+| **Figures** | 18 formulas for cash, price, revenue, funnels, tests and dilution, with the way they are worked out |
+| **Routine** | Today, weekly and monthly pages. Your own scheduler calls them, if you want that |
+
+[All commands](docs/Commands.md)
+
+![A question worked through in steps. One objection is still open, so the last step has to answer it.](docs/images/run.png)
 
 ## What it does not do
 
-- **It cannot tell whether a source is true.** It records what you say, where it came from and what rests on it. A link nobody made is a change nobody hears about.
-- **It does not decide.** Figures are worked out again. Judgements are only marked for review.
-- **It is not shown to improve decisions.** The engine was compared with its own first version on eleven corrections: it reopened 18 stages without need instead of 52. Nobody has yet compared the answers people get. See [the evaluation](docs/Evaluation.md), including what went wrong.
-- **It is for one person at a time on one computer.** Names on approvals are typed, not verified. The file is not encrypted.
-- It never sends, publishes, deploys or pays for anything.
+- **It is not shown to give better answers.** In our comparison a plain model, a single skill and VentureTrail did equally well when all facts were in the question. Its use should show when facts are spread over months and change, and that is not yet tested with real people. [Evaluation](docs/Evaluation.md)
+- **It cannot tell whether a source is true.** A link nobody made is a change nobody hears about.
+- **It does not act for you.** It never sends, publishes, deploys or pays. Drafts wait for you.
+- **Offline, it often does not understand a request.** It then says so and lists guesses.
+- **It is for one person on one computer.** Names on approvals are typed, not checked. The file is not encrypted.
+- **It gets slow with very large projects.** The start page takes 0.3 seconds with 10,000 records and about 5 with 100,000.
+- The skills were read by AI reviewers and not by a person, and the scripts in them were never run.
 
-Similar tools exist, and [the research](docs/Research-matrix.md) says where they are ahead.
+Where [other projects are ahead](docs/research/COMPETITIVE_ANALYSIS.md) is written down too.
 
 ## More
 
-- [How it works](docs/Architecture.md): records, links, storage and the code
-- [Privacy and security](docs/Privacy.md): what is stored, who can read it and what is defended
-- [Backup, recovery and upgrades](docs/Recovery.md)
-- [What is verified](docs/ROADMAP.md) and [changes in each release](CHANGELOG.md)
-- [Contributing](CONTRIBUTING.md)
+[How it works](docs/Architecture.md) · [Privacy and security](docs/Privacy.md) · [Backup and recovery](docs/Recovery.md) · [What is verified, and what comes next](docs/ROADMAP.md) · [Research](docs/research/REPOSITORY_MATRIX.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)
 
-Check your copy with `python3 tools/verify.py`. It takes under a minute, needs no network, and lists what it did not check.
+Check your copy with `python3 tools/verify.py`. It takes about a minute, needs no network, and lists what it did not check.
 
 ## License
 
-The code is [MIT](LICENSE). The 27 guides in `skills/venture-trail/references` are excerpts from 11 projects by other authors under their own terms (MIT and Apache-2.0). [THIRD_PARTY.md](THIRD_PARTY.md) names each author, source and change. Keep that folder's licenses with any copy.
+The code is [MIT](LICENSE). The skills and guides are adapted from other open-source projects under MIT and Apache-2.0. [THIRD_PARTY.md](THIRD_PARTY.md) names every project. Keep the license files with any copy.
