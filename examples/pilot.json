@@ -1,0 +1,15 @@
+{
+ "brief": ["Library coordinators at small towns", "Manually chasing overdue equipment costs two hours a week", "Calendar reminders", "Get three paid pilots from ten trials", "Two engineer days", "Fictional kickoff memo"],
+ "research": ["Six coordinators manually follow up", "Two use a free booking tool and would not switch", "Who controls the budget? Ask who signed the last software order.", "Fictional interview log A1–A8"],
+ "market": ["Fictional municipal libraries in Region A, USD", 200, 240, 24, "Free calendar notifications", "Sales capacity capped at two onboardings per month", "Fictional directory and signed price list"],
+ "experiment": ["At least three of ten trials will pay", "They like free reminders but won't buy", "Offer the same annual paid pilot to ten libraries", "Paid pilots in the ten-library cohort", ">=", 3, 10, "2025-03-30", "Fictional study design v1"],
+ "result": [3,10,"2025-03-26","All participants were referrals. Replicate with cold leads.","Fictional pilot register rows 1–10"],
+ "decide": ["go","Build only for the three pilot sites","Full inventory system","No support for fines","Alex","2025-04-25","Fictional founder review 3"],
+ "pricing": ["Library per year","USD 240 per site","Only warm referrals have paid","Repeat with ten cold introductions","Fictional pricing notes"],
+ "finance": ["USD",18000,1000,3000,50,"Includes services revenue. Annual pilot fees arrive unevenly.","Fictional March cash ledger"],
+ "spec": ["Show a draft reminder for one overdue loan","Automatic sending","Returned equipment disappears on refresh","A stale draft could reach a borrower","Sam checks loan status at preview time","Fictional pilot scope decision"],
+ "verify": ["demo-42","python3 -m unittest",12,0,0,"Returned item removed after refresh","Disable preview flag","Synthetic test receipt for demo-42"],
+ "launch": ["demo-42","The three pilot libraries","Private preview","Check overdue gear and preview a reminder. Nothing is sent automatically.","Pause on any returned item shown as overdue","Sam","Fictional readiness review"],
+ "review": ["One pilot stopped after a week","Two retained, below three expected","Offer setup assistance","Alex","Observe one onboarding","Fictional April cohort report"],
+ "board": ["Two active pilots","Two libraries completed setup","Referral demand may not repeat","Introduce us to ten unrelated coordinators","Fictional quarterly recap"]
+}

@@ -1,0 +1,140 @@
+{
+  "ad-creative": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "alpha": [
+    "gbrain",
+    "gstack"
+  ],
+  "beta": [
+    "gbrain",
+    "gstack"
+  ],
+  "capture": [
+    "claude-skills",
+    "gbrain"
+  ],
+  "churn-prevention": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "ci-audit": [
+    "gstack",
+    "makerskills"
+  ],
+  "code-review": [
+    "pm-skills",
+    "startup-founder-skills"
+  ],
+  "cold-email": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "content-strategy": [
+    "claude-skills",
+    "marketingskills",
+    "startup-founder-skills"
+  ],
+  "copy-editing": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "copywriting": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "decide": [
+    "claude-skills",
+    "gaios",
+    "makerskills"
+  ],
+  "freeze": [
+    "claude-skills",
+    "gstack"
+  ],
+  "ingest": [
+    "gbrain",
+    "makerskills"
+  ],
+  "interview": [
+    "LifeOS",
+    "claude-skills"
+  ],
+  "launch-strategy": [
+    "claude-skills",
+    "startup-founder-skills"
+  ],
+  "market-research": [
+    "claude-skills",
+    "startup-founder-skills"
+  ],
+  "market-sizing": [
+    "founder-skills",
+    "pm-skills"
+  ],
+  "marketing-ideas": [
+    "claude-skills",
+    "marketingskills",
+    "pm-skills"
+  ],
+  "marketing-psychology": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "migrate": [
+    "LifeOS",
+    "claude-skills",
+    "gbrain"
+  ],
+  "office-hours": [
+    "claude-skills",
+    "gstack"
+  ],
+  "onboard": [
+    "claude-skills",
+    "gaios"
+  ],
+  "pricing-strategy": [
+    "claude-skills",
+    "pm-skills"
+  ],
+  "privacy-policy": [
+    "pm-skills",
+    "startup-founder-skills"
+  ],
+  "programmatic-seo": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "research": [
+    "LifeOS",
+    "claude-skills"
+  ],
+  "retro": [
+    "gstack",
+    "pm-skills"
+  ],
+  "seo-audit": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "setup": [
+    "claude-skills",
+    "gaios",
+    "gbrain"
+  ],
+  "site-architecture": [
+    "claude-skills",
+    "marketingskills"
+  ],
+  "skillify": [
+    "gbrain",
+    "gstack",
+    "makerskills"
+  ],
+  "social-content": [
+    "claude-skills",
+    "startup-founder-skills"
+  ]
+}

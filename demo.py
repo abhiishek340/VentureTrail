@@ -1,0 +1,38 @@
+"""Run the fictional example without touching real project data."""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE/"skills/venture-trail/scripts"))
+import vt
+
+DATA = json.loads((HERE/"examples/pilot.json").read_text())
+
+
+def record(db, key, **override):
+    values = DATA[key]
+    item = vt.template(key, vt.current(db))
+    data = dict(zip(vt.STEPS[key]["fields"], values[:-1], strict=True))
+    day = "2025-04-25" if key in ("review","board") else "2025-03-26" if key in ("result","decide","spec","verify","launch") else "2025-03-01"
+    data["sources"] = [dict(ref=values[-1],date=day,supports=f"Synthetic example for {key}")]
+    data.update(override)
+    item["data"] = data
+    return item
+
+
+def fill(db):
+    for k in DATA:
+        vt.save(db,record(db,k))
+
+
+if __name__ == "__main__":
+    db = vt.connect(":memory:")
+    fill(db)
+    print("FICTIONAL DEMO · No real experiments or deployments")
+    print(vt.report(vt.current(db)))
+    vt.save(db,record(db,"result",value=2,limitation="One order was a duplicate."))
+    print("\n## Correction · One of three orders was a duplicate")
+    print("Recomputed result:",vt.current(db)["result"]["computed"]["verdict"])
+    print("Reopen:",", ".join(k for k,v in vt.status(vt.current(db)).items() if v=="stale"))
+    db.close()
