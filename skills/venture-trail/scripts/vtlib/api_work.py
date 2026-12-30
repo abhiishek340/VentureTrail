@@ -227,7 +227,7 @@ def links(project, query):
 
 def health(project, query):
     counts = keep.verify(project.ledger)
-    wrong = catalog.validate(base(project))
+    wrong = catalog.validate(base(project), quick=True)
     return dict(checks=[dict(check="Project file", ok=True, detail=f"{counts['revisions']} revisions in {counts['projects']} project(s) are intact"),
                         dict(check="Skills", ok=not wrong, detail="; ".join(f"{k}: {v[0]}" for k, v in list(wrong.items())[:5]) or f"{len(catalog.load(base(project), everything=True))} skills are complete and unchanged"),
                         dict(check="Guides", ok=True, detail=guides.audit())])

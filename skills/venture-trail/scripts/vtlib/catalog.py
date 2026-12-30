@@ -116,8 +116,8 @@ def _write(path, text):
 
 # Checking -------------------------------------------------------------------------
 
-def problems(entry, folder, known=()):
-    """Everything wrong with one skill, as short sentences."""
+def problems(entry, folder, known=(), quick=False):
+    """Everything wrong with one skill, as short sentences. `quick` trusts the content of files that match their recorded hash."""
     folder, out = Path(folder), []
     missing = [f for f in NEEDED if not entry.get(f) and f not in ("inputs", "permissions")]
     out += [f"skill.json has no {', '.join(missing)}"] if missing else []
@@ -142,11 +142,11 @@ def problems(entry, folder, known=()):
     if len(entry["asks"]) < 2:
         out.append("Give at least two example requests in asks")
     out += [f"Related skill {r} does not exist" for r in entry.get("related", ()) if known and r not in known]
-    out += _file_problems(entry, folder)
+    out += _file_problems(entry, folder, quick)
     return out
 
 
-def _file_problems(entry, folder):
+def _file_problems(entry, folder, quick):
     out, main = [], folder/"SKILL.md"
     if not main.is_file():
         return ["SKILL.md is missing"]
@@ -166,10 +166,14 @@ def _file_problems(entry, folder):
     present = files(folder)
     if sum((folder/f).stat().st_size for f in present) > MAX_BYTES:
         out.append(f"The folder is larger than {MAX_BYTES//1000} KB")
+    recorded = entry.get("files", {})
+    same = {name for name, digest in recorded.items() if name in present and hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest}
     for name in present:
         path = folder/name
         if path.is_symlink():
             out.append(f"{name} is a link. Copy the file instead")
+        elif quick and name in same:
+            continue
         elif path.suffix in (".md", ".py", ".json", ".txt", ".csv"):
             found = find_secrets(path.read_text(encoding="utf-8", errors="replace"))
             out += [f"{name} seems to contain a {kind}" for kind in found]
@@ -181,10 +185,8 @@ def _file_problems(entry, folder):
     for target in set(re.findall(r"\]\(((?:references|scripts|templates|assets)/[^)#\s]+)", head[2])):
         if target not in present:
             out.append(f"SKILL.md points to {target}, which is not there")
-    for name, digest in entry.get("files", {}).items():
-        if name not in present or hashlib.sha256((folder/name).read_bytes()).hexdigest() != digest:
-            out.append(f"{name} differs from its recorded hash")
-    out += [f"{name} is not listed in skill.json" for name in present if entry.get("files") and name not in entry["files"] and name != "skill.json"]
+    out += [f"{name} differs from its recorded hash" for name in recorded if name not in same]
+    out += [f"{name} is not listed in skill.json" for name in present if recorded and name not in recorded and name != "skill.json"]
     return out
 
 
@@ -204,21 +206,24 @@ def clashes(entries):
     return out
 
 
-def validate(base=".", only=None):
-    """Check every skill, or some. Returns {id: [problems]} for those with problems, plus "catalog" for shared ones."""
+def validate(base=".", only=None, quick=False):
+    """Check every skill, or some. Returns {id: [problems]} for those with problems, plus "catalog" for shared ones.
+
+    `quick` answers whether the catalog is complete and unchanged, without reading every text again.
+    """
     entries = load(base, everything=True)
     found = {}
     for key, entry in entries.items():
         if only and key not in only:
             continue
         try:
-            wrong = problems(read_manifest(Path(entry["folder"])/"skill.json"), entry["folder"], entries)
+            wrong = problems(read_manifest(Path(entry["folder"])/"skill.json"), entry["folder"], entries, quick)
         except (ValueError, OSError) as error:
             wrong = [str(error)]
         if wrong:
             found[key] = wrong
     shared = clashes(entries)
-    if HOME and not only:
+    if HOME and not only and not quick:
         fresh = index_of(sorted((HOME/"skills").glob("*/skill.json")))
         if fresh != json.loads((HOME/"index.json").read_text(encoding="utf-8")):
             shared.append("index.json does not match the skills. Run tools/build_catalog.py --index")
