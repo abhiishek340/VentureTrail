@@ -203,3 +203,27 @@ class ReleaseCommandTests(CliCase):
         self.assertIn("previous database is at", self.vt("restore", "copy.db"))
         self.assertIn("No record", self.vt("show", "CLM-1", fails=True))
         self.assertIn("13 revisions in 1 projects are intact", self.vt("verify-data"))
+
+
+class BrowserCommandTests(CliCase):
+    def start(self, *args):
+        process = subprocess.Popen([sys.executable, str(ROOT/"vt.py"), *args, "--no-open"], cwd=self.dir,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.addCleanup(process.stderr.close)
+        self.addCleanup(process.stdout.close)
+        lines = [process.stdout.readline() for _ in range(3)]
+        return process, lines[2].strip()
+
+    def test_demo_answers_and_cleans_up(self):
+        import signal
+        import urllib.request
+        process, address = self.start("demo")
+        base, key = address.split("/#key=")
+        ask = urllib.request.Request(base+"/api/state", headers={"X-VentureTrail-Key": key})
+        with urllib.request.urlopen(ask, timeout=5) as reply:
+            state = json.load(reply)
+        self.assertTrue(state["demo"])
+        self.assertIn("fictional", state["project"]["name"])
+        process.send_signal(signal.SIGINT)
+        self.assertEqual(process.wait(5), 0, process.stderr.read())
+        self.assertEqual(list(self.dir.iterdir()), [])

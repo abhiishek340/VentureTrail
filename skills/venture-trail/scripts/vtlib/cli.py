@@ -3,10 +3,12 @@ import argparse
 import json
 import sqlite3
 import sys
+import tempfile
+import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import engine, evidence, finance, graph, guides, keep, model, portable, release, reports, stages, views
+from . import engine, evidence, finance, graph, guides, keep, model, portable, release, reports, server, stages, story, views
 from .guides import pretty
 from .store import Ledger
 from .values import date, require
@@ -525,6 +527,44 @@ def calc(ctx):
         return
     require(a.file, "Give the inputs as a JSON file, or - for standard input")
     print(pretty(finance.calculate(a.formula, read_json(a.file))))
+
+
+# Browser ------------------------------------------------------------------------
+
+def run_server(database, demo, no_open, port):
+    web = server.Server(database, Path.cwd(), port)
+    web.demo = demo
+    print(f"VentureTrail is running on this computer only:\n\n  {web.address}\n\nPress Control-C to stop.", flush=True)
+    if not no_open:
+        webbrowser.open(web.address)
+    try:
+        web.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        web.server_close()
+
+
+@option("--port", type=int, default=0, help="default: any free port")
+@option("--no-open", action="store_true", help="print the address without opening a browser")
+@command("serve", "Open the browser interface for this folder", offline=True)
+def serve(ctx):
+    a = ctx.args
+    if keep.is_starter(a.db):
+        print(f"Upgraded. The original is kept at {keep.migrate(a.db)['kept']}")
+    a.db.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    run_server(a.db.resolve(), False, a.no_open, a.port)
+
+
+@option("--port", type=int, default=0)
+@option("--no-open", action="store_true")
+@command("demo", "Open a guided five-minute demo with fictional data. Leaves nothing behind", offline=True)
+def demo(ctx):
+    with tempfile.TemporaryDirectory(prefix="venturetrail-demo-") as folder:
+        path = Path(folder)/"demo.db"
+        with closing(Ledger(path)) as ledger:
+            story.build(ledger)
+        run_server(path, True, ctx.args.no_open, ctx.args.port)
 
 
 # Running ----------------------------------------------------------------------

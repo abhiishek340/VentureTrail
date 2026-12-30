@@ -58,6 +58,8 @@ class Handler(BaseHTTPRequestHandler):
             with closing(Ledger(":memory:" if missing else self.server.database, query.get("project"))) as ledger:
                 project = engine.Project(ledger, base=self.server.base)
                 call = api.READS[name](project, query) if method == "GET" else api.WRITES[name](project, body)
+            if name == "state":
+                call["demo"] = self.server.demo
             self.send(200, json.dumps(call, ensure_ascii=False, allow_nan=False).encode(), "application/json")
         except Refused as error:
             self.fail(error.status, str(error))
@@ -113,6 +115,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    demo = False
 
     def __init__(self, database, base, port=0):
         super().__init__(("127.0.0.1", port), Handler)
