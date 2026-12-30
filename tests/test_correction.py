@@ -1,6 +1,7 @@
 import unittest
 
 from story import build
+from vtlib import stages
 
 
 class DuplicateOrderTests(unittest.TestCase):
@@ -32,6 +33,10 @@ class DuplicateOrderTests(unittest.TestCase):
         effect = self.p.exclude("DAT-1", 3, "Duplicate of 1002").impact
         kept = {u["record"] for u in effect["unaffected"]}
         self.assertEqual(kept, {"brief", "research", "market", "experiment", "pricing", "finance"})
+
+    def test_stage_status_agrees_with_record_states(self):
+        self.assertEqual(stages.status(self.p.rows())["launch"], "current")
+        self.assertEqual(stages.status(self.p.rows()), dict(stages.status(self.p.rows(), self.p.states())))
 
     def test_the_excluded_row_stays_with_its_reason(self):
         self.p.exclude("DAT-1", 3, "Duplicate of 1002")

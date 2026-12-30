@@ -191,7 +191,7 @@ RULES = dict(experiment=_experiment, result=_result, decide=_decide, market=_mar
 
 def status(rows, states=None):
     """State of each stage: current, stale, ready or blocked."""
-    known = states or graph.evaluate({k: r for k, r in rows.items() if k in STEPS})
+    known = states or graph.evaluate(rows)
     result = {}
     for key, spec in STEPS.items():
         blocked = any(result[p] != "current" for p in spec["parents"]) or bool(gate(key, rows))
