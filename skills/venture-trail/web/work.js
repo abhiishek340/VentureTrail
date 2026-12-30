@@ -167,7 +167,7 @@ function stepView(run, s, view) {
   const can = view.ready.includes(s.key) && !s.auto, live = !view.stopped;
   const send = (body, text) => attempt(async () => { await call("step", {run, step: s.key, ...body}); await fresh(null, text); });
   return h("li", {class: DOTS[s.state] || "ready"}, h("div", {class: "line"}, h("strong", {}, s.do), stateTag(s.state)),
-    h("p", {class: "detail"}, `${s.who}${s.skill ? ", with " + s.skill : ""}${s.by && s.by !== "VentureTrail" ? ". Done by " + s.by : ""}${s.why ? ". " + s.why : ""}`),
+    h("p", {class: "detail"}, `${s.who}${s.skill ? ", with " + s.skill : ""}${s.by && s.by !== "VentureTrail" ? (["done", "approve"].includes(s.state) ? ". Done by " : ". With ") + s.by : ""}${s.why ? ". " + s.why : ""}`),
     s.result ? h("details", {open: s.state === "approve"}, h("summary", {}, "Result"), h("dl", {class: "result"}, Object.entries(s.result).map(([k, v]) => [h("dt", {}, say(k)), h("dd", {}, shown(v))])), h("p", {class: "small"}, link(s.record, "What this rests on"))) : null,
     live ? h("div", {class: "row gap"}, can || s.state === "started" ? button(s.state === "started" ? "Enter the result" : "Work on this", () => attempt(() => workOn(run, s)), can ? "main" : "") : null,
       s.state === "approve" ? button("Decide", () => decideBox(run, s), "main") : null, s.state === "started" ? button("Give it back", () => send({what: "release"}, "It can be started again."), "plain") : null,
