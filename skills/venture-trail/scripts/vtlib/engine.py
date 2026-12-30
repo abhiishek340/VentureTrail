@@ -408,10 +408,13 @@ def differences(old, new):
     return found
 
 
+NOUNS = dict(decide="Decision", spec="Build plan", verify="Test run", finance="Finances")
+
+
 def title(row):
     data = row["data"]
     if row["type"] == "stage":
-        return row["record"].title()
+        return NOUNS.get(row["record"], row["record"].title())
     for name in ("title", "statement", "question", "hypothesis", "name", "participant", "lesson"):
         if data.get(name):
             return data[name]

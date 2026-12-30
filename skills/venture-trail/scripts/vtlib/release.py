@@ -38,7 +38,7 @@ def readiness(rows, states, day):
         ran = receipt.get("ran_at")
         age = (day-dt.date.fromisoformat(ran[:10])).days if ran else None
         check("The test report is recent", age is not None and age <= MAX_AGE_DAYS,
-              "The report has no time in it" if age is None else f"Tests ran {age} days ago (limit {MAX_AGE_DAYS})", linked)
+              "The report has no time in it" if age is None else f"Tests ran {age} day{'' if age == 1 else 's'} ago (limit {MAX_AGE_DAYS})", linked)
     reviews = {k: r["data"] for k, r in live(rows, "approval").items() if r["data"]["target"] == "launch"}
     valid = [k for k in reviews if states[k]["state"] == "current"]
     refused = [k for k in valid if reviews[k]["verdict"] == "rejected"]

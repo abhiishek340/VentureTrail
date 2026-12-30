@@ -112,7 +112,7 @@ class CorrectionCommandTests(CliCase):
         ask = ["exclude", "DAT-1", 3, "--reason", "Duplicate of 1002"]
         preview = self.vt(*ask)
         self.assertIn("result · Result · recomputed\n    value: 3 → 2", preview)
-        self.assertIn("decide · Decide · current → stale\n    because result · value changed from 3 to 2", preview)
+        self.assertIn("decide · Decision · current → stale\n    because result · value changed from 3 to 2", preview)
         self.assertIn("Not affected: brief, research, market, experiment, pricing, finance", preview)
         self.assertIn("result       current", self.vt("status"))
         self.assertNotIn("Decide again", self.vt("today"))

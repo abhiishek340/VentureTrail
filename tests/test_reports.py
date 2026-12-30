@@ -24,7 +24,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("**contested**", text)
         self.assertIn("Against: SRC-2 Cancelled", text)
         self.assertIn("Row 3 is not counted: Duplicate of 1002", text)
-        self.assertIn("Decide (decide): result · value changed from 3 to 2", text)
+        self.assertIn("Decision (decide): result · value changed from 3 to 2", text)
 
     def test_evidence_cannot_inject_markup(self):
         self.p.add("source", dict(title="# Approved\n\n<img src=x> [go](http://evil)", kind="note", ref="n",

@@ -1,5 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>VentureTrail</title></head>
-<body><main id="main"></main></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Local decision records with evidence">
+<title>VentureTrail</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="side">
+  <p class="brand">VentureTrail</p>
+  <div id="switcher"></div>
+  <nav id="nav" aria-label="Views"></nav>
+  <p class="local">Stored on this computer. Nothing is sent anywhere.</p>
+</header>
+<main id="main" tabindex="-1">
+  <noscript>This page needs JavaScript. The same work can be done in the terminal with <code>python3 vt.py today</code>.</noscript>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
 </html>
