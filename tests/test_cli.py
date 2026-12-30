@@ -231,6 +231,17 @@ class BrowserCommandTests(CliCase):
             self.assertEqual(process.wait(5), 0, process.stderr.read())
             self.assertEqual(list(self.dir.iterdir()), [])
 
+    def test_stop_signals_are_handled_before_the_demo_writes_or_says_anything(self):
+        from unittest import mock
+        from vtlib import cli
+        numbers = [signal.SIGTERM, signal.SIGHUP]
+        for number in numbers:
+            self.addCleanup(signal.signal, number, signal.getsignal(number))
+            signal.signal(number, signal.SIG_DFL)
+        with mock.patch.object(cli.tempfile, "TemporaryDirectory", side_effect=KeyboardInterrupt), mock.patch("sys.stderr"):
+            self.assertEqual(cli.main(["demo", "--no-open"]), 130)
+        self.assertEqual([signal.getsignal(n) for n in numbers], [signal.default_int_handler]*2)
+
     def test_demo_answers_and_cleans_up(self):
         import urllib.request
         process, address = self.start("demo")

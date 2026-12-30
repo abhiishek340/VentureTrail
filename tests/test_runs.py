@@ -320,6 +320,13 @@ class RunnerTests(TempCase):
         self.program("codex", self.FLAGS+"sys.stdin.read()\nprint('notice')\nprint(json.dumps(dict(type='item.completed', item=dict(type='agent_message', text='{}'))))\nprint(json.dumps(dict(type='turn.completed', usage=dict(input_tokens=7, output_tokens=2))))")
         self.assertEqual(runners.codex("x").usage, dict(model="codex", tokens_in=7, tokens_out=2, usd=None))
 
+    def test_a_group_that_has_already_ended_is_no_error(self):
+        for problem in (PermissionError, ProcessLookupError):  # macOS and Linux say it differently.
+            child = mock.Mock(pid=1)
+            with mock.patch.object(runners.os, "killpg", side_effect=problem):
+                runners._end(child)  # pylint: disable=protected-access
+            child.wait.assert_called()
+
     def test_a_hanging_program_and_its_children_are_ended(self):
         mark = self.dir/"alive"
         self.program("claude", self.FLAGS+f"import subprocess\nsubprocess.Popen([sys.executable, '-c', \"import time; time.sleep(2.5); open({str(mark)!r}, 'w')\"])\ntime.sleep(60)")

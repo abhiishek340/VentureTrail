@@ -548,16 +548,21 @@ def calc(ctx):
 
 # Browser ------------------------------------------------------------------------
 
+def stop_like_control_c():
+    """Closing the terminal should clean up like Control-C does. Call this before anything needs cleaning up."""
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), signal.default_int_handler)
+
+
 def run_server(database, demo, no_open, port):
+    stop_like_control_c()
     web = server.Server(database, Path.cwd(), port)
     web.demo = demo
-    print(f"VentureTrail is running on this computer only:\n\n  {web.address}\n\nPress Control-C to stop.", flush=True)
-    if not no_open:
-        webbrowser.open(web.address)
     try:
-        for name in ("SIGTERM", "SIGHUP"):  # Closing the terminal should clean up like Control-C does.
-            if hasattr(signal, name):
-                signal.signal(getattr(signal, name), signal.default_int_handler)
+        print(f"VentureTrail is running on this computer only:\n\n  {web.address}\n\nPress Control-C to stop.", flush=True)
+        if not no_open:
+            webbrowser.open(web.address)
         web.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped.")
@@ -580,6 +585,7 @@ def serve(ctx):
 @option("--no-open", action="store_true")
 @command("demo", "Open a guided five-minute demo with fictional data. Leaves nothing behind", offline=True)
 def demo(ctx):
+    stop_like_control_c()
     with tempfile.TemporaryDirectory(prefix="venturetrail-demo-") as folder:
         path = Path(folder)/"demo.db"
         with closing(Ledger(path)) as ledger:
@@ -652,6 +658,9 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         return execute(args) or 0
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        return 130
     except (ValueError, OSError, sqlite3.Error) as error:
         print(f"VentureTrail: {error}", file=sys.stderr)
         return 1

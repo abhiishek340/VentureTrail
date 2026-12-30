@@ -72,7 +72,7 @@ def _end(child):
     for sign in ("SIGTERM", "SIGKILL"):
         try:
             os.killpg(child.pid, getattr(signal, sign)) if os.name == "posix" else child.kill()
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):  # macOS says "not permitted" when all that is left has already ended.
             pass
         try:
             child.wait(3)
