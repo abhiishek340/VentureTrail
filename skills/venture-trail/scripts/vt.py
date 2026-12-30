@@ -7,7 +7,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from vtlib import graph, stages
+from vtlib import graph, keep, stages
 from vtlib.stages import STEPS, next_step, route, status, template
 from vtlib.store import Ledger
 from vtlib.values import require
@@ -153,6 +153,9 @@ def main():
         audit()
     if a.cmd == "save":
         a.db.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    if keep.is_starter(a.db):
+        done = keep.migrate(a.db)
+        print(f"Upgraded {a.db} to the current format. The original is kept at {done['kept']}", file=sys.stderr)
     with closing(connect(a.db if a.db.exists() or a.cmd == "save" else ":memory:")) as db:
         run(a, db)
 

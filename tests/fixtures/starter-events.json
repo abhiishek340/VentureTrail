@@ -1,0 +1,359 @@
+[
+ {
+  "step": "brief",
+  "snapshot": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "replaces": null,
+  "parents": {},
+  "data": {
+   "buyer": "Library coordinators at small towns",
+   "pain": "Manually chasing overdue equipment costs two hours a week",
+   "alternative": "Calendar reminders",
+   "objective": "Get three paid pilots from ten trials",
+   "constraint": "Two engineer days",
+   "sources": [
+    {
+     "ref": "Fictional kickoff memo",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for brief"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:00+00:00"
+ },
+ {
+  "step": "research",
+  "snapshot": "fa31eb7a9ddb4e1e0e7e74bf04c9e14934817026161a35056a5bbdd1adeaeac1",
+  "replaces": null,
+  "parents": {
+   "brief": 1
+  },
+  "data": {
+   "finding": "Six coordinators manually follow up",
+   "contrary": "Two use a free booking tool and would not switch",
+   "uncertainty": "Who controls the budget? Ask who signed the last software order.",
+   "sources": [
+    {
+     "ref": "Fictional interview log A1–A8",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for research"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:01+00:00"
+ },
+ {
+  "step": "market",
+  "snapshot": "3c2fcefb967415f0a943282c38859ea680a6245c1d7421e4e1136e1a70bdb4d7",
+  "replaces": null,
+  "parents": {
+   "research": 2
+  },
+  "data": {
+   "segment": "Fictional municipal libraries in Region A, USD",
+   "accounts": 200,
+   "annual_price": 240,
+   "reachable": 24,
+   "competitor": "Free calendar notifications",
+   "limitation": "Sales capacity capped at two onboardings per month",
+   "sources": [
+    {
+     "ref": "Fictional directory and signed price list",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for market"
+    }
+   ]
+  },
+  "computed": {
+   "accounts_annual": 48000,
+   "reachable_annual": 5760
+  },
+  "recorded": "2025-05-01T10:00:02+00:00"
+ },
+ {
+  "step": "experiment",
+  "snapshot": "3c2fcefb967415f0a943282c38859ea680a6245c1d7421e4e1136e1a70bdb4d7",
+  "replaces": null,
+  "parents": {
+   "research": 2
+  },
+  "data": {
+   "hypothesis": "At least three of ten trials will pay",
+   "rival": "They like free reminders but won't buy",
+   "method": "Offer the same annual paid pilot to ten libraries",
+   "metric": "Paid pilots in the ten-library cohort",
+   "direction": ">=",
+   "threshold": 3,
+   "min_sample": 10,
+   "deadline": "2025-03-30",
+   "sources": [
+    {
+     "ref": "Fictional study design v1",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for experiment"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:03+00:00"
+ },
+ {
+  "step": "result",
+  "snapshot": "e66b25cb4031f8a72dcccf4bfb763ee1a12d11dd7f7c43a60f1f2b8938c97647",
+  "replaces": null,
+  "parents": {
+   "experiment": 4
+  },
+  "data": {
+   "value": 3,
+   "sample": 10,
+   "observed": "2025-03-26",
+   "limitation": "All participants were referrals. Replicate with cold leads.",
+   "sources": [
+    {
+     "ref": "Fictional pilot register rows 1–10",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for result"
+    }
+   ]
+  },
+  "computed": {
+   "verdict": "met"
+  },
+  "recorded": "2025-05-01T10:00:04+00:00"
+ },
+ {
+  "step": "decide",
+  "snapshot": "2d2a95ab21338fc82831be74c4917893f84048af71e205a3f890e58e0f0f19d7",
+  "replaces": null,
+  "parents": {
+   "result": 5
+  },
+  "data": {
+   "verdict": "go",
+   "rationale": "Build only for the three pilot sites",
+   "rejected": "Full inventory system",
+   "downside": "No support for fines",
+   "owner": "Alex",
+   "revisit": "2025-04-25",
+   "sources": [
+    {
+     "ref": "Fictional founder review 3",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for decide"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:05+00:00"
+ },
+ {
+  "step": "pricing",
+  "snapshot": "6ac87ee57ae5b4ce2e39c4f43d8b5daef0389401869f2e840eb033e7b00d5a7d",
+  "replaces": null,
+  "parents": {
+   "market": 3
+  },
+  "data": {
+   "unit": "Library per year",
+   "offer": "USD 240 per site",
+   "evidence_gap": "Only warm referrals have paid",
+   "next_test": "Repeat with ten cold introductions",
+   "sources": [
+    {
+     "ref": "Fictional pricing notes",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for pricing"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:06+00:00"
+ },
+ {
+  "step": "finance",
+  "snapshot": "e9ed20090d0ee970d7b125e32c6c646f767e61844ae410737ada199ead8fbb0a",
+  "replaces": null,
+  "parents": {
+   "pricing": 7
+  },
+  "data": {
+   "currency": "USD",
+   "cash": 18000,
+   "monthly_in": 1000,
+   "monthly_out": 3000,
+   "downside_pct": 50,
+   "caveat": "Includes services revenue. Annual pilot fees arrive unevenly.",
+   "sources": [
+    {
+     "ref": "Fictional March cash ledger",
+     "date": "2025-03-01",
+     "supports": "Synthetic example for finance"
+    }
+   ]
+  },
+  "computed": {
+   "base": {
+    "monthly_net_burn": 2000,
+    "months_to_zero": 9.0
+   },
+   "downside": {
+    "monthly_net_burn": 2500.0,
+    "months_to_zero": 7.2
+   }
+  },
+  "recorded": "2025-05-01T10:00:07+00:00"
+ },
+ {
+  "step": "spec",
+  "snapshot": "eb2fadbfba098e0d2394e1c8520cd71518b5fd97977a989d929ad0fe5a2aa3a3",
+  "replaces": null,
+  "parents": {
+   "decide": 6
+  },
+  "data": {
+   "scope": "Show a draft reminder for one overdue loan",
+   "excluded": "Automatic sending",
+   "acceptance": "Returned equipment disappears on refresh",
+   "blocker": "A stale draft could reach a borrower",
+   "mitigation": "Sam checks loan status at preview time",
+   "sources": [
+    {
+     "ref": "Fictional pilot scope decision",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for spec"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:08+00:00"
+ },
+ {
+  "step": "verify",
+  "snapshot": "26fc61fde761ab0b014d125fe8af80a7cd2decfcedd83f884d1a4984621649c4",
+  "replaces": null,
+  "parents": {
+   "spec": 9
+  },
+  "data": {
+   "revision": "demo-42",
+   "command": "python3 -m unittest",
+   "passed": 12,
+   "failed": 0,
+   "skipped": 0,
+   "observation": "Returned item removed after refresh",
+   "rollback": "Disable preview flag",
+   "sources": [
+    {
+     "ref": "Synthetic test receipt for demo-42",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for verify"
+    }
+   ]
+  },
+  "computed": {
+   "clean": true
+  },
+  "recorded": "2025-05-01T10:00:09+00:00"
+ },
+ {
+  "step": "launch",
+  "snapshot": "a49025e4dd1509ed36599bc78cdc1085c21ea7b3a2f7880ecb942bd59a3d4521",
+  "replaces": null,
+  "parents": {
+   "verify": 10,
+   "finance": 8
+  },
+  "data": {
+   "revision": "demo-42",
+   "audience": "The three pilot libraries",
+   "channel": "Private preview",
+   "draft": "Check overdue gear and preview a reminder. Nothing is sent automatically.",
+   "stop_condition": "Pause on any returned item shown as overdue",
+   "owner": "Sam",
+   "sources": [
+    {
+     "ref": "Fictional readiness review",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for launch"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:10+00:00"
+ },
+ {
+  "step": "review",
+  "snapshot": "eb2fadbfba098e0d2394e1c8520cd71518b5fd97977a989d929ad0fe5a2aa3a3",
+  "replaces": null,
+  "parents": {
+   "decide": 6
+  },
+  "data": {
+   "actual": "One pilot stopped after a week",
+   "comparison": "Two retained, below three expected",
+   "learning": "Offer setup assistance",
+   "owner": "Alex",
+   "next": "Observe one onboarding",
+   "sources": [
+    {
+     "ref": "Fictional April cohort report",
+     "date": "2025-04-25",
+     "supports": "Synthetic example for review"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:11+00:00"
+ },
+ {
+  "step": "board",
+  "snapshot": "6a6faffe60dd0e6d8a93b6ca0d8df68f5a965a9c2dcaee82cc08950cd86f0994",
+  "replaces": null,
+  "parents": {
+   "finance": 8,
+   "review": 12
+  },
+  "data": {
+   "headline": "Two active pilots",
+   "progress": "Two libraries completed setup",
+   "risk": "Referral demand may not repeat",
+   "ask": "Introduce us to ten unrelated coordinators",
+   "sources": [
+    {
+     "ref": "Fictional quarterly recap",
+     "date": "2025-04-25",
+     "supports": "Synthetic example for board"
+    }
+   ]
+  },
+  "computed": {},
+  "recorded": "2025-05-01T10:00:12+00:00"
+ },
+ {
+  "step": "result",
+  "snapshot": "2d2a95ab21338fc82831be74c4917893f84048af71e205a3f890e58e0f0f19d7",
+  "replaces": 5,
+  "parents": {
+   "experiment": 4
+  },
+  "data": {
+   "value": 2,
+   "sample": 10,
+   "observed": "2025-03-26",
+   "limitation": "One order was a duplicate.",
+   "sources": [
+    {
+     "ref": "Fictional pilot register rows 1–10",
+     "date": "2025-03-26",
+     "supports": "Synthetic example for result"
+    }
+   ]
+  },
+  "computed": {
+   "verdict": "missed"
+  },
+  "recorded": "2025-05-01T10:00:13+00:00"
+ }
+]

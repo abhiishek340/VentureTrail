@@ -1,8 +1,11 @@
-"""Keeping data safe: integrity checks, backup and restore."""
+"""Keeping data safe: integrity checks, backup, restore and migration."""
+import json
 import os
 import sqlite3
 from pathlib import Path
 
+from . import graph
+from .stages import STEPS, stage_inputs
 from .store import Ledger, seal
 from .values import require
 
@@ -89,3 +92,74 @@ def free_name(path, tag):
         if not name.exists():
             return name
     raise ValueError(f"Too many saved copies beside {path}")
+
+
+def is_starter(path):
+    """True for the single-table format of the first release."""
+    if not Path(path).is_file():
+        return False
+    db = sqlite3.connect(f"file:{Path(path).resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        return tables == {"events"} and [r[1] for r in db.execute("PRAGMA table_info(events)")] == ["id", "content"]
+    except sqlite3.DatabaseError:
+        return False
+    finally:
+        db.close()
+
+
+def migrate(path):
+    """Convert a first-release database. The original file is kept unchanged beside the new one."""
+    path = Path(path)
+    require(is_starter(path), f"{path} is not a first-release database")
+    old = sqlite3.connect(str(path))
+    try:
+        events = [(i, json.loads(c)) for i, c in old.execute("SELECT id, content FROM events ORDER BY id")]
+    finally:
+        old.close()
+    fresh = path.with_name(path.name+".migrating")
+    if fresh.exists():
+        fresh.unlink()
+    ledger = Ledger(fresh)
+    try:
+        _convert(ledger, events)
+        counts = verify(ledger)
+        require(counts["revisions"] == len(events), "Migration lost a revision")
+    except BaseException:
+        ledger.close()
+        fresh.unlink()
+        raise
+    ledger.close()
+    kept = free_name(path, "v1")
+    os.link(path, kept)
+    os.replace(fresh, path)
+    return dict(counts, kept=str(kept))
+
+
+def _convert(ledger, events):
+    db = ledger.db
+    db.execute("BEGIN IMMEDIATE")
+    project = ledger.create_project("default")["id"]
+    rows, prev = {}, ""
+    for id_, event in events:
+        step = event["step"]
+        require(step in STEPS, f"Unknown stage {step!r} in revision {id_}")
+        # Parents are linked by the revision they were read at, as the first release did.
+        inputs = stage_inputs(step, rows)
+        for link in inputs:
+            seen = event["parents"].get(link["from"])
+            if rows[link["from"]]["id"] != seen:
+                link["print"] = "revision-"+str(seen)
+        body = dict(data=event["data"], computed=event["computed"], inputs=inputs, parents=event["parents"], workflow=1)
+        change = db.execute("INSERT INTO changes(project, at, kind, reason, actor) VALUES(?,?,?,?,?)",
+                            (project, event["recorded"], "migrated", f"Record {step} (migrated)", "operator")).lastrowid
+        rev = rows[step]["rev"]+1 if step in rows else 1
+        text = json.dumps(body, sort_keys=True, ensure_ascii=False)
+        digest = seal(project, step, "stage", rev, change, "set", text, event["recorded"], prev)
+        db.execute("INSERT INTO revisions(id, project, record, type, rev, change, op, body, recorded, prev, sha) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                   (id_, project, step, "stage", rev, change, "set", text, event["recorded"], prev, digest))
+        prev = digest
+        rows[step] = dict(body, id=id_, record=step, type="stage", rev=rev, op="set", recorded=event["recorded"])
+    graph.evaluate(rows)
+    db.execute("COMMIT")
