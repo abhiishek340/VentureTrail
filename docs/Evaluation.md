@@ -1,6 +1,41 @@
-# How to decide whether a guide earns its place
+# Evaluation
 
-The local tests measure workflow behavior. They cannot tell us if founders make better decisions. The model comparison below has not been run.
+Two different questions need two different tests.
+
+1. **Does the engine flag the right work when a fact changes?** Measured below. No model is involved.
+2. **Do people get better answers with VentureTrail than with a plain request or one upstream skill?** Not measured. The method is written down further on, and nothing in this repository claims a result.
+
+## Replay of corrections
+
+`python3 evaluation/replay.py` applies eleven changes to the fictional project in `examples/pilot.json`, once with the engine this project started from and once with the current engine. For each change, the stages that need another look were listed by hand before the first run. The rule: a stage needs another look when one of its own sentences or numbers would be wrong or unsupported after the change.
+
+| Engine | Missed reviews | Reopened without need |
+|---|---|---|
+| Starter: any change reopens everything after it | 0 of 14 | 52 |
+| Current: a change reopens what used the changed field | 0 of 14 | 18 |
+
+What the numbers do not show:
+
+- **The first run missed one.** Changing the most likely failure in the build plan did not reopen the launch, whose stop condition depends on it. The link was added after this replay, so 0 of 14 is a result after a fix, not a prediction. The first result was 1 of 14. The starter engine caught it because it reopens everything.
+- **One kind of change still reopens too much.** Changing the contrary finding in the research reopens eleven stages in both engines, because two stages used it and everything later waits for them. Confirming those two brought the other nine back without retyping.
+- **The current engine is slower.** Saving a change and reading every state took about 1 ms against 0.2 ms at the median, on an Apple silicon Mac. The time grows with the project: with 1,400 records, saving one took about 0.1 s.
+- **The list was made by the author of the engine, on one small project.** Another reader could place some stages differently. It is a regression check, not evidence about real projects.
+
+The same script checks the ten cases below as far as an engine can. Eight have a fixed answer and give it. Two, *Segment mismatch* and *Time-limited founder*, need a reader or a model and are reported as not tested.
+
+## Browser checks
+
+Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.
+
+## Hosts
+
+| Host | State |
+|---|---|
+| Codex 0.180.0 | Discovery tested: `codex debug prompt-input` lists the skill after `install` and not after `remove`. No model was run with it |
+| Claude Code | Copy tested: the folder layout matches the documentation. Not run in a live session |
+| Any other assistant | Not tested. The files are plain Markdown and one Python script |
+
+# Comparing answers: a method that has not been run
 
 ## Paired evaluation
 
