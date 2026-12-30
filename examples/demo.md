@@ -65,6 +65,10 @@ Computed
 
 **Deadline**  2025-03-30
 
+Computed
+
+    {"registered": "2025-03-01"}
+
 - 2025-03-01 · Fictional study design v1 — Synthetic example for experiment
 
 ## Result · revision 5 · current
@@ -79,7 +83,7 @@ Computed
 
 Computed
 
-    {"verdict": "met"}
+    {"timing": "pre-registered", "verdict": "met"}
 
 - 2025-03-26 · Fictional pilot register rows 1–10 — Synthetic example for result
 
@@ -127,7 +131,7 @@ Computed
 
 Computed
 
-    {"base": {"monthly_net_burn": 2000, "months_to_zero": 9.0}, "downside": {"monthly_net_burn": 2500.0, "months_to_zero": 7.2}}
+    {"base": {"monthly_net_burn": 2000, "months_to_zero": 9}, "downside": {"monthly_net_burn": 2500, "months_to_zero": 7.2}}
 
 - 2025-03-01 · Fictional March cash ledger — Synthetic example for finance
 
@@ -163,7 +167,7 @@ Computed
 
 Computed
 
-    {"clean": true}
+    {"basis": "operator assertion", "clean": true}
 
 - 2025-03-26 · Synthetic test receipt for demo-42 — Synthetic example for verify
 
@@ -211,4 +215,10 @@ Computed
 
 ## Correction · One of three orders was a duplicate
 Recomputed result: missed
-Reopen: decide, spec, verify, launch, review, board
+Reopen decide: result · value changed from 3 to 2; result · limitation changed from All participants were referrals. Replicate with cold leads. to One order was a duplicate.; result · verdict changed from met to missed
+Reopen spec: decide needs review first
+Reopen verify: spec needs review first
+Reopen launch: verify needs review first
+Reopen review: decide needs review first
+Reopen board: review needs review first
+Unaffected: brief, research, market, experiment, result, pricing, finance

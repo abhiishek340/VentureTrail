@@ -47,6 +47,53 @@ class WorkflowTests(unittest.TestCase):
             self.update("spec")
         self.update("review")
 
+    def stale(self):
+        return {k for k,v in vt.status(vt.current(self.db)).items() if v=="stale"}
+
+    def test_change_to_an_unread_field_reopens_nothing(self):
+        self.update("decide",owner="Kim",revisit="2025-05-25")
+        self.assertEqual(self.stale(),set())
+        self.update("market",accounts=210)
+        self.assertEqual(self.stale(),set())
+
+    def test_change_to_a_read_field_reopens_its_readers(self):
+        self.update("market",annual_price=200)
+        self.assertEqual(self.stale(),{"pricing","finance","launch","board"})
+
+    def test_correcting_back_restores_dependents_without_rework(self):
+        self.update("result",value=2)
+        self.assertIn("launch",self.stale())
+        self.update("result",value=3)
+        self.assertEqual(self.stale(),set())
+
+    def test_reasons_reach_the_report(self):
+        self.update("result",value=2)
+        text = vt.report(vt.current(self.db))
+        self.assertIn("result · value changed from 3 to 2",text)
+        self.assertIn("verify needs review first",text)
+
+    def test_threshold_moved_after_the_result_is_visible(self):
+        self.update("experiment",threshold=2)
+        self.assertIn("decide",self.stale())
+        why = vt.graph.evaluate(vt.current(self.db))["result"]["reasons"]
+        self.assertEqual([r["text"] for r in why],["experiment · threshold changed from 3 to 2"])
+
+    def test_test_planned_after_measuring_is_labelled(self):
+        self.assertEqual(self.computed("result")["timing"],"retrospective")
+
+    def test_rule_date_survives_unrelated_edits_only(self):
+        clock = __import__("demo").Clock()
+        with vt.closing(vt.connect(":memory:",clock=clock)) as db:
+            fill(db)
+            self.assertEqual(vt.current(db)["result"]["computed"]["timing"],"pre-registered")
+            clock.day = "2025-04-26"
+            vt.save(db,record(db,"experiment",rival="Another explanation"))
+            self.assertEqual(vt.current(db)["experiment"]["computed"]["registered"],"2025-03-01")
+            vt.save(db,record(db,"experiment",threshold=2))
+            self.assertEqual(vt.current(db)["experiment"]["computed"]["registered"],"2025-04-26")
+            vt.save(db,record(db,"result"))
+            self.assertEqual(vt.current(db)["result"]["computed"]["timing"],"retrospective")
+
     def test_outdated_document(self):
         item = record(self.db,"launch")
         self.update("finance",cash=12)
