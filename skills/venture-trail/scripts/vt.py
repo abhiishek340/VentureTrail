@@ -7,7 +7,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from vtlib import graph, keep, stages
+from vtlib import engine, graph, keep
 from vtlib.stages import STEPS, next_step, route, status, template
 from vtlib.store import Ledger
 from vtlib.values import require
@@ -45,21 +45,8 @@ def history(ledger):
 
 def save(ledger, item, reason=None):
     """Record a completed template and return its revision id."""
-    require(isinstance(item, dict) and isinstance(item.get("step"), str) and item["step"] in STEPS, "Unknown step")
-    k = item["step"]
-    with ledger.change(reason or f"Record {k}") as change:
-        rows = {n: r for n, r in change.rows.items() if n in STEPS}
-        expected = template(k, rows)
-        require(set(item) == set(expected) and all(item[f] == expected[f] for f in expected if f != "data"),
-                "Outdated template. Re-read the inputs and regenerate.")
-        computed = stages.validate(k, item["data"], rows, ledger.today())
-        inputs = stages.stage_inputs(k, rows)
-        old = rows.get(k)
-        if old and old["data"] == item["data"] and graph.evaluate(rows)[k]["state"] == "current":
-            return old["id"]
-        body = dict(data=item["data"], computed=computed, inputs=inputs, parents=item["parents"],
-                    workflow=stages.WORKFLOW)
-        return change.put(k, "stage", body)["id"]
+    engine.Project(ledger).record_stage(item, reason)
+    return ledger.rows()[item["step"]]["id"]
 
 
 def guide(k):

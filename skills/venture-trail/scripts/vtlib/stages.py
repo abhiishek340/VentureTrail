@@ -206,8 +206,8 @@ def stage_inputs(key, rows):
     return [graph.reads(rows[parent], field) for parent, fields in STEPS[key]["needs"].items() for field in fields]
 
 
-def template(key, rows):
-    current = status(rows)
+def template(key, rows, states=None):
+    current = status(rows, states)
     parents = STEPS[key]["parents"]
     waiting = [p for p in parents if current[p] != "current"]
     require(not waiting, "Complete or review first: " + ", ".join(waiting))
