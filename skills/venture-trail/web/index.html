@@ -7,7 +7,7 @@
 <meta name="description" content="Local decision records with evidence">
 <title>VentureTrail</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/national-park.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 <script src="/work.js" defer></script>
@@ -29,15 +29,39 @@
   <symbol id="i-history" viewBox="0 0 20 20"><path d="M3 10a7 7 0 1 0 2.2-5.1M3 3v3.5h3.5M10 6v4.5l3 1.5"/></symbol>
   <symbol id="i-skills" viewBox="0 0 20 20"><path d="M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM13.5 6.5l-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-connections" viewBox="0 0 20 20"><path d="M7 2.5V6M13 2.5V6M4.5 6h11v3a5.5 5.5 0 0 1-11 0zM10 14.5v3.5"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path class="peak" d="M12 3 22 21h-5.2L12 11.8 7.2 21H2z"/><path class="path" d="M12 21v-2.2M12 16.3v-1.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12zM13.5 13.5 17 17"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 20 20"><path d="M10 3 18 17H2zM10 8v4M10 14.5v.1"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 20 20"><path d="M3 11h14v5H3zM3 11l2.5-7h9L17 11M13.5 13.5h.1"/></symbol>
+  <symbol id="i-system" viewBox="0 0 20 20"><path d="M3 4h14v9H3zM7 17h6M10 13v4"/></symbol>
+  <symbol id="i-light" viewBox="0 0 20 20"><path d="M10 13.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></symbol>
+  <symbol id="i-dark" viewBox="0 0 20 20"><path d="M16.5 12A7 7 0 0 1 8 3.5a7 7 0 1 0 8.5 8.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.5h6.5L15.5 6.5v11H5zM11.5 2.5v4h4M7.5 10.5h5M7.5 13.5h5"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
-<header class="side">
-  <p class="brand">VentureTrail</p>
-  <div id="switcher"></div>
-  <div id="tools" class="row" hidden><button type="button" id="search" aria-keyshortcuts="Meta+K Control+K">Go to…</button><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div>
-  <nav id="nav" aria-label="Views"></nav>
-  <p class="local">Stored on this computer. Nothing is sent unless you ask for it.</p>
+<header class="topbar">
+  <button type="button" id="menu" class="square" aria-expanded="false" aria-controls="side" aria-label="Open the menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+  <a class="brand" href="#/today"><svg class="mark" aria-hidden="true"><use href="#i-mark"></use></svg>VentureTrail</a>
+  <button type="button" id="search-small" class="square" aria-label="Search and go to"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></button>
 </header>
+<div id="scrim" hidden></div>
+<aside class="side" id="side" aria-label="Project and pages">
+  <div class="side-top">
+    <a class="brand" href="#/today"><svg class="mark" aria-hidden="true"><use href="#i-mark"></use></svg>VentureTrail</a>
+    <button type="button" id="shut" class="square" aria-label="Close the menu"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  </div>
+  <div id="switcher"></div>
+  <button type="button" id="search" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Search or go to</span><kbd id="keys"></kbd></button>
+  <nav id="nav" aria-label="Pages"></nav>
+  <div class="side-foot">
+    <fieldset id="theme"><legend class="unseen">Colours</legend></fieldset>
+    <p class="local"><svg class="icon" aria-hidden="true"><use href="#i-disk"></use></svg><span>Stored only on this computer</span></p>
+  </div>
+</aside>
 <main id="main" tabindex="-1">
   <noscript>This page needs JavaScript. The same work can be done in the terminal with <code>python3 vt.py today</code>.</noscript>
 </main>

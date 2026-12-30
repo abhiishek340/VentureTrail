@@ -10,7 +10,6 @@ const command = (text) => h("div", {class: "command"}, h("code", {}, text), butt
 const copy = async (text) => { await navigator.clipboard.writeText(text); notice("Copied."); };
 const table = (heads, rows) => h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, heads.map((t) => h("th", {scope: "col"}, t)))), h("tbody", {}, rows.map((cells) => h("tr", {}, cells.map((c) => h("td", {}, c)))))));
 const fresh = async (path, text) => { await refresh(); if (path) go(path); if (text) notice(text); };
-const chips = (items) => h("p", {class: "chips"}, items.map((i) => h("span", {}, i)));
 const lines = (items) => list(items, (i) => h("li", {}, i), {class: "dots"});
 
 /* Any value a step can hand back: words, lists, and lists of small objects. */
@@ -35,53 +34,70 @@ Object.assign(views, {
     const out = h("div", {"aria-live": "polite", class: "stack"});
     const look = async (request, extra = {}) => {
       store.set("ask", request);
-      out.replaceChildren(h("p", {class: "soft"}, "Looking for a plan…"));
+      out.replaceChildren(h("p", {class: "soft"}, "Looking through your records and plans…"));
       try {
         const found = await call("plan", null, {q: request, ...extra});
         out.replaceChildren(...planView(request, found, look).flat(9).filter(Boolean));
       } catch (problem) { out.replaceChildren(h("p", {class: "error"}, problem.message)); }
     };
-    const box = h("textarea", {id: "wish", name: "wish", required: true, value: words, rows: 3});
-    const form = h("form", {class: "ask", onsubmit: (e) => { e.preventDefault(); look(box.value.trim()); }},
-      h("label", {for: "wish"}, "What do you want to achieve or find out?"), box, h("div", {class: "row gap"}, h("button", {type: "submit", class: "main"}, "Show me a plan"),
-        h("span", {class: "soft small"}, "Nothing starts until you say so.")));
+    const box = h("textarea", {id: "wish", name: "wish", required: true, value: words, rows: 3, placeholder: "Such as: should we raise the price?", onkeydown: (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } }});
+    const form = h("form", {class: "ask card", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) look(box.value.trim()); }},
+      h("label", {for: "wish"}, "What do you want to achieve or find out?"), box, h("div", {class: "row apart"}, h("span", {class: "soft small"}, "Nothing starts until you say so."), h("button", {type: "submit", class: "main"}, "Ask")));
+    const starters = (title, hint, sign, items) => h("div", {class: "card"}, h("h2", {}, title), h("p", {class: "hint"}, hint), list(items, (t) => h("li", {}, h("button", {type: "button", class: "starter", onclick: () => { box.value = t; look(t); }}, h("span", {}, t), icon("arrow"))), {class: "starters"}));
     if (words) look(words);
-    return [h("div", {}, h("h1", {}, "Ask"), h("p", {class: "lead"}, "You get an answer from your records, or a plan with the steps, who works on each and where you decide.")), form,
-      words ? null : section("For example", null, h("div", {class: "row"}, ["Should we raise the price?", "Plan the launch of our product", "What did we decide?", "Fix a bug that users reported", "Which competitors should we worry about?"].map((t) => button(t, () => { box.value = t; look(t); })))), out];
+    return [head("Ask", "You get an answer from your records, or a plan with the steps, who works on each and where you decide."), form, out,
+      h("div", {class: "pair"}, state.records.length ? starters("Look something up", "Answered from your records, with the record it came from.", "evidence", ["What did we decide?", "What has changed since my last review?", "Why did we decide to go?"]) : null,
+        starters("Plan some work", "You see every step before anything starts.", "work", ["Should we raise the price?", "Plan the launch of our product", "Which competitors should we worry about?"]))];
   },
 
   async work() {
-    const {runs, waiting} = await call("work");
-    return [h("div", {class: "row apart"}, h("div", {}, h("h1", {}, "Work"), h("p", {class: "lead"}, "Goals in steps. When a fact changes, the steps that used it open again.")), button("Start something", () => go("ask"), "main")),
+    const {runs, waiting} = await call("work"), open = runs.filter((r) => !["finished", "stopped"].includes(r.state)), closed = runs.filter((r) => ["finished", "stopped"].includes(r.state));
+    const card = (r) => h("li", {class: "card"}, h("div", {class: "row apart"}, h("h3", {}, h("a", {href: `#/run/${r.run}`}, r.goal)), stateTag(r.state)),
+      h("div", {class: "meter"}, h("progress", {max: r.total || 1, value: r.done, "aria-label": `Progress of ${r.goal}`}), h("span", {class: "num"}, `${r.done} of ${r.total} steps`)), r.stopped ? h("p", {class: "detail"}, `Stopped: ${r.stopped}`) : null);
+    return [head("Work", "Goals in steps. When a fact changes, the steps that used it open again.", {actions: [button("Start something", () => go("ask"), "main")]}),
       waiting.length ? section("Waits for you", null, waitingList(waiting)) : null,
-      runs.length ? section("All work", null, list(runs, (r) => h("li", {class: DOTS[r.state] || "ready"}, h("div", {class: "line"}, h("a", {href: `#/run/${r.run}`}, r.goal), stateTag(r.state)),
-        h("p", {class: "detail"}, `${r.done} of ${r.total} steps done${r.stopped ? ". Stopped: " + r.stopped : ""}`, h("progress", {max: r.total || 1, value: r.done, "aria-label": `Progress of ${r.goal}`}))), {class: "trail"})) : empty("Nothing has been started.", button("Ask for a plan", () => go("ask"), "main"))];
+      runs.length ? null : blank("work", "Nothing has been started", "Say what you want in your own words. You see the steps, who does each one and where you decide, before anything starts.", button("Ask for a plan", () => go("ask"))),
+      open.length ? section("In progress", null, list(open, card, {class: "stack"})) : null, closed.length ? section("Finished and stopped", null, list(closed, card, {class: "stack"})) : null];
   },
 
   async run(id) {
     const v = await call("run", null, {id});
-    const live = v.state !== "stopped" && v.state !== "finished", unanswered = v.objections.filter((o) => !o.answer);
-    return [h("div", {}, h("p", {class: "small soft"}, h("a", {href: "#/work"}, "Work"), " / ", h("span", {class: "code"}, v.run)), h("h1", {}, v.goal),
-      h("div", {class: "row gap"}, stateTag(v.state), h("span", {class: "soft small"}, v.stopped ? `Stopped: ${v.stopped}` : v.used.calls ? `${v.used.calls} of ${v.limits.calls} model calls used` : "No model was used")),
-      h("div", {class: "row gap"}, button("Read as a document", () => attempt(async () => { const {text} = await call("paper", null, {run: id}); documentBox("Results so far", `${id}.md`, text); })),
-        live ? button("Stop this work", () => sayWhy("Stop this work?", "Results so far are kept. It cannot be started again.", "Stop", (why) => call("step", {run: id, what: "stop", why}))) : null)),
-      v.disagreements.length ? h("section", {class: "banner"}, h("h2", {}, "Results that disagree"), lines(v.disagreements)) : null,
-      unanswered.length ? h("section", {class: "banner"}, h("h2", {}, `${plural(unanswered.length, "objection")} without an answer`), list(unanswered, (o) => h("li", {}, `${o.text} `, h("span", {class: "soft"}, `Settled by: ${o.would_change}`)))) : null,
+    const live = v.state !== "stopped" && v.state !== "finished", unanswered = v.objections.filter((o) => !o.answer), done = v.steps.filter((s) => ["done", "skipped"].includes(s.state)).length;
+    return [head(v.goal, null, {crumbs: [["work", "Work"], v.run], meta: [stateTag(v.state), h("span", {class: "soft"}, v.stopped ? `Stopped: ${v.stopped}` : v.used.calls ? `${v.used.calls} of ${v.limits.calls} model calls used` : "No model was used")],
+      actions: [live ? button("Stop this work", () => sayWhy("Stop this work?", "Results so far are kept. It cannot be started again.", "Stop", (why) => call("step", {run: id, what: "stop", why})), "danger") : null,
+        button("Read as a document", () => attempt(async () => { const {text} = await call("paper", null, {run: id}); documentBox("Results so far", `${id}.md`, text); }))]}),
+      h("div", {class: "meter"}, h("progress", {max: v.steps.length || 1, value: done, "aria-label": "Steps done"}), h("span", {class: "num"}, `${done} of ${v.steps.length} steps`)),
+      v.disagreements.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), "Results that disagree"), lines(v.disagreements)) : null,
+      unanswered.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), `${plural(unanswered.length, "objection")} without an answer`), list(unanswered, (o) => h("li", {}, `${o.text} `, h("span", {class: "soft"}, `Settled by: ${o.would_change}`)))) : null,
       section("Steps", null, list(v.steps, (s) => stepView(id, s, v), {class: "trail"})),
       v.suggested.length ? suggestions(id, v.suggested) : null,
       live && v.steps.some((s) => s.role && ["ready", "waiting", "again", "failed"].includes(s.state)) ? section("Let a model do the thinking steps", "This sends project text to the provider you name, so it is started in the terminal. Without --yes it only shows what would be sent.", command(`${state.program} run auto ${id} --with claude`)) : null];
   },
 
   async goals() {
-    const a = await call("aims");
-    const group = (title, hint, type, rows, text) => section(title, hint, rows.length ? list(rows, (r) => h("li", {}, h("span", {class: "id"}, r.record), link(r.record, r.title), r.state === "stale" ? tag("stale") : tag(say(r.status || r.kind)), h("p", {class: "detail"}, text(r))), {class: "records"}) : h("p", {class: "soft"}, "None yet."),
-      h("div", {class: "row gap"}, button(`Add a ${type === "constraint" ? "limit" : type}`, () => attempt(() => addRecord(type)))));
-    const order = {doing: 0, open: 1, done: 2, dropped: 3};
-    return [h("div", {}, h("h1", {}, "Goals and tasks"), h("p", {class: "lead"}, "What you want to reach, what stands in the way and who does what.")),
-      group("Goals", null, "goal", a.goal, (g) => [g.target !== undefined && g.target !== null ? h("span", {class: "measure"}, `${show(g.actual ?? g.start ?? 0)} of ${show(g.target)} ${g.metric || ""}`, h("progress", {max: Math.abs(g.target - (g.start || 0)) || 1, value: Math.max(0, Math.abs((g.actual ?? g.start ?? 0) - (g.start || 0))), "aria-label": `Progress of ${g.title}`})) : "No number set", g.due ? `. Due ${g.due}` : ""]),
-      group("Tasks", null, "task", a.task.sort((x, y) => (order[x.status] ?? 1) - (order[y.status] ?? 1) || (x.due || "9") .localeCompare(y.due || "9")), (t) => `${t.owner || "Nobody"}${t.due ? ", due " + t.due : ""}. Done when: ${t.acceptance}`),
-      group("Limits", "Every plan is given these.", "constraint", a.constraint, (c) => c.until ? `Until ${c.until}` : "No end date"),
-      group("Open questions", null, "question", a.question, (q) => q.answer || q.why || "No answer yet")];
+    const a = await call("aims"), filter = store.get("tasks") || "todo", sort = store.get("task-order") || "due";
+    const add = (type, name) => button(`Add a ${name || type}`, () => attempt(() => addRecord(type)), "small");
+    const part = (title, hint, type, name, rows, view, empty) => h("section", {}, h("div", {class: "row apart"}, h("h2", {}, title), rows.length && !["goal", "task"].includes(type) ? add(type, name) : null), hint ? h("p", {class: "hint"}, hint) : null, rows.length ? view(rows) : blank("goals", ...empty, add(type, name)));
+    const plain = (text) => (rows) => list(rows, (r) => h("li", {}, h("div", {class: "what"}, link(r.record, r.title), h("p", {class: "detail"}, text(r))), r.state === "stale" ? tag("stale") : r.status || r.kind ? tag(r.status || r.kind) : null), {class: "rows"});
+    const goalCards = (rows) => list(rows, (g) => {
+      const from = g.start || 0, now = g.actual ?? from, counted = g.target !== undefined && g.target !== null;
+      return h("li", {class: "card"}, h("div", {class: "row apart"}, h("h3", {}, link(g.record, g.title)), g.state === "stale" ? tag("stale") : tag(g.status || "open")),
+        counted ? h("p", {class: "reach num"}, h("strong", {}, show(now)), ` of ${show(g.target)} ${g.metric || ""}`) : h("p", {class: "soft"}, "No number set"), counted ? h("progress", {max: Math.abs(g.target - from) || 1, value: Math.max(0, Math.abs(now - from)), "aria-label": `Progress of ${g.title}`}) : null, h("p", {class: "detail num"}, g.due ? `Due ${shortDay(g.due)}` : "No date set"));
+    }, {class: "cards"});
+    const closed = (t) => ["done", "dropped"].includes(t.status), counts = {todo: a.task.filter((t) => !closed(t)).length, closed: a.task.filter(closed).length};
+    const taskView = (all) => {
+      const shownTasks = all.filter((t) => filter === "all" || closed(t) === (filter === "closed")).sort((x, y) => sort === "due" ? (x.due || "9").localeCompare(y.due || "9") : (y.priority || 0) - (x.priority || 0));
+      return [h("div", {class: "row apart tools"}, segments("Which tasks", [["todo", "To do", counts.todo], ["closed", "Closed", counts.closed], ["all", "All", all.length]], filter, (f) => { store.set("tasks", f); render(); }),
+        h("label", {class: "row small", for: "task-order"}, "Sort by", h("select", {id: "task-order", onchange: (e) => { store.set("task-order", e.target.value); render(); }}, [["due", "Due date"], ["priority", "Priority"]].map(([v, n]) => h("option", {value: v, selected: v === sort}, n))))),
+        shownTasks.length ? list(shownTasks, (t) => { const late = t.due && t.due < state.day && !closed(t); return h("li", {}, h("div", {class: "what"}, link(t.record, t.title), h("p", {class: "detail"}, `Done when: ${t.acceptance}`)), h("span", {class: "kind"}, t.owner || "Nobody yet", h("span", {class: late ? "late num" : "num"}, t.due ? `${late ? "Overdue since" : "Due"} ${shortDay(t.due)}` : "No date")), tag(t.state === "stale" ? "stale" : t.status || "open"),
+          closed(t) || t.state !== "current" ? h("span") : button("Mark done", () => attempt(() => confirmChange({action: "correct", id: t.record, fields: {status: "done"}, reason: "Finished"}, "Mark this task as done?")), "small", `Mark done: ${t.title}`)); }, {class: "rows tasks"}) :
+          h("p", {class: "soft"}, filter === "closed" ? "No task is closed yet." : "Every task is closed.")];
+    };
+    return [head("Goals and tasks", "What you want to reach, what stands in the way and who does what.", {actions: [button("Add a task", () => attempt(() => addRecord("task"))), button("Add a goal", () => attempt(() => addRecord("goal")), "main")]}),
+      part("Goals", null, "goal", null, a.goal, goalCards, ["No goals yet", "A goal says what you want to reach and by when. Plans take it into account."]),
+      part("Tasks", null, "task", null, a.task, taskView, ["No tasks yet", "A task says who does what, and how you will see that it is done."]),
+      h("div", {class: "pair"}, part("Limits", "Every plan is given these.", "constraint", "limit", a.constraint, plain((c) => c.until ? `Until ${shortDay(c.until)}` : "No end date"), ["No limits yet", "Money, time or people. A plan that ignores them is no use."]),
+        part("Open questions", "What you still need to find out.", "question", null, a.question, plain((q) => q.answer || q.why || "No answer yet"), ["No open questions", "Write down what you most need to find out."]))];
   },
 
   async memory() {
@@ -91,85 +107,92 @@ Object.assign(views, {
       out.replaceChildren(h("div", {class: "answer"}, lines([...found, ...gaps]), used.length ? h("p", {class: "soft small"}, "From ", used.map((r, n) => [n ? ", " : "", link(r)])) : null));
     };
     const joined = (d, same) => attempt(async () => { await call("pair", {record: d.records[1], other: d.records[0], same, request: crypto.randomUUID()}); await fresh(null, same ? "Treated as one. You can undo this in the history." : "Noted."); });
-    return [h("div", {class: "row apart"}, h("div", {}, h("h1", {}, "Memory"), h("p", {class: "lead"}, "Facts, lessons and preferences, each with where it came from and since when.")), button("Remember something", rememberBox, "main")),
-      h("form", {role: "search", class: "row", onsubmit: (e) => { e.preventDefault(); attempt(() => find(e)); }}, h("div", {class: "grow"}, h("input", {type: "search", name: "q", required: true, "aria-label": "Ask your records", placeholder: "Ask, such as: why did we decide this?"})), h("button", {}, "Ask")), out,
-      m.conflicts.length ? h("section", {class: "banner"}, h("h2", {}, "These cannot both hold"), list(m.conflicts, (c) => h("li", {}, `${c.text} `, c.values.map((v, n) => [n ? ", " : "", link(v.record, `Look at ${v.record}`)])))) : null,
-      m.duplicates.length ? section("Perhaps the same", null, list(m.duplicates, (d) => h("li", {}, h("span", {class: "id"}, d.records.join(" ")), h("span", {}, d.names.join(" and ")), h("span", {class: "row"}, button("Same", () => joined(d, true)), button("Different", () => joined(d, false))), h("p", {class: "detail"}, d.why)), {class: "records"})) : null,
+    return [head("Memory", "Facts, lessons and preferences, each with where it came from and since when.", {actions: [button("Remember something", rememberBox, "main")]}),
+      h("form", {role: "search", class: "row find", onsubmit: (e) => { e.preventDefault(); attempt(() => find(e)); }}, h("div", {class: "grow"}, h("input", {type: "search", name: "q", required: true, "aria-label": "Ask your records", placeholder: "Ask, such as: why did we decide this?"})), h("button", {type: "submit"}, "Ask")), out,
+      m.conflicts.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), "These cannot both hold"), list(m.conflicts, (c) => h("li", {}, `${c.text} `, c.values.map((v, n) => [n ? ", " : "", link(v.record, `Look at ${v.record}`)])))) : null,
+      m.duplicates.length ? section("Perhaps the same", "Nothing is joined until you say so.", list(m.duplicates, (d) => h("li", {}, h("div", {class: "what"}, h("strong", {}, d.names.join(" and ")), h("p", {class: "detail"}, d.why)), h("span", {class: "id"}, d.records.join(" ")), h("span", {class: "row"}, button("Same", () => joined(d, true), "small", `Same: ${d.names.join(" and ")}`), button("Different", () => joined(d, false), "small", `Different: ${d.names.join(" and ")}`))), {class: "rows"})) : null,
       section("Facts", "A newer value ends the older one. Nothing is overwritten.", m.facts.length ? table(["About", "What", "Value", "When", "Known from"], m.facts.flatMap((f) => f.values.map((v) => [f.subject, f.attribute, h("span", {}, link(v.record, `${v.value}${f.unit ? " " + f.unit : ""}`), " ", v.phase === "conflict" ? tag("In conflict", "warn") : v.phase === "past" ? tag("Earlier") : null),
-        h("span", {class: "num"}, v.until ? `${v.since || "?"} to ${v.until}` : v.since ? `Since ${v.since}` : "No date"), say(v.origin)]))) : empty("No facts yet. A fact has a subject, an attribute and a value, such as Acme, plan, Pro.")),
-      m.kept.length ? section("Also kept", null, list(m.kept, (k) => h("li", {}, h("span", {class: "id"}, k.record), link(k.record, k.title), tag(say(k.type)), k.label ? h("p", {class: "detail"}, k.label) : null), {class: "records"})) : null];
+        h("span", {class: "num"}, v.until ? `${v.since ? shortDay(v.since) : "Not known"} to ${shortDay(v.until)}` : v.since ? `Since ${shortDay(v.since)}` : "No date"), say(v.origin)]))) : blank("memory", "No facts yet", "A fact has a subject, an attribute and a value, such as Acme, plan, Pro.", button("Remember something", rememberBox))),
+      m.kept.length ? section("Lessons, preferences and limits", null, list(m.kept, (k) => h("li", {}, h("div", {class: "what"}, link(k.record, k.title), k.label ? h("p", {class: "detail"}, k.label) : null), h("span", {class: "kind"}, say(k.type), h("span", {class: "id"}, k.record))), {class: "rows"})) : null];
   },
 
   async support() {
-    const a = await call("audit");
-    return [h("div", {}, h("h1", {}, "How well is it supported?"), h("p", {class: "lead"}, "Every claim, weakest first, with what is missing. Two pages of one publisher count as one origin.")),
-      a.claims.length ? list(a.claims, (c) => h("li", {}, h("div", {class: "row"}, h("h2", {}, link(c.claim, c.statement)), tag(c.state === "current" ? c.verdict : c.state)), h("p", {class: "soft"}, `${plural(c.origins.length, "independent origin")}${c.newest ? ", newest from " + c.newest : ""}`), c.gaps.length ? lines(c.gaps) : null), {class: "asks"}) :
-        empty("No claims yet. Write down what you believe and link the evidence.", button("Add a claim", () => attempt(() => addRecord("claim")), "main")),
-      section("Sources", null, a.sources.length ? table(["Date", "Source", "Where", "Quality"], a.sources.map((s) => [h("span", {class: "num"}, s.observed || "No date"), link(s.record, s.title), s.ref, `${say(s.quality)}${s.limitation ? ". " + s.limitation : ""}`])) : h("p", {class: "soft"}, "None yet."))];
+    const a = await call("audit"), weak = a.claims.filter((c) => c.state !== "current" || c.verdict !== "supported").length;
+    const named = (ids) => ids.map((x) => typeof x === "object" ? x : {record: x, title: (state.records.find((r) => r.record === x) || {title: x}).title});
+    return [head("Claims", "What you believe, weakest first, with the evidence on both sides. Two pages of one publisher count as one origin.", {actions: [button("Add a claim", () => attempt(() => addRecord("claim")), "main")]}),
+      a.claims.length ? h("p", {class: "soft"}, weak ? `${plural(weak, "claim")} of ${a.claims.length} ${weak === 1 ? "needs" : "need"} better evidence.` : `All ${a.claims.length} claims are supported.`) : null,
+      a.claims.length ? list(a.claims, (c) => h("li", {class: "card"}, h("div", {class: "row apart"}, h("h2", {}, link(c.claim, c.statement)), tag(c.state === "current" ? c.verdict : c.state)), h("p", {class: "detail num"}, `${plural(c.origins.length, "independent origin")}${c.newest ? ", newest from " + shortDay(c.newest) : ""}`),
+        weigh(named(c.supports), named(c.contradicts)), c.gaps.length ? h("div", {class: "gaps"}, h("h3", {}, "What is missing"), lines(c.gaps)) : null, h("div", {class: "row"}, button("Link evidence", () => attempt(async () => correct(await call("record", null, {id: c.claim}))), "small", `Link evidence to: ${c.statement}`))), {class: "stack"}) :
+        blank("support", "No claims yet", "Write down what you believe, then link what speaks for it and against it.", button("Add a claim", () => attempt(() => addRecord("claim")))),
+      section("Sources", null, a.sources.length ? table(["Source", "Date", "Where", "Quality"], a.sources.map((s) => [link(s.record, s.title), h("span", {class: "num"}, shortDay(s.observed)), h("span", {class: "url"}, s.ref), `${say(s.quality)}${s.limitation ? ". " + s.limitation : ""}`])) : blank("file", "No sources yet", "A page, a report or a note, with its date and what it shows.", button("Add a source", () => attempt(() => addRecord("source")))))];
   },
 
   async figures() {
     const all = await call("formulas"), saved = state.records.filter((r) => r.type === "calculation");
-    return [h("div", {}, h("h1", {}, "Figures"), h("p", {class: "lead"}, "Fixed formulas, worked out on this computer. No model does the arithmetic.")),
-      saved.length ? section("Saved", null, records(saved)) : null,
-      section("Work something out", null, list(Object.entries(all), ([k, f]) => h("li", {}, h("h3", {}, f.purpose), h("p", {class: "soft small"}, f.text), h("div", {class: "row"}, button("Open", () => figureBox(k, f), "", `Open: ${f.purpose}`))), {class: "cards"}))];
+    return [head("Figures", "Fixed formulas, worked out on this computer. No model does the arithmetic."),
+      saved.length ? section("Saved figures", "Each one keeps its inputs and is worked out again when they change.", h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, "Figure"), h("th", {scope: "col", class: "figure"}, "Value"), h("th", {scope: "col"}, "Status"))), h("tbody", {}, saved.map((r) => h("tr", {}, h("td", {}, link(r.record, r.title)), h("td", {class: "figure"}, r.detail), h("td", {}, tag(r.state)))))))) : null,
+      section("Work something out", null, list(Object.entries(all), ([k, f]) => h("li", {class: "card"}, h("h3", {}, f.purpose), h("p", {class: "soft"}, f.text), button("Work it out", () => figureBox(k, f), "small", `Work it out: ${f.purpose}`)), {class: "cards"}))];
   },
 
   async skills(id) {
     if (id) return skillView(await call("skill", null, {id}));
-    const q = store.get("skill-q") || "", category = q ? "" : store.get("skill-c") || "";
+    const q = store.get("skill-q") || "", category = q ? "" : store.get("skill-c") || "", tab = store.get("skill-tab") || "skills";
     const s = await call("skills", null, q ? {q} : category ? {category} : {});
     const pick = (c) => { store.set("skill-c", c); store.set("skill-q", ""); render(); };
-    const flows = q || category ? null : await call("flows");
-    return [h("div", {}, h("h1", {}, "Skills"), h("p", {class: "lead"}, `${s.total} written methods an assistant can follow, in ${s.categories.length} areas. You do not have to know their names: Ask chooses.`)),
-      h("form", {role: "search", class: "row", onsubmit: (e) => { e.preventDefault(); store.set("skill-q", new FormData(e.target).get("q").trim()); render(); }}, h("div", {class: "grow"}, h("input", {type: "search", name: "q", value: q, "aria-label": "Search skills", placeholder: "Search skills"})), h("button", {}, "Search"),
-        h("div", {}, h("select", {id: "area", "aria-label": "Area", onchange: (e) => pick(e.target.value)}, h("option", {value: ""}, "All areas"), s.categories.map((c) => h("option", {value: c.id, selected: c.id === category}, `${c.name} (${c.count})`))))),
-      q || category ? section(q ? `Skills for “${q}”` : s.categories.find((c) => c.id === category).name, null, s.skills.length ? list(s.skills, (e) => h("li", {}, h("h3", {}, h("a", {href: `#/skills/${e.id}`}, e.name)), e.enabled ? null : tag("Switched off"), h("p", {}, e.summary)), {class: "cards"}) : h("p", {class: "soft"}, "No skill matches these words."), h("div", {class: "row gap"}, button("Show all areas", () => pick(""), "plain"))) : null,
-      flows ? section("Areas", null, h("ul", {class: "areas"}, s.categories.map((c) => h("li", {share: c.count / Math.max(...s.categories.map((x) => x.count))}, button(`${c.name}`, () => pick(c.id), "", `${c.name}, ${plural(c.count, "skill")}`), h("span", {class: "soft num"}, c.count))))) : null,
-      flows ? section("Ready-made plans", "Steps in a fixed order, with checks and a place where you decide.", list(flows.workflows, (w) => h("li", {}, h("h3", {}, w.name), h("p", {}, w.summary), h("details", {}, h("summary", {}, plural(w.steps.length, "step")), stepsList(w.steps)), h("div", {class: "row"}, button("Use this", () => useFlow(w), "", `Use this: ${w.name}`))), {class: "cards"})) : null,
-      flows ? section("Roles", "Each step is given to a role: what it may see and do, and what it has to hand over. A role is a set of rules for one step. It does not stand for a real person.", list(flows.roles, (r) => h("li", {}, h("details", {}, h("summary", {}, r.name), h("p", {}, r.job), h("p", {class: "soft"}, r.may.length ? `May: ${r.may.join(", ").replaceAll("_", " ")}` : "May only think and write"), h("p", {class: "soft"}, `Hands over: ${Object.keys(r.gives).join(", ").replaceAll("_", " ")}`))), {class: "roles"})) : null];
+    const flows = await call("flows");
+    const search = () => h("form", {role: "search", class: "row find", onsubmit: (e) => { e.preventDefault(); store.set("skill-q", new FormData(e.target).get("q").trim()); render(); }}, h("div", {class: "grow"}, h("input", {type: "search", name: "q", value: q, "aria-label": "Search skills", placeholder: "Search skills, such as: pricing"})), h("button", {type: "submit"}, "Search"),
+      h("select", {id: "area", "aria-label": "Area", onchange: (e) => pick(e.target.value)}, h("option", {value: ""}, "All areas"), s.categories.map((c) => h("option", {value: c.id, selected: c.id === category}, `${c.name} (${c.count})`))));
+    const parts = {
+      skills: () => [search(), q || category ? section(q ? `Skills for “${q}”` : s.categories.find((c) => c.id === category).name, null, s.skills.length ? list(s.skills, (e) => h("li", {class: "card"}, h("h3", {}, h("a", {href: `#/skills/${e.id}`}, e.name)), h("p", {class: "soft"}, e.summary), e.enabled ? null : tag("Switched off")), {class: "cards"}) : blank("search", "Nothing found", `No skill matches “${q}”. Try another word, or look through the areas.`), h("div", {class: "row gap"}, button("Show all areas", () => pick("")))) :
+        list(s.categories, (c) => h("li", {}, h("button", {type: "button", class: "starter", onclick: () => pick(c.id)}, h("span", {}, c.name), h("span", {class: "num soft"}, c.count, h("span", {class: "unseen"}, c.count === 1 ? " skill" : " skills")), icon("arrow"))), {class: "starters areas"})],
+      plans: () => section("Ready-made plans", "Steps in a fixed order, with checks and a place where you decide.", list(flows.workflows, (w) => h("li", {class: "card"}, h("h3", {}, w.name), h("p", {class: "soft"}, w.summary), h("details", {}, h("summary", {}, plural(w.steps.length, "step")), stepsList(w.steps)), button("Use this plan", () => useFlow(w), "small", `Use this plan: ${w.name}`)), {class: "cards"})),
+      roles: () => section("Roles", "Each step is given to a role: what it may see and do, and what it has to hand over. A role is a set of rules for one step. It does not stand for a real person.", list(flows.roles, (r) => h("li", {}, h("details", {}, h("summary", {}, h("strong", {}, r.name)), h("p", {}, r.job), h("p", {class: "soft"}, r.may.length ? `May: ${r.may.join(", ").replaceAll("_", " ")}` : "May only think and write"), h("p", {class: "soft"}, `Hands over: ${Object.keys(r.gives).join(", ").replaceAll("_", " ")}`))), {class: "rows"})),
+    };
+    return [head("Skills", `${s.total} written methods an assistant can follow, in ${s.categories.length} areas. You do not have to know their names: Ask chooses.`),
+      segments("Show", [["skills", "Skills", s.total], ["plans", "Plans", flows.workflows.length], ["roles", "Roles", flows.roles.length]], tab, (t) => { store.set("skill-tab", t); render(); }), ...[(parts[tab] || parts.skills)()].flat()];
   },
 
   async connections() {
     const c = await call("links");
     const act = (body, text) => attempt(async () => { const done = await call("routine", body); await fresh(null, typeof text === "function" ? text(done) : text); });
-    return [h("div", {}, h("h1", {}, "Connections"), h("p", {class: "lead"}, "What VentureTrail can read, what it writes on a schedule, and whether everything is in order.")),
-      section("Read issues from GitHub", "Titles, states and dates of issues and pull requests. Names of people are left out. The repository name is sent to GitHub; nothing from your project is.",
-        c.repositories.length ? list(c.repositories, (r) => h("li", {}, h("span", {class: "id"}, r.record), link(r.record, r.title), h("span", {class: "soft num"}, r.observed)), {class: "records"}) : null, h("div", {class: "row gap"}, button("Read a repository", githubBox))),
-      section("Files", null, h("div", {class: "row"}, button("Import text or CSV", importFile), button("Import a test report", importReceipt))),
-      section("Your assistant", "Claude Code, Codex and other programs that speak MCP can read this project with this command. It cannot change anything unless you add --write.", command(`${state.program} mcp`)),
-      section("Models", "Only used when you start a run with one in the terminal. Found means that the program or key is present. It has not been tried.", table(["Name", "Here", "Text would go to"], c.models.map((m) => [m.name, m.ready ? "Found" : "Not set up", m.to]))),
-      section("Reports on a schedule", `Written as files into ${c.folder}. Nothing is sent.`, c.routines.length ? table(["Report", "How often", "Last written", "", ""], c.routines.map((r) => [link(r.record, r.title), r.every === "week" ? `Every ${say(r.weekday)}` : `Every ${r.every}`, r.last || "Never", r.status === "paused" ? tag("Paused") : r.due ? tag("Due", "warn") : tag("Up to date", "good"),
-        button(r.status === "paused" ? "Resume" : "Pause", () => act({what: r.status === "paused" ? "resume" : "pause", id: r.record}, "Saved."), "", `${r.status === "paused" ? "Resume" : "Pause"} ${r.title}`)])) : null,
+    const box = (sign, title, status, text, ...more) => h("section", {class: "card"}, h("div", {class: "row apart"}, h("h2", {}, icon(sign), title), status), h("p", {class: "soft"}, text), more);
+    return [head("Connections", "What VentureTrail can read, what it writes on a schedule, and whether everything is in order."),
+      box("connections", "GitHub issues", c.repositories.length ? tag(plural(c.repositories.length, "repository", "repositories") + " read", "good") : tag("Not used yet"), "Reads titles, states and dates of issues and pull requests. Names of people are left out. The repository name is sent to GitHub; nothing from your project is.",
+        c.repositories.length ? list(c.repositories, (r) => h("li", {}, h("div", {class: "what"}, link(r.record, r.title)), h("span", {class: "soft num"}, `Read ${shortDay(r.observed)}`)), {class: "rows"}) : null, h("div", {class: "row"}, button("Read a repository…", githubBox))),
+      box("file", "Files", tag("Ready", "good"), "Text, tables and test reports. They are copied into your project and stay on this computer.", h("div", {class: "row"}, button("Import text or CSV", importFile), button("Import a test report", importReceipt))),
+      box("ask", "Your assistant", tag("Started by you"), "Claude Code, Codex and other programs that speak MCP can read this project with this command. It cannot change anything unless you add --write.", command(`${state.program} mcp`)),
+      section("Models", "Only used when you start a run with one in the terminal. Found means that the program or key is present. It has not been tried.", table(["Name", "Here", "Text would go to"], c.models.map((m) => [m.name, m.ready ? tag("Found", "good") : tag("Not set up"), m.to]))),
+      section("Reports on a schedule", ["Written as files into ", h("span", {class: "url"}, c.folder), ". Nothing is sent."], c.routines.length ? table(["Report", "How often", "Last written", "Status", "Change"], c.routines.map((r) => [link(r.record, r.title), r.every === "week" ? `Every ${say(r.weekday)}` : `Every ${r.every}`, r.last || "Never", r.status === "paused" ? tag("Paused") : r.due ? tag("Due", "warn") : tag("Up to date", "good"),
+        button(r.status === "paused" ? "Resume" : "Pause", () => act({what: r.status === "paused" ? "resume" : "pause", id: r.record}, "Saved."), "small", `${r.status === "paused" ? "Resume" : "Pause"} ${r.title}`)])) : blank("history", "No reports planned", "A weekly or monthly review can be written for you as a file."),
       h("div", {class: "row gap"}, button("Add a report", () => routineBox(c)), c.routines.some((r) => r.due) ? button("Write what is due", () => act({what: "run"}, (d) => `Wrote ${d.written.map((w) => w.file).join(", ")}`), "main") : null), h("details", {class: "gap"}, h("summary", {}, "Let your computer do it every day"), h("pre", {tabindex: "0", "aria-label": "Schedule"}, c.schedule))),
       healthView()];
   },
 });
 
 function stepsList(steps) {
-  return h("ol", {class: "steps"}, steps.map((s) => h("li", {}, h("span", {class: "num soft"}, s.order), h("div", {}, h("strong", {}, s.do), h("p", {class: "soft small"}, s.who, s.skill ? [", with ", h("a", {href: `#/skills/${s.skill}`}, s.skill)] : null, s.gate ? ", then you decide" : null, s.effect ? `, changes something outside: ${s.effect}` : null)))));
+  return h("ol", {class: "steps"}, steps.map((s) => h("li", {}, h("span", {class: "num"}, s.order), h("div", {}, h("strong", {}, s.do), h("p", {class: "soft small"}, s.who, s.skill ? [", with ", h("a", {href: `#/skills/${s.skill}`}, s.skill)] : null, s.gate ? ", then you decide" : null, s.effect ? `, changes something outside: ${s.effect}` : null)))));
 }
 
 function planView(request, found, look) {
   if (found.kind === "answer") return [section("From your records", null, h("div", {class: "answer"}, lines(found.lines), h("p", {class: "soft small"}, "From ", found.records.map((r, n) => [n ? ", " : "", link(r)])))), h("div", {}, button("Plan work on this instead", () => look(request, {work: "yes"})))];
   const guesses = found.guesses || [];
-  if (found.kind === "none") return [section("No plan fits well enough", null, h("p", {}, found.note), guesses.length ? [h("p", {class: "gap"}, "These are loosely related. Take one if it fits:"), list(guesses, (g) => h("li", {}, h("h3", {}, h("a", {href: `#/skills/${g.id}`}, say(g.id.replaceAll("-", " ")))), h("p", {}, found.names[g.id]), h("div", {class: "row"}, button("Plan with this", () => look(request, {skill: g.id}), "", `Plan with this: ${g.id}`))), {class: "cards"})] : null, h("div", {class: "row gap"}, button("Browse skills and plans", () => go("skills"))))];
+  if (found.kind === "none") return [section("No plan fits well enough", null, h("p", {}, found.note), guesses.length ? [h("p", {class: "gap"}, "These are loosely related. Take one if it fits:"), list(guesses, (g) => h("li", {class: "card"}, h("h3", {}, h("a", {href: `#/skills/${g.id}`}, say(g.id.replaceAll("-", " ")))), h("p", {}, found.names[g.id]), h("div", {class: "row"}, button("Plan with this", () => look(request, {skill: g.id}), "small", `Plan with this: ${g.id}`))), {class: "cards"})] : null, h("div", {class: "row gap"}, button("Browse skills and plans", () => go("skills"))))];
   const others = found.skills.filter((s) => !found.plan.some((p) => p.skill === s.id)).slice(0, 4);
   return [section("The plan", found.workflow ? `A ready-made plan, chosen because of: ${found.workflow.because.join(", ")}` : "Put together from skills.", stepsList(found.steps), h("p", {class: "soft small gap"}, "Steps with the same number do not depend on each other.")),
-    found.limits.length || found.inputs.length || found.outputs.length ? h("div", {class: "sides"}, h("div", {}, h("h3", {}, "You get"), lines(found.outputs)), h("div", {}, h("h3", {}, "It would help to know"), lines([...found.inputs, ...found.limits.map((l) => `Limit found: ${l.text}`)]))) : null,
+    found.limits.length || found.inputs.length || found.outputs.length ? h("div", {class: "sides plain"}, h("div", {}, h("h3", {}, "You get"), lines(found.outputs)), h("div", {}, h("h3", {}, "It would help to know"), lines([...found.inputs, ...found.limits.map((l) => `Limit found: ${l.text}`)]))) : null,
     h("div", {class: "row"}, button("Start", () => attempt(async () => { const {run} = await call("begin", {goal: request, workflow: found.workflow ? found.source : null, skills: found.workflow ? [] : found.plan.map((p) => p.skill).filter(Boolean), request: crypto.randomUUID()}); store.set("ask", ""); await fresh("run/" + run, "Started. Your records were searched first."); }), "main"), h("span", {class: "soft small"}, `${plural(found.steps.filter((s) => s.who !== "Worked out here").length, "step")} for you or your assistant. No model is called.`)),
-    others.length ? section("Or work with one of these", null, list(others, (s) => h("li", {}, h("a", {href: `#/skills/${s.id}`}, found.names[s.id] || s.id), " ", button("Use this instead", () => look(request, {skill: s.id}), "plain", `Use this instead: ${s.id}`)))) : null];
+    others.length ? section("Or work with one of these", null, list(others, (s) => h("li", {}, h("a", {href: `#/skills/${s.id}`}, found.names[s.id] || s.id), button("Use this instead", () => look(request, {skill: s.id}), "small", `Use this instead: ${s.id}`)), {class: "rows"})) : null];
 }
 
-const waitingList = (items) => list(items, (i) => h("li", {class: "first"}, h("h2", {}, h("a", {href: `#/run/${i.run}`}, i.title)), h("p", {}, i.why + "."), h("div", {class: "row"}, button("Open", () => go("run/" + i.run), "main", `Open ${i.title}`))), {class: "asks"});
+const waitingList = (items) => list(items, (i) => h("li", {class: "urgent"}, h("div", {class: "what"}, h("h3", {}, h("a", {href: `#/run/${i.run}`}, i.title)), h("p", {}, i.why + ".")), h("div", {class: "row"}, button("Open", () => go("run/" + i.run), "", `Open ${i.title}`))), {class: "inbox"});
 
 function stepView(run, s, view) {
-  const can = view.ready.includes(s.key) && !s.auto, live = !view.stopped;
+  const can = view.ready.includes(s.key) && !s.auto, first = view.steps.find((x) => view.ready.includes(x.key) && !x.auto) === s, live = !view.stopped;
   const send = (body, text) => attempt(async () => { await call("step", {run, step: s.key, ...body}); await fresh(null, text); });
   return h("li", {class: DOTS[s.state] || "ready"}, h("div", {class: "line"}, h("strong", {}, s.do), stateTag(s.state)),
     h("p", {class: "detail"}, `${s.who}${s.skill ? ", with " + s.skill : ""}${s.by && s.by !== "VentureTrail" ? (["done", "approve"].includes(s.state) ? ". Done by " : ". With ") + s.by : ""}${s.why ? ". " + s.why : ""}`),
     s.result ? h("details", {open: s.state === "approve"}, h("summary", {}, "Result"), h("dl", {class: "result"}, Object.entries(s.result).map(([k, v]) => [h("dt", {}, say(k)), h("dd", {}, shown(v))])), h("p", {class: "small"}, link(s.record, "What this rests on"))) : null,
-    live ? h("div", {class: "row gap"}, can || s.state === "started" ? button(s.state === "started" ? "Enter the result" : "Work on this", () => attempt(() => workOn(run, s)), can ? "main" : "") : null,
+    live ? h("div", {class: "row gap"}, can || s.state === "started" ? button(s.state === "started" ? "Enter the result" : "Work on this", () => attempt(() => workOn(run, s)), can && first ? "main" : "") : null,
       s.state === "approve" ? button("Decide", () => decideBox(run, s), "main") : null, s.state === "started" ? button("Give it back", () => send({what: "release", why: "It was given back unfinished"}, "It can be started again."), "plain") : null,
       s.state === "unknown" ? [button("It happened", () => sayWhy("It happened", "Say how you know.", "Save", (why) => call("step", {run, step: s.key, what: "settle", happened: true, why}))), button("It did not happen", () => sayWhy("It did not happen", "Say how you know. The step can then be tried again.", "Save", (why) => call("step", {run, step: s.key, what: "settle", happened: false, why})))] : null,
       !s.gate && ["ready", "failed", "again"].includes(s.state) && !s.auto ? button("Leave it out", () => sayWhy(`Leave out this step?`, s.do, "Leave it out", (why) => call("step", {run, step: s.key, what: "skip", why})), "plain", `Leave it out: ${s.do}`) : null) : null);
@@ -218,9 +241,8 @@ function useFlow(w) {
 
 function skillView(s) {
   const part = (title, items) => items && items.length ? [h("dt", {}, title), h("dd", {}, lines(items))] : null;
-  return [h("div", {}, h("p", {class: "small soft"}, h("a", {href: "#/skills"}, "Skills"), " / ", s.category_name), h("h1", {}, s.name), h("p", {class: "lead"}, s.summary), h("div", {class: "row gap"}, s.enabled ? null : tag("Switched off"),
-      button("Plan with this", () => skillGoal(s), "main"), button(s.enabled ? "Switch off here" : "Switch on", () => attempt(async () => { await call("switch", {name: s.id, on: !s.enabled}); render(); })))),
-    s.caveats && s.caveats.length ? h("section", {class: "banner"}, h("h2", {}, "Mind"), lines(s.caveats)) : null,
+  return [head(s.name, s.summary, {crumbs: [["skills", "Skills"], s.category_name], meta: s.enabled ? null : [tag("Switched off")], actions: [button(s.enabled ? "Switch off here" : "Switch on", () => attempt(async () => { await call("switch", {name: s.id, on: !s.enabled}); render(); })), button("Plan with this", () => skillGoal(s), "main")]}),
+    s.caveats && s.caveats.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), "Mind"), lines(s.caveats)) : null,
     h("dl", {class: "facts"}, part("Use when", s.use_when), part("Not when", s.not_when), part("Needs", s.inputs), part("Gives", s.outputs), part("Has to be allowed to", (s.permissions || []).map((p) => p.replaceAll("_", " "))), part("Also has", s.others)),
     s.source ? h("p", {class: "soft"}, `Adapted from ${s.source.repo}, revision ${s.source.commit.slice(0, 12)}, under ${s.source.license}. ${s.source.copyright}`) : h("p", {class: "soft"}, "Written in this project."),
     section("Copy it into an assistant", null, command(`${state.program} skills add ${s.id} --to .claude/skills`)),
@@ -290,7 +312,7 @@ function figureBox(name, f) {
         out.replaceChildren(h("h3", {class: "field"}, "Result"), h("dl", {class: "result"}, Object.entries(result).map(([k, v]) => [h("dt", {}, say(k)), h("dd", {}, shown(v))])), notes.length ? lines(notes) : "");
       } catch (problem) { out.replaceChildren(h("p", {class: "error"}, problem.message)); }
       out.scrollIntoView({block: "nearest"});
-    }, "main")), out, input("title", "Name, to save it", {hint: "Such as break-even at 50 a month"})), "Save", async (data) => {
+    })), out, input("title", "Name, to save it", {hint: "Such as break-even at 50 a month"})), "Save", async (data) => {
     const done = await call("add", {type: "calculation", data: {title: data.get("title"), formula: name, inputs: read(data)}, request: crypto.randomUUID()});
     return () => fresh("record/" + done.records[0], "Saved. It stays with its inputs.");
   });
@@ -321,7 +343,7 @@ function healthView() {
   return section("Is everything in order?", "Reads the whole project file and every skill, and compares them with their recorded codes.", h("div", {class: "row"}, button("Check now", () => attempt(async () => {
     out.replaceChildren(h("p", {class: "soft gap"}, "Checking…"));
     const {checks} = await call("health");
-    out.replaceChildren(list(checks, (k) => h("li", {}, h("div", {}, tag(k.ok ? "In order" : "Look", k.ok ? "good" : "bad")), h("strong", {}, k.check), h("p", {class: "detail"}, k.detail)), {class: "checks"}));
+    out.replaceChildren(list(checks, (k) => h("li", {}, tag(k.ok ? "In order" : "Look", k.ok ? "good" : "bad"), h("div", {class: "what"}, h("strong", {}, k.check), h("p", {class: "detail"}, k.detail))), {class: "rows checks"}));
   }))), out);
 }
 
@@ -335,16 +357,16 @@ function onboardBox() {
 /* Go anywhere: pages, records and skills by name. Opens with Ctrl or Command and K. */
 function palette() {
   if (document.querySelector("dialog")) return;
-  const places = [...VIEWS.flatMap(([, items]) => items.map(([id, name]) => [name, "Page", () => go(id)])), ["Import a file", "Action", importFile], ["Remember something", "Action", rememberBox], ["Add a claim", "Action", () => attempt(() => addRecord("claim"))], ["Start a project", "Action", newProject],
-    ...state.records.map((r) => [`${r.title} (${r.record})`, say(r.type), () => go("record/" + r.record)])];
+  const places = [...VIEWS.flatMap(([, items]) => items.map(([id, name]) => [name, "Page", () => go(id), id])), ["Import a file", "Action", importFile, "file"], ["Remember something", "Action", rememberBox, "memory"], ["Add a claim", "Action", () => attempt(() => addRecord("claim")), "support"], ["Start a project", "Action", newProject, "goals"],
+    ...(state.demo ? [["Show the guided demo", "Action", showTour, "today"]] : []), ...state.records.map((r) => [`${r.title} (${r.record})`, say(r.type), () => go("record/" + r.record), "evidence"])];
   let found = [], at = 0, asked = 0;
   const box = h("input", {type: "text", id: "find", role: "combobox", autocomplete: "off", "aria-label": "Go to a page, record or skill", "aria-expanded": "true", "aria-controls": "found", placeholder: "Go to a page, record or skill"});
   const results = h("ul", {id: "found", role: "listbox", "aria-label": "Results"});
   const opener = document.activeElement;
-  const frameBox = h("dialog", {class: "palette", "aria-label": "Go to"}, box, results);
+  const frameBox = h("dialog", {class: "palette", "aria-label": "Search and go to"}, h("div", {class: "find"}, icon("search"), box, h("button", {type: "button", class: "square", "aria-label": "Close", onclick: () => frameBox.close()}, icon("close"))), results, h("p", {class: "keys", "aria-hidden": "true"}, h("kbd", {}, "↑"), h("kbd", {}, "↓"), " to move ", h("kbd", {}, "Enter"), " to open ", h("kbd", {}, "Esc"), " to close"));
   const pick = (n) => { const target = found[n]; if (target) { frameBox.close(); target[2](); } };
   const draw = () => {
-    results.replaceChildren(...(found.length ? found.map(([name, kind], n) => h("li", {id: `found-${n}`, role: "option", "aria-selected": String(n === at), onclick: () => pick(n)}, h("span", {}, name), h("span", {class: "soft small"}, kind))) : [h("li", {class: "soft"}, "Nothing found")]));
+    results.replaceChildren(...(found.length ? found.map(([name, kind, , sign], n) => h("li", {id: `found-${n}`, role: "option", "aria-selected": String(n === at), onclick: () => pick(n)}, icon(sign), h("span", {class: "name"}, name), h("span", {class: "soft small"}, kind))) : [h("li", {class: "none soft"}, "Nothing found. Try fewer words.")]));
     box.setAttribute("aria-activedescendant", found.length ? `found-${at}` : "");
     const row = results.children[at];
     if (row) row.scrollIntoView({block: "nearest"});
@@ -357,7 +379,7 @@ function palette() {
     if (words.join("").length < 3) return;
     const {skills} = await call("skills", null, {q: box.value}).catch(() => ({skills: []}));
     if (mine !== asked || !frameBox.isConnected) return;
-    found = [...found, ...skills.slice(0, 5).map((s) => [s.name, "Skill", () => go("skills/" + s.id)])];
+    found = [...found, ...skills.slice(0, 5).map((s) => [s.name, "Skill", () => go("skills/" + s.id), "skills"])];
     draw();
   };
   box.addEventListener("input", look);
@@ -365,7 +387,7 @@ function palette() {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); at = found.length ? (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length : 0; draw(); }
     if (e.key === "Enter") { e.preventDefault(); pick(at); }
   });
-  frameBox.addEventListener("close", () => { frameBox.remove(); if (opener && opener.isConnected) opener.focus(); });
+  frameBox.addEventListener("close", () => { frameBox.remove(); if (document.querySelector("dialog")) return; if (opener && opener.isConnected && opener.offsetParent) opener.focus(); });
   frameBox.addEventListener("click", (e) => { if (e.target === frameBox) frameBox.close(); });
   document.body.append(frameBox);
   frameBox.showModal();

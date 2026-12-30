@@ -23,7 +23,7 @@ def state(project, query):
     return dict(
         projects=projects, project=selected, paths=stages.PATHS, day=day.isoformat(),
         today=views.today(rows, states, day), waiting=runs.attention(project, rows, states), next=dict(record=where, advice=advice, stage=where in stages.STEPS),
-        stages=[dict(stage=k, state=v, detail=headline(rows[k]) if k in rows else "") for k, v in current.items()],
+        stages=[dict(stage=k, state=v, detail=headline(rows[k]) if k in rows else "", needs=stages.STEPS[k]["parents"]) for k, v in current.items()],
         records=[dict(record=k, type=r["type"], title=title(r), state=states[k]["state"], detail=headline(r),
                       reasons=[c["text"] for c in states[k]["reasons"]], observed=r["data"].get("observed"),
                       rev=r["rev"]) for k, r in rows.items()],

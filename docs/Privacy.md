@@ -6,7 +6,7 @@
 - Imported text and table rows are copied into that file. The original stays where it is.
 - Leaving out, withdrawing or undoing something keeps it in the history. **`erase RECORD` removes its content for good**, from every revision in the file and from what steps of a run said about it. It first names records that repeat its wording, and lists what it cannot reach: backups, exports, the original file, and other records that repeat the text.
 - Regular pages go to `.venturetrail/reports`, your own skills to `.venturetrail/skills`.
-- The browser keeps the session key and the chosen project in the tab, until you close it.
+- The browser keeps the session key and the chosen project in the tab, until you close it. If you choose light or dark, that one word is kept in a cookie for this computer only.
 
 ## What leaves your computer
 
