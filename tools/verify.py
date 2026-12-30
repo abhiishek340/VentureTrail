@@ -23,7 +23,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKERS = 3  # Child processes at a time. Enough to be quick, few enough to keep a laptop usable.
-UNCHECKED = ["answers written by a model", "a live session in Claude Code or Codex", "screen readers, and browsers other than Chrome",
+UNCHECKED = ["answers written by a model", "a live session in Claude Code or Codex", "the interface in a browser (tools/browser_check.js does, with two extra packages) or with a screen reader",
              "the source archives behind the guides (tools/verify_sources.py does, after a download)"]
 
 
