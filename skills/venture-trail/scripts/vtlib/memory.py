@@ -350,9 +350,25 @@ def recall(project, question, shared=()):
         hits = find(view, judged, topic or question) if view else []
         for hit in hits[:6]:
             _line(answer, hit["record"], f"{hit['title']} ({hit['record']}{', '+hit['label'] if hit['label'] else ''})")
+    if kind in ("search", "decided", "why") and topic:
+        for item in match_shared(shared, topic):
+            if kind == "search" or item["type"] in ("decision", "stage"):
+                note = "" if item["state"] == "current" else ", needs review there"
+                answer["lines"].append(f"From {item['project']}: {item['title']} ({item['record']}, shared{note})")
     if not answer["lines"]:
         answer["gaps"].append("Nothing recorded answers this."+(f" The search was for: {topic}." if topic else ""))
     return answer
+
+
+def match_shared(shared, words):
+    """Shared records of other projects that hold every word of the question."""
+    asked = set(re.findall(r"\w+", words.casefold()))-FILLER
+    found = []
+    for item in shared:
+        values = [v for value in item["data"].values() for v in (value if isinstance(value, list) else [value])]
+        if asked and asked <= set(re.findall(r"\w+", " ".join(map(str, [item["title"], *values])).casefold())):
+            found.append(item)
+    return found
 
 
 def _line(answer, record, text):

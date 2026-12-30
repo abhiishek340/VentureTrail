@@ -249,9 +249,8 @@ def search(ctx):
     words = " ".join(ctx.args.words)
     hits = memory.find(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), words, 20)
     if ctx.args.everywhere:
-        asked = set(words.casefold().split())
         hits += [dict(record=f"{s['project']}/{s['record']}", state=s["state"], title=s["title"], snippet="Shared by another project")
-                 for s in memory.shared_records(ctx.ledger) if asked & set(str(s["data"]).casefold().split())]
+                 for s in memory.match_shared(memory.shared_records(ctx.ledger), words)]
     ctx.say("\n".join(f"{h['record'].ljust(11)} {h['state'].ljust(9)} {h['title']}\n    {h['snippet']}" for h in hits)
             or "Nothing found.", hits)
 

@@ -134,6 +134,13 @@ class SharingTests(MemoryCase):
         self.assertNotIn("Secret", json.dumps(found))
         answer = memory.recall(Project(second), "Which lessons apply here?", found)
         self.assertIn("Charge before building", " ".join(answer["lines"]))
+        fact = self.p.add("fact", dict(subject="Alder", attribute="plan", value="annual", origin="stated")).record
+        self.p.share(fact, "Both sell to Alder")
+        shared = memory.shared_records(second)
+        self.assertIn("annual", " ".join(memory.recall(Project(second), "What plan is Alder on?", shared)["lines"]))
+        self.assertEqual([m["record"] for m in memory.match_shared(shared, "alder")], [fact])
+        self.assertEqual(memory.match_shared(shared, "supplier"), [])
+        self.p.unshare(fact, "No longer")
         self.p.unshare("LES-1", "No longer")
         self.assertEqual(memory.shared_records(second), [])
         with self.assertRaisesRegex(ValueError, "Use share"):
