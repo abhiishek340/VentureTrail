@@ -15,5 +15,5 @@ The list was made at commit `781bc3d`, before the expansion. The right side is t
 | Connections | None | GitHub reading, MCP server, files | Nothing for mail, calendar or CRM |
 | Browser | 7 views | 14 pages with search, approval and forms | Not tested with a screen reader |
 | Installing | Clone only | Also `pip install .` from the folder | Not on PyPI |
-| Speed | Slow beyond 1,000 records | 10,000 records: start page in 0.3 s | 100,000: about 5 s |
+| Speed | Slow beyond 1,000 records | 10,000 records: start page in 0.4 s | 100,000: about 5 s |
 | Evidence that it helps | None | Small comparison: a draw | Real use by real people |

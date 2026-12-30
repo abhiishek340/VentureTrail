@@ -81,7 +81,7 @@ No second subscription is needed. If you want steps answered without a session, 
 - **It does not act for you.** It never sends, publishes, deploys or pays. Drafts wait for you.
 - **Offline, it seldom finds the right method.** For requests in unusual words it finds nothing in 80% of cases and a wrong one in 16%. Read the plan before you add `--start`, or let an assistant choose.
 - **It is for one person on one computer.** Names on approvals are typed, not checked. The file is not encrypted.
-- **It gets slow with very large projects.** The start page takes 0.3 seconds with 10,000 records and about 5 with 100,000.
+- **It gets slow with very large projects.** The start page takes 0.4 seconds with 10,000 records and about 5 with 100,000.
 - The skills were read by AI reviewers and not by a person, and the scripts in them were never run.
 
 Where [other projects are ahead](docs/research/COMPETITIVE_ANALYSIS.md) is written down too.

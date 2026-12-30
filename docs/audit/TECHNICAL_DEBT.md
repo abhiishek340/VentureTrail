@@ -2,8 +2,8 @@
 
 | Item | Cost | Plan |
 |---|---|---|
-| Every page and command reads all current records | 0.3 s with 10,000 records, about 5 s and 1.6 GB at the peak with 100,000 | Keep states in the file and update them with each change. Only worth it when someone has such a project |
-| Search index is rebuilt per query | 35 ms with 10,000 records, 0.8 s with 100,000 | The same |
+| Every page and command reads all current records | 0.4 s with 10,000 records, about 5 s and 1.6 GB at the peak with 100,000 | Keep states in the file and update them with each change. Only worth it when someone has such a project |
+| Search index is rebuilt per query | about 50 ms with 10,000 records, 0.8 s with 100,000 | The same |
 | Offline skill search matches words | Most reworded requests get no answer | Leave the choice to an assistant. A better offline search needs a model file |
 | `web/app.js` and `web/work.js` share one scope | A name used twice breaks both | Fine for two files. Use modules when a third is needed |
 | The browser test is manual | Regressions in the interface are found late | Script the main journey |

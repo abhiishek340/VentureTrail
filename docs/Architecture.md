@@ -137,7 +137,8 @@ The terminal and the browser call the same functions. `web/` is plain HTML, CSS 
 
 | Records | Read all states | Save a correction | Search | Start page | File |
 |---:|---:|---:|---:|---:|---:|
-| 10,000 | 0.15 s | 0.36 s | 35 ms | 0.33 s | 16 MB |
+| 1,000 | 12 ms | 39 ms | 6 ms | 0.14 s | 1.5 MB |
+| 10,000 | 0.18 s | 0.43 s | 53 ms | 0.38 s | 16 MB |
 | 100,000 | 4.0 s | 7.2 s | 0.84 s | 5.1 s | 173 MB |
 
 Measured once on an Apple silicon Mac with Python 3.9 by `python3 benchmarks/scale.py`. At 100,000 records the peak was 1.6 GB of memory. Such a project works, but not comfortably.
