@@ -9,15 +9,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+        python: ['3.10', '3.11', '3.12', '3.13']
         include:
+          - {os: ubuntu-24.04, python: '3.9'}  # The last image with a build of 3.9
           - {os: macos-latest, python: '3.11'}
           - {os: macos-latest, python: '3.13'}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: python tools/verify.py
