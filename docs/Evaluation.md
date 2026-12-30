@@ -3,8 +3,8 @@
 | Question | Result |
 |---|---|
 | Does a correction reopen the right work? | 0 of 18 missed, 30 reopened without need. The first version: 60 |
-| Does it find what was recorded? | Right record first in 87% of 26 questions. Version 1.0.0: 35% |
-| Does it find the right skill? | Offline rarely (5% of unusual wordings), with a small model in 86% |
+| Does it find what was recorded? | Right record first for 20 of 23 questions that have an answer, nothing for the 3 that have none. Version 1.0.0: 8 of 23 |
+| Does it find the right skill? | Offline rarely: right in 5% of unusual wordings, wrong in 16%, silent in 80%. With a small model right in 86% |
 | **Are the answers better than without it?** | **No difference found** |
 | Do people decide better? | Not tested |
 
@@ -27,12 +27,14 @@ All cases were written by the makers of VentureTrail, most of them by an AI mode
 
 `python3 evaluation/routing.py` uses 145 requests written without the words the skills use, split off before any tuning. `routing_model.py` gives the same requests and the short skill list to a model.
 
-| | Right skill first | Right one in three | No answer | Silent when nothing fits |
-|---|---:|---:|---:|---:|
-| Offline | 5% | 5% | 80% | 100% |
-| Claude Haiku with the short list | 86% | 87% | | 100% |
+| | Right skill first | Right one in three | Wrong skill | No answer | Silent when nothing fits |
+|---|---:|---:|---:|---:|---:|
+| Offline | 5% | 5% | 16% | 80% | 100% |
+| Claude Haiku with the short list | 86% | 87% | 13%, or none | | 100% |
 
-The offline part is meant to stay silent when unsure, and it does so nearly always when the wording is unusual. With the example requests that come with the skills it finds 67% among three, but two of the three examples per skill are in its index, so that number flatters it. **Let an assistant choose.**
+The first four columns count the 129 requests that a skill fits, the last one the other 16.
+
+The offline part is meant to stay silent when unsure. With unusual wording it mostly does, but when it does choose, it is wrong three times for each time it is right. With the example requests that come with the skills it finds 67% among three, but two of the three examples per skill are in its index, so that number flatters it. **Let an assistant choose.**
 
 `--hard` has 28 more cases, written before the first run:
 
@@ -70,7 +72,7 @@ The same script checks the ten cases below as far as an engine can. Eight have a
 | Search of 1.0.0 | 35% | 35% |
 | Current | 87% | 91% |
 
-All three returned nothing for the three questions without an answer. The current search still misses a badly misspelled name and some questions that share no word with the record. It is a word search with names, aliases and spelling, not a search by meaning. Twenty-two records are few, so read this as a check against regressions.
+The percentages are shares of the 23 questions that have an answer. All three returned nothing for the other three. The current search still misses a badly misspelled name and some questions that share no word with the record. It is a word search with names, aliases and spelling, not a search by meaning. Twenty-two records are few, so read this as a check against regressions.
 
 ## Browser checks
 

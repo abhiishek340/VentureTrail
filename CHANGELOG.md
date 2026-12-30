@@ -20,6 +20,8 @@ Added:
 
 Known limits: offline, most requests in unusual words find no skill. Imported scripts were never run. Only the `claude` program was tried live. In a small comparison, answers were as good as without VentureTrail, not better. Very large projects are slow.
 
+Changed: days follow your calendar instead of UTC. New entries are stored with the local time and its distance from UTC, which also shows in exports. "Missing X" messages now name all missing fields at once.
+
 Fixed:
 
 - **A newer failing test report now blocks a release.** The newest report of each suite counts, and every suite must pass. A smaller rerun, a report without a time, or two reports from the same moment that disagree need a person. Use `receipt --suite NAME` when a rerun has another file name.

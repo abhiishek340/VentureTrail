@@ -20,13 +20,22 @@ A guided example opens in your browser. It takes about five minutes, uses made-u
 
 ## Use it for your own work
 
+Give the program a short name first. This line assumes that you cloned into your home folder:
+
 ```bash
-pip install ~/VentureTrail      # optional. Without it, "vt" is: python3 ~/VentureTrail/vt.py
-cd my-project
+alias vt='python3 ~/VentureTrail/vt.py'     # add it to ~/.zshrc or ~/.bashrc to keep it
+```
+
+Then, in a folder of your own:
+
+```bash
+mkdir -p my-project && cd my-project
 vt init "Library pilots"
 vt ask "Should we raise the price?"
 vt serve
 ```
+
+`python3 -m pip install ~/VentureTrail` installs the same command without the alias. On a Mac's own Python, pip then says which folder to add to your PATH.
 
 `ask` answers from what is recorded, or shows a plan: which steps, which role, which method, and where you approve. Nothing starts until you add `--start`. `serve` opens the same project in the browser.
 
@@ -34,14 +43,14 @@ vt serve
 |---|---|---|
 | Founder | `vt ask "Is my idea worth building?"` | [Go on or wait](examples/founder.md) |
 | Engineer | `vt ask "Fix the crash when the cart is empty"` | [A bug fixed in checked steps](examples/engineer.md) |
-| Product manager | `vt add interview`, then `vt evidence` | [What three interviews show](examples/product.md) |
+| Product manager | `vt fields interview`, `vt add interview ...`, then `vt evidence` | [What three interviews show](examples/product.md) |
 | Operator | `vt onboard`, then `vt weekly` | [A week in order](examples/operator.md) |
 
 ## With Claude Code, Codex or another assistant
 
 ```bash
-python3 vt.py install --to ~/.claude/skills     # Claude Code
-python3 vt.py install --to ~/.agents/skills     # Codex
+vt install --to ~/.claude/skills     # Claude Code
+vt install --to ~/.agents/skills     # Codex
 ```
 
 Start a new session and ask in your own words. The assistant chooses methods and does the steps, VentureTrail checks and records them. This is the best way to use it: an assistant finds the right method far more often than the offline search does. Assistants that speak the Model Context Protocol can use `vt mcp`. Remove the skill with `vt remove --from FOLDER`.
@@ -70,7 +79,7 @@ No second subscription is needed. If you want steps answered without a session, 
 - **It is not shown to give better answers.** In our comparison a plain model, a single skill and VentureTrail did equally well when all facts were in the question. Its use should show when facts are spread over months and change, and that is not yet tested with real people. [Evaluation](docs/Evaluation.md)
 - **It cannot tell whether a source is true.** A link nobody made is a change nobody hears about.
 - **It does not act for you.** It never sends, publishes, deploys or pays. Drafts wait for you.
-- **Offline, it often does not understand a request.** It then says so and lists guesses.
+- **Offline, it seldom finds the right method.** For requests in unusual words it finds nothing in 80% of cases and a wrong one in 16%. Read the plan before you add `--start`, or let an assistant choose.
 - **It is for one person on one computer.** Names on approvals are typed, not checked. The file is not encrypted.
 - **It gets slow with very large projects.** The start page takes 0.3 seconds with 10,000 records and about 5 with 100,000.
 - The skills were read by AI reviewers and not by a person, and the scripts in them were never run.

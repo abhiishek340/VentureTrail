@@ -27,8 +27,8 @@ VentureTrail is useful when decisions rest on facts that change, for one person 
 ## What our own measurements say
 
 - **Answers: a draw.** On 13 questions whose facts were in the prompt, a plain model, a skill and VentureTrail did equally well (Haiku 20, 19 and 20 of 20; Sonnet 20 of 20 for each). VentureTrail is not shown to give better answers.
-- **Offline routing is weak on new wording.** On 145 reworded requests it found the right skill first in 5% and said nothing in 77%. With a small model choosing from the short list it was 86%, for about $0.007 in total. Use an assistant to choose.
-- **Memory search** found the right record first in 87% of 26 questions, against 35% in version 1.0.0. These are our own questions on 22 made-up records.
+- **Offline routing is weak on new wording.** On 129 reworded requests that a skill fits, it found the right one first in 5%, a wrong one in 16% and nothing in 80%. With a small model choosing from the short list it was 86%, for about $0.007 in total. Use an assistant to choose.
+- **Memory search** found the right record first for 20 of 23 questions that have an answer, against 8 in version 1.0.0. These are our own questions on 22 made-up records.
 
 ## What would change this page
 

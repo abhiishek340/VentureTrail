@@ -18,7 +18,7 @@ I inventoried regular files in 11 GitHub ZIP snapshots, read their root licenses
 
 I extracted the first top-level name field by a text pattern, normalized case and quotes, and counted names in more than one repository. **33 names overlapped.** This is a screening result. A repeated name is worth investigating and does not establish identical behavior. Examples include decide in three projects, skillify in three and code-review in two. A naive merge could route the same request to three different procedures. I selected 27 documents or marked excerpts, retaining only one active skill entry point.
 
-The links below open the reviewed revisions. CI counts are YAML files in .github/workflows. They indicate automation surface only. The last column counts the reference guides shipped with VentureTrail.
+Links to files are not counted here, so [the later matrix](research/REPOSITORY_MATRIX.md) shows 67 more for claude-skills. The links below open the reviewed revisions. CI counts are YAML files in .github/workflows. They indicate automation surface only. The last column counts the reference guides shipped with VentureTrail.
 
 | Repository and commit | Root terms | Skill files | CI files | Guides |
 |---|---|---:|---:|---:|

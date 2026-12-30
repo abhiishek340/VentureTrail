@@ -42,6 +42,6 @@ if __name__ == "__main__":
     exact, area = measure(chosen)
     print(f"Reworded requests, part {chosen} ({exact['cases']} requests, {exact['ms']} ms each)")
     print(f"  right skill first          {exact['first']:.0%}\n  right skill in three       {exact['third']:.0%}\n  right area in three        {area['third']:.0%}\n"
-          f"  no answer although one fits {exact['empty']:.0%}\n  silent when nothing fits   {exact['refused']:.0%}")
+          f"  a wrong skill instead      {1-exact['third']-exact['empty']:.0%}\n  no answer although one fits {exact['empty']:.0%}\n  silent when nothing fits   {exact['refused']:.0%}")
     if "--misses" in sys.argv:
         print("\n".join(f"- {m['ask']} | want {', '.join(m['want'][:1]) or 'nothing'} | got {', '.join(m['got']) or 'nothing'}" for m in exact["misses"]))
