@@ -2,6 +2,7 @@
 import re
 import unittest
 
+import support  # noqa: F401  Makes vtlib importable when this file runs alone.
 from vtlib import engine, model, stages
 from vtlib.server import WEB
 

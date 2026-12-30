@@ -83,7 +83,15 @@ def journey(root):
     return python(root, "tools/journey.py", str(root)).strip().splitlines()[-1]
 
 
-CHECKS = [("Guides and licenses", sources), ("Demo transcript", transcript), ("New user journey", journey)]
+def journeys(root):
+    return python(root, "tools/journeys.py", str(root)).strip().splitlines()[-1]
+
+
+def examples(root):
+    return python(root, "tools/build_examples.py", "--check").strip()
+
+
+CHECKS = [("Guides and licenses", sources), ("Demo transcript", transcript), ("Worked examples", examples), ("New user journey", journey), ("Ten journeys", journeys)]
 
 
 def begin(pool, root):
