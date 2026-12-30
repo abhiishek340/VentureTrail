@@ -8,7 +8,7 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import engine, evidence, finance, graph, guides, install, keep, model, portable, release, reports, server, stages, story, views
+from . import __version__, engine, evidence, finance, graph, guides, install, keep, model, portable, release, reports, server, stages, story, views
 from .guides import pretty
 from .store import Ledger
 from .values import date, require
@@ -492,14 +492,14 @@ def export(ctx):
 @command("check-export", "Recompute every number in an export", offline=True)
 def check_export(ctx):
     done_ = portable.check_bundle(read_json(ctx.args.file))
-    print("Export is consistent: "+", ".join(f"{v} {k}" for k, v in done_.items()))
+    print("Export is consistent: "+", ".join(f"{v} {'carried values' if k == 'links' else k}" for k, v in done_.items()))
 
 
 @option("file", type=Path)
 @command("backup", "Copy the database and check the copy", offline=True)
 def backup(ctx):
     counts = keep.backup(ctx.args.db, ctx.args.file)
-    print(f"Backed up {counts['revisions']} revisions in {counts['projects']} projects to {ctx.args.file}")
+    print(f"Backed up {counts['revisions']} revisions in {counts['projects']} project(s) to {ctx.args.file}")
 
 
 @option("file", type=Path)
@@ -512,7 +512,7 @@ def restore(ctx):
 @command("verify-data", "Check the database for damage or outside edits")
 def verify_data(ctx):
     counts = keep.verify(ctx.ledger)
-    print(f"{counts['revisions']} revisions in {counts['projects']} projects are intact")
+    print(f"{counts['revisions']} revisions in {counts['projects']} project(s) are intact")
 
 
 @option("file", nargs="?", help="JSON inputs, or - for standard input")
@@ -603,6 +603,7 @@ def announce(result):
 
 def parser():
     top = argparse.ArgumentParser(prog="vt.py", description=__doc__)
+    top.add_argument("--version", action="version", version=f"VentureTrail {__version__}")
     top.add_argument("--db", type=Path, default=DATABASE, help="database file (default: %(default)s)")
     top.add_argument("--project", help="short name of the project, when the file holds several")
     top.add_argument("--json", action="store_true", help="print machine-readable results where available")
