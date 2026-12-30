@@ -135,6 +135,38 @@ def weekly(ledger, rows, states, day, since):
     return "\n\n".join(out)+"\n"
 
 
+def monthly(ledger, rows, states, day):
+    """Goals against numbers, what was decided and learned, and what is still open."""
+    since = views.later(day, -30)
+    out = [f"# Monthly review · {since} to {day}"]
+    lines = []
+    for k, r in views.live(rows, "goal").items():
+        d = r["data"]
+        part = ""
+        if d.get("target") is not None and d.get("actual") is not None:
+            start = d.get("start") or 0
+            way = d["target"]-start
+            part = f": {show(d['actual'])} of {show(d['target'])}"+(f", {round(100*(d['actual']-start)/way)}% of the way" if way else "")
+        elif d.get("target") is not None:
+            part = f": target {show(d['target'])}, no current number recorded"
+        late = " **Overdue.**" if d["status"] == "active" and d.get("due") and d["due"] < day.isoformat() else ""
+        lines.append(f"- {cell(d['statement'])}{part} · {d['status']}"+(f", due {d['due']}" if d.get("due") else "")+f".{late} ({k})")
+    out.append("## Goals\n\n"+("\n".join(lines) or "No goals are recorded."))
+
+    def recent(row, field):
+        return since <= (row["data"].get(field) or row["recorded"][:10]) <= day.isoformat()
+    made = [f"- {cell(r['data'].get('question') or 'Main decision')} → {cell(r['data'].get('choice') or r['data']['verdict'])} ({k})"+("" if states[k]["state"] == "current" else " **needs another look**")
+            for k, r in views.live(rows).items() if (r["type"] == "decision" or k == "decide") and r["recorded"][:10] >= since]
+    out.append("## Decided\n\n"+("\n".join(made) or "Nothing."))
+    learned = [f"- {cell(r['data'].get('statement') or r['data'].get('lesson'))} ({k})" for t, f in (("lesson", "learned"), ("outcome", "observed")) for k, r in views.live(rows, t).items() if recent(r, f)]
+    out.append("## Learned\n\n"+("\n".join(learned) or "Nothing recorded."))
+    asked = [f"- {cell(r['data']['question'])} ({k})" for k, r in views.live(rows, "question").items() if r["data"]["status"] == "open"]
+    out.append("## Not known yet\n\n"+("\n".join(asked) or "No open questions."))
+    todo = views.today(rows, states, day)
+    out.append("## Needs a person\n\n"+("\n".join(f"- {cell(i['title'])} ({i['record']}): {cell(i['why'])}" for i in todo) or "Nothing."))
+    return "\n\n".join(out)+"\n"
+
+
 def board(rows, states, day):
     """A draft board update that keeps outdated figures out and says which are missing."""
     out = ["# Board update (draft, not sent)", f"Prepared {day}."]

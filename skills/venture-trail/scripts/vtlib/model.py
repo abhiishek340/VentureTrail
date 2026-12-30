@@ -87,6 +87,11 @@ define("meeting", "MTG", "What was discussed, decided and promised.",
 define("event", "EVT", "Something that happened, on a date.", title="text", observed="past", origin=ORIGIN, ref="text?", note="text?")
 define("share", "SHR", "Permission for other projects in this file to read one record.", record="ref", reason="text")
 
+define("routine", "RTN", "A report that is due every day, week or month.",
+       title="text", work="today|weekly|monthly|conflicts|ready", every="day|week|month", weekday="text?", begins="date", status="active|paused", last="date?")
+define("question", "QST", "Something the project does not know yet.",
+       question="text", why="text?", status="open|answered|dropped", answer="text?", owner="text?")
+
 # Work in steps. Kept as records, so a corrected fact reopens exactly the results that used it.
 define("run", "RUN", "A goal being worked on in steps.",
        goal="text", workflow="text", steps="json", limits="json", understood="json?")
@@ -103,7 +108,7 @@ PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the 
              "halt": "Use `run stop` instead"}
 
 # Editing these never changes what a dependent record concluded.
-SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite", "attempt", "by", "problem", "usage"}
+SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite", "attempt", "by", "problem", "usage", "last"}
 
 
 def check(type_, data, today):

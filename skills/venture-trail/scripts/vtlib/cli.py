@@ -587,7 +587,7 @@ def remove_skill(ctx):
         print("Kept because they were added or edited:", ", ".join(done["kept"]))
 
 
-from . import cmd_memory, cmd_runs, cmd_skills  # noqa: E402,F401  pylint: disable=wrong-import-position,unused-import
+from . import cmd_memory, cmd_runs, cmd_skills, cmd_work  # noqa: E402,F401  pylint: disable=wrong-import-position,unused-import
 
 # Running ----------------------------------------------------------------------
 

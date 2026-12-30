@@ -38,10 +38,10 @@ def plan_text(steps):
 @option("--start", action="store_true", help="record the plan as a run")
 @option("--workflow", metavar="WORKFLOW", help="use this one instead of choosing")
 @option("--skill", action="append", default=[], metavar="SKILL", help="use this skill. May be given several times")
-@option("request", nargs="+")
+@option("wish", nargs="+", metavar="REQUEST")
 @command("ask", "Say what you want. Answers from memory, or shows a plan with the skills it would use", writes=True)
 def ask(ctx):
-    a, request = ctx.args, " ".join(ctx.args.request)
+    a, request = ctx.args, " ".join(ctx.args.wish)
     if not a.start and not a.workflow and not a.skill and asks_memory(request):
         found = memory.recall(ctx.project, request, memory.shared_records(ctx.ledger))
         if found["lines"]:

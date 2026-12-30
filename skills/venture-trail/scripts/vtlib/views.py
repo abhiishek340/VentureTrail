@@ -238,6 +238,9 @@ def today(rows, states, day):
         failing = [r for r in current_runs(rows, rows["verify"]["data"]["revision"]) if not r["ok"]]
         if failing:
             item(1, "verify", "; ".join(f"{r['suite']}: {r['why']}" for r in failing), "Fix it, or settle which report counts")
+    for key, row in live(rows, "goal").items():
+        if row["data"]["status"] == "active" and row["data"].get("due") and row["data"]["due"] < iso:
+            item(4, key, f"The goal was due on {row['data']['due']}", "Record the result, or set a new date", row["data"]["due"])
     for test in experiments(rows, states, day):
         if test["overdue"]:
             item(3, test["record"], f"The test ended on {test['deadline']} with no result", "Record the result, or stop it",

@@ -1,0 +1,90 @@
+{
+ "id": "research-question",
+ "name": "Research a question",
+ "summary": "Search for and against, check the sources, let someone argue the other side and answer with what stays unknown.",
+ "use_when": [
+  "a factual question needs outside sources before it can be answered"
+ ],
+ "not_when": [
+  "the answer is already recorded",
+  "a choice between known options has to be made"
+ ],
+ "asks": [
+  "Research how small clinics handle appointment reminders",
+  "Find out what the evidence says about four day weeks",
+  "Look into regulations for selling food online"
+ ],
+ "inputs": [
+  "the question",
+  "place and period it is about",
+  "what the answer is for"
+ ],
+ "outputs": [
+  "an answer with sources and dates",
+  "what speaks against it",
+  "what stays unknown"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the question",
+   "needs": []
+  },
+  {
+   "key": "support",
+   "role": "research-analyst",
+   "do": "Find the best sources that answer the question. Prefer the original over reports about it",
+   "needs": [
+    "known"
+   ],
+   "skill": "deep-research"
+  },
+  {
+   "key": "oppose",
+   "role": "research-analyst",
+   "do": "Search for the opposite answer, without looking at the other search",
+   "needs": [
+    "known"
+   ]
+  },
+  {
+   "key": "verify",
+   "role": "evidence-verifier",
+   "do": "Open each source and check that it says what is claimed. Two reports of one study are one source",
+   "needs": [
+    "support",
+    "oppose"
+   ]
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Say how the answer could still be wrong",
+   "needs": [
+    "support",
+    "oppose",
+    "verify"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Answer the question, give dates and name what stays unknown",
+   "needs": [
+    "support",
+    "oppose",
+    "verify",
+    "challenge"
+   ]
+  },
+  {
+   "key": "learn",
+   "role": "knowledge-curator",
+   "do": "Pick out the facts worth keeping, each with its source",
+   "needs": [
+    "answer"
+   ]
+  }
+ ]
+}
