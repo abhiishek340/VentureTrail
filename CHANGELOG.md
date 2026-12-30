@@ -1,6 +1,24 @@
 # Changes
 
-## Unreleased
+## 1.1.0 · 30 December 2026
+
+VentureTrail grows from a record of decisions into a workspace: ask, work in checked steps, remember. Files of 1.0.0 open unchanged and all commands still work.
+
+Added:
+
+- **`ask`** answers from what is recorded, or turns a request into a plan and says why it chose it. When nothing fits, it says so.
+- **Work in steps** with `run`: 15 ready plans and 19 roles, answers checked before they count, approval of the exact text, limits, stop and resume. A corrected fact reopens the steps that used it.
+- **234 skills in 35 areas** from 13 open-source projects, each with license, exact source, hashes and changes. `skills` finds, checks, copies, updates, switches off and creates them.
+- **Memory**: facts over time, contradictions, one person under several names, lessons, sharing between projects, and `erase` for good.
+- **Better search** by words, names and spelling.
+- **Research**: how well claims are supported, how independent sources are, and what is missing.
+- **Models, if you want them**: `run auto` with claude, codex, anthropic, openai, gemini or ollama, within limits on calls, time and money.
+- **Reading GitHub issues**, and an MCP server for assistants.
+- **Eight more formulas**, `decide`, `compare`, `verify`, `explain`, `weekly`, `monthly`, `routine`, `onboard`, `doctor` and others. See [all commands](docs/Commands.md).
+- **The browser interface** covers all of it, with a search box for every page (Ctrl or Cmd and K).
+- **`pip install .`** from the folder.
+
+Known limits: offline, most requests in unusual words find no skill. Imported scripts were never run. Only the `claude` program was tried live. In a small comparison, answers were as good as without VentureTrail, not better. Very large projects are slow.
 
 Fixed:
 

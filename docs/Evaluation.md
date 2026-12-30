@@ -1,9 +1,45 @@
 # Evaluation
 
-Two different questions need two different tests.
+| Question | Result |
+|---|---|
+| Does a correction reopen the right work? | 0 of 18 missed, 30 reopened without need. The first version: 60 |
+| Does it find what was recorded? | Right record first in 87% of 26 questions. Version 1.0.0: 35% |
+| Does it find the right skill? | Offline rarely (5% of unusual wordings), with a small model in 86% |
+| **Are the answers better than without it?** | **No difference found** |
+| Do people decide better? | Not tested |
 
-1. **Does the engine flag the right work when a fact changes?** Measured below. No model is involved.
-2. **Do people get better answers with VentureTrail than with a plain request or one upstream skill?** Not measured. The method is written down further on, and nothing in this repository claims a result.
+All cases were written by the makers of VentureTrail, most of them by an AI model. They are checks against mistakes, not proof of value.
+
+## Are the answers better?
+
+`python3 evaluation/compare.py --with claude --model haiku` puts 13 made-up questions with checkable answers to one model in three ways: the plain question, the question with the closest single skill, and the question with what VentureTrail adds. The marking is done by a script, not by a model. Ten questions are short. Three have long material with a correction hidden in it. Every one was asked twice, on 30 December 2026.
+
+| Model | Part | Plain | One skill | VentureTrail |
+|---|---|---:|---:|---:|
+| Claude Haiku | short | 20 of 20 | 19 of 20 | 20 of 20 |
+| Claude Haiku | long | 6 of 6 | 6 of 6 | 6 of 6 |
+| Claude Sonnet | short | 20 of 20 | 20 of 20 | 20 of 20 |
+| Claude Sonnet | long | 6 of 6 | 6 of 6 | 6 of 6 |
+
+**A draw.** When everything needed is in the question, today's models do not need help with questions like these. The test cannot tell the three apart, because all are near the top. It says nothing about work over weeks, where the facts are not in the question. That is what VentureTrail is for, and it is not measured yet. Before the final runs, marking errors were corrected, such as a comma list that was refused. All answers are in `evaluation/results/`.
+
+## Finding the right skill
+
+`python3 evaluation/routing.py` uses 145 requests written without the words the skills use, split off before any tuning. `routing_model.py` gives the same requests and the short skill list to a model.
+
+| | Right skill first | Right one in three | No answer | Silent when nothing fits |
+|---|---:|---:|---:|---:|
+| Offline | 5% | 5% | 80% | 100% |
+| Claude Haiku with the short list | 86% | 87% | | 100% |
+
+The offline part is meant to stay silent when unsure, and it does so nearly always when the wording is unusual. With the example requests that come with the skills it finds 67% among three, but two of the three examples per skill are in its index, so that number flatters it. **Let an assistant choose.**
+
+`--hard` has 28 more cases, written before the first run:
+
+| | Neighbouring skills, one detail decides | Vague request, one of several is fine | Several things in one request |
+|---|---:|---:|---:|
+| Offline | 10 of 16 | 1 of 6 | 4.8 of 6 |
+| Claude Haiku with the short list | 16 of 16 | 5 of 6 | 6 of 6 |
 
 ## Replay of corrections
 
@@ -38,7 +74,9 @@ All three returned nothing for the three questions without an answer. The curren
 
 ## Browser checks
 
-Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, approving, withdrawing and changing the evidence of a record, a refused go, a stopped server, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.
+Done by hand on 30 December 2026 in Chrome with DevTools. For 1.0.0: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, approving, withdrawing and changing the evidence of a record, a refused go, a stopped server, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.
+
+For 1.1.0, all pages were opened at widths of 375, 768, 1024, 1440 and 1920 pixels without errors in the console, sideways scrolling or controls without a name. A decision was taken from the request to the approval, every formula form was filled in, and a corrected order reopened the right steps. Lighthouse scored 100 for accessibility on the page of a run (mobile) and the memory page (dark).
 
 ## Hosts
 
@@ -48,9 +86,9 @@ Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from s
 | Claude Code | Copy tested: the folder layout matches the documentation. Not run in a live session |
 | Any other assistant | Not tested. The files are plain Markdown and one Python script |
 
-# Comparing answers: a method that has not been run
+# A better comparison that has not been run
 
-## Paired evaluation
+## Paired evaluation with reviewers
 
 Freeze the model version, tools, evidence packet, answer budget and time limit. Compare a plain request, the most relevant single upstream skill, and VentureTrail. For each task run each variant three times in fresh sessions. Randomize output order. Give two independent reviewers the same rubric without the brand names. Record actual input and output tokens, elapsed time, tool costs, retries and reviewer differences. Use fresh cases for the next version.
 

@@ -2,9 +2,11 @@
 
 | Item | Cost | Plan |
 |---|---|---|
-| `web/app.js` is one file of 650 lines | Hard to extend | Split by view when views are added |
-| `cli.py` holds every command | Grows with each feature | New areas register commands from their own module |
-| Search index is rebuilt per query | Time grows with the project | Measure at 100,000 records before adding a stored index |
+| Every page and command reads all current records | 0.3 s with 10,000 records, about 5 s and 1.6 GB at the peak with 100,000 | Keep states in the file and update them with each change. Only worth it when someone has such a project |
+| Search index is rebuilt per query | 35 ms with 10,000 records, 0.8 s with 100,000 | The same |
+| Offline skill search matches words | Most reworded requests get no answer | Leave the choice to an assistant. A better offline search needs a model file |
+| `web/app.js` and `web/work.js` share one scope | A name used twice breaks both | Fine for two files. Use modules when a third is needed |
 | The browser test is manual | Regressions in the interface are found late | Script the main journey |
+| Imported skills are not measured | Some may add cost without benefit | Paired tests on the most used ones, and removal of those that do not help |
 | Python 3.9 support | Some newer syntax is unavailable | Keep: it is the version macOS includes |
 | Results saved by 1.0.0 may carry a wrong timing label | Someone could trust an old label | They are pointed out when read. The file is not rewritten |

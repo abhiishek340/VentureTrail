@@ -13,7 +13,7 @@ The list was made at commit `781bc3d`, before the expansion. The right side is t
 | Figures | Ten formulas | 18 formulas, each with an example | No accounting, no tax |
 | Daily work | `today`, weekly draft | Weekly, monthly, routines that you schedule yourself | No notifications |
 | Connections | None | GitHub reading, MCP server, files | Nothing for mail, calendar or CRM |
-| Browser | 7 views | 17 views with search, approval and forms | Not tested with a screen reader |
+| Browser | 7 views | 14 pages with search, approval and forms | Not tested with a screen reader |
 | Installing | Clone only | Also `pip install .` from the folder | Not on PyPI |
 | Speed | Slow beyond 1,000 records | 10,000 records: start page in 0.3 s | 100,000: about 5 s |
 | Evidence that it helps | None | Small comparison: a draw | Real use by real people |
