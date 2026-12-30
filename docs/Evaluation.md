@@ -25,7 +25,7 @@ The same script checks the ten cases below as far as an engine can. Eight have a
 
 ## Browser checks
 
-Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.
+Done by hand on 30 December 2026 in Chrome with DevTools: the guided demo from start to undo, a new project, forms for a stage, claim, experiment and result, a CSV import with a repeated order and an HTML tag in a cell, approving, withdrawing and changing the evidence of a record, a refused go, a stopped server, keyboard use of the correction preview, dark mode, and widths of 375 and 1280 pixels without sideways scrolling. Lighthouse accessibility scored 100 on the evidence list, a dataset (mobile) and the tests page. Automated checks find only part of all accessibility problems. No screen reader and no other browser was tested.
 
 ## Hosts
 
