@@ -1,0 +1,337 @@
+"""Record, correct, preview and undo. The rules behind every write."""
+import difflib
+import re
+
+from . import graph, model, stages
+from .values import require, sha, dumps
+
+# Results that follow from arithmetic. They recompute when a bound input moves.
+# Everything else is somebody's judgement and is only marked for review.
+AUTOMATIC = {"dataset", "calculation", "measurement"}
+AUTOMATIC_STAGES = {"result", "market", "finance"}
+ROLES = ("uses", "supports", "contradicts", "about", "stage")
+
+
+def is_automatic(row):
+    return row["type"] in AUTOMATIC or row["record"] in AUTOMATIC_STAGES
+
+
+class Project:
+    """Operations on the selected project of a ledger."""
+
+    def __init__(self, ledger, actor="operator"):
+        self.ledger, self.actor = ledger, actor
+
+    # Reading
+
+    def rows(self, as_of=None):
+        return self.ledger.rows(as_of)
+
+    def states(self, rows=None, today=None):
+        rows = self.rows() if rows is None else rows
+        today = today or self.ledger.today()
+        return graph.evaluate(rows, lambda row: expiry(row, today))
+
+    def get(self, record, rows=None):
+        rows = self.rows() if rows is None else rows
+        require(record in rows, f"No record {record!r} in this project")
+        return rows[record]
+
+    # Writing
+
+    def add(self, type_, data, links=(), reason=None, request=None, preview=False):
+        reason = reason or f"Add {type_}"
+        return self._write(reason, "add", dict(type=type_, data=data, links=list(links)), request, preview,
+                           lambda ch: _add(ch, self.ledger.today(), type_, data, links))
+
+    def update(self, record, fields, reason, wording=False, links=None, expect=None, request=None, preview=False,
+               token=None):
+        """Change some fields of a record. `wording` marks an edit that keeps the meaning."""
+        def body(ch):
+            row = self.get(record, ch.rows)
+            require(row["op"] != "retract", f"{record} was withdrawn. Undo that first.")
+            require(row["type"] != "stage" or not set(fields)-set(row["data"]), "Unknown field for this stage")
+            data = {k: v for k, v in dict(row["data"], **fields).items() if v is not None}
+            store(ch, self.ledger.today(), record, row["type"], data, links, wording, expect)
+        payload = dict(record=record, fields=fields, wording=wording, links=links)
+        return self._write(reason, "wording" if wording else "correct", payload, request, preview, body, token)
+
+    def retract(self, record, reason, request=None, preview=False, token=None):
+        def body(ch):
+            row = self.get(record, ch.rows)
+            require(row["op"] != "retract", f"{record} is already withdrawn")
+            ch.put(record, row["type"], keep_body(row), op="retract")
+        return self._write(reason, "retract", dict(record=record), request, preview, body, token)
+
+    def _write(self, reason, kind, payload, request, preview, body, token=None, undoes=None):
+        before = self.rows()
+        with self.ledger.change(reason, kind, self.actor, request, dict(kind=kind, payload=payload),
+                                undoes=undoes, preview=preview) as ch:
+            if ch.replayed:
+                touched = [r["record"] for r in self.ledger.history() if r["change"] == ch.id]
+                return Result(ch.id, list(dict.fromkeys(touched)), None, None, True)
+            base = max([r["id"] for r in ch.rows.values()], default=0)
+            ticket = sha(dumps([ch.project, base, kind, payload]))[:16]
+            require(token in (None, ticket), "The project changed after this preview. Preview the correction again.")
+            before = dict(ch.rows)
+            body(ch)
+            settle(ch, self.ledger.today())
+            effect = impact(before, ch.rows, self.ledger.today())
+        return Result(None if preview else ch.id, ch.touched, effect, ticket, False)
+
+
+class Result:
+    def __init__(self, change, touched, effect, token, replayed):
+        self.change, self.touched, self.impact = change, touched, effect
+        self.token, self.replayed = token, replayed
+
+    @property
+    def record(self):
+        return self.touched[0] if self.touched else None
+
+
+def expiry(row, today):
+    end = row["data"].get("expires")
+    if end and end < today.isoformat():
+        return [dict(kind="expired", source=row["record"], text=f"Expired on {end}. Check it again.")]
+    return []
+
+
+def keep_body(row):
+    return {k: row[k] for k in ("data", "computed", "inputs", "stable", "parents", "workflow") if k in row}
+
+
+def _add(ch, today, type_, data, links):
+    require(type_ in model.TYPES, f"Unknown record type {type_!r}. Use one of: {', '.join(model.TYPES)}")
+    prefix = model.TYPES[type_]["prefix"]
+    number = 1+sum(r["type"] == type_ for r in ch.rows.values())
+    store(ch, today, f"{prefix}-{number}", type_, {k: v for k, v in data.items() if v is not None}, links)
+
+
+def store(ch, today, record, type_, data, links=None, wording=False, expect=None):
+    """Validate one record and append it, unless nothing changed."""
+    old = ch.rows.get(record)
+    stable = wording_prints(old, data) if wording else kept_prints(old, data)
+    if links is None:
+        links = [{k: i[k] for k in ("from", "field", "to", "role") if k in i}
+                 for i in (old or {}).get("inputs", ()) if i.get("role") != "stage"]
+    data = dict(data)
+    inputs = connect(ch.rows, record, type_, data, links)
+    computed = compute(record, type_, data, ch.rows, today, inputs)
+    body = dict(data=data, computed=computed, inputs=inputs, stable=stable)
+    if type_ == "stage":
+        body.update(workflow=stages.WORKFLOW, parents={p: ch.rows[p]["id"] for p in stages.STEPS[record]["parents"]})
+    if old and old["op"] != "retract" and all(old.get(k) == body[k] for k in ("data", "computed", "inputs")):
+        return old
+    return ch.put(record, type_, body, expect=expect)
+
+
+def compute(record, type_, data, rows, today, inputs=()):
+    if type_ == "stage":
+        return stages.validate(record, data, {k: r for k, r in rows.items() if k in stages.STEPS}, today)
+    model.check(type_, data, today)
+    rule = RULES.get(type_)
+    return rule(data, rows, today, rows.get(record)) if rule else {}
+
+
+def connect(rows, record, type_, data, links):
+    """Turn links into recorded reads. Fills bound fields and refuses cycles."""
+    links = [dict(link) for link in links]
+    if type_ != "stage":
+        for name, kind in model.TYPES[type_]["fields"].items():
+            if kind == "ref" and data.get(name):
+                links = [l for l in links if l.get("role") != "about"] + [{"from": data[name], "role": "about"}]
+    inputs = stages.stage_inputs(record, rows) if type_ == "stage" else []
+    seen = set()
+    for link in links:
+        origin, role = link.get("from"), link.get("role", "uses")
+        require(set(link) <= {"from", "field", "to", "role"} and role in ROLES, f"Unusable link {link}")
+        require(origin in rows, f"No record {origin!r} in this project")
+        require(rows[origin]["op"] != "retract", f"{origin} was withdrawn and cannot be used")
+        require(origin != record and origin not in graph.downstream(rows, record),
+                f"{origin} already depends on {record}. That link would be circular.")
+        names = [link["field"]] if link.get("field") else material(rows[origin])
+        if link.get("to"):
+            require(link.get("field"), "Name the field that supplies the bound value")
+            require(type_ in AUTOMATIC or record in AUTOMATIC_STAGES,
+                    f"A {record if type_ == 'stage' else type_} is a judgement, so its fields cannot be filled in automatically")
+            supplied = graph.value(rows[origin], link["field"])
+            require(supplied is not None, f"{origin} has no value for {link['field']}")
+            set_path(data, link["to"], supplied)
+        for name in names:
+            key = (origin, name, link.get("to"), role)
+            if key not in seen:
+                seen.add(key)
+                extra = dict(role=role, **({"to": link["to"]} if link.get("to") else {}))
+                inputs.append(graph.reads(rows[origin], name, **extra))
+    return inputs
+
+
+def material(row):
+    """Fields of a record that a dependent relies on when it does not say which."""
+    if row["type"] == "stage":
+        names = [f for f in row["data"] if f not in ("sources",) and f not in model.SILENT]
+    else:
+        names = [f for f in model.TYPES[row["type"]]["fields"] if f not in model.SILENT]
+    return names+["computed."+k for k in row.get("computed", {})]
+
+
+def set_path(data, path, value):
+    parts = path.split(".")
+    for part in parts[:-1]:
+        data[part] = dict(data.get(part) or {})
+        data = data[part]
+    data[parts[-1]] = value
+
+
+# Wording edits ----------------------------------------------------------------
+
+NEGATIONS = {"not", "no", "never", "none", "without", "cannot", "neither", "nor", "nobody", "nothing", "un", "less"}
+
+
+def wording_prints(old, data):
+    """Keep fingerprints across a spelling fix. Refuse edits that could change the meaning."""
+    require(old, "Only an existing record can have a wording edit")
+    stable = kept_prints(old, data)
+    for name in sorted(set(old["data"]) | set(data)):
+        was, now = old["data"].get(name), data.get(name)
+        if was == now:
+            continue
+        problem = meaning_changed(was, now)
+        require(not problem, f"{name}: {problem}. Record this as a correction so dependents are reviewed.")
+        stable[name] = graph.print_of(old, name)
+    return stable
+
+
+def meaning_changed(was, now):
+    if not (isinstance(was, str) and isinstance(now, str)):
+        return "only text can have a wording edit"
+    if re.findall(r"\d+(?:[.,]\d+)*|[%$€£¥]", was) != re.findall(r"\d+(?:[.,]\d+)*|[%$€£¥]", now):
+        return "a number or unit changed"
+    words = [re.findall(r"[a-z]+", t.casefold().replace("n't", " not").replace("n’t", " not")) for t in (was, now)]
+    if [w for w in words[0] if w in NEGATIONS] != [w for w in words[1] if w in NEGATIONS]:
+        return "a negation changed"
+    if len(words[0]) != len(words[1]):
+        return "a word was added or removed"
+    for a, b in zip(*words):
+        if a != b and difflib.SequenceMatcher(None, a, b).ratio() < 0.75:
+            return f"{a!r} became {b!r}"
+    return None
+
+
+def kept_prints(old, data):
+    return {k: v for k, v in (old or {}).get("stable", {}).items() if old["data"].get(k) == data.get(k)}
+
+
+# Consequences -----------------------------------------------------------------
+
+def settle(ch, today):
+    """Recompute arithmetic that follows from the change. Judgements are left alone."""
+    for key in graph.order(ch.rows):
+        row = ch.rows[key]
+        if row["op"] == "retract" or not is_automatic(row):
+            continue
+        data, inputs, moved = dict(row["data"]), [], False
+        for link in row.get("inputs", ()):
+            source = ch.rows[link["from"]]
+            if link.get("to") and source["op"] != "retract" and graph.print_of(source, link["field"]) != link["print"]:
+                fresh = graph.value(source, link["field"])
+                if fresh is not None:
+                    set_path(data, link["to"], fresh)
+                    link, moved = dict(link, **graph.reads(source, link["field"])), True
+            inputs.append(link)
+        if moved:
+            try:
+                computed = compute(key, row["type"], data, ch.rows, today, inputs)
+            except ValueError:
+                continue  # Left stale, so a person sees that the new value does not fit.
+            ch.put(key, row["type"], dict(keep_body(row), data=data, computed=computed, inputs=inputs), op="recompute")
+
+
+def impact(before, after, today):
+    """What a change does to every record: values that moved and states that flipped."""
+    states = [graph.evaluate(rows, lambda row: expiry(row, today)) for rows in (before, after)]
+    affected, unaffected = [], []
+    for key in graph.order(after):
+        row, old = after[key], before.get(key)
+        was = states[0][key]["state"] if old else "new"
+        now = states[1][key]["state"]
+        moved = differences(old, row)
+        if moved or was != now or (old and old["op"] != row["op"]):
+            affected.append(dict(record=key, type=row["type"], title=title(row), before=was, after=now,
+                                 fields=moved, reasons=states[1][key]["reasons"],
+                                 recomputed=row["op"] == "recompute" and row is not old))
+        else:
+            unaffected.append(dict(record=key, title=title(row), state=now))
+    return dict(affected=affected, unaffected=unaffected,
+                reopened=[a["record"] for a in affected if a["after"] == "stale" and a["before"] == "current"],
+                restored=[a["record"] for a in affected if a["after"] == "current" and a["before"] == "stale"])
+
+
+def differences(old, new):
+    found = []
+    for part, prefix in (("data", ""), ("computed", "computed.")):
+        a, b = (old or {}).get(part) or {}, new.get(part) or {}
+        for name in [*a, *(n for n in b if n not in a)]:
+            if a.get(name) != b.get(name):
+                found.append(dict(field=prefix+name, was=graph.brief(a[name]) if name in a else None,
+                                  now=graph.brief(b[name]) if name in b else None))
+    return found
+
+
+def title(row):
+    data = row["data"]
+    if row["type"] == "stage":
+        return row["record"].title()
+    for name in ("title", "statement", "question", "hypothesis", "name", "participant", "lesson"):
+        if data.get(name):
+            return data[name]
+    return f"{row['type'].title()} for {data.get('experiment') or data.get('target') or row['record']}"
+
+
+# Rules for computed fields, one per record type --------------------------------
+
+def _dataset(data, rows, today, old):
+    require(isinstance(data["rows"], list) and data["rows"], "A dataset needs at least one row")
+    for n, r in enumerate(data["rows"], 1):
+        require(isinstance(r, dict) and set(r) == {"values", "excluded"} and isinstance(r["values"], dict)
+                and set(r["values"]) <= set(data["columns"]), f"Row {n} does not match the columns")
+        require(r["excluded"] is None or isinstance(r["excluded"], str) and r["excluded"].strip(),
+                f"Row {n} needs a reason for being excluded")
+    left_out = sum(r["excluded"] is not None for r in data["rows"])
+    return dict(counted=len(data["rows"])-left_out, excluded=left_out)
+
+
+def _assumption(data, rows, today, old):
+    return dict(priority=data["impact"]*data["uncertainty"])
+
+
+def _experiment(data, rows, today, old):
+    require(data["min_sample"] > 0, "The minimum sample must be at least 1")
+    same = old and all(old["data"].get(f) == data[f] for f in stages.RULE)
+    return dict(registered=old["computed"]["registered"] if same else today.isoformat())
+
+
+def _measurement(data, rows, today, old):
+    plan = rows.get(data["experiment"])
+    require(plan and plan["type"] == "experiment", f"{data['experiment']} is not an experiment")
+    require(data["sample"] > 0, "No observations")
+    timing = "retrospective" if data["observed"] < plan["computed"]["registered"] else "pre-registered"
+    return dict(verdict=stages.judge(plan["data"], data["value"], data["sample"], data["observed"]), timing=timing)
+
+
+def _decision(data, rows, today, old):
+    require(len(data["options"]) > 1, "Name at least two options, including the one you gave up")
+    require(data["choice"] in data["options"], "The choice must be one of the options")
+    require(old or data["revisit"] >= today.isoformat(), "The review date is in the past")
+    return {}
+
+
+def _source(data, rows, today, old):
+    require(data["kind"] != "ai_generated" or data["quality"] in ("inferred", "synthetic"),
+            "AI-generated material is not firsthand or reported evidence. Mark its quality inferred or synthetic.")
+    return {}
+
+
+RULES = dict(dataset=_dataset, assumption=_assumption, experiment=_experiment, measurement=_measurement,
+             decision=_decision, source=_source)
