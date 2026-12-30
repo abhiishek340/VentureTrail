@@ -18,7 +18,7 @@ from vtlib import __version__, evidence  # noqa: E402  pylint: disable=wrong-imp
 PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
          "pyproject.toml", "sources.lock.json", ".github", "benchmarks", "catalog", "docs", "evaluation", "examples", "skills", "tests", "tools"]
 NEVER = {"__pycache__", ".DS_Store", ".git", ".work", ".venturetrail", ".venv", "dist", "installed.json"}
-KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ""}
+KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ".woff2", ""}
 
 
 def contents(root=ROOT):
@@ -42,7 +42,7 @@ def contents(root=ROOT):
 
 def check_private(name, raw):
     """Stop on anything that looks like a key. Test files build such text from pieces."""
-    if Path(name).suffix != ".png":
+    if Path(name).suffix not in {".png", ".woff2"}:
         found = evidence.find_secrets(raw.decode("utf-8"))
         if found:
             raise SystemExit(f"{name} contains something that looks like a credential: {found}")

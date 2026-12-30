@@ -80,6 +80,8 @@ Done by hand on 30 December 2026 in Chrome with DevTools. For 1.0.0: the guided 
 
 For 1.1.0, all pages were opened at widths of 375, 768, 1024, 1440 and 1920 pixels without errors in the console, sideways scrolling or controls without a name. A decision was taken from the request to the approval, every formula form was filled in, and a corrected order reopened the right steps. Lighthouse scored 100 for accessibility on the page of a run (mobile) and the memory page (dark).
 
+The new interface after 1.1.0 was checked in Chrome only, with a script that opened all 14 pages and made 25 further checks in the demo project, such as leaving out and restoring an order, importing a file, starting and stopping work and undoing a change. All pages were measured at widths of 375, 1120, 1440 and 1920 pixels for sideways scrolling, controls without a name and overlapping labels on the map. Lighthouse scored 100 for accessibility on Today (light) and Evidence (dark). Nobody has yet been asked whether they find it clearer than the old one.
+
 ## Hosts
 
 | Host | State |

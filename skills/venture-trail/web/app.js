@@ -44,7 +44,7 @@ function h(tag, props, ...children) {
     if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
     else if (name === "class") node.className = value;
     else if (name === "value") node.value = value;
-    else if (name === "depth") node.style.setProperty("--depth", value);
+    else if (name === "depth" || name === "share") node.style.setProperty("--" + name, value);
     else node.setAttribute(name, value === true ? "" : value);
   }
   node.append(...children.flat(9).filter((c) => c !== null && c !== undefined && c !== false).map((c) => c instanceof Node ? c : String(c)));
@@ -392,7 +392,7 @@ const views = {
     const title = urgent ? `${plural(urgent, "thing")} to decide today` : n ? `${plural(n, "thing")} to check, nothing to decide` : "Nothing needs a decision today";
     const waiting = state.stages.filter((s) => s.state === "stale" && !state.today.some((i) => i.record === s.stage)).length;
     return [
-      h("div", {}, h("h1", {}, title), h("p", {class: "lead"}, waiting ? `${plural(waiting, "later step")} will wait until then.` : `${state.project.name}, ${state.day}`)),
+      landscape(state.project.name, [h("h1", {}, title), h("p", {class: "lead"}, waiting ? `${plural(waiting, "later step")} will wait until then.` : `${state.project.name}, ${state.day}`)], state.project.path === "question" ? [] : state.stages),
       n ? list(state.today, (i) => h("li", {class: i.rank === 1 ? "first" : null}, h("h2", {}, link(i.record, i.title)), h("p", {}, sentence(i.why.replaceAll("; ", ". ")) + "."),
         h("div", {class: "row"}, button(i.action, () => attempt(() => act(i)), i.rank === 1 ? "main" : ""), i.rank === 1 ? button("Follow the evidence", () => go("record/" + i.record), "plain") : null)), {class: "asks"}) : null,
       state.waiting.length ? section("Work that waits for you", null, waitingList(state.waiting)) : null,
@@ -400,7 +400,7 @@ const views = {
       (state.next.record && !state.today.some((i) => i.record === state.next.record)) || !n ? section("Next step", null, h("p", {class: "lead"}, state.next.advice), h("div", {class: "row gap"},
         state.next.stage ? button(`Record the ${stageName(state.next.record).toLowerCase()}`, () => attempt(() => recordStage(state.next.record))) :
           state.next.record ? button(`Add a ${state.next.record}`, () => attempt(() => addRecord(state.next.record))) : null)) : null,
-      state.project.path !== "question" ? section("The trail", "Each step rests on the ones before it. When evidence changes, only the steps that used it need another look.",
+      state.project.path !== "question" ? h("section", {class: "every"}, h("h2", {}, "Every step"), h("p", {class: "hint"}, "Each step rests on the ones before it. When evidence changes, only the steps that used it need another look."),
         list(state.stages, (s) => h("li", {class: s.state}, h("div", {class: "line"}, s.state === "current" || s.state === "stale" ? link(s.stage, stageName(s.stage)) : h("span", {}, stageName(s.stage)), tag(s.state),
           s.state === "ready" ? button("Record", () => attempt(() => recordStage(s.stage)), "plain") : null), s.detail ? h("p", {class: "detail"}, s.detail) : null), {class: "trail"})) : null,
       section("Reviews ahead", null, state.reviews.length ? h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, ["Decision", "Choice", "Owner", "Look again on"].map((t) => h("th", {scope: "col"}, t)))),
@@ -444,7 +444,7 @@ const views = {
         e.results.length ? e.results.map((r) => h("p", {}, link(r.record, `Measured ${r.value} from ${r.sample} on ${r.observed}`), " ", tag(r.verdict), " ", TIMING[r.timing] || "Not known whether the rule came first")) :
           h("p", {class: "detail"}, `No result yet. Ends ${e.deadline}.`)), {class: "trail"}) : empty("No tests yet. Plan the cheapest one that could prove you wrong.")),
       section("Assumptions, riskiest first", null, state.assumptions.length ? h("div", {class: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, "Needs to be true"), h("th", {scope: "col", class: "figure"}, "Risk (of 25)"), h("th", {scope: "col"}, "Status"), h("th", {scope: "col"}, "How to test"))),
-        h("tbody", {}, state.assumptions.map((a) => h("tr", {}, h("td", {}, link(a.record, a.statement)), h("td", {class: "figure"}, a.priority), h("td", {}, say(a.status)), h("td", {}, a.test || "Not planned")))))) :
+        h("tbody", {}, state.assumptions.map((a) => h("tr", {}, h("td", {}, link(a.record, a.statement)), h("td", {class: "figure"}, h("span", {class: "risk", share: a.priority / 25}, a.priority)), h("td", {}, say(a.status)), h("td", {}, a.test || "Not planned")))))) :
         empty("Nothing recorded. What has to be true for this to work?")),
       section("What people said they did", i.people ? `${plural(i.people, "person", "people")} in ${plural(i.conversations, "conversation")}. Themes count people, not mentions.` : null,
         i.themes.length ? h("ul", {class: "records"}, i.themes.map((t) => h("li", {}, h("span", {class: "id"}, `${t.people} of ${t.of}`), h("span", {}, say(t.theme)), h("span", {class: "small"}, t.records.map((r, n) => [n ? ", " : "", link(r)]))))) :
@@ -589,7 +589,7 @@ function guide() {
   store.set("step", n);
   const [title, text, label, run] = STEPS[n];
   const move = (to) => { store.set("step", to); render(); };
-  return h("aside", {class: "guide", "aria-label": "Guided demo"}, h("p", {class: "step"}, `Guided demo with fictional data, step ${n + 1} of ${STEPS.length}`), h("h2", {}, title), h("p", {}, text),
+  return h("aside", {class: "guide", "aria-label": "Guided demo"}, h("div", {class: "tell"}, h("p", {class: "step"}, `Guided demo with fictional data, step ${n + 1} of ${STEPS.length}`), h("h2", {}, title), h("p", {}, text)),
     h("div", {class: "row"}, button(label, () => { if (!STEPS[n][4] && n < STEPS.length - 1) store.set("step", n + 1); run(); }, "main"),
       n ? button("Back", () => move(n - 1), "plain") : null, n < STEPS.length - 1 ? button("Skip", () => move(n + 1), "plain") : null));
 }
@@ -615,10 +615,11 @@ function frame() {
     await refresh();
     go("today");
   }}, state.projects.map((p) => h("option", {value: p.slug, selected: p.slug === state.project.slug}, p.name)), state.demo ? null : h("option", {value: "+"}, "Start another project…")) : "");
-  const item = ([id, name]) => h("li", {}, h("a", {href: "#/" + id, "aria-current": id === current ? "page" : null}, name, id === "today" && urgent ? h("span", {class: "count", "aria-label": `${urgent} to decide`}, urgent) : null));
+  const item = ([id, name]) => h("li", {}, h("a", {href: "#/" + id, "aria-current": id === current ? "page" : null}, id === current ? h("span", {class: "sign"}) : null, icon(id), h("span", {class: "name"}, name), id === "today" && urgent ? h("span", {class: "count", "aria-label": `${urgent} to decide`}, urgent) : null));
   $("nav").replaceChildren(...(state.project ? VIEWS.map(([group, items], n) => h("div", {}, h("p", {class: "group", id: `group-${n}`}, group), h("ul", {"aria-labelledby": `group-${n}`}, items.map(item)))) : []));
   $("tools").hidden = !state.project;
   menu(false);
+  slideSign();
 }
 
 /* On a narrow screen the pages are behind a button. */
@@ -636,7 +637,7 @@ async function render(focus) {
   frame();
   let content;
   if (!state.project) {
-    content = [h("h1", {}, "What are you deciding?"), empty("VentureTrail keeps a decision, the evidence for and against it, and what follows from it. When a fact turns out wrong, it shows which conclusions change. Everything stays in one file on this computer.", button("Start a project", newProject, "main"))];
+    content = [landscape("VentureTrail", h("h1", {}, "What are you deciding?"), []), empty("VentureTrail keeps a decision, the evidence for and against it, and what follows from it. When a fact turns out wrong, it shows which conclusions change. Everything stays in one file on this computer.", button("Start a project", newProject, "main"))];
     document.title = "VentureTrail";
   } else {
     try {
@@ -644,11 +645,15 @@ async function render(focus) {
     } catch (problem) {
       content = [h("h1", {}, "That could not be shown"), empty(problem.message, button("Go to today", () => go("today")))];
     }
-    content = [["", "today", "record", "evidence", "history"].includes(view || "") ? guide() : null, ...content];
+    content = content.flat().filter(Boolean);
+    if (["", "today", "record", "evidence", "history"].includes(view || "")) content.splice(1, 0, guide());
     document.title = `${id ? decodeURIComponent(id) : pageName(view)} · ${state.project.name}`;
   }
   if (mine !== turn) return;
-  main.replaceChildren(...content.flat().filter(Boolean));
+  const parts = content.filter(Boolean);
+  if (parts[0].tagName === "DIV") place(parts[0], (view || "today") + state.project.name);
+  main.replaceChildren(...parts);
+  main.classList.toggle("arrive", Boolean(focus));
   if (focus) { main.focus({preventScroll: true}); scrollTo(0, 0); }
   else if (document.activeElement === document.body && !document.querySelector("dialog")) main.focus({preventScroll: true});
 }

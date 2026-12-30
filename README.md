@@ -4,7 +4,7 @@
 
 VentureTrail is a workspace for founders, engineers, product managers and operators who work with an AI assistant. It keeps goals, evidence, decisions and lessons in one file on your computer, brings 234 written methods from open-source projects, and turns a request into steps with roles, checks and your approval.
 
-![Leaving out a duplicate order: before anything is saved, you see the count fall from 3 to 2, the result change from met to missed, and eight conclusions that need another look.](docs/images/preview.png)
+![Today, drawn as a map. The steps of a project are waypoints on a route up to a summit. An order turned out to be a duplicate, so the route is broken from the decision on, while pricing and finances still stand.](docs/images/today.png)
 
 It needs Python 3.9 or newer, the version macOS includes. No account, no packages, no telemetry. It connects to the internet only when you ask it to read GitHub or to use a model.
 
@@ -72,7 +72,9 @@ No second subscription is needed. If you want steps answered without a session, 
 
 [All commands](docs/Commands.md)
 
-![A question worked through in steps. One objection is still open, so the last step has to answer it.](docs/images/run.png)
+![Leaving out a duplicate order: before anything is saved, you see the count fall from 3 to 2, the result change from met to missed, and five conclusions that need another look.](docs/images/preview.png)
+
+![A question worked through in steps. What is already recorded was collected first, and two steps can start.](docs/images/run.png)
 
 ## What it does not do
 

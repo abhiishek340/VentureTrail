@@ -86,6 +86,12 @@ Copyright (c) 2025 Jesse Vincent · [MIT](skills/venture-trail/licenses/superpow
 
 The board guide in Startup Founder Skills credits the earlier board-deck-builder by Alireza Rezvani. The MIT notices for both authors are included. See also the [gAIOS NOTICE](skills/venture-trail/licenses/gaios/NOTICE). No affiliation or endorsement is claimed.
 
+## Typeface of the interface
+
+[National Park](https://github.com/benhoepner/National-Park), Copyright 2025 The National Park Project Authors · [SIL Open Font License 1.1](skills/venture-trail/web/LICENSE-national-park)
+
+`skills/venture-trail/web/national-park.woff2` is the Latin variable font from the package `@fontsource-variable/national-park` 6.0.2, unchanged. It is served from this computer. Nothing is loaded from a font service.
+
 <!-- catalog: written by tools/build_docs.py -->
 
 # Skill catalog

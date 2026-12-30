@@ -123,7 +123,7 @@ Standard library only, in `skills/venture-trail/scripts/vtlib`:
 | `cli.py`, `cmd_*.py`, `commands.py` | Terminal |
 | `api.py`, `api_work.py`, `server.py` | Local interface |
 
-The terminal and the browser call the same functions. `web/` is plain HTML, CSS and JavaScript without a build step.
+The terminal and the browser call the same functions. `web/` is plain HTML, CSS and JavaScript without a build step. `trail.js` draws the map from numbers, seeded with the project name, so no picture is stored or loaded.
 
 ## Rules that hold everywhere
 

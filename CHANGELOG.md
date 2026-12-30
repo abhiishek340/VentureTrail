@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- **A new interface.** Today is a map: each step is a waypoint on a route, drawn over terrain that is different for every project. When a fact changes, the route breaks at the steps that need another look. Every page has its strip of the map, in light and dark.
+- Movement shows where you went, what opened and what a change reaches. It stops when the system asks for less motion.
+- The typeface National Park is included and served locally. Nothing is loaded from elsewhere.
+- A step you give back says so, instead of "handed out and never came back".
+
 ## 1.1.0 · 30 December 2026
 
 VentureTrail grows from a record of decisions into a workspace: ask, work in checked steps, remember. Files of 1.0.0 open unchanged and all commands still work.

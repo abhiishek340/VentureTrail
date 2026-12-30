@@ -7,11 +7,29 @@
 <meta name="description" content="Local decision records with evidence">
 <title>VentureTrail</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/national-park.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 <script src="/work.js" defer></script>
+<script src="/trail.js" defer></script>
 </head>
 <body>
+<svg id="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-today" viewBox="0 0 20 20"><path d="M10 2v16M4 4h10l3 2.5L14 9H4zM7 18h6"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 20 20"><path d="M3 4h14v10H9l-4 3.5V14H3zM7 9h6"/></symbol>
+  <symbol id="i-work" viewBox="0 0 20 20"><path d="M2.5 17h4v-4h4V9h4V5h3M15 2.5 17.5 5 15 7.5"/></symbol>
+  <symbol id="i-goals" viewBox="0 0 20 20"><path d="M5 18V2.5M5 3.5h10.5L13 7l2.5 3.5H5"/></symbol>
+  <symbol id="i-evidence" viewBox="0 0 20 20"><path d="M8.5 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM12.5 12.5 17.5 17.5"/></symbol>
+  <symbol id="i-support" viewBox="0 0 20 20"><path d="M10 2.5v15M6 17.5h8M3.5 5h13M3.5 5 1.5 11h4zM16.5 5l-2 6h4z"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 20 20"><path d="M4 2.5h12v15H4zM7.5 2.5v15M10.5 6.5h3"/></symbol>
+  <symbol id="i-tests" viewBox="0 0 20 20"><path d="M7 2.5h6M8 2.5V8l-4.5 9h13L12 8V2.5M6 13h8"/></symbol>
+  <symbol id="i-figures" viewBox="0 0 20 20"><path d="M3 17h14M5 17v-5M10 17V7M15 17V3"/></symbol>
+  <symbol id="i-release" viewBox="0 0 20 20"><path d="M10 3 1.5 17h17zM10 9.5 6.5 17M10 9.5l3.5 7.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 20 20"><path d="M2 9.5 18 3l-5 14-3.5-6zM9.5 11 18 3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 20 20"><path d="M3 10a7 7 0 1 0 2.2-5.1M3 3v3.5h3.5M10 6v4.5l3 1.5"/></symbol>
+  <symbol id="i-skills" viewBox="0 0 20 20"><path d="M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM13.5 6.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-connections" viewBox="0 0 20 20"><path d="M7 2.5V6M13 2.5V6M4.5 6h11v3a5.5 5.5 0 0 1-11 0zM10 14.5v3.5"/></symbol>
+</svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="side">
   <p class="brand">VentureTrail</p>
