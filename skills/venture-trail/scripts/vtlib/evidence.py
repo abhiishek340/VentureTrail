@@ -111,3 +111,66 @@ def likely_duplicates(data):
                 found.append(dict(row=n, like=first, key=row["values"][data["key"]],
                                   text=f"Row {n} matches row {first} in everything except {data['key']}"))
     return found
+
+
+# Import into a project ----------------------------------------------------------
+
+def import_document(project, name, raw, details, file=None, redact_secrets=False, preview=False, request=None):
+    """Store a text or Markdown file as a source. Returns (result, warnings)."""
+    require(Path(name).suffix.lower() in (".txt", ".md", ".markdown"), "Import a .txt or .md file")
+    text, digest = decode(raw, name)
+    require(text.strip(), f"{name} is empty")
+    refuse_repeat(project, digest, name)
+    clean = guard(text, name, redact_secrets)
+    warnings = [f"Line {n} reads like an instruction to an assistant. It is kept as text only: {t}"
+                for n, t in find_orders(clean)]
+    data = dict(dict(title=Path(name).stem, kind="document", ref=name, quality="reported"), **details)
+    data.update(text=clean, sha256=digest, file=file)
+    return project.add("source", data, reason=f"Import {name}", preview=preview, request=request), warnings
+
+
+def import_csv(project, name, raw, details, key=None, file=None, redact_secrets=False, preview=False, request=None):
+    """Store a CSV file as a dataset. Returns (result, warnings)."""
+    text, digest = decode(raw, name)
+    refuse_repeat(project, digest, name)
+    data = dict(dict(title=Path(name).stem, ref=name, quality="reported"), **details)
+    data.update(parse_csv(guard(text, name, redact_secrets), key), key=key, sha256=digest, file=file)
+    warnings = [f"Row {n}: {r['excluded']}. It is not counted." for n, r in enumerate(data["rows"], 1) if r["excluded"]]
+    warnings += [d["text"]+". It is still counted. Exclude it if it is a duplicate." for d in likely_duplicates(data)]
+    return project.add("dataset", data, reason=f"Import {name}", preview=preview, request=request), warnings
+
+
+def refuse_repeat(project, digest, name):
+    for row in project.rows().values():
+        require(row["op"] == "retract" or row["data"].get("sha256") != digest,
+                f"{name} has the same content as {row['record']}, which is already in this project")
+
+
+def reimport(project, record, raw, reason, wording=False, redact_secrets=False, preview=False, token=None):
+    """Bring a changed file up to date as a new revision of the same record."""
+    row = project.get(record)
+    require(row["type"] in ("source", "dataset") and row["data"].get("sha256"), f"{record} was not imported from a file")
+    text, digest = decode(raw, row["data"]["ref"])
+    text = guard(text, row["data"]["ref"], redact_secrets)
+    if row["type"] == "source":
+        fields = dict(text=text, sha256=digest)
+    else:
+        fields = dict(parse_csv(text, row["data"].get("key")), sha256=digest)
+        # Exclusions a person made carry over to rows with identical values.
+        marks = {repr(sorted(r["values"].items())): r["excluded"] for r in row["data"]["rows"] if r["excluded"]}
+        for r in fields["rows"]:
+            r["excluded"] = r["excluded"] or marks.get(repr(sorted(r["values"].items())))
+    return project.update(record, fields, reason, wording=wording, preview=preview, token=token)
+
+
+def file_problem(row, base):
+    """Has the local file behind a record changed since it was read?"""
+    data = row["data"]
+    if not (data.get("file") and data.get("sha256")):
+        return None
+    path = Path(base)/data["file"]
+    if not path.is_file():
+        return f"{data['file']} is no longer where it was imported from"
+    if path.stat().st_size > LIMIT or sha(path.read_bytes()) != data["sha256"]:
+        return f"{data['file']} changed on disk after it was imported"
+    return None

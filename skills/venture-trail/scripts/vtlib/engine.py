@@ -1,8 +1,7 @@
 """Record, correct, preview and undo. The rules behind every write."""
-import difflib
 import re
 
-from . import finance, graph, model, stages
+from . import evidence, finance, graph, model, stages
 from .values import require, sha, dumps
 
 # Results that follow from arithmetic. They recompute when a bound input moves.
@@ -19,8 +18,9 @@ def is_automatic(row):
 class Project:
     """Operations on the selected project of a ledger."""
 
-    def __init__(self, ledger, actor="operator"):
-        self.ledger, self.actor = ledger, actor
+    def __init__(self, ledger, actor="operator", base=None):
+        """`base` is the folder that imported file paths are relative to. Without it files are not checked."""
+        self.ledger, self.actor, self.base = ledger, actor, base
 
     # Reading
 
@@ -30,7 +30,11 @@ class Project:
     def states(self, rows=None, today=None):
         rows = self.rows() if rows is None else rows
         today = today or self.ledger.today()
-        return graph.evaluate(rows, lambda row: expiry(row, today))
+        return graph.evaluate(rows, lambda row: expiry(row, today)+self.file_reasons(row))
+
+    def file_reasons(self, row):
+        problem = self.base is not None and evidence.file_problem(row, self.base)
+        return [dict(kind="file", source=row["record"], text=problem)] if problem else []
 
     def get(self, record, rows=None):
         rows = self.rows() if rows is None else rows
@@ -242,7 +246,8 @@ def set_path(data, path, value):
 
 # Wording edits ----------------------------------------------------------------
 
-NEGATIONS = {"not", "no", "never", "none", "without", "cannot", "neither", "nor", "nobody", "nothing", "un", "less"}
+NEGATIONS = {"not", "no", "never", "none", "without", "cannot", "neither", "nor", "nobody", "nothing", "less"}
+OPPOSITES = ("un", "in", "il", "im", "ir", "dis", "non", "de", "mis", "anti")
 
 
 def wording_prints(old, data):
@@ -251,7 +256,7 @@ def wording_prints(old, data):
     stable = kept_prints(old, data)
     for name in sorted(set(old["data"]) | set(data)):
         was, now = old["data"].get(name), data.get(name)
-        if was == now:
+        if was == now or name in model.SILENT:
             continue
         problem = meaning_changed(was, now)
         require(not problem, f"{name}: {problem}. Record this as a correction so dependents are reviewed.")
@@ -260,19 +265,40 @@ def wording_prints(old, data):
 
 
 def meaning_changed(was, now):
+    """Why an edit is more than spelling, or None. Real words can still be confused, so a person decides."""
     if not (isinstance(was, str) and isinstance(now, str)):
         return "only text can have a wording edit"
-    if re.findall(r"\d+(?:[.,]\d+)*|[%$€£¥]", was) != re.findall(r"\d+(?:[.,]\d+)*|[%$€£¥]", now):
-        return "a number or unit changed"
-    words = [re.findall(r"[a-z]+", t.casefold().replace("n't", " not").replace("n’t", " not")) for t in (was, now)]
+    marks = r"[-+−]?\d+(?:[.,]\d+)*|[^\w\s.,;:!?'\"’‘“”()\-–—]"
+    if re.findall(marks, was) != re.findall(marks, now):
+        return "a number, unit or symbol changed"
+    words = [re.findall(r"[^\W\d_]+", re.sub("n['’]t\\b", " not", t.casefold())) for t in (was, now)]
     if [w for w in words[0] if w in NEGATIONS] != [w for w in words[1] if w in NEGATIONS]:
         return "a negation changed"
     if len(words[0]) != len(words[1]):
         return "a word was added or removed"
     for a, b in zip(*words):
-        if a != b and difflib.SequenceMatcher(None, a, b).ratio() < 0.75:
+        if a != b and not same_word(a, b):
             return f"{a!r} became {b!r}"
     return None
+
+
+def same_word(a, b):
+    """A likely typo: same first letter and one slip, or two slips in a long word."""
+    short, long = sorted((a, b), key=len)
+    if a[0] != b[0] or any(long == prefix+short for prefix in OPPOSITES):
+        return False
+    return slips(a, b) <= (2 if len(short) > 7 else 1)
+
+
+def slips(a, b):
+    """Edit distance that counts two swapped neighbours as one slip."""
+    grid = [[i+j if not i*j else 0 for j in range(len(b)+1)] for i in range(len(a)+1)]
+    for i in range(1, len(a)+1):
+        for j in range(1, len(b)+1):
+            grid[i][j] = min(grid[i-1][j]+1, grid[i][j-1]+1, grid[i-1][j-1]+(a[i-1] != b[j-1]))
+            if i > 1 and j > 1 and a[i-1] == b[j-2] and a[i-2] == b[j-1]:
+                grid[i][j] = min(grid[i][j], grid[i-2][j-2]+1)
+    return grid[-1][-1]
 
 
 def kept_prints(old, data):

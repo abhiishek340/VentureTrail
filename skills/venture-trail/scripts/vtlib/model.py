@@ -56,7 +56,7 @@ define("outcome", "OUT", "What happened after a decision, including a stop.",
        lesson="text")
 
 # Editing these never changes what a dependent record concluded.
-SILENT = {"owner", "title", "note", "priority", "due"}
+SILENT = {"owner", "title", "note", "priority", "due", "file", "sha256"}
 
 
 def check(type_, data, today):

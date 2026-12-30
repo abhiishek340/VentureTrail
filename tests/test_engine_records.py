@@ -1,4 +1,5 @@
 from support import Clock, TempCase
+from vtlib import engine
 from vtlib.engine import Project
 from vtlib.store import Ledger
 
@@ -127,3 +128,14 @@ class WordingTests(RecordCase):
         self.p.add("experiment", PLAN)
         with self.assertRaisesRegex(ValueError, "only text"):
             self.p.update("EXP-1", {"threshold": 2}, "typo", wording=True)
+
+    def test_look_alike_words_are_not_typos(self):
+        for was, now in (("Buyers are likely to switch", "Buyers are unlikely to switch"), ("It is legal", "It is illegal"),
+                         ("Costs increase", "Costs decrease"), ("We can sell", "We can't sell"), ("Они купят", "Они уйдут"),
+                         ("Margin > cost", "Margin < cost"), ("Change of -5", "Change of 5"), ("They hire", "They fire")):
+            self.assertIsNotNone(engine.meaning_changed(was, now), (was, now))
+
+    def test_common_typos_are(self):
+        for was, now in (("They chase gaer", "They chase gear"), ("Recieved, twice", "Received twice."),
+                         ("Мы куплим", "Мы купим"), ("ten pilotts", "Ten pilots"), ("accomodation", "accommodation")):
+            self.assertIsNone(engine.meaning_changed(was, now), (was, now))
