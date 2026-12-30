@@ -1,4 +1,5 @@
 """Read-only questions about a project. Nothing here writes."""
+import datetime as dt
 import re
 import sqlite3
 
@@ -192,3 +193,68 @@ def experiments(rows, states, today):
                           deadline=d["deadline"], registered=row["computed"].get("registered"), results=results,
                           overdue=not results and d["deadline"] < today.isoformat()))
     return table
+
+
+# What needs attention -------------------------------------------------------------
+
+JUDGEMENTS = {"decide", "decision"}
+
+
+def today(rows, states, day):
+    """What needs a person now, most urgent first. Each item says why and what to do."""
+    items, iso = [], day.isoformat()
+
+    def item(rank, key, why, action, due=None):
+        items.append(dict(rank=rank, record=key, title=title(rows[key]), why=why, action=action, due=due))
+    for key, row in live(rows).items():
+        d, state = row["data"], states[key]
+        kind = key if row["type"] == "stage" else row["type"]
+        if state["state"] == "stale":
+            first = [r for r in state["reasons"] if r["kind"] != "upstream"]
+            if kind in JUDGEMENTS:
+                item(1, key, "; ".join(r["text"] for r in first or state["reasons"]),
+                     "Decide again with the corrected evidence")
+            elif first:
+                item(2, key, "; ".join(r["text"] for r in first), "Review this record")
+        elif kind in JUDGEMENTS and d["revisit"] <= iso and not reviewed(rows, key):
+            item(3, key, f"Review was due on {d['revisit']}", "Record what happened", d["revisit"])
+        elif kind == "task" and d["status"] in ("open", "doing") and d.get("due") and d["due"] <= iso:
+            item(5, key, f"Due {d['due']}", f"{d['owner']}: finish, move or drop it", d["due"])
+        elif kind == "claim" and standing(rows, states, key)["verdict"] in ("contested", "contradicted"):
+            item(4, key, "Evidence disagrees with this claim", "Weigh both sides")
+        elif kind == "source" and d.get("expires") and d["expires"] <= later(day, 14):
+            item(6, key, f"Expires on {d['expires']}", "Check it again", d["expires"])
+        elif kind == "assumption" and d["status"] == "failed" and not used(rows, key):
+            item(4, key, "A failed assumption is not linked to any decision", "Link it or explain why it does not matter")
+    for test in experiments(rows, states, day):
+        if test["overdue"]:
+            item(3, test["record"], f"The test ended on {test['deadline']} with no result", "Record the result, or stop it",
+                 test["deadline"])
+    return sorted(items, key=lambda i: (i["rank"], i["due"] or "", i["record"]))
+
+
+def later(day, days):
+    return (day+dt.timedelta(days=days)).isoformat()
+
+
+def reviewed(rows, key):
+    """Has an outcome or review been recorded since the review date of a decision?"""
+    due = rows[key]["data"]["revisit"]
+    if key == "decide" and "review" in rows and rows["review"]["recorded"][:10] >= due:
+        return True
+    return any(r["data"]["about"] == key and r["data"]["observed"] >= due for r in live(rows, "outcome").values())
+
+
+def used(rows, key):
+    return any(i["from"] == key for r in live(rows).values() for i in r["inputs"])
+
+
+def timeline(ledger):
+    """Every change in order, with the records it touched."""
+    touched = {}
+    for r in ledger.history():
+        touched.setdefault(r["change"], []).append(dict(record=r["record"], rev=r["rev"], op=r["op"]))
+    changes = ledger.changes()
+    undone = {c["undoes"] for c in changes if c["undoes"]}
+    return [dict({k: c[k] for k in ("id", "at", "kind", "reason", "actor", "undoes")}, records=touched[c["id"]],
+                 undone=c["id"] in undone) for c in changes]
