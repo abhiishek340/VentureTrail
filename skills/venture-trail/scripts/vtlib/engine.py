@@ -462,9 +462,16 @@ def _source(data, rows, today, old):
     return {}
 
 
+def _approval(data, rows, today, old):
+    row = rows[data["target"]]
+    require(fingerprint(dict(data=row["data"], computed=row["computed"]))[:8] == data["content"],
+            f"{data['target']} changed during the review. Read it again.")
+    return {}
+
+
 def _calculation(data, rows, today, old):
     return finance.calculate(data["formula"], data["inputs"])
 
 
-RULES = dict(calculation=_calculation, dataset=_dataset, assumption=_assumption, experiment=_experiment, measurement=_measurement,
+RULES = dict(approval=_approval, calculation=_calculation, dataset=_dataset, assumption=_assumption, experiment=_experiment, measurement=_measurement,
              decision=_decision, source=_source)
