@@ -1,4 +1,6 @@
 """Documents built from records. Every line can be followed back to one."""
+import re
+
 from . import graph, views
 from .engine import title
 from .values import dumps, require
@@ -7,8 +9,8 @@ from .values import dumps, require
 def cell(value):
     """Text safe inside Markdown: evidence cannot add headings, links, images or HTML."""
     text = value if isinstance(value, str) else dumps(value)
-    for mark in "\\`*_[]<>|#!":
-        text = text.replace(mark, "\\"+mark)
+    text = re.sub(r"([\\`*\[\]<>|#!])", r"\\\1", text)
+    text = re.sub(r"(?<![^\W_])_|_(?![^\W_])", r"\\_", text)  # An underscore inside a word is not emphasis.
     return " ".join(text.split())
 
 

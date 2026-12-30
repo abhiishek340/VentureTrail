@@ -157,7 +157,9 @@ def reimport(project, record, raw, reason, wording=False, redact_secrets=False, 
     else:
         fields = dict(parse_csv(text, row["data"].get("key")), sha256=digest)
         # Exclusions a person made carry over to rows with identical values.
-        marks = {repr(sorted(r["values"].items())): r["excluded"] for r in row["data"]["rows"] if r["excluded"]}
+        automatic = f"Repeats {row['data'].get('key')} "
+        marks = {repr(sorted(r["values"].items())): r["excluded"] for r in row["data"]["rows"]
+                 if r["excluded"] and not r["excluded"].startswith(automatic)}
         for r in fields["rows"]:
             r["excluded"] = r["excluded"] or marks.get(repr(sorted(r["values"].items())))
     return project.update(record, fields, reason, wording=wording, preview=preview, token=token)

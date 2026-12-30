@@ -6,7 +6,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from . import engine, guides, keep, model, reports, stages, views
+from . import engine, evidence, finance, graph, guides, keep, model, portable, release, reports, stages, views
 from .guides import pretty
 from .store import Ledger
 from .values import date, require
@@ -270,6 +270,261 @@ def done(ctx, result, verb="Recorded"):
             dict(change=result.change, records=result.touched, replayed=result.replayed, impact=result.impact))
     if not ctx.args.json:
         announce(result)
+
+
+# Corrections --------------------------------------------------------------------
+
+def correction(run):
+    """Shared options: every correction needs a reason and is previewed until confirmed."""
+    run = option("--confirm", metavar="CODE", help="apply it, using the code from the preview")(run)
+    return option("--reason", required=True)(run)
+
+
+def preview_or_apply(ctx, act):
+    """Show the effect first. Apply only with the code from that preview."""
+    a = ctx.args
+    if a.confirm:
+        done(ctx, act(preview=False, token=a.confirm, request=a.request), "Changed")
+        return
+    result = act(preview=True, token=None, request=None)
+    ctx.say(effect_text(result.impact)+(f"\n\nNothing is saved yet. To apply, repeat the command with --confirm {result.token}"
+                                        if result.touched else ""),
+            dict(preview=True, confirm=result.token, impact=result.impact))
+
+
+def effect_text(impact):
+    out = []
+    for a in impact["affected"]:
+        how = "recomputed" if a["recomputed"] else f"{a['before']} → {a['after']}" if a["before"] != a["after"] else "changed"
+        out.append(f"{a['record']} · {a['title']} · {how}")
+        out += [f"    {graph.label(f['field'])}: {f['was']} → {f['now']}" for f in a["fields"]
+                if not f["field"].startswith("inputs") and f["field"] != "computed.notes"]
+        if a["after"] == "stale":
+            out += [f"    because {r['text']}" for r in a["reasons"]]
+    same = [u["record"] for u in impact["unaffected"] if u["state"] != "retracted"]
+    out.append("Not affected: "+(", ".join(same) or "nothing else"))
+    return "\n".join(out) if impact["affected"] else "This changes nothing."
+
+
+@option("--wording", action="store_true", help="a spelling fix that keeps the meaning, so nothing reopens")
+@option("values", nargs="+", metavar="field=value")
+@option("record")
+@command("correct", "Correct fields of a record. Shows the effect first", writes=True)
+def correct(ctx):
+    a = ctx.args
+    fields_ = parse_values(a.values, ctx.project.get(a.record)["type"])
+    preview_or_apply(ctx, lambda **o: ctx.project.update(a.record, fields_, a.reason, wording=a.wording, **o))
+
+
+@option("row", type=int, help="row number, counting from 1")
+@option("record", help="a dataset, such as DAT-1")
+@command("exclude", "Stop counting one dataset row, such as a duplicate order", writes=True)
+def exclude(ctx):
+    a = ctx.args
+    preview_or_apply(ctx, lambda **o: ctx.project.exclude(a.record, a.row, a.reason, **o))
+
+
+@option("row", type=int)
+@option("record")
+@command("include", "Count an excluded dataset row again", writes=True)
+def include(ctx):
+    a = ctx.args
+    preview_or_apply(ctx, lambda **o: ctx.project.include(a.record, a.row, a.reason, **o))
+
+
+@option("record")
+@command("withdraw", "Withdraw a record. It stays in the history", writes=True)
+def withdraw(ctx):
+    a = ctx.args
+    preview_or_apply(ctx, lambda **o: ctx.project.retract(a.record, a.reason, **o))
+
+
+@option("change", type=int, help="number from `timeline`")
+@command("undo", "Put back what one change replaced", writes=True)
+def undo(ctx):
+    a = ctx.args
+    preview_or_apply(ctx, lambda **o: ctx.project.undo(a.change, a.reason, **o))
+
+
+for run in (correct, exclude, include, withdraw, undo):
+    correction(run)
+
+
+@command("timeline", "Show every change with its reason")
+def timeline(ctx):
+    entries = views.timeline(ctx.ledger)
+    ctx.say("\n".join(f"{str(c['id']).rjust(4)}  {c['at'][:16].replace('T', ' ')}  {c['reason']}"
+                      f"{' (undone)' if c['undone'] else ''}\n      {', '.join(r['record'] for r in c['records'])}"
+                      for c in entries) or "No changes yet.", entries)
+
+
+# Files --------------------------------------------------------------------------
+
+@option("--redact", action="store_true", help="remove text that looks like a credential instead of stopping")
+@option("--set", action="append", default=[], metavar="field=value", help="any other field, such as geography=EU")
+@option("--key", help="for CSV: the column that identifies a row, such as order")
+@option("--quality", choices=model.QUALITY.split("|"), help="how close this is to the event (default: reported)")
+@option("--kind", help="for text: interview, document, web, analytics, note or ai_generated")
+@option("--observed", required=True, metavar="DATE", help="when it happened or was measured")
+@option("file", type=Path)
+@command("import", "Import a .txt, .md or .csv file as evidence", writes=True)
+def import_(ctx):
+    a = ctx.args
+    raw, table = a.file.read_bytes(), a.file.suffix.lower() == ".csv"
+    details = dict({k: v for k, v in (("observed", a.observed), ("quality", a.quality), ("kind", a.kind)) if v},
+                   **parse_values(a.set, "dataset" if table else "source"))
+    path = local_name(a.file)
+    options = dict(file=path, redact_secrets=a.redact, request=a.request)
+    if table:
+        require(not a.kind, "--kind applies to text files")
+        result, warnings = evidence.import_csv(ctx.project, a.file.name, raw, details, key=a.key, **options)
+    else:
+        require(not a.key, "--key applies to CSV files")
+        result, warnings = evidence.import_document(ctx.project, a.file.name, raw, details, **options)
+    done(ctx, result)
+    for w in warnings:
+        print("Check:", w, file=sys.stderr)
+
+
+def local_name(path):
+    """Store a path relative to the working folder when possible, so the project can move."""
+    full = path.resolve()
+    base = Path.cwd().resolve()
+    return full.relative_to(base).as_posix() if base in full.parents else str(full)
+
+
+@option("--redact", action="store_true")
+@option("--wording", action="store_true", help="the file changed only in spelling")
+@option("--file", type=Path, help="read this file instead of the original path")
+@option("record")
+@command("refresh", "Bring a changed evidence file up to date", writes=True)
+def refresh(ctx):
+    a = ctx.args
+    row = ctx.project.get(a.record)
+    where = a.file or Path(row["data"].get("file") or "")
+    raw = where.read_bytes() if where.is_file() else None
+    require(raw is not None, f"No file at {where}. Name it with --file.")
+
+    def act(request, **o):
+        return evidence.reimport(ctx.project, a.record, raw, a.reason, wording=a.wording, redact_secrets=a.redact, **o)
+    preview_or_apply(ctx, act)
+
+
+correction(refresh)
+
+
+@option("--revision", required=True, help="the commit or version that was tested")
+@option("file", type=Path)
+@command("receipt", "Import a JUnit XML or Jest/Vitest JSON test report", writes=True)
+def receipt(ctx):
+    a = ctx.args
+    result = ctx.project.import_receipt(a.file.name, a.file.read_bytes(), a.revision, local_name(a.file), a.request)
+    done(ctx, result)
+    d = ctx.ledger.rows()[result.record]["data"]
+    if not a.json:
+        print(f"{d['passed']} passed, {d['failed']} failed, {d['skipped']} skipped for {d['revision']}")
+        print(f"To rest a verification on it, add this to the record: \"links\": "
+              f"[{{\"from\": \"{result.record}\", \"role\": \"supports\"}}]")
+
+
+# Release ------------------------------------------------------------------------
+
+@option("--reject", action="store_true")
+@option("--note")
+@option("--by", metavar="NAME", help="the person who read it")
+@option("--code", help="the code shown with the version that was read")
+@option("record")
+@command("review", "Read a record in full, then approve or reject exactly that version", writes=True)
+def review(ctx):
+    a = ctx.args
+    if not a.code:
+        rows = ctx.ledger.rows()
+        text = "\n\n".join(reports.lines_for(rows, ctx.project.states(rows), a.record)) if a.record in rows else ""
+        code = ctx.project.content(a.record)
+        ctx.say(f"{text}\n\nVersion code: {code}\nA person who has read this can approve it with:\n"
+                f"  review {a.record} --code {code} --by NAME --note \"What was checked\"", dict(record=a.record, code=code))
+        return
+    require(a.by and a.note, "Give --by and --note. A review names the person and what they checked.")
+    done(ctx, ctx.project.review(a.record, a.by, "rejected" if a.reject else "approved", a.note, a.code, a.request))
+
+
+@command("ready", "Check whether the launch is supported by its evidence")
+def ready(ctx):
+    rows = ctx.ledger.rows()
+    result = release.readiness(rows, ctx.project.states(rows), ctx.ledger.today())
+    ctx.say("\n".join(f"{'PASS' if c['ok'] else 'MISS'}  {c['check']}. {c['detail'].rstrip('.')}." for c in result["checks"])
+            + f"\n\n{'Ready' if result['ready'] else 'Not ready'}. {result['note']}", result)
+    return 0 if result["ready"] else 3
+
+
+# Sharing and safety ---------------------------------------------------------------
+
+DOCUMENTS = ("record", "plan", "weekly", "board")
+
+
+@option("--since", metavar="DATE", help="for weekly: first day covered (default: 7 days ago)")
+@option("name", choices=DOCUMENTS)
+@command("document", "Draft a decision record, build plan, weekly review or board update")
+def document(ctx):
+    rows, day = ctx.ledger.rows(), ctx.ledger.today()
+    states, name = ctx.project.states(rows), ctx.args.name
+    project = ctx.ledger.project()
+    require(project, "Nothing is recorded yet")
+    since = date(ctx.args.since) if ctx.args.since else date(views.later(day, -7))
+    print({"record": lambda: reports.record_report(project, rows, states, day), "plan": lambda: reports.build_plan(rows, states),
+           "weekly": lambda: reports.weekly(ctx.ledger, rows, states, day, since),
+           "board": lambda: reports.board(rows, states, day)}[name](), end="")
+
+
+@option("--with-text", action="store_true", help="include the full text of imported files")
+@option("file", type=Path)
+@command("export", "Write the project to a JSON file that others can check")
+def export(ctx):
+    data = portable.bundle(ctx.project, ctx.args.with_text)
+    with open(ctx.args.file, "x", encoding="utf-8") as f:
+        f.write(pretty(data)+"\n")
+    print(f"Wrote {len(data['records'])} records to {ctx.args.file}. It contains project details. Share it with care.")
+
+
+@option("file", type=Path)
+@command("check-export", "Recompute every number in an export", offline=True)
+def check_export(ctx):
+    done_ = portable.check_bundle(read_json(ctx.args.file))
+    print("Export is consistent: "+", ".join(f"{v} {k}" for k, v in done_.items()))
+
+
+@option("file", type=Path)
+@command("backup", "Copy the database and check the copy", offline=True)
+def backup(ctx):
+    counts = keep.backup(ctx.args.db, ctx.args.file)
+    print(f"Backed up {counts['revisions']} revisions in {counts['projects']} projects to {ctx.args.file}")
+
+
+@option("file", type=Path)
+@command("restore", "Replace the database with a checked backup. Keeps the old one", offline=True)
+def restore(ctx):
+    counts = keep.restore(ctx.args.file, ctx.args.db)
+    print(f"Restored {counts['revisions']} revisions."+(f" The previous database is at {counts['kept']}" if counts["kept"] else ""))
+
+
+@command("verify-data", "Check the database for damage or outside edits")
+def verify_data(ctx):
+    counts = keep.verify(ctx.ledger)
+    print(f"{counts['revisions']} revisions in {counts['projects']} projects are intact")
+
+
+@option("file", nargs="?", help="JSON inputs, or - for standard input")
+@option("formula", nargs="?", metavar="FORMULA")
+@command("calc", "List formulas, or calculate one without saving", offline=True)
+def calc(ctx):
+    a = ctx.args
+    if not a.formula:
+        for name, spec in finance.FORMULAS.items():
+            print(f"{name.ljust(18)} {spec['purpose']}\n{' '*19}needs {', '.join(spec['required'])}"
+                  + (f"; optional {', '.join(spec['optional'])}" if spec["optional"] else ""))
+        return
+    require(a.file, "Give the inputs as a JSON file, or - for standard input")
+    print(pretty(finance.calculate(a.formula, read_json(a.file))))
 
 
 # Running ----------------------------------------------------------------------

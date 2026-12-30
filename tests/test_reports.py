@@ -33,6 +33,9 @@ class ReportTests(unittest.TestCase):
         self.assertIn(r"\# Approved \<img src=x\> \[go\](http://evil)", text)
         self.assertNotIn("\n# Approved", text)
 
+    def test_names_with_underscores_stay_readable(self):
+        self.assertEqual(reports.cell("count_rows is _not_ `code`"), r"count_rows is \_not\_ \`code\`")
+
 
 class DocumentTests(unittest.TestCase):
     def setUp(self):
