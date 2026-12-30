@@ -22,6 +22,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKERS = 3  # Child processes at a time. Enough to be quick, few enough to keep a laptop usable.
 UNCHECKED = ["answers written by a model", "a live session in Claude Code or Codex", "screen readers, and browsers other than Chrome",
              "the source archives behind the guides (tools/verify_sources.py does, after a download)"]
 
@@ -37,10 +38,16 @@ def sources(root):
     return python(root, "vt.py", "check").strip()
 
 
+def half(root, part):
+    """One half of the tests in a child process, so the copy under test is the one imported."""
+    return json.loads(python(root, "tools/verify.py", "--tests", part))
+
+
 def tests(root):
-    """Run in two child processes, so the copy under test is the one imported and two cores share the work."""
-    with ThreadPoolExecutor(2) as pool:
-        parts = [json.loads(out) for out in pool.map(lambda part: python(root, "tools/verify.py", "--tests", part), "01")]
+    return joined([half(root, part) for part in "01"])
+
+
+def joined(parts):
     found = dict(ran=sum(p["ran"] for p in parts), problems=sum((p["problems"] for p in parts), []), skipped=sum((p["skipped"] for p in parts), []))
     if not found["ran"]:
         raise SystemExit("FAILED: no tests ran")
@@ -76,13 +83,21 @@ def journey(root):
     return python(root, "tools/journey.py", str(root)).strip().splitlines()[-1]
 
 
-CHECKS = [("Guides and licenses", sources), ("Tests", tests), ("Demo transcript", transcript), ("New user journey", journey)]
+CHECKS = [("Guides and licenses", sources), ("Demo transcript", transcript), ("New user journey", journey)]
 
 
-def check(root, title):
+def begin(pool, root):
+    """Start every check of one copy. None depends on another, and each uses its own temporary folder."""
+    parts = [pool.submit(half, root, part) for part in "01"]
+    return parts, [(name, pool.submit(run, root)) for name, run in CHECKS]
+
+
+def finish(title, started):
+    parts, others = started
     print(title, flush=True)
-    for name, run in CHECKS:
-        print(f"  {name}: {run(root)}", flush=True)
+    print(f"  Tests: {joined([p.result() for p in parts])}", flush=True)
+    for name, job in others:
+        print(f"  {name}: {job.result()}", flush=True)
 
 
 def main():
@@ -95,10 +110,10 @@ def main():
         return
     start = time.time()
     print(f"Python {sys.version.split()[0]} on {sys.platform}")
-    check(ROOT, "This folder")
-    if not args.here:
-        import build_archive
-        with tempfile.TemporaryDirectory(prefix="venturetrail-release-") as folder:
+    with ThreadPoolExecutor(WORKERS) as pool, tempfile.TemporaryDirectory(prefix="venturetrail-release-") as folder:
+        here = begin(pool, ROOT)
+        if not args.here:
+            import build_archive
             folder = Path(folder).resolve()
             path, digest, count = build_archive.build(folder/"one")
             again = build_archive.build(folder/"two")[1]
@@ -107,7 +122,10 @@ def main():
                 raise SystemExit("FAILED: two builds of the archive differ")
             with zipfile.ZipFile(path) as z:
                 z.extractall(folder/"clean")
-            check(folder/"clean"/path.stem, f"Clean copy extracted from {path.name} ({count} files)")
+            copy = begin(pool, folder/"clean"/path.stem)
+        finish("This folder", here)
+        if not args.here:
+            finish(f"Clean copy extracted from {path.name} ({count} files)", copy)
             print(f"  sha256 {digest}, the same in two builds")
     print(f"PASSED in {time.time()-start:.0f} s\nNot checked here: {'; '.join(UNCHECKED)}.")
 
