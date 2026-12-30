@@ -131,6 +131,124 @@ class Ledger:
                                 + ", ".join(p["slug"] for p in found))
         return found[0] if found else None
 
+    # Reading ----------------------------------------------------------------
+
+    def rows(self, as_of=None):
+        """Latest revision of every record, oldest record first.
+
+        With as_of (a date), only revisions recorded by the end of that day in
+        UTC are visible, so later knowledge cannot leak into the view.
+        """
+        project = self.project()
+        latest = {}
+        if project:
+            for row in self._revisions(project["id"]):
+                if as_of is None or row["recorded"][:10] <= as_of.isoformat():
+                    latest[row["record"]] = row
+        return latest
+
+    def history(self, record=None):
+        project = self.project()
+        return [r for r in self._revisions(project["id"]) if record in (None, r["record"])] if project else []
+
+    def _revisions(self, project_id):
+        query = ("SELECT id, record, type, rev, change, op, body, recorded FROM revisions "
+                 "WHERE project=? ORDER BY id")
+        for r in self.db.execute(query, (project_id,)):
+            row = dict(zip(("id", "record", "type", "rev", "change", "op"), r))
+            row.update(json.loads(r[6]), recorded=r[7])
+            yield row
+
+    def changes(self):
+        project = self.project()
+        names = ("id", "at", "kind", "reason", "actor", "request", "undoes")
+        query = "SELECT id, at, kind, reason, actor, request, undoes FROM changes WHERE project=? ORDER BY id"
+        return [dict(zip(names, r)) for r in self.db.execute(query, (project["id"],))] if project else []
+
+    # Writing ----------------------------------------------------------------
+
+    def change(self, reason, kind="edit", actor="operator", request=None, payload=None,
+               undoes=None, preview=False):
+        return Change(self, reason, kind, actor, request, payload, undoes, preview)
+
+
+class Change:
+    """One atomic group of revisions. Use as a context manager.
+
+    A request key makes a retry safe: the same key and payload returns the
+    first result (`replayed` is True and the body should be skipped), while the
+    same key with a different payload is an error. A preview always rolls back.
+    """
+
+    def __init__(self, ledger, reason, kind, actor, request, payload, undoes, preview):
+        require(is_text(reason), "Give a reason for the change")
+        require(is_text(actor), "Say who is making the change")
+        self.ledger, self.preview, self.replayed = ledger, preview, False
+        self.meta = dict(kind=kind, reason=reason.strip(), actor=actor.strip(), request=request, undoes=undoes,
+                         request_sha=sha(dumps(payload)) if request else None)
+        self.id = None
+        self.touched = []
+
+    def __enter__(self):
+        ledger = self.ledger
+        ledger.db.execute("BEGIN IMMEDIATE")
+        try:
+            project = ledger.project() or ledger.create_project(ledger.wanted or "default")
+            self.project = project["id"]
+            self.at = ledger.clock().isoformat()
+            if self.meta["request"]:
+                seen = ledger.db.execute("SELECT id, request_sha FROM changes WHERE project=? AND request=?",
+                                         (self.project, self.meta["request"])).fetchone()
+                if seen:
+                    require(seen[1] == self.meta["request_sha"],
+                            f"Request key {self.meta['request']!r} was already used for a different change")
+                    self.id, self.replayed = seen[0], True
+                    return self
+            self.id = ledger.db.execute(
+                "INSERT INTO changes(project, at, kind, reason, actor, request, request_sha, undoes) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (self.project, self.at, self.meta["kind"], self.meta["reason"], self.meta["actor"],
+                 self.meta["request"], self.meta["request_sha"], self.meta["undoes"])).lastrowid
+            self.rows = ledger.rows()
+        except BaseException:
+            ledger.db.execute("ROLLBACK")
+            raise
+        return self
+
+    def put(self, record, type_, body, op="set", expect=None):
+        """Append a revision. `expect` is the revision id the caller last read."""
+        old = self.rows.get(record)
+        if expect is not None:
+            require((old["id"] if old else 0) == expect,
+                    f"{record} changed since you read it. Review the current version and try again.")
+        require(not old or old["type"] == type_, f"{record} is a {old['type'] if old else ''}, not a {type_}")
+        prev = self.ledger.db.execute("SELECT sha FROM revisions WHERE project=? ORDER BY id DESC LIMIT 1",
+                                      (self.project,)).fetchone()
+        prev = prev[0] if prev else ""
+        rev = old["rev"]+1 if old else 1
+        text = dumps(body)
+        digest = seal(self.project, record, type_, rev, self.id, op, text, self.at, prev)
+        id_ = self.ledger.db.execute(
+            "INSERT INTO revisions(project, record, type, rev, change, op, body, recorded, prev, sha) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (self.project, record, type_, rev, self.id, op, text, self.at, prev, digest)).lastrowid
+        row = dict(id=id_, record=record, type=type_, rev=rev, change=self.id, op=op, recorded=self.at)
+        row.update(json.loads(text))
+        self.rows[record] = row
+        if record not in self.touched:
+            self.touched.append(record)
+        return row
+
+    def __exit__(self, kind, value, trace):
+        keep = kind is None and not self.preview and self.touched
+        self.ledger.db.execute("COMMIT" if keep else "ROLLBACK")
+        return False
+
+
+def seal(*parts):
+    """Hash a revision together with the previous seal, so edits and gaps show."""
+    return sha(dumps(list(parts)))
+
 
 def _statements(script):
     part = ""
