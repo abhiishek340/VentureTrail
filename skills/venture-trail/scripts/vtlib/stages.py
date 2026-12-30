@@ -231,3 +231,37 @@ def next_step(goal, rows):
                 return f"Blocked at {key}. {error}"
             return f"{key} ({states[key]}) — {STEPS[key]['task']}"
     return f"{goal} is current. Review the draft and its sources."
+
+
+# Starting points ----------------------------------------------------------------
+
+PATHS = {
+    "new-idea": dict(goals=["decide", "launch", "review", "board"], about="Test demand before building anything"),
+    "existing": dict(goals=["finance", "decide", "launch", "board"],
+                     about="Start from the numbers of a running business, then decide what to change"),
+    "question": dict(goals=[], about="Answer one narrow question with a claim, its evidence and a decision"),
+}
+
+
+def suggest(path, rows, states):
+    """The next step for a project when nothing is urgent, as (record or stage, advice)."""
+    require(path in PATHS, f"Unknown path {path!r}. Use one of: {', '.join(PATHS)}")
+    if path == "question":
+        kinds = {r["type"] for r in rows.values() if r["op"] != "retract"}
+        for kind, advice in (("claim", "Write the claim your answer depends on"),
+                             ("source", "Add the best evidence for it, then look for evidence against it"),
+                             ("decision", "Record the choice, what you gave up and when to look again")):
+            if kind not in kinds and not (kind == "source" and kinds & {"dataset", "interview"}):
+                return kind, advice
+        return None, "Look again on the review date, or when the evidence changes"
+    stopped = "decide" in rows and rows["decide"]["data"]["verdict"] != "go" and states["decide"]["state"] == "current"
+    current = status(rows, states)
+    for goal in PATHS[path]["goals"]:
+        if stopped and goal == "launch":
+            continue
+        for key in route(goal):
+            if current[key] in ("ready", "stale") and not gate(key, rows):
+                return key, STEPS[key]["task"]
+            if current[key] == "blocked" and gate(key, rows):
+                return GATES[key][0], gate(key, rows)
+    return None, "Every stage on this path is current"
