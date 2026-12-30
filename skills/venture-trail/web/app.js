@@ -369,7 +369,7 @@ const views = {
     const waiting = state.stages.filter((s) => s.state === "stale" && !state.today.some((i) => i.record === s.stage)).length;
     return [
       h("div", {}, h("h1", {}, title), h("p", {class: "lead"}, waiting ? `${plural(waiting, "later step")} will wait until then.` : `${state.project.name}, ${state.day}`)),
-      n ? list(state.today, (i) => h("li", {class: i.rank === 1 ? "first" : ""}, h("h2", {}, link(i.record, i.title)), h("p", {}, sentence(i.why) + "."),
+      n ? list(state.today, (i) => h("li", {class: i.rank === 1 ? "first" : ""}, h("h2", {}, link(i.record, i.title)), h("p", {}, sentence(i.why.replaceAll("; ", ". ")) + "."),
         h("div", {class: "row"}, button(i.action, () => attempt(() => act(i)), i.rank === 1 ? "main" : ""), i.rank === 1 ? button("Follow the evidence", () => go("record/" + i.record), "plain") : null)), {class: "asks"}) : null,
       (state.next.record && !state.today.some((i) => i.record === state.next.record)) || !n ? section("Next step", null, h("p", {class: "lead"}, state.next.advice), h("div", {class: "row gap"},
         state.next.stage ? button(`Record the ${stageName(state.next.record).toLowerCase()}`, () => attempt(() => recordStage(state.next.record))) :
