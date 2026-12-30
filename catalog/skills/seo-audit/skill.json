@@ -1,0 +1,84 @@
+{
+ "id": "seo-audit",
+ "category": "seo",
+ "summary": "Audits technical, on-page, local and international SEO and ranks fixes by impact.",
+ "use_when": [
+  "rankings or traffic dropped",
+  "a new site needs a check",
+  "local search visibility is poor"
+ ],
+ "not_when": [
+  "visibility in AI answers: use ai-search-optimization"
+ ],
+ "inputs": [
+  "site address"
+ ],
+ "optional": [
+  "Search Console and analytics data"
+ ],
+ "outputs": [
+  "ranked findings with evidence and fixes"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network",
+  "browser"
+ ],
+ "related": [
+  "ai-search-optimization",
+  "site-architecture",
+  "content-strategy"
+ ],
+ "asks": [
+  "Why does our site not show up on Google?",
+  "Check our website for search problems and tell me what to fix first.",
+  "Visitors from search fell by half after the redesign. What broke?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required",
+  "Search features change often; verify Google-specific statements in Google's current documentation."
+ ],
+ "notes": "Widest coverage, including local and multi-language; replaces separate local SEO skills.",
+ "name": "SEO audit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/seo-audit",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "050b9f238dc28061f76dc6645cd43b628f3adbc9de53983d6cc1d55a9692fcde",
+   "references/ai-writing-detection.md": "f1e273f56ce7e2215ff218bf903680ddcec0fd026ab90c3ebfb3439ed0edfaa4",
+   "references/international-seo.md": "0f5a081ecbf134030ccc0157a66f3dd0474b651c4f0a4422e5739605ddc1d432",
+   "references/local-seo-pages-and-measurement.md": "20607ef91c4b8b37346f42130a6f51ed4ce64dc2731b6e1328b5b14f16917fe3",
+   "references/local-seo-profile-and-citations.md": "83b1b63eb6083e7aab1f56c4928335ea2a235e837861a9e9e8043b6af162a1f3",
+   "references/local-seo.md": "d2666d9c225bc36f9737ce612894abbe7e263b5974e2db7c1efc50f6010bb376",
+   "references/on-page-and-content.md": "29b7b3acf21ccf5099b075755b7768dedff3a02646a155b0e128f325c442d202",
+   "references/rankings-push.md": "1b131c2f93a32d2c990aa7d4e7df8f445d292bfedba3822d6abcfcfdfe203ec8",
+   "references/technical-seo.md": "28ab288571e889a4f6de00cda6d8e70050b7ddfc27eb4400b67513229206b16b",
+   "references/title-tags.md": "c40b3c6af3600ca15670db8eb81000c7ca6fa25265a6550ccc630f53db3fcf51"
+  }
+ },
+ "files": {
+  "SKILL.md": "490ea40ca3bbb1add1a4293de3c379b7a6dc3f606d000237e781380c9e4ad483",
+  "references/ai-writing-detection.md": "f1e273f56ce7e2215ff218bf903680ddcec0fd026ab90c3ebfb3439ed0edfaa4",
+  "references/international-seo.md": "0f5a081ecbf134030ccc0157a66f3dd0474b651c4f0a4422e5739605ddc1d432",
+  "references/local-seo-pages-and-measurement.md": "20607ef91c4b8b37346f42130a6f51ed4ce64dc2731b6e1328b5b14f16917fe3",
+  "references/local-seo-profile-and-citations.md": "83b1b63eb6083e7aab1f56c4928335ea2a235e837861a9e9e8043b6af162a1f3",
+  "references/local-seo.md": "552c16072758f55a3eb32bbc68bf0fea4c9779fe3879400feb6f3962a8741393",
+  "references/on-page-and-content.md": "29b7b3acf21ccf5099b075755b7768dedff3a02646a155b0e128f325c442d202",
+  "references/rankings-push.md": "896387ff9925cf5cc935427a4fbfdee011e949fd64fc4d4e7fa7fe095218ed15",
+  "references/technical-seo.md": "28ab288571e889a4f6de00cda6d8e70050b7ddfc27eb4400b67513229206b16b",
+  "references/title-tags.md": "c40b3c6af3600ca15670db8eb81000c7ca6fa25265a6550ccc630f53db3fcf51"
+ }
+}

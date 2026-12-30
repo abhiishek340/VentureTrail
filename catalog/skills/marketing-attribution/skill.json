@@ -1,0 +1,75 @@
+{
+ "id": "marketing-attribution",
+ "category": "analytics",
+ "summary": "Chooses how to credit marketing channels and tests whether spend truly causes sales.",
+ "use_when": [
+  "ad platforms and CRM disagree",
+  "deciding where to spend",
+  "buyers touch many channels"
+ ],
+ "not_when": [
+  "setting up event tracking: use tracking-plan"
+ ],
+ "inputs": [
+  "channels, spend and conversions"
+ ],
+ "optional": [
+  "sales cycle and tools"
+ ],
+ "outputs": [
+  "measurement approach, limits and tests"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "tracking-plan",
+  "paid-ads"
+ ],
+ "asks": [
+  "Google and Facebook both claim the same sales. Who is right?",
+  "How do I know which marketing really brings customers?",
+  "If I switched off our ads for two weeks, what would I learn?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Honest about model limits and includes pause tests.",
+ "name": "Marketing attribution",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/attribution",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "7c0107d32509a9c6a05bd22504eb8906d75fbbce2088e3a6318eeaec5991e4ee",
+   "references/attribution-models.md": "503c61bf2f38d54755398fc5b1bb0d190e989c59494b097407652ae65bf474af",
+   "references/by-business-type.md": "224a937e09842dbd7a8e00fb67f060cd1ac50f58f9f576be8d015a7c800c9de4",
+   "references/demo-attribution.md": "e5d9b9cdb9b8327cdf1ec7c96a5804e953f854844c2447950fb9b731e30d643d",
+   "references/first-party-tracking.md": "a8e12b00d3d049d4b32e3a2785e504936ee7ae33a523a2a1717c338bd4140b6c",
+   "references/measurement-paradigms.md": "5efca610abaa3a80a31cd6be5e835e4449d54462c5314e97b055b86413dee5b2",
+   "references/pause-test.md": "c285a15adcaa173eff45ea546628c79be4ebfa07b2081407499857f4cc82a536"
+  }
+ },
+ "files": {
+  "SKILL.md": "3568ee329a0970af744ba0e97af77cfd427d9b7d32d376b7e460384ed2cf5c0e",
+  "references/attribution-models.md": "503c61bf2f38d54755398fc5b1bb0d190e989c59494b097407652ae65bf474af",
+  "references/by-business-type.md": "224a937e09842dbd7a8e00fb67f060cd1ac50f58f9f576be8d015a7c800c9de4",
+  "references/demo-attribution.md": "e5d9b9cdb9b8327cdf1ec7c96a5804e953f854844c2447950fb9b731e30d643d",
+  "references/first-party-tracking.md": "e727098f954382f2f435673b0756a638f289cef4f94cacf203369dc8764e1628",
+  "references/measurement-paradigms.md": "5efca610abaa3a80a31cd6be5e835e4449d54462c5314e97b055b86413dee5b2",
+  "references/pause-test.md": "c285a15adcaa173eff45ea546628c79be4ebfa07b2081407499857f4cc82a536"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "id": "cash-review",
+ "name": "Review cash and unit economics",
+ "summary": "Recalculate runway and customer economics and say what to change.",
+ "use_when": [
+  "someone asks how long the money lasts or whether customers pay back"
+ ],
+ "not_when": [
+  "tax or audited accounts are needed"
+ ],
+ "asks": [
+  "How long will our money last?",
+  "Review our burn and runway",
+  "Do our customers pay back what we spend to get them?"
+ ],
+ "inputs": [
+  "cash, receipts and payments by month",
+  "price, cost, churn and new customers"
+ ],
+ "outputs": [
+  "recalculated figures with their inputs",
+  "a trigger for acting"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "numbers",
+   "role": "financial-analyst",
+   "do": "Calculate runway and unit economics with a weaker case",
+   "needs": [
+    "known"
+   ],
+   "skill": "company-cash-review"
+  },
+  {
+   "key": "choices",
+   "role": "business-strategist",
+   "do": "Compare what could be changed and what each costs",
+   "needs": [
+    "numbers"
+   ]
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Attack the assumptions behind the numbers",
+   "needs": [
+    "numbers",
+    "choices"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Say what to do and at which number to act",
+   "needs": [
+    "numbers",
+    "choices",
+    "challenge"
+   ],
+   "gate": true
+  }
+ ]
+}

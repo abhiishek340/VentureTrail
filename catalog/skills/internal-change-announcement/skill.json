@@ -1,0 +1,80 @@
+{
+ "id": "internal-change-announcement",
+ "category": "communication",
+ "summary": "Prepares announcement, FAQ, manager notes and follow-up plan for a company change.",
+ "use_when": [
+  "announcing a reorganisation or layoff",
+  "a policy or tool changes",
+  "managers need talking points"
+ ],
+ "not_when": [
+  "planning adoption over months: use change-management",
+  "regular team updates: use team-updates"
+ ],
+ "inputs": [
+  "the change, date and people affected"
+ ],
+ "optional": [
+  "past reactions"
+ ],
+ "outputs": [
+  "announcement, FAQ, manager notes and calendar"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "change-management",
+  "hard-call",
+  "company-narrative"
+ ],
+ "asks": [
+  "Tell staff that our office is closing and everyone goes remote.",
+  "Write the message about our new expenses policy plus likely questions.",
+  "Our head of sales leaves on Monday. Who hears it first and what do I say?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "have HR or counsel review job cuts",
+  "research figures credited to Prosci, Bersin and others have no exact source; do not quote them"
+ ],
+ "notes": "Gives a sequence and manager notes, not just one message.",
+ "name": "Internal change announcement",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-operations/skills/internal-comms",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "24df7c5393d61d36a7baf122a6d543063951245abe25eced11f7ca6740f2e40e",
+   "assets/comms_brief_template.md": "7fcb0f8ef5a8db799cc21b92ec3f752eb7d677c869858dd57a4d99a48d0f87d7",
+   "references/announcement_anti_patterns.md": "704b9999b067195baf46d93abad9a9e31faf57a877b743be7a0c261d0bfba867",
+   "references/change_management_canon.md": "1f3a013660f8c98a63618a46115ef06df83283189cc5e04c87ef0884702e5394",
+   "references/internal_comms_canon.md": "a706914b4c59bfde72a7ab1b6e79fec3f6ddc1c37a38ef2137761794c8f574ac",
+   "scripts/change_announcement_builder.py": "d24164ae413126973fdb055a94a21fe98231c7e89a2f4524baf839f4759fe99e",
+   "scripts/comms_calendar_builder.py": "fce4f9408ed9dc083f8ca7293c227cbbcb2f1505ab522bf7147cdfc2872da4ad",
+   "scripts/comms_template_filler.py": "f462824636133a2d01cc99eaa50a8968ce70b5ac3695773d1d79fb6d32147a1b"
+  }
+ },
+ "files": {
+  "SKILL.md": "46cff5fe3e4ab4fceacca745b1620d53b6f7f4b284ad6787f3360abd5b55cee7",
+  "assets/comms_brief_template.md": "7fcb0f8ef5a8db799cc21b92ec3f752eb7d677c869858dd57a4d99a48d0f87d7",
+  "references/announcement_anti_patterns.md": "dc3d03697d7d11f4691e5cad40cc1b26174fba5e089c79a6a32901c8502e16b9",
+  "references/change_management_canon.md": "1f3a013660f8c98a63618a46115ef06df83283189cc5e04c87ef0884702e5394",
+  "references/internal_comms_canon.md": "a706914b4c59bfde72a7ab1b6e79fec3f6ddc1c37a38ef2137761794c8f574ac",
+  "scripts/change_announcement_builder.py": "d24164ae413126973fdb055a94a21fe98231c7e89a2f4524baf839f4759fe99e",
+  "scripts/comms_calendar_builder.py": "fce4f9408ed9dc083f8ca7293c227cbbcb2f1505ab522bf7147cdfc2872da4ad",
+  "scripts/comms_template_filler.py": "f462824636133a2d01cc99eaa50a8968ce70b5ac3695773d1d79fb6d32147a1b"
+ }
+}

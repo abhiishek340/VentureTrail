@@ -1,0 +1,69 @@
+{
+ "id": "test-driven-development",
+ "category": "software-engineering",
+ "summary": "New behaviour built test first: watch it fail, write minimal code, then clean up.",
+ "use_when": [
+  "adding a feature with clear behaviour",
+  "fixing a bug that needs a guard",
+  "refactoring code that must not change"
+ ],
+ "not_when": [
+  "throwaway prototypes: use feasibility-spike",
+  "proving an existing test is real: use proven-regression-test"
+ ],
+ "inputs": [
+  "the behaviour wanted",
+  "a runnable test command"
+ ],
+ "optional": [
+  "existing test conventions"
+ ],
+ "outputs": [
+  "failing then passing tests",
+  "minimal implementation"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "systematic-debugging",
+  "implementation-plan",
+  "proven-regression-test"
+ ],
+ "asks": [
+  "Add a retry option to this client and make sure it is properly covered as you go",
+  "Write the checks before the code for this discount rule",
+  "I want the parser changed but only with specs that failed first"
+ ],
+ "caveats": [
+  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
+  "strict: tells the agent to delete code written before its test"
+ ],
+ "notes": "Chosen over tdd-guide (generator scripts): shorter, enforces seeing the test fail, good test-writing reference.",
+ "name": "Test driven development",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/test-driven-development",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+   "writing-good-tests.md": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+  }
+ },
+ "files": {
+  "SKILL.md": "6d54d44b2d58a722fcbdabb9e2d0af0df8359d9713dfe1203b057bca19ef77af",
+  "writing-good-tests.md": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+ }
+}

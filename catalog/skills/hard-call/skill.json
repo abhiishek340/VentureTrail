@@ -1,0 +1,61 @@
+{
+ "id": "hard-call",
+ "category": "decision-making",
+ "summary": "Structures painful calls such as layoffs, co-founder exits, pivots and shutting a product.",
+ "use_when": [
+  "considering layoffs",
+  "a co-founder relationship is failing",
+  "deciding to pivot or kill a product"
+ ],
+ "not_when": [
+  "an ordinary trade-off: use decision-brief"
+ ],
+ "inputs": [
+  "the situation and options"
+ ],
+ "optional": [
+  "people affected and timing"
+ ],
+ "outputs": [
+  "reversibility check, impact map, announcement draft and communication plan"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "decision-brief",
+  "internal-change-announcement"
+ ],
+ "asks": [
+  "My co-founder has stopped pulling his weight. What should I do?",
+  "We may need to let four people go. Help me decide and do it decently.",
+  "I have been avoiding shutting down our first product for half a year. Walk me through it."
+ ],
+ "caveats": [
+  "points to ../executive-mentor/references/hard_things.md, not included",
+  "not legal or HR advice"
+ ],
+ "notes": "Only source covering the human side of irreversible decisions step by step.",
+ "name": "Hard call",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/executive-mentor/skills/hard-call",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "6f838fbe3432b2d9d57a3ec96ff00cdd392e43009754c0655d6da804eb454b51"
+  }
+ },
+ "files": {
+  "SKILL.md": "d46719f5aaa871532f9df30314a768d11aa881a7c0923a5260360754c7f08edc"
+ }
+}

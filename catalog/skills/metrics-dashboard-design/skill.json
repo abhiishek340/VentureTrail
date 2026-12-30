@@ -1,0 +1,61 @@
+{
+ "id": "metrics-dashboard-design",
+ "category": "analytics",
+ "summary": "Designs a product dashboard with clear metric definitions, sources, targets and alerts.",
+ "use_when": [
+  "nobody agrees on key numbers",
+  "creating a first dashboard",
+  "a dashboard has too many charts"
+ ],
+ "not_when": [
+  "choosing one guiding metric: use north-star-metric"
+ ],
+ "inputs": [
+  "product and goals"
+ ],
+ "optional": [
+  "data sources"
+ ],
+ "outputs": [
+  "metric definitions, layout, thresholds and review rhythm"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "north-star-metric",
+  "tracking-plan"
+ ],
+ "asks": [
+  "What should be on the main dashboard for our delivery app?",
+  "We track 50 numbers and look at none. Cut it down.",
+  "Two teams report different active user counts. Define ours properly."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Defines formulas and alert thresholds, not only chart ideas.",
+ "name": "Metrics dashboard design",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-discovery/skills/metrics-dashboard",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "fa74abf49be9f034ae43110528028402e5e63809540302b95567018d478ef4e9"
+  }
+ },
+ "files": {
+  "SKILL.md": "588997273c537542221900649fa843f49cf9297eb0a9c8167424176b48f5e403"
+ }
+}

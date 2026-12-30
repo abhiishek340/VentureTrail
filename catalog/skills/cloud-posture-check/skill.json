@@ -1,0 +1,68 @@
+{
+ "id": "cloud-posture-check",
+ "category": "security",
+ "summary": "Risky cloud permissions, public storage and open ports found from exported configuration.",
+ "use_when": [
+  "reviewing IAM policies",
+  "checking for public buckets"
+ ],
+ "not_when": [
+  "writing Terraform: use terraform-infrastructure",
+  "an active attack: use security-breach-response"
+ ],
+ "inputs": [
+  "policy or config JSON"
+ ],
+ "optional": [
+  "cloud provider"
+ ],
+ "outputs": [
+  "findings by severity",
+  "least-privilege advice"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "terraform-infrastructure",
+  "security-breach-response"
+ ],
+ "asks": [
+  "Is any of our storage open to the internet?",
+  "This AWS policy looks too generous, check it",
+  "Look through our firewall rules for doors we left open"
+ ],
+ "caveats": [
+  "script checks are mostly AWS; Azure and GCP by table",
+  "The script checks one AWS policy, bucket or security group per file. It does not check bucket ACLs, account-level settings, Elasticsearch port 9200, Azure, GCP or whole Terraform plans.",
+  "An exit code of 0 means only that these few checks found nothing."
+ ],
+ "notes": "Defensive configuration review with an offline checker.",
+ "name": "Cloud posture check",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/cloud-security",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "9776f2d0c5c25b2e7b77e4d996d2b5d7d21a342c3106a78117741c8fd20262c0",
+   "references/cspm-checks.md": "8f20efed46ce966fd97e17fc0fe046c731a9e5a4122510b151eda335364401e6",
+   "scripts/cloud_posture_check.py": "81b1c5adc7083c0ffc1574e966441d8a0fe4434a3859a8bf667c9b6746376096"
+  }
+ },
+ "files": {
+  "SKILL.md": "cf8e5140319be3319575b8e71a8d98fc7799b2243a4afc52582ea59ed6712320",
+  "references/cspm-checks.md": "fba1d8b3177c5a6c329a0d6807fc6649c7ed51ea8a6a1155df89c62745eb0abc",
+  "scripts/cloud_posture_check.py": "81b1c5adc7083c0ffc1574e966441d8a0fe4434a3859a8bf667c9b6746376096"
+ }
+}

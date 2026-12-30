@@ -1,0 +1,69 @@
+{
+ "id": "site-architecture",
+ "category": "seo",
+ "summary": "Designs page hierarchy, navigation, URLs and internal links for a website.",
+ "use_when": [
+  "planning a new site",
+  "navigation has become messy",
+  "merging or moving pages"
+ ],
+ "not_when": [
+  "auditing existing rankings: use seo-audit"
+ ],
+ "inputs": [
+  "site type, pages and goals"
+ ],
+ "optional": [
+  "sitemap and analytics"
+ ],
+ "outputs": [
+  "page tree, URL map, navigation and link plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "seo-audit",
+  "programmatic-seo"
+ ],
+ "asks": [
+  "Plan the pages and menu for our new clinic website.",
+  "Our menu has 14 items and nobody finds anything. Reorganise it.",
+  "We are joining two websites into one. Where should everything live?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent"
+ ],
+ "notes": "Dedicated structure guidance with templates by site type.",
+ "name": "Site architecture",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/site-architecture",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "0c71871aea12689012b4d85aaaf24a4752d3f0e985603c4992d5c0bf0fce57ea",
+   "references/mermaid-templates.md": "362190c7d3f419d5f445170f1fb17beecc163937d2068922893b7a69eeb25f0f",
+   "references/navigation-patterns.md": "2efa772709b753e33d5018c007147ca30aaa95a04b04dc0df6227ea5a053078b",
+   "references/platforms-and-migration.md": "391f12c5994e1e577db75cd6044e038a276f14eda1c2ebc7f6a92293fbc59448",
+   "references/site-type-templates.md": "3c3cd7ce5e31c502dc071baf82bb58cb30f5edf4a2fd8ca052fbc8f3777db140"
+  }
+ },
+ "files": {
+  "SKILL.md": "5600a8cf2f09b1ab07dfa2afa8912904655b61c7e5b055fbd0ab7269d5a30e34",
+  "references/mermaid-templates.md": "362190c7d3f419d5f445170f1fb17beecc163937d2068922893b7a69eeb25f0f",
+  "references/navigation-patterns.md": "2efa772709b753e33d5018c007147ca30aaa95a04b04dc0df6227ea5a053078b",
+  "references/platforms-and-migration.md": "debfd49a96b59afc258dee8e2caea52b5d8448758af854cd0533319b13ab0c38",
+  "references/site-type-templates.md": "3c3cd7ce5e31c502dc071baf82bb58cb30f5edf4a2fd8ca052fbc8f3777db140"
+ }
+}

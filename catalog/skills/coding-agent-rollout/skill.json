@@ -1,0 +1,80 @@
+{
+ "id": "coding-agent-rollout",
+ "category": "engineering-management",
+ "summary": "Claude Code introduced to a team with safe settings, approved tools and adoption tracking.",
+ "use_when": [
+  "several engineers start using it",
+  "reviewing shared settings"
+ ],
+ "not_when": [
+  "auditing one person's context: use agent-context-audit"
+ ],
+ "inputs": [
+  "repository or settings files"
+ ],
+ "optional": [
+  "approved tool list"
+ ],
+ "outputs": [
+  "settings policy",
+  "rollout plan",
+  "adoption numbers"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "agent-context-audit",
+  "skill-safety-review"
+ ],
+ "asks": [
+  "We are giving the whole dev team Claude, how do we do it safely?",
+  "Is this shared settings file too permissive?",
+  "Stop engineers connecting random tools to their coding assistant"
+ ],
+ "caveats": [
+  "settings, plugin inventory and CLAUDE.md checks are done by hand; only the adoption tracker is included",
+  "replace the example approved servers and marketplaces with your own",
+  "specific to Claude Code",
+  "replace the example approved servers and marketplaces with your own before using the policy"
+ ],
+ "notes": "Concrete policy checks instead of general adoption advice.",
+ "name": "Coding agent rollout",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/coding-agent-rollout/skills/coding-agent-rollout",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a064ac715703c81a57566bc8e280e8c7095348da8a05ffbec4e3b8da41bd6df2",
+   "references/mcp_and_plugin_governance.md": "011997e17c702e9871fd78a871bb05e65446b378e9dbbcd59c0cab5fa31f8267",
+   "references/settings_and_permissions.md": "c51eda3eb0fe94cecf73530024910698598c35aade16145a73798dd3ce21aa78",
+   "references/memory_and_adoption.md": "cc4a8a08ddeb2e7b3bf48db0a30863f4ddc2a4b77315166b0c2dec89857c0797",
+   "assets/rollout_plan.md": "c2c01424de12e9588c508227898fb3eb5834fd794a8e1234619c71cf603fc8f8",
+   "scripts/adoption_tracker.py": "29ae372baf554e6921f9375e2d2073d52b9c224a5f8461bd6ba47af4f1219e2f",
+   "assets/approved-components.example.json": "200d9bdb65e1212412ca9e30ef00a2ca018238ed1b6ff0d6e4afad9a665da6f6",
+   "assets/managed-settings.example.json": "e57f55ed67477aa1959b0c503772beb4a922e5ce3a87436fea250e189ac3ba38"
+  }
+ },
+ "files": {
+  "SKILL.md": "90da3082ba98a59fe3f6aa9bdec4e6f0cd1fc305d51a6952bf2591e65cc0aa09",
+  "assets/approved-components.example.json": "8047ac80b2b7ce979b4041bf8ce34f9b39f6a8af0c40e4a4987650e1bb13b031",
+  "assets/managed-settings.example.json": "8025a89e710a9dd5a92cdb94398fac507c8fe27170b63a5335694e6bb30d320c",
+  "assets/rollout_plan.md": "a0d38a442fc23d1be00c9dfb7e5663a0021e8cc6bfb813164297a59fff2bcf99",
+  "references/mcp_and_plugin_governance.md": "011997e17c702e9871fd78a871bb05e65446b378e9dbbcd59c0cab5fa31f8267",
+  "references/memory_and_adoption.md": "cc4a8a08ddeb2e7b3bf48db0a30863f4ddc2a4b77315166b0c2dec89857c0797",
+  "references/settings_and_permissions.md": "81c5be6efcb2cd6fbd78406ee4b918d5419da7aba49b69a495dd711f0d1c6117",
+  "scripts/adoption_tracker.py": "29ae372baf554e6921f9375e2d2073d52b9c224a5f8461bd6ba47af4f1219e2f"
+ }
+}

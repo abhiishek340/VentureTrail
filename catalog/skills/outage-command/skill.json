@@ -1,0 +1,91 @@
+{
+ "id": "outage-command",
+ "category": "devops",
+ "summary": "A production outage run with severity, roles and updates, then written up.",
+ "use_when": [
+  "production is down or degraded",
+  "rebuilding an incident timeline"
+ ],
+ "not_when": [
+  "suspected attack: use security-breach-response",
+  "deep cause analysis: use root-cause-postmortem"
+ ],
+ "inputs": [
+  "symptoms and impact"
+ ],
+ "optional": [
+  "event log",
+  "service tiers"
+ ],
+ "outputs": [
+  "severity call",
+  "status updates",
+  "timeline and review"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "root-cause-postmortem",
+  "security-breach-response",
+  "slo-error-budgets"
+ ],
+ "asks": [
+  "The site is down, what do I do first?",
+  "Write the update for customers about this outage",
+  "Turn these chat logs into a timeline of what happened last night"
+ ],
+ "caveats": [
+  "the review generator fills in stock causes from keywords; confirm every cause with evidence",
+  "SLA management guide left out to stay within size"
+ ],
+ "notes": "Good communication templates and an offline timeline builder.",
+ "name": "Outage command",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/incident-commander",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "787488f09821732ec636e7e916e4809b39a53113e4e0f308cdd695ae8d4b50ea",
+   "references/incident-response-framework.md": "17331fc4e97da8fa4e42894505a10275f1f1e8b2f53d0b3e02d7ade696ac7c59",
+   "references/incident_severity_matrix.md": "6d2a809f678f7eaa2838e4b61873e1ef9f9c4edc5d40658a9fe5a6f1369561ae",
+   "references/communication_templates.md": "330c38f4123f54ca9134b1e4256020642457158d7acecf852cbe34b323ecf815",
+   "references/rca_frameworks_guide.md": "3dc1ace4c047e996594853f8bfceb29416e883515ce15445690352a32ba2398e",
+   "references/reference-information.md": "cde39119c79b44b6f15627efdf6226b8b939e45463fc5ac4e728814e2cc7b890",
+   "scripts/incident_classifier.py": "d94bf849a3c68f7f59b872e4436221743f4be31c9dac3c1a0ebe0d9447edbbbd",
+   "scripts/pir_generator.py": "3b42b0051bf88f3b5e2a54cae37b796bec7db23c875ffdde2f6393aa4ffcb949",
+   "scripts/timeline_reconstructor.py": "85537391a3fce47e5db96fb45fe4e50e2e97cf26cdcd8b1b12b6b7de7f9b4d24",
+   "assets/sample_incident_data.json": "85219460c0f7f0c92ba66b75e51ce3d78edc06d952a70df95dc8cc3ad510786e",
+   "assets/sample_incident_pir_data.json": "a5c553fbeeb08d80de018b6a01b665778a810e9e8b2b072eda4c78244c3179ad",
+   "assets/sample_timeline_events.json": "1220c7dadccdb06869dd44e9ed96acc4e8e01221c15c5b7d55d49f2452a0e847",
+   "assets/simple_timeline_events.json": "c1245823b6de01900c25d4599c3c12e9d2d7d8d5b0eb853f415318735f67f7b0"
+  }
+ },
+ "files": {
+  "SKILL.md": "49a26c1adab0bf18ef92dd112947d2b4eb616ade0f1227cec20ecf2b35b7d5aa",
+  "assets/sample_incident_data.json": "85219460c0f7f0c92ba66b75e51ce3d78edc06d952a70df95dc8cc3ad510786e",
+  "assets/sample_incident_pir_data.json": "a5c553fbeeb08d80de018b6a01b665778a810e9e8b2b072eda4c78244c3179ad",
+  "assets/sample_timeline_events.json": "1220c7dadccdb06869dd44e9ed96acc4e8e01221c15c5b7d55d49f2452a0e847",
+  "assets/simple_timeline_events.json": "c1245823b6de01900c25d4599c3c12e9d2d7d8d5b0eb853f415318735f67f7b0",
+  "references/communication_templates.md": "330c38f4123f54ca9134b1e4256020642457158d7acecf852cbe34b323ecf815",
+  "references/incident-response-framework.md": "17331fc4e97da8fa4e42894505a10275f1f1e8b2f53d0b3e02d7ade696ac7c59",
+  "references/incident_severity_matrix.md": "6d2a809f678f7eaa2838e4b61873e1ef9f9c4edc5d40658a9fe5a6f1369561ae",
+  "references/rca_frameworks_guide.md": "3dc1ace4c047e996594853f8bfceb29416e883515ce15445690352a32ba2398e",
+  "references/reference-information.md": "bd2bcbf2e56bb0dae0edb95d55badb2d9cf85d577a60e499066c4dab646c1b0a",
+  "scripts/incident_classifier.py": "d94bf849a3c68f7f59b872e4436221743f4be31c9dac3c1a0ebe0d9447edbbbd",
+  "scripts/pir_generator.py": "3b42b0051bf88f3b5e2a54cae37b796bec7db23c875ffdde2f6393aa4ffcb949",
+  "scripts/timeline_reconstructor.py": "85537391a3fce47e5db96fb45fe4e50e2e97cf26cdcd8b1b12b6b7de7f9b4d24"
+ }
+}

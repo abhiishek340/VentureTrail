@@ -1,0 +1,61 @@
+{
+ "id": "sprint-planning",
+ "category": "product-management",
+ "summary": "Plans a sprint from capacity, a clear goal, selected stories, dependencies and risks.",
+ "use_when": [
+  "a sprint starts soon",
+  "teams overcommit",
+  "work has hidden dependencies"
+ ],
+ "not_when": [
+  "long-term sequencing: use roadmap-planning"
+ ],
+ "inputs": [
+  "backlog and team availability"
+ ],
+ "optional": [
+  "past velocity"
+ ],
+ "outputs": [
+  "sprint goal, selected work, buffer and risks"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-stories",
+  "team-retrospective"
+ ],
+ "asks": [
+  "Plan the next two weeks for five developers, one is on holiday.",
+  "What can we realistically take on this sprint?",
+  "We never finish what we commit to. Help us pick a sensible amount and see what blocks what."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Lean planning steps; the scrum-master skill needs large JSON sprint data.",
+ "name": "Sprint planning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/sprint-plan",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "54ac27165fd7d57fe3f598f1ef66087d03fbf56d9f583adf7608ccaca9ce3382"
+  }
+ },
+ "files": {
+  "SKILL.md": "3515d7cd5abe7259adae6378bce6044653b70e52e39ee83b582ab56fdc3f4383"
+ }
+}

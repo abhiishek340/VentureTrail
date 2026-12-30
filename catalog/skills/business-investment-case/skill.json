@@ -1,0 +1,60 @@
+{
+ "id": "business-investment-case",
+ "category": "finance",
+ "summary": "Evaluates a business purchase or hire using payback, NPV, IRR and downside cases.",
+ "use_when": [
+  "deciding on equipment or software",
+  "build, buy or outsource question",
+  "splitting a fixed budget"
+ ],
+ "not_when": [
+  "personal investing or stock picks"
+ ],
+ "inputs": [
+  "cost, expected return and useful life"
+ ],
+ "optional": [
+  "cost of capital and alternatives"
+ ],
+ "outputs": [
+  "calculations, scenarios and a recommendation"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "decision-brief",
+  "startup-cfo"
+ ],
+ "asks": [
+  "Should our bakery buy a 40,000 oven or keep leasing?",
+  "Is it worth hiring someone or paying for automation software?",
+  "I have 100k to spend and four proposals from my managers. Which get funded?"
+ ],
+ "caveats": [
+  "looks for company-context.md; optional"
+ ],
+ "notes": "Formulas, thresholds and decision frames for small firms; no securities advice.",
+ "name": "Business investment case",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "finance/business-investment-advisor/skills/business-investment-advisor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "d59d5f96fe19e8dec00764d22117a0c3d98d36d9492f57fdcf5ddc7cd652078f"
+  }
+ },
+ "files": {
+  "SKILL.md": "bd1ef29b0bc8ec269a61056934fdd4c26a45c3b5bea0276e7242f3ddb6c0bfe6"
+ }
+}

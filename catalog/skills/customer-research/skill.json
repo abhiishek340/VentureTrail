@@ -1,0 +1,68 @@
+{
+ "id": "customer-research",
+ "category": "research",
+ "summary": "Plans and analyses customer research from interviews, reviews, forums and support data.",
+ "use_when": [
+  "learning why customers buy",
+  "collecting real customer language",
+  "little direct customer contact"
+ ],
+ "not_when": [
+  "only interview questions are needed: use interview-script"
+ ],
+ "inputs": [
+  "product and research question"
+ ],
+ "optional": [
+  "transcripts, reviews or survey data"
+ ],
+ "outputs": [
+  "themes with quotes, confidence and next steps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "interview-script",
+  "user-research-synthesis",
+  "review-mining"
+ ],
+ "asks": [
+  "Why do people actually choose us? Help me find out.",
+  "Go through these support chats and tell me what customers struggle with.",
+  "I want the exact words buyers use about this problem so our site sounds like them."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Best mix of existing-data analysis and fresh source guides, with confidence labels.",
+ "name": "Customer research",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/customer-research",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06",
+   "references/interviews-and-surveys.md": "56adecdc40af1242464937100349fc1a161627394909551720494bc5ee537076",
+   "references/source-guides.md": "be2c9760468315851fdccba7dc9c4af5b3eb07686aa9ab2150ee322063f9dd31"
+  }
+ },
+ "files": {
+  "SKILL.md": "ecc3f468009ed6e7dad1d9fd1046b04bb45a358b81adb7ecfc1749cc5258bb1c",
+  "references/interviews-and-surveys.md": "cc569244754c8f92e3be91e15d658f36919bcd09c762da1e699728d9dc8d2879",
+  "references/source-guides.md": "fe06da347ed0e04c2dd4d298d39044e5333efbb4e57fcac3e4d4ef082ff96a30"
+ }
+}

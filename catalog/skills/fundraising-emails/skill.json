@@ -1,0 +1,60 @@
+{
+ "id": "fundraising-emails",
+ "category": "fundraising",
+ "summary": "Drafts individual investor emails: cold note, intro request, follow-up, update and thank you.",
+ "use_when": [
+  "contacting a specific investor",
+  "asking for an introduction",
+  "following up after a meeting"
+ ],
+ "not_when": [
+  "regular updates to current investors: use investor-update"
+ ],
+ "inputs": [
+  "recipient, relationship and goal"
+ ],
+ "optional": [
+  "traction figures"
+ ],
+ "outputs": [
+  "ready subject line and email"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "investor-research",
+  "investor-update"
+ ],
+ "asks": [
+  "Write a short email to a partner at a fund that invests in farm tech.",
+  "Draft a note my friend can forward to introduce me to an investor.",
+  "The meeting went well but it has been nine days of silence. What do I send?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Five distinct email types with one-to-one personalisation, not bulk outreach.",
+ "name": "Fundraising emails",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/fundraising-email",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "89e917ec1d863f80d20045e08cbe1ce669e0f014b491ffd6033fcff7a0939d2a"
+  }
+ },
+ "files": {
+  "SKILL.md": "134396cddaf6031e7c0710f216437399b9b816732f61e75ef031d9a47f1f9e3f"
+ }
+}

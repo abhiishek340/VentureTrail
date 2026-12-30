@@ -1,0 +1,77 @@
+{
+ "id": "react-test-suite",
+ "category": "quality-assurance",
+ "summary": "Jest and React Testing Library tests with mocks, plus coverage gaps to fill.",
+ "use_when": [
+  "components lack tests",
+  "coverage must rise",
+  "mocking an API in tests"
+ ],
+ "not_when": [
+  "browser flows only: use playwright-test-writing",
+  "strict test-first work: use test-driven-development"
+ ],
+ "inputs": [
+  "React source"
+ ],
+ "optional": [
+  "coverage report"
+ ],
+ "outputs": [
+  "test files",
+  "coverage findings"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "playwright-test-writing",
+  "test-driven-development",
+  "react-nextjs-frontend"
+ ],
+ "asks": [
+  "Add tests to this checkout component",
+  "Which parts of our React code are not covered?",
+  "Fake the server responses so I can check the profile widget"
+ ],
+ "caveats": [
+  "generated tests are stubs; fill in real assertions"
+ ],
+ "notes": "Reads coverage output and has strong React testing references.",
+ "name": "React test suite",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-qa",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c213bca2af237e5cc9d45f103d98193c781676e5e8f2aca105da2d90fe40f013",
+   "references/test_automation_patterns.md": "33fbc58cccbf33d16bea4e4a1e56cc21bdc3bf8acf04e9d91a6779e24b820eaf",
+   "references/qa_best_practices.md": "b272275219795d35770170aa22bae52b24fcd3d698557dda15ba68571f689751",
+   "references/testing_strategies.md": "3476c3db359c58c9f0f6d78205076debb5791149c6497cccebb197aae490a1aa",
+   "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
+   "scripts/e2e_test_scaffolder.py": "d20b6de521ae73803b062a80d98c582ec6d0f735b69ba52c28d1f22d7910b6b1",
+   "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
+  }
+ },
+ "files": {
+  "SKILL.md": "9776b06175e3a0c8e67a00e1574dfb9adf8c992d7cf036da1f54c6533a32ed37",
+  "references/qa_best_practices.md": "e37c0ad11bbc2aebc3d88094df85680a0a36471782be46a12b739809aef016d1",
+  "references/test_automation_patterns.md": "120b9c36cedd02e157d8af3894b9e88e4e0408a05f4b5689757e7b7c15c82578",
+  "references/testing_strategies.md": "77e62c88d5ebf6eaf720aa21022c6fc3198a7179674b3f8cd1a03dff277b4d8e",
+  "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
+  "scripts/e2e_test_scaffolder.py": "d20b6de521ae73803b062a80d98c582ec6d0f735b69ba52c28d1f22d7910b6b1",
+  "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
+ }
+}

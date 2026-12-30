@@ -1,0 +1,78 @@
+{
+ "id": "deal-desk",
+ "category": "sales",
+ "summary": "Scores a proposed deal, routes discount approval and flags dangerous contract terms.",
+ "use_when": [
+  "a buyer wants a large discount",
+  "unusual terms were requested",
+  "deals need consistent approval"
+ ],
+ "not_when": [
+  "reading full contract text: use contract-review"
+ ],
+ "inputs": [
+  "price, discount, term and requested terms"
+ ],
+ "optional": [
+  "discount policy"
+ ],
+ "outputs": [
+  "deal score, approval route and term risks"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "contract-review",
+  "pricing-packaging"
+ ],
+ "asks": [
+  "A client wants 30 percent off for a two-year deal. Should we accept?",
+  "Who needs to sign off on this discount?",
+  "They want 90 days to pay and the same price as our best customer forever. How bad is that?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "default policy bands are generic; supply your own",
+  "benchmark figures credited to survey firms were not checked; use your own policy limits"
+ ],
+ "notes": "Quantifies margin loss and never auto-approves.",
+ "name": "Deal desk",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "commercial/skills/deal-desk",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "d8ff6f5c501f230428134cefded66f035f999e3f9f99eefd1c9edb9fd1f79b7c",
+   "assets/deal_intake_template.md": "5428143c21ce47c7799ccbc831774bbf4fc9978e463db2a3cd53f9fd927953e2",
+   "references/contract_landmines.md": "a5e5a4b91d797e9b220a22a278efe4fc55e9845298a729772bd13982cceed75d",
+   "references/deal_desk_canon.md": "a54c00e8bea2b3d02f788a8df4694016eb97506543722bd0bf8546ef19da4d6f",
+   "references/discount_economics.md": "beee5c28ff2a78dc4ec1e15cb2f0572dc6e1ffea401ec335c9121c10247c5024",
+   "scripts/deal_scorer.py": "2152509fe73e5ee4dd4bb46d7b8de24d0b127238237ac56e1cfc294be83207cf",
+   "scripts/discount_approval_router.py": "089187ec835289c5b40240bf0a4a69f2f3bae301927cbd95fdf6e2e6990aa344",
+   "scripts/terms_redliner.py": "c634065d0ec9159deefd9ea4b401748b1d9e3becea81a950151d11626b9abfb5"
+  }
+ },
+ "files": {
+  "SKILL.md": "c313d445d8993d5a19c9f3497b7a1a74fd866a4b20d73623be60365e1ef6208c",
+  "assets/deal_intake_template.md": "5428143c21ce47c7799ccbc831774bbf4fc9978e463db2a3cd53f9fd927953e2",
+  "references/contract_landmines.md": "585ea6397e6aae73c3912ef9f0572518390f848f73894ddbeaa220f0143c1afc",
+  "references/deal_desk_canon.md": "e804bacd3c9a22678587f84888b7efb0c201f977a4de5a6ed86f75becb1a03c9",
+  "references/discount_economics.md": "c250878b352fe81563e54752a27ae7c1d1a21de2d9ef7e776274fcab562675e1",
+  "scripts/deal_scorer.py": "2152509fe73e5ee4dd4bb46d7b8de24d0b127238237ac56e1cfc294be83207cf",
+  "scripts/discount_approval_router.py": "089187ec835289c5b40240bf0a4a69f2f3bae301927cbd95fdf6e2e6990aa344",
+  "scripts/terms_redliner.py": "c634065d0ec9159deefd9ea4b401748b1d9e3becea81a950151d11626b9abfb5"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "id": "lean-canvas",
+ "category": "founder-intelligence",
+ "summary": "Fills a one-page Lean Canvas and names the riskiest guesses to test first.",
+ "use_when": [
+  "an early idea needs a one-page model",
+  "sharing a concept with a co-founder",
+  "finding the riskiest guess"
+ ],
+ "not_when": [
+  "an operating business needs mapping: use business-model-canvas"
+ ],
+ "inputs": [
+  "idea, customer and problem"
+ ],
+ "optional": [
+  "known costs and pricing"
+ ],
+ "outputs": [
+  "completed canvas and the assumptions to test"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "business-model-canvas",
+  "idea-validation-experiments"
+ ],
+ "asks": [
+  "Put my startup idea on a single page I can show my co-founder.",
+  "Help me sketch problem, solution, customers and costs for a meal kit for shift workers.",
+  "I need the whole concept summarised in nine boxes, with the shakiest ones flagged."
+ ],
+ "caveats": [],
+ "notes": "Best fit for pre-product ideas; startup-canvas from the same repo overlaps and is broader.",
+ "name": "Lean canvas",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/lean-canvas",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5bafe7a33cf57631937fa863ebc6c3d3b0679808a6e5b5fa04b70be615fbc240"
+  }
+ },
+ "files": {
+  "SKILL.md": "1022fd984284483c5600a4b52ef08943619466a4b1b9d18f101559db4c9f44ff"
+ }
+}

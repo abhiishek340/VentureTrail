@@ -1,0 +1,69 @@
+{
+ "id": "conversion-optimization",
+ "category": "marketing",
+ "summary": "Finds why visitors do not convert on a page or form and ranks the fixes.",
+ "use_when": [
+  "traffic is fine but signups are low",
+  "a form is abandoned",
+  "before redesigning a page"
+ ],
+ "not_when": [
+  "setting up the test: use ab-test-design"
+ ],
+ "inputs": [
+  "page or screenshot and goal"
+ ],
+ "optional": [
+  "analytics and traffic source"
+ ],
+ "outputs": [
+  "ranked issues, quick wins and test ideas"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "copywriting",
+  "ab-test-design",
+  "user-onboarding"
+ ],
+ "asks": [
+  "Lots of people visit our pricing page and leave. Why?",
+  "Look at this signup form and tell me what to cut.",
+  "Only 1 in 100 visitors asks for a quote. What would you change first?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "screen-counts.mjs is not included; count elements by eye"
+ ],
+ "notes": "Merges page, form and screen advice in one skill.",
+ "name": "Conversion optimization",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/cro",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "172309b81967043eb4d3ba8ba6142216e4e1775cee44f508e42d1363845d9115",
+   "references/experiments.md": "bbcc356c0af36cfaa4556bf9e929deac30c65cafb37f909d7c51d4777fe254ca",
+   "references/form.md": "7a705eb84c4833dde288d1320e5833ba00a3062cabf5cef555663d199b007762",
+   "references/screen-simplification.md": "8eb578e3a7f00be1081ab57eefc8683c19af0f68973e538945481262da97e3f1"
+  }
+ },
+ "files": {
+  "SKILL.md": "6d159629b85521c848a446acf2114068f3070f2ea9d60c5d6fdb455458922a39",
+  "references/experiments.md": "bbcc356c0af36cfaa4556bf9e929deac30c65cafb37f909d7c51d4777fe254ca",
+  "references/form.md": "8c789896b72895a6a5468722685a91a321afd118cd3dfd0d81b62f4d9d0d08ba",
+  "references/screen-simplification.md": "1fd261ff1348689b078e384fe51c9a41cce51b8b435b006b6fd0e83625b82b1a"
+ }
+}

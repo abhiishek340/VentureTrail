@@ -1,0 +1,78 @@
+{
+ "id": "partnership-planner",
+ "category": "sales",
+ "summary": "Classifies a potential partner, plans the first 90 days and models a fair revenue share.",
+ "use_when": [
+  "a company proposes a partnership",
+  "setting up resellers",
+  "choosing a revenue share"
+ ],
+ "not_when": [
+  "customers referring friends: use referral-programs"
+ ],
+ "inputs": [
+  "partner details and deal idea"
+ ],
+ "optional": [
+  "margins and sales costs"
+ ],
+ "outputs": [
+  "partner tier, joint plan, revenue share and exit criteria"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "referral-programs",
+  "deal-desk"
+ ],
+ "asks": [
+  "An agency wants to resell our product. What terms make sense?",
+  "Is this partnership offer real or a waste of time?",
+  "A bigger firm wants 40 percent for sending us clients. Is it still worth it for us?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "input must be converted to JSON",
+  "Tiers, floors and revenue-share bands are upstream rules of thumb, not benchmarks. Have a lawyer review the contract."
+ ],
+ "notes": "Tests partner demand and gives stop rules, unlike partner email templates.",
+ "name": "Partnership planner",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "commercial/skills/partnerships-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "70c85d49d9708267929b61f8b2412b562178426d29e51732eb27d1d8ec7dd6f9",
+   "assets/partnership_intake_template.md": "4f6372c5800e3683b46d915b018b5071bd03673290630d2ba0bf03ece8a99b81",
+   "references/channel_partner_canon.md": "77ee29bd98a8613125abb6930899bd2c66f6455481eaca946a93191b40d7f0a3",
+   "references/joint_gtm_canon.md": "681ff7b579b83048b1ba43e34bc0fbcfb52854d3d3ea4e99612db4291faf51e9",
+   "references/partnership_anti_patterns.md": "0e34072089ab65612f78fb6c1a893c872b1913c03bf07c85a9c14b72044c0cf5",
+   "scripts/joint_gtm_planner.py": "13fe4b8ef3ec47fc8635c3bd67dcb8a742b1c886d7809f271d0cb307ce4ecd6b",
+   "scripts/partner_tier_classifier.py": "e57354fa73393ffef700a01697ff162538055a27b038f8a33a5202698f18a891",
+   "scripts/revshare_modeler.py": "dbf84d214af4735d2c85aeb599c3b2cfa39a51d495e73d5202612b6f34a45252"
+  }
+ },
+ "files": {
+  "SKILL.md": "6cedda22688e1ff5d1362e0493e96509eb1114a26423d2a88f632b739976fbbd",
+  "assets/partnership_intake_template.md": "4f6372c5800e3683b46d915b018b5071bd03673290630d2ba0bf03ece8a99b81",
+  "references/channel_partner_canon.md": "96374019e9e855e0def5d0af04077b1c41792979143e57cb9a8af642c0bad15a",
+  "references/joint_gtm_canon.md": "24b8583eb92a17d306115f5e34d0c2de8cb119baa8bb53bb965855c0da0824a2",
+  "references/partnership_anti_patterns.md": "80a36ae37fa260b61b5c1400c75f6de6c4def4fab3b7d5450dc962ccb1b46b35",
+  "scripts/joint_gtm_planner.py": "13fe4b8ef3ec47fc8635c3bd67dcb8a742b1c886d7809f271d0cb307ce4ecd6b",
+  "scripts/partner_tier_classifier.py": "e57354fa73393ffef700a01697ff162538055a27b038f8a33a5202698f18a891",
+  "scripts/revshare_modeler.py": "dbf84d214af4735d2c85aeb599c3b2cfa39a51d495e73d5202612b6f34a45252"
+ }
+}

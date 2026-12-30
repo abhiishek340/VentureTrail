@@ -1,0 +1,69 @@
+{
+ "id": "set-price",
+ "name": "Set or change a price",
+ "summary": "Compare price options with your own numbers and say what each one costs.",
+ "use_when": [
+  "a price, plan or package has to be set or changed"
+ ],
+ "not_when": [
+  "only one customer's discount is in question"
+ ],
+ "asks": [
+  "What should we charge for the pro plan?",
+  "Should I raise prices by 20 percent?",
+  "Help me choose between per seat and flat pricing"
+ ],
+ "inputs": [
+  "current prices, customers and churn",
+  "variable cost per customer"
+ ],
+ "outputs": [
+  "options with break-even churn",
+  "a recommendation and a way back"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "numbers",
+   "role": "financial-analyst",
+   "do": "Calculate margin, payback and break-even churn for each option",
+   "needs": [
+    "known"
+   ]
+  },
+  {
+   "key": "options",
+   "role": "business-strategist",
+   "do": "Lay out the choices, including no change",
+   "needs": [
+    "known"
+   ],
+   "skill": "pricing-packaging"
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Argue against the preferred price",
+   "needs": [
+    "numbers",
+    "options"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Recommend one option, what to watch and when to go back",
+   "needs": [
+    "numbers",
+    "options",
+    "challenge"
+   ],
+   "gate": true
+  }
+ ]
+}

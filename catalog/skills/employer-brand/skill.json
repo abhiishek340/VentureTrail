@@ -1,0 +1,61 @@
+{
+ "id": "employer-brand",
+ "category": "hiring",
+ "summary": "Defines why people should work at the company and turns it into careers content backed by facts.",
+ "use_when": [
+  "unknown company struggles to attract people",
+  "a careers page is empty",
+  "offers are declined"
+ ],
+ "not_when": [
+  "one specific vacancy: use job-description"
+ ],
+ "inputs": [
+  "team, culture and benefits"
+ ],
+ "optional": [
+  "employee quotes"
+ ],
+ "outputs": [
+  "employer promise, careers page text and content ideas"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "job-description",
+  "culture-builder"
+ ],
+ "asks": [
+  "Nobody has heard of us. Why would good people join?",
+  "Write the careers page for our 12-person company.",
+  "Candidates pick bigger names over us at the last moment. How do we tell our story better?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Ties claims to proof and small-company realities; no other source covers it.",
+ "name": "Employer brand",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/employer-brand",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "77cb48690fddc1bc16616c48d7407449e3d9f027e8d91e250762a0e786280230"
+  }
+ },
+ "files": {
+  "SKILL.md": "19d75c95924e490099e323edecc156d588acf98d2e4ab19055fa41a12d5d6d0b"
+ }
+}

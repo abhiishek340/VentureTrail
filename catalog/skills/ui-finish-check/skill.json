@@ -1,0 +1,86 @@
+{
+ "id": "ui-finish-check",
+ "category": "design-ux",
+ "summary": "Unfinished UI caught: dead buttons, placeholder text, missing states, lost focus.",
+ "use_when": [
+  "a screen is about to be handed off",
+  "generated UI feels half done"
+ ],
+ "not_when": [
+  "full WCAG audit: use accessibility-audit",
+  "functional bugs: use exploratory-web-qa"
+ ],
+ "inputs": [
+  "UI source or running page"
+ ],
+ "optional": [
+  "list of states",
+  "browser snapshot"
+ ],
+ "outputs": [
+  "blocking defects",
+  "warnings"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands",
+  "browser"
+ ],
+ "related": [
+  "accessibility-audit",
+  "exploratory-web-qa",
+  "distinctive-ui-design"
+ ],
+ "asks": [
+  "Is this screen actually finished?",
+  "Check my form has loading and error states",
+  "The AI made this page and something feels off, find the loose ends"
+ ],
+ "caveats": [
+  "the browser snapshot collector (.mjs) is not shipped; source and state checks still work",
+  "Rendered checks need a page snapshot in the documented JSON format; without one, contrast and focus must be checked by hand."
+ ],
+ "notes": "Checks the built result, not taste, with offline scripts.",
+ "name": "UI finish check",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "product-team/skills/design-qa",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5c024fdb42a94b4682e11f5d5b3b0a9178cbe16e1a090f9a1f181248d9ac0a20",
+   "references/interaction_states.md": "b23a0cfaaa933d69e0a42980ca8f0d79639a164ff82b6e5a02d818dd65e8a5a0",
+   "references/rendered_checks_wcag22.md": "3b0a5c4ac10ee32d9ade036f59e724b06130abc1c69d851d220e1fc2c68c6d43",
+   "references/generic_ui_defaults.md": "6412f69eea135388ba2a37c2ffcf2e1d593b4cd03124aff42aee931e396bdf90",
+   "assets/finish_signoff.md": "79916e84e1cced6341ddaf207fdfea70ff038841bfb5f78f65f60939f0623c45",
+   "scripts/finish_lint.py": "45f3dd9dedc26cfef562657a46b0d88f98888410a04cb09f19ba0b3c1fd7e297",
+   "scripts/rendered_audit.py": "7927f4869fb2ca929e89ce3ca1aa47f7ce94cfe982213d98aa8ebe702b30eee5",
+   "scripts/state_matrix_checker.py": "9a227e7f3e8031faf71a56f2f46f7afc3c08ff72a34ef6c4bf297175c9377256",
+   "assets/snapshot.example.json": "278bebaa9ca6d84a5e443de28e94ce717e676eefe8614a48394e68f2379a7b9e",
+   "assets/states.example.csv": "96a2b62171d7ceb08b564e105ffd2d43da3c78da9e13c820f3f6ab9f3d6cde88",
+   "assets/waivers.example.csv": "f0215b927754dfc29110da1d4400dac845cb81ff997405161662fcb25cec3af7"
+  }
+ },
+ "files": {
+  "SKILL.md": "43414b7228377bea41574f1f5dd04f28bdeb9fea27fa4a20a099bb6a5f2ed3f0",
+  "assets/finish_signoff.md": "89454551ca58a8f7d96b15d4150d2b89efda8107fe320f0153e8f444b89db7c2",
+  "assets/snapshot.example.json": "278bebaa9ca6d84a5e443de28e94ce717e676eefe8614a48394e68f2379a7b9e",
+  "assets/states.example.csv": "96a2b62171d7ceb08b564e105ffd2d43da3c78da9e13c820f3f6ab9f3d6cde88",
+  "assets/waivers.example.csv": "f0215b927754dfc29110da1d4400dac845cb81ff997405161662fcb25cec3af7",
+  "references/generic_ui_defaults.md": "6412f69eea135388ba2a37c2ffcf2e1d593b4cd03124aff42aee931e396bdf90",
+  "references/interaction_states.md": "b23a0cfaaa933d69e0a42980ca8f0d79639a164ff82b6e5a02d818dd65e8a5a0",
+  "references/rendered_checks_wcag22.md": "8924190c66b540429e46b6918f70b07c6ad8bfe7b56e7aa39adbc9d02de03e32",
+  "scripts/finish_lint.py": "45f3dd9dedc26cfef562657a46b0d88f98888410a04cb09f19ba0b3c1fd7e297",
+  "scripts/rendered_audit.py": "7927f4869fb2ca929e89ce3ca1aa47f7ce94cfe982213d98aa8ebe702b30eee5",
+  "scripts/state_matrix_checker.py": "9a227e7f3e8031faf71a56f2f46f7afc3c08ff72a34ef6c4bf297175c9377256"
+ }
+}

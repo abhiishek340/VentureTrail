@@ -1,0 +1,76 @@
+{
+ "id": "referral-programs",
+ "category": "marketing",
+ "summary": "Designs customer referral, affiliate and review programmes with incentives and rules.",
+ "use_when": [
+  "happy customers do not refer",
+  "starting an affiliate scheme",
+  "asking for reviews properly"
+ ],
+ "not_when": [
+  "formal business partners: use partnership-planner"
+ ],
+ "inputs": [
+  "product, margins and customer base"
+ ],
+ "optional": [
+  "current referral data"
+ ],
+ "outputs": [
+  "programme design, rewards, rules and launch steps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "partnership-planner",
+  "email-sequences"
+ ],
+ "asks": [
+  "How do I get customers to bring their friends?",
+  "Set up a commission scheme for bloggers who promote us.",
+  "People love us but we have eleven reviews. How do we ask for more without breaking the rules?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Adds review-platform rules and fraud limits that simpler referral prompts miss.",
+ "name": "Referral programs",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/referrals",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "8ffb62c592ccbbc97bd7537bd91ff8a03b13b3a0cfe691bd220e02f83ec16923",
+   "references/affiliate-operations.md": "fc045ff9c7eba29b13219d56d28fb15c8240439acf2df7e7a6205836948513a0",
+   "references/affiliate-programs.md": "58d7e96f288b3ba99f63249f54f174cde1a58cb1261af96cba0b45895325fb86",
+   "references/program-examples.md": "3ba131b1d6f77c115134a6d56bbf10709fe4822f65b6a3446605cadeebc6b107",
+   "references/review-platform-rules.md": "9c537eaf4be1799d58f1c563fc660f1b4303c89feded6b2eda304c4ff2c0cb01",
+   "references/review-program-operations.md": "9ca87ad31a59da14f525c273f2c3df90d47fedec7e38d7689529f6ea8e445192",
+   "references/review-programs.md": "b5e3783f12da945bafd88c135e1ccebbf1cfb578715b02c0cf73b50af00aa645",
+   "references/viral-mechanisms.md": "04224240fae94bcf9bc64c7d8cac507bdd570049144e4df33946ac4ae8a483e4"
+  }
+ },
+ "files": {
+  "SKILL.md": "c8b0cd5405f0dd4780a756ed156f20e0a1006d1b8d08c8b261704a5672f44d6d",
+  "references/affiliate-operations.md": "fc045ff9c7eba29b13219d56d28fb15c8240439acf2df7e7a6205836948513a0",
+  "references/affiliate-programs.md": "aa630da2d5f845e038f3e49443361076c19900dbd5945aeaa65a9af46bb0f6f4",
+  "references/program-examples.md": "3ba131b1d6f77c115134a6d56bbf10709fe4822f65b6a3446605cadeebc6b107",
+  "references/review-platform-rules.md": "9c537eaf4be1799d58f1c563fc660f1b4303c89feded6b2eda304c4ff2c0cb01",
+  "references/review-program-operations.md": "9ca87ad31a59da14f525c273f2c3df90d47fedec7e38d7689529f6ea8e445192",
+  "references/review-programs.md": "55e0c4f42e7c58afd8c9b92df9afbedf581ce578d069d14f6b3618fa97f15535",
+  "references/viral-mechanisms.md": "ac3549c03333b7c9d6fa43b917f3c2ed930f08a7eed57eaf78426222914bd4ff"
+ }
+}

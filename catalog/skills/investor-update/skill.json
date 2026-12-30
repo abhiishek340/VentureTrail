@@ -1,0 +1,61 @@
+{
+ "id": "investor-update",
+ "category": "fundraising",
+ "summary": "Writes a candid periodic update for investors or the board with metrics, problems and asks.",
+ "use_when": [
+  "monthly or quarterly update is due",
+  "bad news must be shared",
+  "asking investors for help"
+ ],
+ "not_when": [
+  "rehearsing a meeting: use board-meeting-prep"
+ ],
+ "inputs": [
+  "metrics, wins and problems"
+ ],
+ "optional": [
+  "previous update"
+ ],
+ "outputs": [
+  "update with metrics, lowlights and specific asks"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "board-meeting-prep",
+  "fundraising-emails"
+ ],
+ "asks": [
+  "Draft this month's email to our investors from these numbers.",
+  "We missed our target. How do I tell the board in writing?",
+  "I have not sent our backers anything since spring. Help me restart without it being awkward."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Balances bad news and asks; more practical than the deck outline skills.",
+ "name": "Investor update",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/board-update",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "465b05ef42179c7e01078baf228dff8563128b1cbfc6d8d719e6f6c5b1a7d142"
+  }
+ },
+ "files": {
+  "SKILL.md": "45955b9667a1d893c7755b0974a7149e51ef2bbc4efabc807376eb2b5352ed1d"
+ }
+}

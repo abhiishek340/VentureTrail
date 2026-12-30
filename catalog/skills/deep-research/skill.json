@@ -1,0 +1,63 @@
+{
+ "id": "deep-research",
+ "category": "research",
+ "summary": "Researches a question across many sources, checks claims against each other and writes a cited brief.",
+ "use_when": [
+  "a question needs several sources",
+  "claims conflict",
+  "a decision needs cited evidence"
+ ],
+ "not_when": [
+  "researching one company or person: use entity-dossier"
+ ],
+ "inputs": [
+  "question to answer"
+ ],
+ "optional": [
+  "depth and deadline"
+ ],
+ "outputs": [
+  "cited brief with confidence and gaps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "entity-dossier",
+  "source-bias-check"
+ ],
+ "asks": [
+  "Find out what the evidence says about four-day work weeks and output.",
+  "Look into the best options for warehousing in Poland and give me sources.",
+  "I need to understand heat pump subsidies properly, not just the first search result."
+ ],
+ "caveats": [
+  "may save to a makerskills folder; keep output in the project",
+  "Without web access it can only work from material you supply."
+ ],
+ "notes": "Runs on ordinary web tools; stronger source discipline than thin research prompts.",
+ "name": "Deep research",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/deep-research",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "1aecd4bdcf2bc5c0921ccdf4c40c23379184900e1d97ac3af0fb82fd009ecd15"
+  }
+ },
+ "files": {
+  "SKILL.md": "3580679cfe4daf2b83294eabc58fcad4d2ddf7de14a6dbd8d4e942751275e825"
+ }
+}

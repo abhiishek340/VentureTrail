@@ -1,0 +1,77 @@
+{
+ "id": "meeting-discipline",
+ "category": "productivity",
+ "summary": "Decides whether a meeting is needed, builds a timed agenda and extracts owned actions.",
+ "use_when": [
+  "too many meetings",
+  "a meeting needs an agenda",
+  "notes need clear actions"
+ ],
+ "not_when": [
+  "summarising a transcript: use meeting-summary"
+ ],
+ "inputs": [
+  "purpose, people and length"
+ ],
+ "optional": [
+  "raw notes"
+ ],
+ "outputs": [
+  "go or async verdict, agenda and action list"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "meeting-summary"
+ ],
+ "asks": [
+  "Do we really need this one-hour status call with eight people?",
+  "Make an agenda for a 45-minute pricing discussion.",
+  "We talk a lot and nobody knows who does what after. Sort that out for tomorrow."
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder"
+ ],
+ "notes": "Covers before and after a meeting; treats cancelling as a good result.",
+ "name": "Meeting discipline",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/meetings/skills/meetings",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "02a63b91ad7363f5c2f02bf2639c6cf7b80ea1a8d10361531d1bc29d1404a296",
+   "assets/example_agenda.md": "9da73554d7eae3c0391578be73c41cacfc659222f357efb992c3560bab5f4413",
+   "assets/meeting_gate_worksheet.md": "d5752a5d44b8a1dccd7926d8d935a8e69c4365c293c8c119b6a1536eab564eb9",
+   "references/action_item_discipline.md": "8f2b7b1b9fd9395de930e71a78e77efba5094c33cea1cd5a0959ac762b5476a8",
+   "references/agenda_discipline.md": "777b34f49d40cfc6c57bae88cbf4627e765d83ac26b3dd2d8f40aab11be7ff98",
+   "references/meeting_cost_canon.md": "a2b60e785da23fdf6421b3d94a56141081455dcabad0dee103a9c674fe9447ac",
+   "scripts/action_item_extractor.py": "ba4cbec7171c4c628905765e4ebb8cca0627bc9b6b0caf0c07e3e5c01b60bf51",
+   "scripts/agenda_builder.py": "92ed7fea32de0eb919abea12474fd888fdd81af3b222bab5acd4562c5e8f2b26",
+   "scripts/meeting_cost_calculator.py": "12372c4c8e55b5c8731457c988e426dfb2b9fcbc9ecb5a0311d8c4f17a8ee83f"
+  }
+ },
+ "files": {
+  "SKILL.md": "3fa015d657c34dfc3170084924c8fe73d197f4c441603990535c43c6e246af05",
+  "assets/example_agenda.md": "9da73554d7eae3c0391578be73c41cacfc659222f357efb992c3560bab5f4413",
+  "assets/meeting_gate_worksheet.md": "d5752a5d44b8a1dccd7926d8d935a8e69c4365c293c8c119b6a1536eab564eb9",
+  "references/action_item_discipline.md": "8f2b7b1b9fd9395de930e71a78e77efba5094c33cea1cd5a0959ac762b5476a8",
+  "references/agenda_discipline.md": "777b34f49d40cfc6c57bae88cbf4627e765d83ac26b3dd2d8f40aab11be7ff98",
+  "references/meeting_cost_canon.md": "a2b60e785da23fdf6421b3d94a56141081455dcabad0dee103a9c674fe9447ac",
+  "scripts/action_item_extractor.py": "ba4cbec7171c4c628905765e4ebb8cca0627bc9b6b0caf0c07e3e5c01b60bf51",
+  "scripts/agenda_builder.py": "92ed7fea32de0eb919abea12474fd888fdd81af3b222bab5acd4562c5e8f2b26",
+  "scripts/meeting_cost_calculator.py": "12372c4c8e55b5c8731457c988e426dfb2b9fcbc9ecb5a0311d8c4f17a8ee83f"
+ }
+}

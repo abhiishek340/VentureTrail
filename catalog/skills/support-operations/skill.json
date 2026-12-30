@@ -1,0 +1,80 @@
+{
+ "id": "support-operations",
+ "category": "customer-success",
+ "summary": "Checks support response targets, staffing needs and which questions could be avoided.",
+ "use_when": [
+  "tickets pile up",
+  "response promises are missed",
+  "planning support shifts"
+ ],
+ "not_when": [
+  "writing the help article: use support-articles"
+ ],
+ "inputs": [
+  "ticket export and response targets"
+ ],
+ "optional": [
+  "call or chat volumes"
+ ],
+ "outputs": [
+  "target results, at-risk tickets, staffing plan and deflection list"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "support-articles",
+  "customer-health-score"
+ ],
+ "asks": [
+  "We promised replies within four hours. Are we keeping that?",
+  "How many people do I need on chat between 9 and 5?",
+  "The same questions come in all week. Which would go away with a help page and which need a real fix?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder"
+ ],
+ "notes": "Handles business hours and queueing maths, with clear evidence rules.",
+ "name": "Support operations",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-growth/skills/support-ops",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "495a3aa7620144ef5c439be6fc79c5769fe74a46955f24998aa53db1b76cc44d",
+   "references/deflection_and_kcs.md": "b1b9c990489add05744d9f2a5bef7844c1d50f98345ab1694daa6d62749fc4de",
+   "references/sla_design_and_measurement.md": "168dd20681913f765f3326b845e808989662199d289f37d44432e38c88a786db",
+   "references/staffing_and_erlang_c.md": "2bff16782dd2c0e4edd519c786a70cab4dedd616a0ec5a48bb18e9f14dea04e7",
+   "scripts/deflection_finder.py": "f7f687a6058c336e5f38ebabb9fc809a5f8b87203e097d39412781b329910a2e",
+   "scripts/sla_check.py": "dd8ab7e96cec36a89d99793ebc36b159c27375418385efbb0e2ac8256b87d84c",
+   "scripts/staffing_plan.py": "00c7376d814600a86b4a65bea8acd1dded884460797c11bf5af2552c95650b83",
+   "assets/intervals.example.csv": "ec1749aaf8f6fa8dd698a19ffc32eaf9b14c3fbeeed9abf4880b676a61bfb3ee",
+   "assets/sla_policy.example.json": "a6c280e3bccec9252257024371c81b8692beec6a1ca4a0af41742dda28777932",
+   "assets/tickets.example.csv": "b054a26049f24d1b345713219dce1cb5360f7c272385f0b90b06ce0a63e38e17"
+  }
+ },
+ "files": {
+  "SKILL.md": "7611b2ac046c206048f06fd583c341569f2386026d5ecfe363674bcff10d7550",
+  "assets/intervals.example.csv": "ec1749aaf8f6fa8dd698a19ffc32eaf9b14c3fbeeed9abf4880b676a61bfb3ee",
+  "assets/sla_policy.example.json": "a6c280e3bccec9252257024371c81b8692beec6a1ca4a0af41742dda28777932",
+  "assets/tickets.example.csv": "b054a26049f24d1b345713219dce1cb5360f7c272385f0b90b06ce0a63e38e17",
+  "references/deflection_and_kcs.md": "b1b9c990489add05744d9f2a5bef7844c1d50f98345ab1694daa6d62749fc4de",
+  "references/sla_design_and_measurement.md": "168dd20681913f765f3326b845e808989662199d289f37d44432e38c88a786db",
+  "references/staffing_and_erlang_c.md": "2bff16782dd2c0e4edd519c786a70cab4dedd616a0ec5a48bb18e9f14dea04e7",
+  "scripts/deflection_finder.py": "f7f687a6058c336e5f38ebabb9fc809a5f8b87203e097d39412781b329910a2e",
+  "scripts/sla_check.py": "dd8ab7e96cec36a89d99793ebc36b159c27375418385efbb0e2ac8256b87d84c",
+  "scripts/staffing_plan.py": "00c7376d814600a86b4a65bea8acd1dded884460797c11bf5af2552c95650b83"
+ }
+}

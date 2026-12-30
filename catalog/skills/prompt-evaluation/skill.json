@@ -1,0 +1,79 @@
+{
+ "id": "prompt-evaluation",
+ "category": "ai-engineering",
+ "summary": "A prompt improved against a small test set, so each change shows a measured gain.",
+ "use_when": [
+  "outputs are inconsistent",
+  "no eval set exists",
+  "scoring retrieval quality"
+ ],
+ "not_when": [
+  "many prompts need release control: use prompt-release-process",
+  "statistical gate for agents: use agent-regression-gate"
+ ],
+ "inputs": [
+  "prompt",
+  "example cases"
+ ],
+ "optional": [
+  "provider price"
+ ],
+ "outputs": [
+  "eval set",
+  "improved prompt",
+  "before and after comparison"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "prompt-release-process",
+  "agent-regression-gate",
+  "rag-pipeline-design"
+ ],
+ "asks": [
+  "My summariser gives different formats every time",
+  "How do I test whether this prompt is any good?",
+  "The bot answers are hit and miss, make them dependable"
+ ],
+ "caveats": [
+  "the prompt analyser scores text heuristically; trust the eval set"
+ ],
+ "notes": "Rules are baseline-first and model-neutral.",
+ "name": "Prompt evaluation",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-prompt-engineer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "9ed634fd02ee18ee4aacb3480a680fe07331bcf63dc8d90bed020f8f9e0040db",
+   "references/prompt_engineering_patterns.md": "f1df197a91432953ac631fcfff9fe4978ac2be83cf7e47df31c9bd2babdacd12",
+   "references/agentic_system_design.md": "91d1aae4ffe031f35b88ffca7c011c3187d4b231ee8498658c290e6788da1f3b",
+   "references/llm_evaluation_frameworks.md": "b87239c5178c862ed765d2759044a86cb939b8f5bb27c188008d9773c0d94ec6",
+   "scripts/agent_orchestrator.py": "5db98fffb31dfa384a20981e6ad1a7938607194cfd3b49169e47808805c9cffe",
+   "scripts/prompt_optimizer.py": "cbf0beead6af85424ce3f750a12110f56b06b2996713fc7f0d2aaa12b72c6eab",
+   "scripts/rag_evaluator.py": "bf4593989f2b805221d421d5f4f3dfe843a90d5bbad997a05e28777469e87089"
+  }
+ },
+ "files": {
+  "SKILL.md": "af5283e1b9bad27a10d370335aa7280a15d88f159331318e4336204224617131",
+  "references/agentic_system_design.md": "91d1aae4ffe031f35b88ffca7c011c3187d4b231ee8498658c290e6788da1f3b",
+  "references/llm_evaluation_frameworks.md": "b87239c5178c862ed765d2759044a86cb939b8f5bb27c188008d9773c0d94ec6",
+  "references/prompt_engineering_patterns.md": "f1df197a91432953ac631fcfff9fe4978ac2be83cf7e47df31c9bd2babdacd12",
+  "scripts/agent_orchestrator.py": "5db98fffb31dfa384a20981e6ad1a7938607194cfd3b49169e47808805c9cffe",
+  "scripts/prompt_optimizer.py": "cbf0beead6af85424ce3f750a12110f56b06b2996713fc7f0d2aaa12b72c6eab",
+  "scripts/rag_evaluator.py": "bf4593989f2b805221d421d5f4f3dfe843a90d5bbad997a05e28777469e87089"
+ }
+}

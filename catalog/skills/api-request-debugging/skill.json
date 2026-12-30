@@ -1,0 +1,66 @@
+{
+ "id": "api-request-debugging",
+ "category": "backend",
+ "summary": "The failing layer of an API call isolated: network, TLS, auth, format, parsing or meaning.",
+ "use_when": [
+  "unexpected 401, 403 or 500",
+  "works in Postman but not in code",
+  "GraphQL returns 200 with errors"
+ ],
+ "not_when": [
+  "bug is inside your own code: use systematic-debugging"
+ ],
+ "inputs": [
+  "the request and response"
+ ],
+ "optional": [
+  "API docs",
+  "correlation id"
+ ],
+ "outputs": [
+  "failing layer",
+  "reproduction command",
+  "fix"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "systematic-debugging",
+  "rest-api-design-review",
+  "api-test-suite"
+ ],
+ "asks": [
+  "I get a 401 even though my token is fresh",
+  "This call works in Postman and fails in my script",
+  "The partner endpoint says 200 yet the data is empty, figure it out"
+ ],
+ "caveats": [
+  "names Hermes tools (terminal, read_file, delegate_task); map to your own agent tools"
+ ],
+ "notes": "Ordered layer-by-layer method with a playbook per status code.",
+ "name": "API request debugging",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/software-development/rest-graphql-debug",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "18228139612c555dbb4a53b74039dadb53cb1163507dd9325a4fcfa3326e475d"
+  }
+ },
+ "files": {
+  "SKILL.md": "80d25b4db6a857e48a0ff294e76f31a947254cdbfbd358965e2eb3d71a0bccf6"
+ }
+}

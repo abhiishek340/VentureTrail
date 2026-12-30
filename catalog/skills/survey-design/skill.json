@@ -1,0 +1,61 @@
+{
+ "id": "survey-design",
+ "category": "research",
+ "summary": "Designs a survey with unbiased questions, sensible order, sample plan and analysis plan.",
+ "use_when": [
+  "planning a customer survey",
+  "past surveys gave vague answers",
+  "measuring satisfaction or price views"
+ ],
+ "not_when": [
+  "exploring unknown problems: use interview-script"
+ ],
+ "inputs": [
+  "research goal and audience"
+ ],
+ "optional": [
+  "existing questionnaire"
+ ],
+ "outputs": [
+  "survey questions, logic, sample and analysis plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "interview-script",
+  "market-sizing"
+ ],
+ "asks": [
+  "Write a short survey to learn why trial users do not upgrade.",
+  "Check my questionnaire for leading questions.",
+  "I can email 2,000 customers once. What should I ask so the answers are actually useful?"
+ ],
+ "caveats": [
+  "a room poll or small sample shows that group's view, not the whole market"
+ ],
+ "notes": "Strong bias and sampling guidance; no equal in the other sources.",
+ "name": "Survey design",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-market-research/skills/survey-design",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "4ec88470d25b1d07d73ef14f677ea60a3c4082c28393413eeb8021fb483dd07c"
+  }
+ },
+ "files": {
+  "SKILL.md": "29ca071e8580507191bf32e14b9608915f55bbf55e1255249d63f4a3ffb00cd5"
+ }
+}

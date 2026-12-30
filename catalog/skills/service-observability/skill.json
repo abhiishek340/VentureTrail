@@ -1,0 +1,75 @@
+{
+ "id": "service-observability",
+ "category": "devops",
+ "summary": "Metrics, logs, traces, dashboards and quieter alerts planned for a service.",
+ "use_when": [
+  "a service has little monitoring",
+  "on-call gets too many alerts"
+ ],
+ "not_when": [
+  "reliability targets: use slo-error-budgets"
+ ],
+ "inputs": [
+  "service description"
+ ],
+ "optional": [
+  "alert configuration",
+  "monitoring stack"
+ ],
+ "outputs": [
+  "dashboard spec",
+  "alert cleanup report"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "slo-error-budgets",
+  "outage-command"
+ ],
+ "asks": [
+  "We only find out it is down when customers call",
+  "Our alerts go off all night for nothing",
+  "What should I be tracking on this payments service"
+ ],
+ "caveats": [
+  "dashboard output targets Grafana"
+ ],
+ "notes": "Separate from SLO work; strongest on alert noise and dashboards.",
+ "name": "Service observability",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/observability-designer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "34ba2c24ae06ae83523afe917515989c12289916803cf97cfbbeec68c03da9b1",
+   "references/dashboard_best_practices.md": "b9215f45b7fe10912532e4302ed960e4554d85678ca0a7603ef7c8a06b6726d6",
+   "references/alert_design_patterns.md": "257b29ca6bf9acc7535d1222e7ffd1455710a34862e1a75e19943473672d6382",
+   "references/slo_cookbook.md": "6fca3afda3ba7f0dcf1e3184ccf6f1f01e938d59deca7ba873a7540a099efa77",
+   "scripts/alert_optimizer.py": "431ed4133959dfefe1450a0148d350e184c952913328341ba2c9f75f61db253d",
+   "scripts/dashboard_generator.py": "b20f90846c06e7c9dcad77b725cb2824f4de8c83263673ebc4112e3c7ad7c3a0",
+   "scripts/slo_designer.py": "faf0fe96523594bee2aa3a3732e08bc0fc4d593300f71e9f851f66ed91ec09b4"
+  }
+ },
+ "files": {
+  "SKILL.md": "898409c343a31a139072eb7be767dfc3080f336139c264ff76e6902820a0bfc2",
+  "references/alert_design_patterns.md": "257b29ca6bf9acc7535d1222e7ffd1455710a34862e1a75e19943473672d6382",
+  "references/dashboard_best_practices.md": "b9215f45b7fe10912532e4302ed960e4554d85678ca0a7603ef7c8a06b6726d6",
+  "references/slo_cookbook.md": "6fca3afda3ba7f0dcf1e3184ccf6f1f01e938d59deca7ba873a7540a099efa77",
+  "scripts/alert_optimizer.py": "431ed4133959dfefe1450a0148d350e184c952913328341ba2c9f75f61db253d",
+  "scripts/dashboard_generator.py": "b20f90846c06e7c9dcad77b725cb2824f4de8c83263673ebc4112e3c7ad7c3a0",
+  "scripts/slo_designer.py": "faf0fe96523594bee2aa3a3732e08bc0fc4d593300f71e9f851f66ed91ec09b4"
+ }
+}

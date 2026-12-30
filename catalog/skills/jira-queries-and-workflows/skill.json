@@ -1,0 +1,77 @@
+{
+ "id": "jira-queries-and-workflows",
+ "category": "engineering-management",
+ "summary": "Jira searches, workflows, automation rules and dashboards set up correctly.",
+ "use_when": [
+  "a JQL query is needed",
+  "a workflow or rule misbehaves"
+ ],
+ "not_when": [
+  "sprint forecasting: use sprint-analytics"
+ ],
+ "inputs": [
+  "what you want to find or change"
+ ],
+ "optional": [
+  "project key",
+  "Atlassian connector"
+ ],
+ "outputs": [
+  "JQL",
+  "workflow or rule design"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "sprint-analytics",
+  "recurring-agent-task"
+ ],
+ "asks": [
+  "Show me every overdue bug assigned to nobody",
+  "Close the parent when all subtasks are done",
+  "Our ticket board statuses are a maze, simplify them"
+ ],
+ "caveats": [
+  "tool names assume the Atlassian connector; other steps use the Jira UI",
+  "The query builder matches one phrase and can drop part of a request, such as the priority; read the generated query before using it.",
+  "Creating, editing or moving issues changes a shared system; approve each change first."
+ ],
+ "notes": "States which actions are not possible through the connector.",
+ "name": "Jira queries and workflows",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "project-management/skills/jira-expert",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c35ba8544990526555ccdcd156fecf90237a50e63f25ca27a11116bd004910bd",
+   "references/WORKFLOWS.md": "678848e410c36630bfc1b748d675b1276e7604a7b679c85ef424b5df31ae6bb9",
+   "references/jql-examples.md": "b0d67616588ebc73d4459261b75046e1997664f9d8893342bb8757125c8aece7",
+   "references/automation-examples.md": "9690fec47336422cd89bf4c74b8863e895852867964e295c7b81738427959611",
+   "references/AUTOMATION.md": "cacde5bddf08ccf27482810d6807b759d8b77f852f71454cd922d634d6322e77",
+   "scripts/jql_query_builder.py": "83a0fd76f265f07a2f176a287ed3efdb2896a2ebcc3d17cea18aa0465eae3119",
+   "scripts/workflow_validator.py": "63e4bbf8e9109450f4cbc67df0a087340e8b46c8817e2ad6a437ad36ce269a2c"
+  }
+ },
+ "files": {
+  "SKILL.md": "75557f9f39e0420d72096a4ee5feaf0cf03801e4701aa8468425795f034ba127",
+  "references/AUTOMATION.md": "cacde5bddf08ccf27482810d6807b759d8b77f852f71454cd922d634d6322e77",
+  "references/WORKFLOWS.md": "678848e410c36630bfc1b748d675b1276e7604a7b679c85ef424b5df31ae6bb9",
+  "references/automation-examples.md": "9690fec47336422cd89bf4c74b8863e895852867964e295c7b81738427959611",
+  "references/jql-examples.md": "195ac76f11e7325c263da05f190129ef0605ff3cb520d3f3d4ac38f77a959c1f",
+  "scripts/jql_query_builder.py": "83a0fd76f265f07a2f176a287ed3efdb2896a2ebcc3d17cea18aa0465eae3119",
+  "scripts/workflow_validator.py": "63e4bbf8e9109450f4cbc67df0a087340e8b46c8817e2ad6a437ad36ce269a2c"
+ }
+}

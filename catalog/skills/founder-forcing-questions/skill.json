@@ -1,0 +1,62 @@
+{
+ "id": "founder-forcing-questions",
+ "category": "founder-intelligence",
+ "summary": "Puts a new idea through hard questions about demand, buyer, wedge and proof before anything is built.",
+ "use_when": [
+  "a new product idea has no evidence yet",
+  "deciding whether to start building",
+  "scope is running ahead of demand"
+ ],
+ "not_when": [
+  "the plan is already written: use strategy-red-team"
+ ],
+ "inputs": [
+  "idea in a few sentences"
+ ],
+ "optional": [
+  "evidence gathered so far"
+ ],
+ "outputs": [
+  "answers, weak spots and a next proof step"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "business-brainstorm",
+  "idea-validation-experiments",
+  "strategy-red-team"
+ ],
+ "asks": [
+  "I have an idea for an app that helps dentists reorder supplies. Grill me before I waste months on it.",
+  "Ask me the uncomfortable questions about whether anyone actually wants this thing.",
+  "My weekend project feels promising but I have not talked to a single buyer. What should I be able to answer first?"
+ ],
+ "caveats": [
+  "references optional FounderOS context files; tolerates their absence"
+ ],
+ "notes": "Standalone replacement for the gstack office-hours flow, which needs its own runtime or speaks in a real person's voice.",
+ "name": "Founder forcing questions",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "ARCASSystems/FounderOS",
+  "commit": "42cbd1be825029272593f39e7a3218e433510c7c",
+  "path": "skills/forcing-questions",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 ARCAS Systems",
+  "license_file": "licenses/ARCASSystems_FounderOS/LICENSE",
+  "originals": {
+   "SKILL.md": "13f59b46cce0bcdf113596b11c06db24f57a9c5f03a5be657377ba23ebcc6ea8"
+  }
+ },
+ "files": {
+  "SKILL.md": "367e6554887b276c5f9b55c2023ecac08b610bb7c8d1d661c140ed2744ff912d"
+ }
+}

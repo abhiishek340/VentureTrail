@@ -1,0 +1,61 @@
+{
+ "id": "competitive-analysis",
+ "category": "competitive-intelligence",
+ "summary": "Maps direct, indirect and do-nothing competitors and finds where you can stand apart.",
+ "use_when": [
+  "a first view of the market is needed",
+  "preparing a strategy or deck",
+  "new rivals appear"
+ ],
+ "not_when": [
+  "one rival needs detail: use competitor-profiling"
+ ],
+ "inputs": [
+  "your product and market"
+ ],
+ "optional": [
+  "known competitors"
+ ],
+ "outputs": [
+  "competitor table, positioning gaps and implications"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "competitor-profiling",
+  "competitive-battlecard"
+ ],
+ "asks": [
+  "Who are we really up against in expense tracking?",
+  "Show me how we compare with the other booking tools out there.",
+  "Our customers mostly use spreadsheets today. Does that count as competition, and what does it mean for us?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Chosen over phuryn competitor-analysis for including indirect rivals and evidence practices.",
+ "name": "Competitive analysis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/competitive-analysis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a885cfef81046f66bdc415d770edbe3348028cba0eff9b14573fe4b12248e3dc"
+  }
+ },
+ "files": {
+  "SKILL.md": "7642964abbb1ba2b647c60cc228b9231cccc8bb721169e178c41c08647cbd4b1"
+ }
+}

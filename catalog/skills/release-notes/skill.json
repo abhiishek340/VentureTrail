@@ -1,0 +1,60 @@
+{
+ "id": "release-notes",
+ "category": "product-management",
+ "summary": "Turns tickets, PRDs or changelogs into clear release notes about user benefits.",
+ "use_when": [
+  "a release is shipping",
+  "a changelog is too technical",
+  "announcing updates to users"
+ ],
+ "not_when": [
+  "planning a campaign around it: use product-launch"
+ ],
+ "inputs": [
+  "list of changes"
+ ],
+ "optional": [
+  "audience and tone"
+ ],
+ "outputs": [
+  "grouped, benefit-led release notes"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "product-launch"
+ ],
+ "asks": [
+  "Write the update message for version 3 from this list of tickets.",
+  "Make our changelog readable for normal customers.",
+  "We fixed a bunch of stuff this month. Tell users what is better for them."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "User-benefit focus; roadmap-communicator runs git through subprocess.",
+ "name": "Release notes",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/release-notes",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "b617edd39e721267c9726286b6304f086991f5e2215b848c952a8ad9e001a0d3"
+  }
+ },
+ "files": {
+  "SKILL.md": "78a678ffa4b9e278f1194cddeb9a4338b80ca1a20c95ab309e98ea4d808e0226"
+ }
+}

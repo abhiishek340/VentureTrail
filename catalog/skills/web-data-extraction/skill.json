@@ -1,0 +1,77 @@
+{
+ "id": "web-data-extraction",
+ "category": "automation",
+ "summary": "Structured data pulled from pages, files or paged APIs, with fields validated.",
+ "use_when": [
+  "collecting public page data",
+  "a scraper broke",
+  "extracting tables from files"
+ ],
+ "not_when": [
+  "data behind access controls you may not bypass",
+  "a vendor API exists: use third-party-integration"
+ ],
+ "inputs": [
+  "source",
+  "fields wanted"
+ ],
+ "optional": [
+  "output format",
+  "volume"
+ ],
+ "outputs": [
+  "extraction script",
+  "validated data"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "recurring-agent-task",
+  "dataset-quality-audit"
+ ],
+ "asks": [
+  "Get all the product names and prices off this page",
+  "My scraper stopped returning results",
+  "Pull the tables out of these 60 PDFs into one sheet"
+ ],
+ "caveats": [
+  "Firecrawl is a paid service; the local route avoids it",
+  "example scripts with network libraries are not shipped",
+  "Firecrawl limits and prices change; check its site before a large job."
+ ],
+ "notes": "Chosen over browser-automation, which teaches detection avoidance.",
+ "name": "Web data extraction",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/universal-scraping-architect/skills/universal-scraping-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "3b40785031782fc8e2a21bb02dfb8b54ad58800bcbe4c0f32612422f1519da3e",
+   "references/local-extraction-patterns.md": "f05972a1acb1ad408ea9cb41db06234cd82d3bfd13820dad3c60925a928536e4",
+   "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
+   "references/firecrawl-technical-guide.md": "665dfd0e970613498b006b14845500f0a32f35b7be093fb7c73e99b6faaa44d8",
+   "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"
+  }
+ },
+ "files": {
+  "SKILL.md": "fdef518faace8ef42c7b9a7f84f7696095f9ad73f3ffca41c3b4fc06fa8450fc",
+  "references/firecrawl-technical-guide.md": "e32060c4233c8ebb25edb1ccc73990d139202ce796ff17272c4fe6e825de0d0e",
+  "references/local-extraction-patterns.md": "b784d7310a281b64f224530d279a71d841c1a03380a48b5d94c6c54c19b870ac",
+  "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
+  "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "id": "performance-profiling",
+ "category": "performance",
+ "summary": "A slow or memory-hungry app measured, fixed and measured again.",
+ "use_when": [
+  "an endpoint is slow",
+  "memory keeps growing",
+  "preparing for a traffic spike"
+ ],
+ "not_when": [
+  "a timeout alert with no measurement: use measure-before-fixing",
+  "slow SQL only: use sql-query-tuning"
+ ],
+ "inputs": [
+  "the slow operation",
+  "a way to run it"
+ ],
+ "optional": [
+  "performance target"
+ ],
+ "outputs": [
+  "profile",
+  "before and after numbers"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "measure-before-fixing",
+  "sql-query-tuning",
+  "node-debugger"
+ ],
+ "asks": [
+  "My Python service eats more memory every hour",
+  "Pages take six seconds, find the bottleneck",
+  "Will our server hold up on launch day? Try it with fake traffic"
+ ],
+ "caveats": [
+  "the bundled script only spots risk signs; use real profilers",
+  "profilers and k6 must be installed",
+  "Heavy load tests can take a service down or cost money; use a test environment."
+ ],
+ "notes": "Good profiling recipes for Node, Python and Go.",
+ "name": "Performance profiling",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/performance-profiler",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5130cd940c42e4f842706579213c0ddb4e55ab614fc06df840afbc208b357421",
+   "references/profiling-recipes.md": "ca15101b4771e69680c8968e905cfa7ecd223f6e33b0ce39811b1360a61520e6",
+   "references/optimization-playbook.md": "61126e949bad8a53618fc3f6ca149f7b979cacc16d98a36c435b49a4546a0e67",
+   "scripts/performance_profiler.py": "fb189779003b1151d55d598722223619638644f0db56f4418f4bdb3f8d7d857f"
+  }
+ },
+ "files": {
+  "SKILL.md": "0a95b845cedf87d573345abd868e87334df4c1642d638e756fee6f691dc989d5",
+  "references/optimization-playbook.md": "61126e949bad8a53618fc3f6ca149f7b979cacc16d98a36c435b49a4546a0e67",
+  "references/profiling-recipes.md": "ca15101b4771e69680c8968e905cfa7ecd223f6e33b0ce39811b1360a61520e6",
+  "scripts/performance_profiler.py": "fb189779003b1151d55d598722223619638644f0db56f4418f4bdb3f8d7d857f"
+ }
+}

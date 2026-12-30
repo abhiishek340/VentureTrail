@@ -1,0 +1,62 @@
+{
+ "id": "architecture-diagram",
+ "category": "architecture",
+ "summary": "A dark-themed system diagram as one HTML file with inline SVG.",
+ "use_when": [
+  "documenting services and data flow",
+  "showing cloud topology"
+ ],
+ "not_when": [
+  "physical or teaching visuals: use concept-diagrams"
+ ],
+ "inputs": [
+  "components and connections"
+ ],
+ "optional": [
+  "security or region boundaries"
+ ],
+ "outputs": [
+  "HTML diagram file"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "concept-diagrams",
+  "system-architecture-decisions",
+  "codebase-wiki"
+ ],
+ "asks": [
+  "Draw how our API, queue and database fit together",
+  "I need a picture of our AWS setup for a slide",
+  "Visualise which service talks to which, something I can open in the browser"
+ ],
+ "caveats": [
+  "the HTML starter template is not shipped; build from the documented layout",
+  "loads a Google font"
+ ],
+ "notes": "Works without a renderer, unlike gstack diagram which needs its own binary.",
+ "name": "Architecture diagram",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "skills/creative/architecture-diagram",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "0e7e2736aafe052e409c2ad27863d51ef3007c116711e584033787ccb5d99d3f"
+  }
+ },
+ "files": {
+  "SKILL.md": "5932ac27a2eeb3f18f9a77c0c3ea82c37b8514a5863c1fc02d8c0c248724af9a"
+ }
+}

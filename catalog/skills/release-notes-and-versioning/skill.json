@@ -1,0 +1,74 @@
+{
+ "id": "release-notes-and-versioning",
+ "category": "devops",
+ "summary": "Release notes and the next version number derived from commits.",
+ "use_when": [
+  "cutting a release",
+  "choosing major, minor or patch"
+ ],
+ "not_when": [
+  "tidying commits first: use clean-commit-series"
+ ],
+ "inputs": [
+  "commit range or list"
+ ],
+ "optional": [
+  "current version"
+ ],
+ "outputs": [
+  "changelog entry",
+  "recommended version"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "clean-commit-series",
+  "pre-deploy-gate"
+ ],
+ "asks": [
+  "What changed since the last version?",
+  "Should this be 2.0 or 1.9?",
+  "Summarise two weeks of commits into something users can read"
+ ],
+ "caveats": [
+  "changelog and lint scripts are not shipped; write the entry by hand, the version script works",
+  "expects Conventional Commits",
+  "Only the version calculator is included; changelog writing and commit checking are done by the assistant."
+ ],
+ "notes": "Version script plus useful hotfix and monorepo guidance.",
+ "name": "Release notes and versioning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/changelog-generator",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a690fe88c0794b738499394b08009c4ed0a5a2f6d478f91125e05bae61106b00",
+   "references/ci-integration.md": "bfb00d7f1d7e8605d2df0279741df45c25edc42d8e4521e325af74f44dffc01c",
+   "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
+   "references/monorepo-strategy.md": "0eb9dcc2983128f4e782145963cc84635e40fbf581618ea84c2f2b796a0c8edd",
+   "references/hotfix-procedures.md": "7b5b85c6a40fc48af84bc612229ba774f29c3329486117b6600a52fc0370f640",
+   "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
+  }
+ },
+ "files": {
+  "SKILL.md": "59ebc408fe1c851ef0ccc2cef988e133b06d3468fcf035c677c1ca8cc5e2681b",
+  "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
+  "references/ci-integration.md": "b583eb8bf409fd0eb90bbf3d6478c9db22765cbd73b67b2cdb8bf033bd0379e2",
+  "references/hotfix-procedures.md": "bd23dd132f2f62e1503b4fc9b614195a950382be5620669d8a34a50f82eaa5c8",
+  "references/monorepo-strategy.md": "e644b927cb08f0213c3b75c624417a718ffa39b2a517c0041bb4c3b30149f9db",
+  "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
+ }
+}

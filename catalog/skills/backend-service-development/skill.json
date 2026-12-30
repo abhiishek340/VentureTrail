@@ -1,0 +1,85 @@
+{
+ "id": "backend-service-development",
+ "category": "backend",
+ "summary": "Backend endpoints, auth and database work designed and hardened in a set order.",
+ "use_when": [
+  "adding an API endpoint or service",
+  "adding login",
+  "a service is slow or unsafe"
+ ],
+ "not_when": [
+  "API contract review: use rest-api-design-review",
+  "slow SQL: use sql-query-tuning",
+  ".NET: use aspnet-core-apps"
+ ],
+ "inputs": [
+  "feature or service goal"
+ ],
+ "optional": [
+  "stack",
+  "OpenAPI spec"
+ ],
+ "outputs": [
+  "service code",
+  "migration",
+  "security checklist"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "rest-api-design-review",
+  "sql-query-tuning",
+  "secure-coding-standards"
+ ],
+ "asks": [
+  "Add sign-in with tokens to my Node API",
+  "I need a service that takes orders and stores them",
+  "Our endpoints work but feel flimsy, shore them up"
+ ],
+ "caveats": [
+  "load tester and API scaffolder are not shipped; use k6 or your framework generator",
+  "examples are Node and Postgres",
+  "the database tool reads SQL schema files only; it cannot connect to or migrate a live database",
+  "the decision script has no profiles here and gives no recommendation"
+ ],
+ "notes": "Broadest backend references on security, API patterns and Postgres.",
+ "name": "Backend service development",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-backend",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "022fe8e123174390ae02405eb274f71d8773d659f7479605a4b1dbfadc8d0310",
+   "references/backend_security_practices.md": "69750041115c6780a7e4842be1650e5ee5d40c271cca5c50cede60281c3ecd8e",
+   "references/database_optimization_guide.md": "6603c50b79cdfe63f5f9a87ab9753c5b9efb954495bd5aa71ba57828c735d186",
+   "references/api_design_patterns.md": "b474416e963f7538af0d60d28f570e20b5bbb4bf546c1ae5627c2b8c9132d845",
+   "references/composition_map.md": "20ddcba8a56e9974e1cd78d34ae970771f59689b4f8f73d9f46169a2c4bd3b21",
+   "references/forcing_questions.md": "6c09295c62c2ca8f0bdb1144e0cb3c1e79731571386bb1a60750be9274e4a8fa",
+   "scripts/backend_decision_engine.py": "79e9607c455ef2eea44cff4c5c38d4fd24b1510fb7c43e7a7d7d4587eed42c43",
+   "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
+  }
+ },
+ "files": {
+  "SKILL.md": "07168305898662d378f2ab979c3d1dd6fde9a19b3e66349ba8e14fa31717de19",
+  "references/api_design_patterns.md": "b474416e963f7538af0d60d28f570e20b5bbb4bf546c1ae5627c2b8c9132d845",
+  "references/backend_security_practices.md": "69750041115c6780a7e4842be1650e5ee5d40c271cca5c50cede60281c3ecd8e",
+  "references/composition_map.md": "b4ed186d1634ad534a5fadc67452a51c70a1215a8d3395543d6266213f428c4a",
+  "references/database_optimization_guide.md": "6603c50b79cdfe63f5f9a87ab9753c5b9efb954495bd5aa71ba57828c735d186",
+  "references/forcing_questions.md": "1e3cbefbb164ec7db2e5cf653da2f352e96bdff008813f4d5a499f57d906b174",
+  "scripts/backend_decision_engine.py": "79e9607c455ef2eea44cff4c5c38d4fd24b1510fb7c43e7a7d7d4587eed42c43",
+  "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
+ }
+}

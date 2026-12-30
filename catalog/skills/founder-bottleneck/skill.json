@@ -1,0 +1,61 @@
+{
+ "id": "founder-bottleneck",
+ "category": "leadership",
+ "summary": "Scores how much the business depends on its founder in five areas and names one change to make first.",
+ "use_when": [
+  "the founder approves or does too much",
+  "work stops when the founder is away",
+  "planning to step back, hire or sell"
+ ],
+ "not_when": [
+  "a repeatable process is slow: use process-bottleneck-map"
+ ],
+ "inputs": [
+  "current situation and numbers"
+ ],
+ "optional": [
+  "recent attempts"
+ ],
+ "outputs": [
+  "founder dependency score from 0 to 100 with evidence, biggest bottleneck and one next action"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "founder-coaching",
+  "process-bottleneck-map"
+ ],
+ "asks": [
+  "Everything still needs my approval. Where does the company depend on me most?",
+  "If I took 30 days off, what would break first?",
+  "Score how dependent my business is on me and tell me what to change first."
+ ],
+ "caveats": [
+  "written for the FounderOS repo; works from user answers alone",
+  "Scores are a judgement aid, not a validated measure."
+ ],
+ "notes": "One-constraint focus and no script dependency, unlike most ARCAS skills.",
+ "name": "Founder bottleneck",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "ARCASSystems/FounderOS",
+  "commit": "42cbd1be825029272593f39e7a3218e433510c7c",
+  "path": "skills/bottleneck-diagnostic",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 ARCAS Systems",
+  "license_file": "licenses/ARCASSystems_FounderOS/LICENSE",
+  "originals": {
+   "SKILL.md": "0f362670fcce86e17c335e4c2432005885b94210dd8bedd810e89ddf3b798077"
+  }
+ },
+ "files": {
+  "SKILL.md": "77bcabe782d1c9f4b2d348925d3ca1cea24b5077ac3faf2eb68bd83a9a96bbe1"
+ }
+}

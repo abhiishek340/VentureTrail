@@ -1,0 +1,68 @@
+{
+ "id": "user-onboarding",
+ "category": "customer-success",
+ "summary": "Improves activation by finding the first moment of value and shortening the path to it.",
+ "use_when": [
+  "new users sign up and vanish",
+  "setup is too long",
+  "defining an activation measure"
+ ],
+ "not_when": [
+  "writing only the emails: use email-sequences"
+ ],
+ "inputs": [
+  "product, signup steps and drop-off"
+ ],
+ "optional": [
+  "usage data"
+ ],
+ "outputs": [
+  "activation definition, shorter flow and experiments"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "email-sequences",
+  "conversion-optimization",
+  "customer-journey-map"
+ ],
+ "asks": [
+  "Most people try our app once and never return. Fix the first experience.",
+  "What should a new user see right after they register?",
+  "It takes customers nine steps to get anything useful from us. Shorten that."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent"
+ ],
+ "notes": "Stronger activation models than shawnpang onboarding-flow.",
+ "name": "User onboarding",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/onboarding",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "6553cd48e4a7c54df9c572163ccf82307f9d8625b5baa08c77cb40dfcf79bed3",
+   "references/activation-models.md": "e4d396e2dacfc19bfa33b8bfaaf8639e5a2c0b8a252bf52115ecd2561a2f35e4",
+   "references/experiments.md": "5a51a073463cda43fdc9b0f603a42ce822de7123bde669b42ec6f05937a61005",
+   "references/minimum-path-to-value.md": "c2b7c71b8436a1456888a26b9c8892c33cd9e1b1bf758f6fd7282c00f87dcdc3"
+  }
+ },
+ "files": {
+  "SKILL.md": "e7fa71fecc166a67d7b498b5a6912fd05364753e7c0f3bcdd1735f385d0e5cfd",
+  "references/activation-models.md": "e4d396e2dacfc19bfa33b8bfaaf8639e5a2c0b8a252bf52115ecd2561a2f35e4",
+  "references/experiments.md": "5a51a073463cda43fdc9b0f603a42ce822de7123bde669b42ec6f05937a61005",
+  "references/minimum-path-to-value.md": "79d7491a6e9a77f0d2a719dfe3b7cf3455b04c7b29ef9e4c7730bf9e7861498d"
+ }
+}

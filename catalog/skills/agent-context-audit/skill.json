@@ -1,0 +1,61 @@
+{
+ "id": "agent-context-audit",
+ "category": "agent-development",
+ "summary": "A ranked report of waste, conflicts and stale rules in always-loaded agent instructions.",
+ "use_when": [
+  "CLAUDE.md or AGENTS.md is too long",
+  "rules contradict each other"
+ ],
+ "not_when": [
+  "designing a memory store: use agent-memory-design"
+ ],
+ "inputs": [
+  "instruction files"
+ ],
+ "optional": [
+  "earlier audit"
+ ],
+ "outputs": [
+  "ranked findings with token savings"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "agent-memory-design",
+  "coding-agent-rollout",
+  "session-handoff"
+ ],
+ "asks": [
+  "My CLAUDE.md is enormous, what can go?",
+  "My agent ignores half its rules",
+  "Find instructions that disagree with each other before I tidy them"
+ ],
+ "caveats": [
+  "token counts are estimates unless your tool reports exact figures"
+ ],
+ "notes": "Report-only, with risk per finding.",
+ "name": "Agent context audit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "garrytan/gbrain",
+  "commit": "f7d007c521aa86cbffbed3df13903a362c4b0f39",
+  "path": "skills/context-audit",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Garry Tan",
+  "license_file": "licenses/garrytan_gbrain/LICENSE",
+  "originals": {
+   "SKILL.md": "718cb65082bdf22198e9d7745634a15fe3f88959e80c56f2966df0c85ecae5ff"
+  }
+ },
+ "files": {
+  "SKILL.md": "03618adca210db85e27e0de38d52724357e30460622ed18be9fc94a31ca8a15f"
+ }
+}

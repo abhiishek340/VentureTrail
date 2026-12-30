@@ -1,0 +1,71 @@
+{
+ "id": "decide",
+ "name": "Decide between options",
+ "summary": "Compare real options with evidence, hear the case against and record when to look again.",
+ "use_when": [
+  "two or more courses of action are on the table"
+ ],
+ "not_when": [
+  "the choice is trivial or easily undone"
+ ],
+ "asks": [
+  "Help me decide between two offers",
+  "Should we build it ourselves or buy it?",
+  "Which of these three markets should we enter?"
+ ],
+ "inputs": [
+  "the options",
+  "what matters most",
+  "when it has to be decided"
+ ],
+ "outputs": [
+  "a choice with what it gives up",
+  "objections with answers",
+  "a date to look again"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "options",
+   "role": "business-strategist",
+   "do": "Describe each option fairly, including waiting",
+   "needs": [
+    "known"
+   ],
+   "skill": "decision-brief"
+  },
+  {
+   "key": "evidence",
+   "role": "research-analyst",
+   "do": "Find what speaks for and against each option",
+   "needs": [
+    "known"
+   ]
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Argue against the option that looks best",
+   "needs": [
+    "options",
+    "evidence"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Recommend one option and say what would change your mind",
+   "needs": [
+    "options",
+    "evidence",
+    "challenge"
+   ],
+   "gate": true
+  }
+ ]
+}

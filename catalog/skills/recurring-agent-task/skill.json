@@ -1,0 +1,65 @@
+{
+ "id": "recurring-agent-task",
+ "category": "automation",
+ "summary": "A repeating agent job with suitable timing, safe re-runs and a stop condition.",
+ "use_when": [
+  "a task should run daily",
+  "waiting on a condition"
+ ],
+ "not_when": [
+  "a one-time task"
+ ],
+ "inputs": [
+  "task and frequency"
+ ],
+ "optional": [
+  "output destination",
+  "host scheduler"
+ ],
+ "outputs": [
+  "loop design",
+  "schedule",
+  "first-run check"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "third-party-integration",
+  "web-data-extraction"
+ ],
+ "asks": [
+  "Check this every morning and tell me what changed",
+  "Keep watching the build until it finishes",
+  "I am sick of doing this report by hand each Friday, make it happen on its own"
+ ],
+ "caveats": [
+  "names Claude Code scheduling tools; it also covers cron and GitHub Actions",
+  "scheduled runs work without anyone watching; keep permissions narrow and never let them send or publish unasked"
+ ],
+ "notes": "Forces idempotency and an exit before anything is scheduled.",
+ "name": "Recurring agent task",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/loopify",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "b79df1757cf1f8a6fd16254d263e2a52d1c4bc0a9f3137e48093cd7ec5d1fd2f"
+  }
+ },
+ "files": {
+  "SKILL.md": "a8cbd9457b85921e73d9fa75421eedd54cd1d770a7859012637d573d7950c51b"
+ }
+}

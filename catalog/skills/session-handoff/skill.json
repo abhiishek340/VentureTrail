@@ -1,0 +1,69 @@
+{
+ "id": "session-handoff",
+ "category": "knowledge-management",
+ "summary": "A redacted handoff note so a new session or person can continue the work.",
+ "use_when": [
+  "ending a long session",
+  "switching agent or machine"
+ ],
+ "not_when": [
+  "permanent notes: use markdown-knowledge-wiki"
+ ],
+ "inputs": [
+  "current work state"
+ ],
+ "optional": [
+  "focus of the next session"
+ ],
+ "outputs": [
+  "handoff document"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "agent-context-audit",
+  "team-knowledge-base"
+ ],
+ "asks": [
+  "I have to stop, note down where we are",
+  "Write something so tomorrow's chat can carry on",
+  "My colleague takes over from here, brief them without repeating every file"
+ ],
+ "caveats": [
+  "no automatic secret scan is included; check the note by eye before sharing it"
+ ],
+ "notes": "Points to existing files instead of copying, and checks for secrets.",
+ "name": "Session handoff",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/handoff/skills/session-handoff",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "256d48514472a676a883ffdcf1523012007ad571bbd21a616fba63bfb781f307",
+   "references/deduplication_discipline.md": "4d7f22131b75e4886facbe3a3f49438747ee53a6f72c7fb468801840751bd2c5",
+   "references/handoff_prompt.md": "9975051e4699af5c418b28fb66183e7776ab5c5a6d951967774e33da7792c115",
+   "references/handoff_structure.md": "c9789b6943c21942c4cee954fd15c08bde43f9289849760bef1a711f1d7b4d6f",
+   "assets/example_handoff.md": "69aa31dc6c150b6adcbf7e8d795b1dc7e7459d35d01c4d6a005f5b31a9cec85c"
+  }
+ },
+ "files": {
+  "SKILL.md": "3cf84f1c0d87cfaf0caaa0dcc33e3a7c84d87f4257ff50555481f4058798b0dc",
+  "assets/example_handoff.md": "69aa31dc6c150b6adcbf7e8d795b1dc7e7459d35d01c4d6a005f5b31a9cec85c",
+  "references/deduplication_discipline.md": "4d7f22131b75e4886facbe3a3f49438747ee53a6f72c7fb468801840751bd2c5",
+  "references/handoff_prompt.md": "298eacc48065708e2420eeb3b1f5af4ec6ff88cfb7124f9cbbb941103e28e834",
+  "references/handoff_structure.md": "646f875117eb31675628848cb8d51d6a291fd90013d90cd633dcfafc15cf1fe7"
+ }
+}

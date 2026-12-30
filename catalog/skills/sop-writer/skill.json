@@ -1,0 +1,62 @@
+{
+ "id": "sop-writer",
+ "category": "productivity",
+ "summary": "Writes step-by-step procedures, runbooks and training playbooks with owners and failure steps.",
+ "use_when": [
+  "a task lives in one person's head",
+  "handing work to someone new",
+  "mistakes repeat"
+ ],
+ "not_when": [
+  "finding why a process is slow: use process-bottleneck-map",
+  "help for customers: use support-articles"
+ ],
+ "inputs": [
+  "process description"
+ ],
+ "optional": [
+  "tools, owners and known failures"
+ ],
+ "outputs": [
+  "procedure with roles, steps and review date"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "process-bottleneck-map",
+  "support-articles"
+ ],
+ "asks": [
+  "Write down how we process refunds so anyone can do it.",
+  "Create a checklist for opening the shop in the morning.",
+  "Only Maria knows how payroll works and she goes on leave in June."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Three templates with failure handling; ARCAS sop-writer depends on its brain files.",
+ "name": "SOP writer",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/process-docs",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "68db6680ce416e179531b08875560728b43f591522af738c680c7b2279266c87"
+  }
+ },
+ "files": {
+  "SKILL.md": "97756d64f5f1cef7f990df249823a34b1e260b648a51f4b6d95e6d1f9c1bc5ca"
+ }
+}

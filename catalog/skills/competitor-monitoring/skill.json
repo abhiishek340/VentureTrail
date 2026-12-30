@@ -1,0 +1,63 @@
+{
+ "id": "competitor-monitoring",
+ "category": "competitive-intelligence",
+ "summary": "Sets up a routine for tracking competitor changes and deciding which ones deserve a response.",
+ "use_when": [
+  "rivals keep surprising you",
+  "a monthly competitor summary is wanted",
+  "deciding how to react to a move"
+ ],
+ "not_when": [
+  "a one-time comparison: use competitive-analysis"
+ ],
+ "inputs": [
+  "competitors to watch"
+ ],
+ "optional": [
+  "channels and cadence"
+ ],
+ "outputs": [
+  "watch list, change log and response advice"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "competitor-profiling",
+  "competitive-battlecard"
+ ],
+ "asks": [
+  "Set up a simple way to keep an eye on our four rivals.",
+  "A competitor just cut prices. Should we care?",
+  "We always learn about their launches from customers. How do we stop being the last to know?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "does not run on a schedule by itself"
+ ],
+ "notes": "Covers ongoing tracking and triage, not another snapshot.",
+ "name": "Competitor monitoring",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/competitor-monitoring",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "842186eff2d8e178e85bd9d4b234433a5fcb6ac20479655f66e48fbfc830eeca"
+  }
+ },
+ "files": {
+  "SKILL.md": "210ac04f4ed1f7476fd8d9088426d5f0b0c3b98a2d640348923ef3b88a12f173"
+ }
+}

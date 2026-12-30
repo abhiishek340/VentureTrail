@@ -1,0 +1,63 @@
+{
+ "id": "skill-safety-review",
+ "category": "security",
+ "summary": "A pass, warn or fail verdict on an agent skill before it is installed.",
+ "use_when": [
+  "installing a third-party skill",
+  "reviewing a contributed skill"
+ ],
+ "not_when": [
+  "auditing app packages: use dependency-audit"
+ ],
+ "inputs": [
+  "skill folder"
+ ],
+ "optional": [
+  "source and author"
+ ],
+ "outputs": [
+  "verdict",
+  "risk findings"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "dependency-audit",
+  "skill-creation-with-evals"
+ ],
+ "asks": [
+  "Is this skill I found on GitHub safe to add?",
+  "Check this plugin for anything sneaky",
+  "Before I let my assistant load this folder, look for hidden instructions"
+ ],
+ "caveats": [
+  "the scanner script is not shipped; review by hand using the tables and threat model",
+  "A pass means nothing serious was seen in the files, not that the skill is safe."
+ ],
+ "notes": "Clear risk categories and prompt-injection signs, useful as a manual checklist.",
+ "name": "Skill safety review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/skill-security-auditor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "9f7093422572a1b9383b6ad9b05ec4beef8f61f2ec3070eb4abd33537053a270",
+   "references/threat-model.md": "4b181e36659bb01afc5e1663ff948728bdd17051fa861044917cc21ab0d54dd5"
+  }
+ },
+ "files": {
+  "SKILL.md": "413b3c50e492baf0f43a4acf1ffba48445bf34c9e136df7a75b2c8b018665051",
+  "references/threat-model.md": "4b181e36659bb01afc5e1663ff948728bdd17051fa861044917cc21ab0d54dd5"
+ }
+}

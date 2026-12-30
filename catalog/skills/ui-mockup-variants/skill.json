@@ -1,0 +1,67 @@
+{
+ "id": "ui-mockup-variants",
+ "category": "design-ux",
+ "summary": "Two or three clickable HTML mockups of a screen to compare side by side.",
+ "use_when": [
+  "unsure about layout",
+  "showing options before building"
+ ],
+ "not_when": [
+  "direction is chosen: use distinctive-ui-design",
+  "technical doubts: use feasibility-spike"
+ ],
+ "inputs": [
+  "screen and its purpose"
+ ],
+ "optional": [
+  "brand theme",
+  "references"
+ ],
+ "outputs": [
+  "HTML variants",
+  "comparison"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "browser"
+ ],
+ "related": [
+  "distinctive-ui-design",
+  "feasibility-spike",
+  "design-system-tokens"
+ ],
+ "asks": [
+  "Show me a few ways the settings page could look",
+  "Tabs or sidebar? Let me see both",
+  "I cannot picture this screen, mock something up so I can react"
+ ],
+ "caveats": [
+  "mentions an archived GSD package",
+  "names Hermes tools (terminal, read_file, delegate_task); map to your own agent tools",
+  "Mockups using Tailwind by CDN or Google Fonts need an internet connection."
+ ],
+ "notes": "Variants differ by stance, not colour; quick to discard.",
+ "name": "UI mockup variants",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/creative/sketch",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "4137245d0dcdd69c477d35ae30d10ddce6411f9c411aee68301b43644a31b008"
+  }
+ },
+ "files": {
+  "SKILL.md": "132eedd63363be3c2aabde7208f90fa4646b3678c4018fd246a44480d3893ca6"
+ }
+}

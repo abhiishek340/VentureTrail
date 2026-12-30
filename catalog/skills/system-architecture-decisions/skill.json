@@ -1,0 +1,79 @@
+{
+ "id": "system-architecture-decisions",
+ "category": "architecture",
+ "summary": "A reasoned choice on system structure or database, with trade-offs and a diagram.",
+ "use_when": [
+  "monolith or services question",
+  "picking a database",
+  "recording an architecture decision"
+ ],
+ "not_when": [
+  "table design: use database-schema-design",
+  "moving a live system: use zero-downtime-migration"
+ ],
+ "inputs": [
+  "requirements and scale",
+  "team context"
+ ],
+ "optional": [
+  "existing codebase"
+ ],
+ "outputs": [
+  "recommendation with trade-offs",
+  "decision record",
+  "Mermaid diagram"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "database-schema-design",
+  "zero-downtime-migration",
+  "architecture-diagram"
+ ],
+ "asks": [
+  "Should we split this app into services?",
+  "Will this setup cope with ten times the traffic?",
+  "Postgres or Mongo for an orders product, and write down why"
+ ],
+ "caveats": [
+  "scale thresholds are rules of thumb"
+ ],
+ "notes": "Chosen over tech-stack-evaluator, whose scores rest on canned data.",
+ "name": "System architecture decisions",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5ded5176df7f56920702d249e2b2b450dc2f8f08be74164aa87674c356d63ea9",
+   "references/tech_decision_guide.md": "a6a322d7199aa534640d0ede61431fce0e8232a4bd19a3d9a93c30920b58d51f",
+   "references/system_design_workflows.md": "aa88778dd7ef7a18eb71943310c348b97bf044cbd62bc7251941c8716feae260",
+   "references/architecture_patterns.md": "29f2f8549551551da428181a3e728df6fb076f52760b6f82236b8b9ed7292ded",
+   "scripts/architecture_diagram_generator.py": "53b8b0c24065f34b4f21ce15eaf551679670bf5d9e4f4d201c3253e0fabd7b2b",
+   "scripts/dependency_analyzer.py": "bce84d2dd0a2b6d6034356f01c30ee5fec51a1fa13e7c617bde53eb1d61c2145",
+   "scripts/project_architect.py": "f421cd71f7ee790e292c44a29656b9b3f38bc93126a894e2faf2fed6f8aa1aab"
+  }
+ },
+ "files": {
+  "SKILL.md": "1bbe7d9ede820784d37a789818c8e7b1bd9b0c9144256f6ef5bb9c5a4a896309",
+  "references/architecture_patterns.md": "29f2f8549551551da428181a3e728df6fb076f52760b6f82236b8b9ed7292ded",
+  "references/system_design_workflows.md": "aa88778dd7ef7a18eb71943310c348b97bf044cbd62bc7251941c8716feae260",
+  "references/tech_decision_guide.md": "a6a322d7199aa534640d0ede61431fce0e8232a4bd19a3d9a93c30920b58d51f",
+  "scripts/architecture_diagram_generator.py": "53b8b0c24065f34b4f21ce15eaf551679670bf5d9e4f4d201c3253e0fabd7b2b",
+  "scripts/dependency_analyzer.py": "bce84d2dd0a2b6d6034356f01c30ee5fec51a1fa13e7c617bde53eb1d61c2145",
+  "scripts/project_architect.py": "f421cd71f7ee790e292c44a29656b9b3f38bc93126a894e2faf2fed6f8aa1aab"
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "servers": ["github", "postgres", "https://mcp.internal.example.com/docs"],
+  "plugins": ["code-review@claude-plugins-official"],
+  "marketplaces": ["claude-plugins-official", "your-org-marketplace"]
+}

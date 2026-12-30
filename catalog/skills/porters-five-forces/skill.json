@@ -1,0 +1,61 @@
+{
+ "id": "porters-five-forces",
+ "category": "business-strategy",
+ "summary": "Rates industry pressure from rivals, entrants, substitutes, buyers and suppliers and draws strategic conclusions.",
+ "use_when": [
+  "judging whether an industry is attractive",
+  "margins are under pressure",
+  "entering a new industry"
+ ],
+ "not_when": [
+  "the question is about specific rivals: use competitive-analysis"
+ ],
+ "inputs": [
+  "industry and position"
+ ],
+ "optional": [
+  "market data"
+ ],
+ "outputs": [
+  "force ratings with evidence and implications"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "pestle-analysis",
+  "competitive-analysis"
+ ],
+ "asks": [
+  "Is online tutoring a good industry to get into or will profits get squeezed?",
+  "Our suppliers keep raising prices and customers push back. Analyse the power balance.",
+  "Before we enter meal delivery, tell me how tough the structure of that market is."
+ ],
+ "caveats": [
+  "suggests web research for evidence"
+ ],
+ "notes": "Focused template tied to actions; other sources only mention the framework in passing.",
+ "name": "Porters five forces",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/porters-five-forces",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a010cd7e52e29456f5a11f1d40eb0342fde738e8cf685e81b4dd50a0ebb81309"
+  }
+ },
+ "files": {
+  "SKILL.md": "84dc9f11a5f693f5d05a1fff9a05b4cfed3cd0bf4cd7c55aba124e9aea8fef2b"
+ }
+}

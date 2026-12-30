@@ -1,0 +1,91 @@
+{
+ "id": "prepare-fundraise",
+ "name": "Prepare a fundraise",
+ "summary": "Check whether to raise at all, get the numbers right and draft the story.",
+ "use_when": [
+  "money from investors, an accelerator or a bank is being considered"
+ ],
+ "not_when": [
+  "only the monthly investor update is due"
+ ],
+ "asks": [
+  "Help me prepare our seed round",
+  "Should we raise money now and how much?",
+  "Get us ready to pitch investors"
+ ],
+ "inputs": [
+  "cash, monthly flows and growth",
+  "what the money is for"
+ ],
+ "outputs": [
+  "whether and how much to raise",
+  "a deck outline with proven claims",
+  "hard questions with answers"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "numbers",
+   "role": "financial-analyst",
+   "do": "Calculate runway, unit economics and what the money buys",
+   "needs": [
+    "known"
+   ],
+   "skill": "startup-cfo"
+  },
+  {
+   "key": "choice",
+   "role": "business-strategist",
+   "do": "Compare raising with growing slower, borrowing and stopping",
+   "needs": [
+    "known",
+    "numbers"
+   ]
+  },
+  {
+   "key": "story",
+   "role": "marketing-strategist",
+   "do": "Draft the deck story from proven claims only",
+   "needs": [
+    "numbers",
+    "choice"
+   ],
+   "skill": "pitch-deck"
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Ask the questions a sceptical investor would ask",
+   "needs": [
+    "numbers",
+    "story"
+   ]
+  },
+  {
+   "key": "facts",
+   "role": "evidence-verifier",
+   "do": "Check each number and claim in the story",
+   "needs": [
+    "numbers",
+    "story"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Say whether to raise and what has to be true first",
+   "needs": [
+    "choice",
+    "story",
+    "challenge",
+    "facts"
+   ],
+   "gate": true
+  }
+ ]
+}

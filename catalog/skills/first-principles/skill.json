@@ -1,0 +1,66 @@
+{
+ "id": "first-principles",
+ "category": "decision-making",
+ "summary": "Separates hard limits from habits and assumptions, then rebuilds a solution from what is truly fixed.",
+ "use_when": [
+  "told something cannot be done",
+  "costs or process seem fixed",
+  "stuck improving a poor design"
+ ],
+ "not_when": [
+  "a quick choice between options: use decision-brief"
+ ],
+ "inputs": [
+  "the problem and current approach"
+ ],
+ "optional": [
+  "known constraints"
+ ],
+ "outputs": [
+  "constraint table, rebuilt option and limiting assumption"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "decision-brief"
+ ],
+ "asks": [
+  "Everyone says onboarding a client takes six weeks. Does it really have to?",
+  "Strip our delivery process down to what is actually necessary.",
+  "We pay 9,000 a month for this and accept it as normal. What are we really paying for?"
+ ],
+ "caveats": [
+  "mentions optional LIFEOS customisation paths; ignore them",
+  "Prices and figures in the examples are illustrations, not current facts."
+ ],
+ "notes": "Complete in four short files with no runtime dependency, unlike most LifeOS skills.",
+ "name": "First principles",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "danielmiessler/LifeOS",
+  "commit": "b0f3e2457e94c15e747c1f5bc0167ee46e916c66",
+  "path": "LifeOS/install/skills/FirstPrinciples",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025-2026 Daniel Miessler",
+  "license_file": "licenses/danielmiessler_LifeOS/LICENSE",
+  "originals": {
+   "SKILL.md": "e8528b93629cca342a81bddcd4f7a188d1c4b6da51a800b21672e312a94887ef",
+   "Intents/Deconstruct.md": "6742529f2917ffd322158db9a9581d798c629a039173b4d3117a80d53878176b",
+   "Intents/Challenge.md": "83552dcfa186b213c8ac4443539fb944d7cb3b71b0a4ff7aa6757a4c78296402",
+   "Intents/Reconstruct.md": "938bc859086229ada6e1725ba8c57c8f88e37eef82cfd23b94787ad12411a4f4"
+  }
+ },
+ "files": {
+  "Intents/Challenge.md": "83552dcfa186b213c8ac4443539fb944d7cb3b71b0a4ff7aa6757a4c78296402",
+  "Intents/Deconstruct.md": "6742529f2917ffd322158db9a9581d798c629a039173b4d3117a80d53878176b",
+  "Intents/Reconstruct.md": "938bc859086229ada6e1725ba8c57c8f88e37eef82cfd23b94787ad12411a4f4",
+  "SKILL.md": "0ffb3001a3e6e84878296513571921f26a003ab912a5c2552ead0d767875e08c"
+ }
+}

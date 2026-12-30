@@ -1,0 +1,77 @@
+{
+ "id": "dependency-audit",
+ "category": "security",
+ "summary": "Package risks, licence conflicts and a safe upgrade order for a project.",
+ "use_when": [
+  "before a release",
+  "a CVE was announced",
+  "checking licences"
+ ],
+ "not_when": [
+  "your own code: use secure-coding-standards"
+ ],
+ "inputs": [
+  "manifests or lockfiles"
+ ],
+ "optional": [
+  "licence policy"
+ ],
+ "outputs": [
+  "risk list",
+  "licence conflicts",
+  "upgrade plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "secure-coding-standards",
+  "secrets-hygiene",
+  "pre-deploy-gate"
+ ],
+ "asks": [
+  "Are any of our npm packages dangerous?",
+  "Can we legally ship these libraries?",
+  "Work out which outdated packages to bump first without breaking stuff"
+ ],
+ "caveats": [
+  "scanner and upgrade scripts are not shipped; the licence checker is",
+  "use npm audit or pip-audit for current CVEs",
+  "Vulnerability checks use npm audit, pip-audit or similar, which need internet access.",
+  "Licence results are a first sort, not legal advice."
+ ],
+ "notes": "Covers licences and upgrades as well as vulnerabilities.",
+ "name": "Dependency audit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/dependency-auditor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "3ee895af21c1dff87cc8852c21f246b897d28a7ec9290d7b077dcaf0816d61f9",
+   "references/license_compatibility_matrix.md": "9432a2776985d38f5668e5acfa95754e8695d96bfbea01159e1b7d60da6b6035",
+   "references/vulnerability_assessment_guide.md": "a53bbe11d50cd340147735b99c7520782a66ef70a7957dd8c5cbdcc48c0b592d",
+   "references/dependency_management_best_practices.md": "2eafa69105d7c31bf50b693af656d4181250e241ea110eeba7227ecb29e24f90",
+   "scripts/license_checker.py": "7fa7b6d19cc8de7d38850c24d1c8970fafac9df6bd4f44f883056745bd410dc8"
+  }
+ },
+ "files": {
+  "SKILL.md": "957219c981c85e930d905f3a5c3c69db34f32180504083f0d6903b54fca40589",
+  "references/dependency_management_best_practices.md": "2eafa69105d7c31bf50b693af656d4181250e241ea110eeba7227ecb29e24f90",
+  "references/license_compatibility_matrix.md": "d492b3a74fc4359ee460e4015b6aeec6ca204e87aa71a4c4a659651bbf19cf45",
+  "references/vulnerability_assessment_guide.md": "a53bbe11d50cd340147735b99c7520782a66ef70a7957dd8c5cbdcc48c0b592d",
+  "scripts/license_checker.py": "7fa7b6d19cc8de7d38850c24d1c8970fafac9df6bd4f44f883056745bd410dc8"
+ }
+}

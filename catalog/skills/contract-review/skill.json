@@ -1,0 +1,61 @@
+{
+ "id": "contract-review",
+ "category": "business-strategy",
+ "summary": "Reads a contract, flags risky clauses by severity and suggests counter-language to discuss with counsel.",
+ "use_when": [
+  "a customer or vendor sent a contract",
+  "unclear about liability or IP terms",
+  "preparing questions for a lawyer"
+ ],
+ "not_when": [
+  "drafting a new agreement: use contract-proposal-writer"
+ ],
+ "inputs": [
+  "contract text and your side"
+ ],
+ "optional": [
+  "deal size and jurisdiction"
+ ],
+ "outputs": [
+  "ranked clause risks and suggested redlines"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "contract-proposal-writer",
+  "deal-desk"
+ ],
+ "asks": [
+  "A big client sent their own agreement. What in here should worry me?",
+  "Can you look over this vendor contract before I sign it?",
+  "There is a clause saying we cover all damages without limit. Is that normal, and what do I ask for instead?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "not legal advice"
+ ],
+ "notes": "Works on contract prose, unlike the deal-desk scanner that needs structured terms.",
+ "name": "Contract review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/contract-review",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "acf10ef952d8a14a25f27fe2ce055ee554730d1d41fd4cae0b4e64a255612678"
+  }
+ },
+ "files": {
+  "SKILL.md": "8659cc706ca0f3ad56ef798115b3f9225e07440335397e784e8c8769ac5f419f"
+ }
+}

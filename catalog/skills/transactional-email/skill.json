@@ -1,0 +1,69 @@
+{
+ "id": "transactional-email",
+ "category": "backend",
+ "summary": "App emails such as welcome, reset and invoice, with templates, sending code and preview.",
+ "use_when": [
+  "adding account or billing emails",
+  "emails break in some clients"
+ ],
+ "not_when": [
+  "newsletters or campaigns"
+ ],
+ "inputs": [
+  "email types needed",
+  "app stack"
+ ],
+ "optional": [
+  "provider",
+  "languages"
+ ],
+ "outputs": [
+  "templates",
+  "send function",
+  "deliverability checklist"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "stripe-billing-integration",
+  "app-localization"
+ ],
+ "asks": [
+  "Send new users a nice welcome message from our app",
+  "Our password reset mail looks broken in Outlook",
+  "We need receipts emailed after payment, templates and sending code included"
+ ],
+ "caveats": [
+  "names paid providers such as Resend and Postmark",
+  "React Email focus",
+  "Only welcome and invoice templates with Resend are shown; other templates and providers must be written.",
+  "Sample copy such as trial terms and team limits is placeholder text; replace it with true terms."
+ ],
+ "notes": "End-to-end structure rather than a single template.",
+ "name": "Transactional email",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/email-template-builder",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "8f1a2e85e44cde721ac9a473901099da2b32dfb24f37cbafe20e709e454b10d9"
+  }
+ },
+ "files": {
+  "SKILL.md": "8f491be71fda7f2f04aaa2a0493b143cbaf81c244d937612f628386047897dca"
+ }
+}

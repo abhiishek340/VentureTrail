@@ -1,0 +1,69 @@
+{
+ "id": "third-party-integration",
+ "category": "automation",
+ "summary": "An outside API, SDK or MCP server wired into an app with auth, config and a smoke test.",
+ "use_when": [
+  "adding a new service to an app",
+  "connecting an MCP server"
+ ],
+ "not_when": [
+  "Stripe billing: use stripe-billing-integration",
+  "building an MCP server: use mcp-server-building"
+ ],
+ "inputs": [
+  "service name",
+  "app repository"
+ ],
+ "optional": [
+  "auth method",
+  "use case"
+ ],
+ "outputs": [
+  "client code",
+  "environment variables",
+  "smoke test"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "stripe-billing-integration",
+  "mcp-server-building",
+  "secrets-hygiene"
+ ],
+ "asks": [
+  "Connect our site to Resend",
+  "Hook PostHog into my Rails app",
+  "I signed up for a new service, get my app talking to it"
+ ],
+ "caveats": [
+  "scoped to Next.js and Rails",
+  "Focused on Next.js and Rails."
+ ],
+ "notes": "Reads current vendor docs first and finishes with a real check.",
+ "name": "Third party integration",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/toolify",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "38910064be4e5b04eb101606727f49c501bd106252e45a0fc5d5139a803cecc5"
+  }
+ },
+ "files": {
+  "SKILL.md": "2d27290587dee5b88526690cd3c8b0396a142818fcc01d13e940bbf68e15593b"
+ }
+}

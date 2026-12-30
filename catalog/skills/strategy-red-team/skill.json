@@ -1,0 +1,61 @@
+{
+ "id": "strategy-red-team",
+ "category": "decision-making",
+ "summary": "Attacks a plan's load-bearing assumptions, rates the evidence and sets kill criteria.",
+ "use_when": [
+  "a strategy is about to be approved",
+  "everyone agrees too easily",
+  "before committing budget"
+ ],
+ "not_when": [
+  "listing launch risks for a feature: use pre-mortem"
+ ],
+ "inputs": [
+  "plan or strategy document"
+ ],
+ "optional": [
+  "supporting evidence"
+ ],
+ "outputs": [
+  "ranked assumptions, strongest objections, tests and kill criteria"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "pre-mortem",
+  "scenario-war-room",
+  "decision-brief"
+ ],
+ "asks": [
+  "Here is our plan for next year. Try to break it.",
+  "Play the sceptic on our move into enterprise sales.",
+  "The whole team loves this proposal, which makes me nervous. Where would it fall apart?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Has evidence ratings and kill criteria; LifeOS RedTeam depends on its own agents and stores.",
+ "name": "Strategy red team",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/strategy-red-team",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "3758fcf6f2f2653721c9d58586f7816e17d47d4723b54a5d3457a6641d2663fc"
+  }
+ },
+ "files": {
+  "SKILL.md": "26916dfaa22bb3a2e929b9eb8d18ea64fb0218b6cda03ba3a49e533e0e08ece0"
+ }
+}

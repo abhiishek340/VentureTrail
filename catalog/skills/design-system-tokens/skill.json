@@ -1,0 +1,75 @@
+{
+ "id": "design-system-tokens",
+ "category": "design-ux",
+ "summary": "Colour, type and spacing tokens plus component rules from a brand colour.",
+ "use_when": [
+  "starting a design system",
+  "exporting CSS or SCSS variables",
+  "developer handoff"
+ ],
+ "not_when": [
+  "one distinctive page: use distinctive-ui-design"
+ ],
+ "inputs": [
+  "brand colour"
+ ],
+ "optional": [
+  "style preset",
+  "existing components"
+ ],
+ "outputs": [
+  "token files",
+  "component documentation"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "distinctive-ui-design",
+  "ui-finish-check",
+  "accessibility-audit"
+ ],
+ "asks": [
+  "Build a full colour palette from our blue",
+  "Our spacing and fonts are all over the place",
+  "Give the developers a consistent set of styles they can import"
+ ],
+ "caveats": [
+  "generated palettes need a contrast check"
+ ],
+ "notes": "Has a working generator; design-md is limited to one file format.",
+ "name": "Design system tokens",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "product-team/skills/ui-design-system",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "fc4b995195895e8a20b57afe806e9e1bf3c367eecf6427cf253f11485698e0f8",
+   "references/developer-handoff.md": "14087541aa4b8f897391c88737629dff403a6565463bdf3f5e27f5860f29a875",
+   "references/responsive-calculations.md": "f15fcf793ef2147c9470f0b8b8b712321cd4a5bcd2f64bed3d942f30fbc20eb7",
+   "references/token-generation.md": "4a96787e57c40d7bf1a05b1f3348e3b7221cff4d4e11e0f9650f0a1681b29aa1",
+   "references/component-architecture.md": "4cf363aa2e206dc05c3e07c0f0b4ba1b11fda1fad10ba471b6e84ab9e7a85b84",
+   "scripts/design_token_generator.py": "db3632fda4a1c6979262df989ab3a729e29c8f47a1423820e9579e14320b4a67"
+  }
+ },
+ "files": {
+  "SKILL.md": "46148da8f9d567772c36d3e27ad2db7145c4972a8bc1f15ca4390332ed79e7b1",
+  "references/component-architecture.md": "4cf363aa2e206dc05c3e07c0f0b4ba1b11fda1fad10ba471b6e84ab9e7a85b84",
+  "references/developer-handoff.md": "14087541aa4b8f897391c88737629dff403a6565463bdf3f5e27f5860f29a875",
+  "references/responsive-calculations.md": "f15fcf793ef2147c9470f0b8b8b712321cd4a5bcd2f64bed3d942f30fbc20eb7",
+  "references/token-generation.md": "4a96787e57c40d7bf1a05b1f3348e3b7221cff4d4e11e0f9650f0a1681b29aa1",
+  "scripts/design_token_generator.py": "db3632fda4a1c6979262df989ab3a729e29c8f47a1423820e9579e14320b4a67"
+ }
+}

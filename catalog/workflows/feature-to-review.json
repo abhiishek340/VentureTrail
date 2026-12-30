@@ -1,0 +1,102 @@
+{
+ "id": "feature-to-review",
+ "name": "Take a feature from request to a reviewed pull request",
+ "summary": "Specify, design, build, test and review one feature, stopping for approval before anything is pushed.",
+ "use_when": [
+  "a feature or change has to be built in an existing codebase"
+ ],
+ "not_when": [
+  "something that worked is broken",
+  "only an estimate or a plan is wanted"
+ ],
+ "asks": [
+  "Build a CSV export for the reports page",
+  "Implement password reset in our app and get it ready for review",
+  "Add dark mode to the settings screen and prepare a pull request"
+ ],
+ "inputs": [
+  "what the person should be able to do afterwards",
+  "the repository folder"
+ ],
+ "outputs": [
+  "working code with tests",
+  "an independent review",
+  "a pull request text"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "spec",
+   "role": "product-manager",
+   "do": "Write what changes for the person, how to tell it works and what is left out",
+   "needs": [
+    "known"
+   ],
+   "skill": "spec-first-development"
+  },
+  {
+   "key": "design",
+   "role": "software-architect",
+   "do": "Choose the smallest design that fits the existing code and can be undone",
+   "needs": [
+    "spec"
+   ],
+   "skill": "implementation-plan",
+   "gate": true
+  },
+  {
+   "key": "build",
+   "role": "backend-engineer",
+   "do": "Write the failing test first, then the code",
+   "needs": [
+    "design"
+   ],
+   "skill": "test-driven-development"
+  },
+  {
+   "key": "test",
+   "role": "qa-engineer",
+   "do": "Run the whole test suite and try to break the change",
+   "needs": [
+    "build"
+   ],
+   "skill": "verify-before-done"
+  },
+  {
+   "key": "review",
+   "role": "independent-reviewer",
+   "do": "Judge the change against the request",
+   "needs": [
+    "spec",
+    "build",
+    "test"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Say whether it is ready, answer the review and write the pull request text",
+   "needs": [
+    "build",
+    "test",
+    "review"
+   ],
+   "gate": true
+  },
+  {
+   "key": "publish",
+   "role": "devops-engineer",
+   "do": "Push the branch and open the pull request",
+   "needs": [
+    "answer"
+   ],
+   "effect": "pushes a branch and opens a pull request",
+   "optional": true
+  }
+ ]
+}

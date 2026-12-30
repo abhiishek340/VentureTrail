@@ -1,0 +1,64 @@
+{
+ "id": "measure-before-fixing",
+ "category": "performance",
+ "summary": "A timed measurement of the blamed step before any timeout or pipeline change.",
+ "use_when": [
+  "a job keeps timing out",
+  "a stale-data alert repeats"
+ ],
+ "not_when": [
+  "the slow code is known: use performance-profiling"
+ ],
+ "inputs": [
+  "the alert text",
+  "a way to run the step"
+ ],
+ "optional": [
+  "alert threshold"
+ ],
+ "outputs": [
+  "measurement verdict",
+  "size of fix needed"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "performance-profiling",
+  "systematic-debugging",
+  "service-observability"
+ ],
+ "asks": [
+  "The nightly sync keeps timing out, should I raise the limit?",
+  "We get a stale data warning every morning",
+  "Before we rewrite this slow job, check which bit is really to blame"
+ ],
+ "caveats": [
+  "commands and examples refer to gbrain; use your own job",
+  "links to upstream convention files not shipped"
+ ],
+ "notes": "A distinct triage rule: separate \"needs longer\" from \"stuck\".",
+ "name": "Measure before fixing",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "garrytan/gbrain",
+  "commit": "f7d007c521aa86cbffbed3df13903a362c4b0f39",
+  "path": "skills/measure-before-you-fix",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Garry Tan",
+  "license_file": "licenses/garrytan_gbrain/LICENSE",
+  "originals": {
+   "SKILL.md": "7d409c44497e123167b91f0f87bbe3a072740ca341d0419581d109fcfdce12d9"
+  }
+ },
+ "files": {
+  "SKILL.md": "565ff5bbb5fba00e90d488c5411b9815ece369e39e82e59aeb7b16b0b7452862"
+ }
+}

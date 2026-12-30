@@ -1,0 +1,61 @@
+{
+ "id": "prioritization-frameworks",
+ "category": "product-management",
+ "summary": "Helps choose and apply a scoring method such as RICE, ICE or Opportunity Score.",
+ "use_when": [
+  "stakeholders argue about priority",
+  "a backlog needs ranking",
+  "unsure which scoring method fits"
+ ],
+ "not_when": [
+  "sequencing over time: use roadmap-planning"
+ ],
+ "inputs": [
+  "items to rank"
+ ],
+ "optional": [
+  "reach, effort and customer data"
+ ],
+ "outputs": [
+  "ranked list with formula and caveats"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "roadmap-planning",
+  "feature-request-synthesis"
+ ],
+ "asks": [
+  "Rank these ten features for me and show the maths.",
+  "We argue about what is most important every week. Give us a fair way to score it.",
+  "Should I weigh this by how many people it helps or how badly they need it?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder",
+  "The template links open Google Drive files owned by others and need a connection."
+ ],
+ "notes": "Reference on nine methods and when each misleads, rather than one fixed formula.",
+ "name": "Prioritization frameworks",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/prioritization-frameworks",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a5a5aa5235ea2e9381aafaefc799aa84a9ce27a4f14575c4f1c0cf835db9e7d8"
+  }
+ },
+ "files": {
+  "SKILL.md": "24327a1381a4dbc10e906681984a99431363b39c964e2aac2509fa367bc99a52"
+ }
+}

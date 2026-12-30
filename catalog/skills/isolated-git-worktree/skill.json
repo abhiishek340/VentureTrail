@@ -1,0 +1,63 @@
+{
+ "id": "isolated-git-worktree",
+ "category": "software-engineering",
+ "summary": "A separate, tested checkout for a feature so current work stays untouched.",
+ "use_when": [
+  "starting work while another branch is in progress",
+  "running agents side by side"
+ ],
+ "not_when": [
+  "a small fix on a clean tree"
+ ],
+ "inputs": [
+  "a git repository"
+ ],
+ "optional": [
+  "preferred folder",
+  "base branch"
+ ],
+ "outputs": [
+  "ready worktree",
+  "baseline test result"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "finish-feature-branch",
+  "parallel-agent-dispatch"
+ ],
+ "asks": [
+  "Start this feature without messing up what I have checked out",
+  "I need two branches open at the same time",
+  "Give the experiment its own copy of the repo so my edits stay put"
+ ],
+ "caveats": [
+  "prefers a built-in worktree tool when the host has one"
+ ],
+ "notes": "Chosen over git-worktree-manager: checks for existing isolation, submodules and ignored folders.",
+ "name": "Isolated git worktree",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/using-git-worktrees",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "6bbbcfc3efe0babb016239d0a9faa487a5dc4714e4a20f45994c19950a3ecdd0"
+  }
+ },
+ "files": {
+  "SKILL.md": "296b5828de2d6253748dc7423d7030edcb031251f57f12435b5bf0de76ea147b"
+ }
+}

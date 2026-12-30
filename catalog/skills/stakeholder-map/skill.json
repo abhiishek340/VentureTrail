@@ -1,0 +1,61 @@
+{
+ "id": "stakeholder-map",
+ "category": "product-management",
+ "summary": "Places stakeholders on a power and interest grid and makes a communication plan for each group.",
+ "use_when": [
+  "a project touches many teams",
+  "approvals keep stalling",
+  "starting in a new organisation"
+ ],
+ "not_when": [
+  "announcing a change to all staff: use internal-change-announcement"
+ ],
+ "inputs": [
+  "project and people involved"
+ ],
+ "optional": [
+  "known positions"
+ ],
+ "outputs": [
+  "grid, engagement approach and communication plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "internal-change-announcement",
+  "change-management"
+ ],
+ "asks": [
+  "Who do I need to keep happy on this project and how often should I talk to them?",
+  "Help me plan communication with legal, sales and the CEO.",
+  "A director I forgot about just blocked our rollout. I do not want that to happen again."
+ ],
+ "caveats": [
+  "keep notes about named people factual; the map may be seen by them"
+ ],
+ "notes": "Practical grid with cadence; only dedicated source.",
+ "name": "Stakeholder map",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/stakeholder-map",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "f407f3a350c10d5c1674013b5903048e16357a50d49f6daa24a0ad475d40a3ed"
+  }
+ },
+ "files": {
+  "SKILL.md": "3ff49b241a09935385bfb751c14d61c9351311adccca0379311ed9065a4fbf3e"
+ }
+}

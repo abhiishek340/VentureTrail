@@ -1,0 +1,76 @@
+{
+ "id": "revenue-operations",
+ "category": "sales",
+ "summary": "Defines lead stages, scoring, routing, handoffs and CRM rules between marketing and sales.",
+ "use_when": [
+  "leads fall between teams",
+  "scoring or routing is missing",
+  "pipeline stages are unclear"
+ ],
+ "not_when": [
+  "measuring forecast accuracy: use pipeline-health"
+ ],
+ "inputs": [
+  "current process and CRM fields"
+ ],
+ "optional": [
+  "conversion data"
+ ],
+ "outputs": [
+  "stage definitions, scoring model, routing rules and response targets"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "pipeline-health",
+  "ideal-customer-profile"
+ ],
+ "asks": [
+  "Marketing says the leads are good, sales says they are junk. Fix the process.",
+  "How should we score people who ask for a demo?",
+  "New enquiries sit for two days before anyone calls. Set up rules for who gets what."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Includes lead scoring, so the thinner lead-scoring skill was not needed.",
+ "name": "Revenue operations",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/revops",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "5311fc50ce8fa234044bd939c75c509b147fdac9cadbe771a273824470cac3a9",
+   "references/automation-playbooks.md": "57ab12a9d111cc557fda52fde1f861ccb44667b3449c71cff9059a391a447adf",
+   "references/inbound-routing.md": "d177d982745142231b9ad1df715817d91cd5198dac52826902843079403105ff",
+   "references/lead-response.md": "cc3ea16f07a593b5efd7146615253828e7bcf7c7325cab5d53c0a6211241be64",
+   "references/lifecycle-definitions.md": "bf67eff377248f3d2239e25ec357e4f2e0b978fab7e8a85e818032a396fc7e6f",
+   "references/pipeline-math.md": "1554ead55802ab6389a3db964fcad561c189f946b230d1d7dd52e02a07750847",
+   "references/routing-rules.md": "35aa3ed1a2f916d471b9f6eaeaf7dfdd764ff90c37ccf116e124c3cf10d01dbe",
+   "references/scoring-models.md": "683653208039ffceef2c72b3c070c86744fe1407ac2c27483e8e3ccdbd4262a9"
+  }
+ },
+ "files": {
+  "SKILL.md": "1ecb52d5cc182fcf32416b2f080a6271c73a8b167c84c8ffe60238f759ea9c79",
+  "references/automation-playbooks.md": "57ab12a9d111cc557fda52fde1f861ccb44667b3449c71cff9059a391a447adf",
+  "references/inbound-routing.md": "d5f3f05e303282d2a4de76dddb8f372af8df11995262c77da7b4360e86605b19",
+  "references/lead-response.md": "cc3ea16f07a593b5efd7146615253828e7bcf7c7325cab5d53c0a6211241be64",
+  "references/lifecycle-definitions.md": "119595a1030d53b150742c01dd3093db518851383cda7f2c63824944a5dbc18c",
+  "references/pipeline-math.md": "1554ead55802ab6389a3db964fcad561c189f946b230d1d7dd52e02a07750847",
+  "references/routing-rules.md": "35aa3ed1a2f916d471b9f6eaeaf7dfdd764ff90c37ccf116e124c3cf10d01dbe",
+  "references/scoring-models.md": "683653208039ffceef2c72b3c070c86744fe1407ac2c27483e8e3ccdbd4262a9"
+ }
+}

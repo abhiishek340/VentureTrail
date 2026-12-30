@@ -1,0 +1,77 @@
+{
+ "id": "process-bottleneck-map",
+ "category": "productivity",
+ "summary": "Maps a business process, measures waiting time and points to the step that slows it.",
+ "use_when": [
+  "a process takes too long",
+  "handoffs lose work",
+  "before automating a workflow"
+ ],
+ "not_when": [
+  "writing instructions for a known process: use sop-writer"
+ ],
+ "inputs": [
+  "steps with owners and times"
+ ],
+ "optional": [
+  "rework rates"
+ ],
+ "outputs": [
+  "process diagram, waiting share and main bottleneck"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "sop-writer",
+  "founder-bottleneck"
+ ],
+ "asks": [
+  "Approving an invoice takes us two weeks. Where does the time go?",
+  "Draw our new-client setup from start to finish with who does what.",
+  "We added two people to order handling and it is no faster. Why?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "needs at least rough time estimates per step"
+ ],
+ "notes": "Separates waiting from work and targets one constraint.",
+ "name": "Process bottleneck map",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-operations/skills/process-mapper",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "72d9cf4b24f2e1af07569b37d7dbe622120aa542a35b82d43b0dbb34fb9e0f1c",
+   "assets/process_template.md": "bd2e6e58503f79bbf1f322cff8105b15bd3fca8eec04a160d4f3919f680b8739",
+   "references/bottleneck_anti_patterns.md": "9b82dda59f49d94b79997ea0edf1bdd3ed7ca9f2caccfdf06cfa45c6531b0e0b",
+   "references/bpmn_essentials.md": "c5aa74243e1123559520824bdea0f1c1cd920bdb9a25670c6cc7db5a00af0405",
+   "references/lean_six_sigma_canon.md": "3792bccf68be1215d25ff9fcf6cbe5d18514a6e519d36f00bf2472eed338a7e7",
+   "scripts/bottleneck_detector.py": "c4e8046ec5f671775186f9070019f1eaafa2aa3e28f2f1eeecd08bccf4272512",
+   "scripts/cycle_time_analyzer.py": "050841bb233e1c09ac4794457d60cf026d992ffa34f39cd61589c72c6246f446",
+   "scripts/process_documenter.py": "2cbf8c6cc7d11ac25d42dc5053770d1eefe4b339c516b9226e72999744ee144d"
+  }
+ },
+ "files": {
+  "SKILL.md": "906f6008826c26b038b1009e207b750eef4521edcfa0b517d1e974376ec9bdd6",
+  "assets/process_template.md": "bd2e6e58503f79bbf1f322cff8105b15bd3fca8eec04a160d4f3919f680b8739",
+  "references/bottleneck_anti_patterns.md": "9b82dda59f49d94b79997ea0edf1bdd3ed7ca9f2caccfdf06cfa45c6531b0e0b",
+  "references/bpmn_essentials.md": "c5aa74243e1123559520824bdea0f1c1cd920bdb9a25670c6cc7db5a00af0405",
+  "references/lean_six_sigma_canon.md": "3792bccf68be1215d25ff9fcf6cbe5d18514a6e519d36f00bf2472eed338a7e7",
+  "scripts/bottleneck_detector.py": "c4e8046ec5f671775186f9070019f1eaafa2aa3e28f2f1eeecd08bccf4272512",
+  "scripts/cycle_time_analyzer.py": "050841bb233e1c09ac4794457d60cf026d992ffa34f39cd61589c72c6246f446",
+  "scripts/process_documenter.py": "2cbf8c6cc7d11ac25d42dc5053770d1eefe4b339c516b9226e72999744ee144d"
+ }
+}

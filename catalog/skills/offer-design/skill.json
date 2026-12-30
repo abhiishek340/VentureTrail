@@ -1,0 +1,77 @@
+{
+ "id": "offer-design",
+ "category": "marketing",
+ "summary": "Shapes an irresistible but honest offer from outcome, bonuses, guarantee and real urgency.",
+ "use_when": [
+  "people like the product but do not buy",
+  "packaging a service",
+  "designing a guarantee"
+ ],
+ "not_when": [
+  "setting plan prices: use pricing-packaging"
+ ],
+ "inputs": [
+  "product, buyer and current offer"
+ ],
+ "optional": [
+  "delivery costs"
+ ],
+ "outputs": [
+  "offer structure, guarantee and wording"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "pricing-packaging",
+  "copywriting"
+ ],
+ "asks": [
+  "Package my consulting so it is easier to say yes to.",
+  "What guarantee could we give without losing our shirt?",
+  "Folks are interested in the course but wait and never buy. How do I make the deal better?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "conversion lifts and named-company offers are unverified; test your own offer"
+ ],
+ "notes": "Covers the offer itself, not price levels or page copy; warns against fake scarcity.",
+ "name": "Offer design",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/offers",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "d5de835c90e65c9fc117508760ca6df5d8d0ab546ffe6933beab089c944ba71c",
+   "references/bonus-stacking.md": "872abbfd14501fd0b097f5ae62b9931571152d43b6690b57df5e65ab48aedfbd",
+   "references/examples.md": "f1033e181845effe8c659800aaf68523686be6bdcb1c5e256c87008e8ea638af",
+   "references/guarantee-design.md": "daa421558b664fe5a335c6cb764d47755799662c79606551a848bba864255c29",
+   "references/offer-anatomy.md": "0810080788bedc9b40dc0aba53109991aa816397f4b45e813289985eb8a64cad",
+   "references/offer-formats.md": "32988e0b187e5ef6cf6a8fa86105612852cbc8edc91eebab098d4da50464aadf",
+   "references/saas-offers.md": "1b21638f0fd2e623f638c13f4b82e2d8c8ecb79d1324f0183f8322db5f5ceea3",
+   "references/scarcity-urgency.md": "4abe51a54188e6c93feb6cface92abc5c8e03212b8ade5bd9366ed159ad3f8f8",
+   "references/value-equation.md": "4610ff358be2be643e7783884e628f01e1e0c56915a7924e5ccb92c096121eff"
+  }
+ },
+ "files": {
+  "SKILL.md": "7816a673f9c3d6b3996940d8267d6dd51bb046e7ec5f15f450aa9e9d63382002",
+  "references/bonus-stacking.md": "872abbfd14501fd0b097f5ae62b9931571152d43b6690b57df5e65ab48aedfbd",
+  "references/examples.md": "6e0993c0bc27f8fafb75fa8d28f2e1766be77f99aade1868dfec9c3f1faf43e4",
+  "references/guarantee-design.md": "daa421558b664fe5a335c6cb764d47755799662c79606551a848bba864255c29",
+  "references/offer-anatomy.md": "0810080788bedc9b40dc0aba53109991aa816397f4b45e813289985eb8a64cad",
+  "references/offer-formats.md": "8752c804df32cdaf627e791be5c672020da7165f4d7498939fea9cd73050797c",
+  "references/saas-offers.md": "c18eb9584a835259214ac7e60384ba990c952a0ab3ea2405db08b80b761a0847",
+  "references/scarcity-urgency.md": "4abe51a54188e6c93feb6cface92abc5c8e03212b8ade5bd9366ed159ad3f8f8",
+  "references/value-equation.md": "0babd0c5c67132776539045bd5e8330f4a321594110ff8edd3a32dc910347354"
+ }
+}

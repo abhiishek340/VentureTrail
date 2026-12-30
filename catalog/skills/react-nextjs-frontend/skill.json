@@ -1,0 +1,81 @@
+{
+ "id": "react-nextjs-frontend",
+ "category": "frontend",
+ "summary": "React or Next.js components, app structure and bundle fixes using current patterns.",
+ "use_when": [
+  "adding components or pages",
+  "a bundle is too large",
+  "choosing server or client components"
+ ],
+ "not_when": [
+  "visual direction: use distinctive-ui-design",
+  "component tests: use react-test-suite"
+ ],
+ "inputs": [
+  "feature or codebase"
+ ],
+ "optional": [
+  "framework version",
+  "styling system"
+ ],
+ "outputs": [
+  "components",
+  "bundle report"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "distinctive-ui-design",
+  "react-test-suite",
+  "accessibility-audit"
+ ],
+ "asks": [
+  "Build me a filterable table in our Next app",
+  "Why is our JavaScript download so huge?",
+  "Set up a fresh React project with forms and login wired in"
+ ],
+ "caveats": [
+  "the project generator pins Next.js 14, React 18, ESLint 8 and Tailwind 3; prefer the current official starter for a new app",
+  "bundle check reads package.json, not real build output"
+ ],
+ "notes": "Most complete React reference set with offline scaffolding.",
+ "name": "React nextjs frontend",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-frontend",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "48f9817a7acf84b4619140f1355428b6e1baa26fdb43d6d09131efa644dc5379",
+   "references/nextjs_optimization_guide.md": "23efdd02419e7db5ec6f4c8428257ab986c1ce52ade5bcf9877fa30dd5809db2",
+   "references/frontend_best_practices.md": "b34c269375fbf2666c7580d36350534c4e1197af55b434c8c980938ef6bc17ab",
+   "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
+   "references/forcing_questions.md": "b1e9237565cc59caf41ab3217229f57b359022b3ff0d60b1c8452bebb4267b19",
+   "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
+   "scripts/component_generator.py": "b4f579b7086f4c327cd944b3a4b6ae25390a1de2059ed62948424b602ce5296f",
+   "scripts/frontend_scaffolder.py": "d5e846e87244ed771f2d70319100b1b1546cdb5e06399c4337aae217f599d0a7"
+  }
+ },
+ "files": {
+  "SKILL.md": "489b9da641ea2c671fb424c7f43e351032cad25bd5a61b837caebd29184aa90a",
+  "references/forcing_questions.md": "84a4ed554e290bd2b0d9b4d976de635e5b47ba75085ef488591aacefa86bd785",
+  "references/frontend_best_practices.md": "b34c269375fbf2666c7580d36350534c4e1197af55b434c8c980938ef6bc17ab",
+  "references/nextjs_optimization_guide.md": "23a17f2fff4fa06272155b55c50312578fa1faa069f266d700dbc46bed929b8b",
+  "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
+  "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
+  "scripts/component_generator.py": "b4f579b7086f4c327cd944b3a4b6ae25390a1de2059ed62948424b602ce5296f",
+  "scripts/frontend_scaffolder.py": "d5e846e87244ed771f2d70319100b1b1546cdb5e06399c4337aae217f599d0a7"
+ }
+}

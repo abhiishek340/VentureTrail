@@ -1,0 +1,70 @@
+{
+ "id": "monorepo-management",
+ "category": "architecture",
+ "summary": "A workable multi-package repo: affected-only builds, caching, dependency map and migration steps.",
+ "use_when": [
+  "builds rerun everything",
+  "merging several repos into one",
+  "unsure what a shared package affects"
+ ],
+ "not_when": [
+  "single-package pipeline: use ci-pipeline-setup"
+ ],
+ "inputs": [
+  "repository"
+ ],
+ "optional": [
+  "tool in use such as Nx or Turborepo"
+ ],
+ "outputs": [
+  "package graph",
+  "build configuration",
+  "migration steps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "ci-pipeline-setup",
+  "system-architecture-decisions"
+ ],
+ "asks": [
+  "Every tiny change rebuilds all our packages, fix that",
+  "Combine our three repos and keep the history",
+  "If I touch the shared UI package, which apps are at risk"
+ ],
+ "caveats": [
+  "JavaScript tooling focus"
+ ],
+ "notes": "Only skill read on this topic, with a solid tooling reference.",
+ "name": "Monorepo management",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/monorepo-navigator",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "ccc5af84c2fb72127c04464cf3ebf4837980562fa4ca975cac90b143dd0ade32",
+   "references/monorepo-patterns.md": "649431c7614f51d51079ed8c1e0e1806741188bd940e8b3dc02c30b588d79ad1",
+   "references/monorepo-tooling-reference.md": "63398f644ef646a82c4a68fb1088c7c80e95bb1ca8dcaf93355521a2c6e0392d",
+   "scripts/monorepo_analyzer.py": "5caeea6be6cddb67dfc2b58079f42e0eca7da4c7b4cb495e8478b6fda148b8e3"
+  }
+ },
+ "files": {
+  "SKILL.md": "929e21e29b4942d06649464ccf7dc52c2012ddf77094b8dee6eb13ac1a8dd7ac",
+  "references/monorepo-patterns.md": "649431c7614f51d51079ed8c1e0e1806741188bd940e8b3dc02c30b588d79ad1",
+  "references/monorepo-tooling-reference.md": "7f3a19832499b3447d341463c51c48249351736e84757fce8c063617759c2956",
+  "scripts/monorepo_analyzer.py": "5caeea6be6cddb67dfc2b58079f42e0eca7da4c7b4cb495e8478b6fda148b8e3"
+ }
+}

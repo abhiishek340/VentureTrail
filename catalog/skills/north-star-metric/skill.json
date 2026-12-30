@@ -1,0 +1,60 @@
+{
+ "id": "north-star-metric",
+ "category": "analytics",
+ "summary": "Selects one measure of customer value and the three to five inputs that drive it.",
+ "use_when": [
+  "teams optimise different numbers",
+  "revenue is the only goal",
+  "setting up a growth model"
+ ],
+ "not_when": [
+  "building the full dashboard: use metrics-dashboard-design"
+ ],
+ "inputs": [
+  "product and how customers get value"
+ ],
+ "optional": [
+  "current metrics"
+ ],
+ "outputs": [
+  "chosen metric, checks and input metrics"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "metrics-dashboard-design",
+  "okr-brainstorm"
+ ],
+ "asks": [
+  "What single number should our language app focus on?",
+  "Is monthly signups a good main measure for us?",
+  "Everybody here chases a different figure. Give us one that shows customers are better off."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Classifies the business game first and tests candidates against criteria.",
+ "name": "North star metric",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-marketing-growth/skills/north-star-metric",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "00242397486a88bb7e91a1d6c99e29fd51bdc9a1cd5def9771988fb40c195fb8"
+  }
+ },
+ "files": {
+  "SKILL.md": "df5bedc89e7b3bf0a6cdf6ada777029d8d2dc7b42ad3b14ce8ec8f867617f382"
+ }
+}

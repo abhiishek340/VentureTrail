@@ -1,0 +1,83 @@
+{
+ "id": "multi-agent-system-design",
+ "category": "agent-development",
+ "summary": "A multi-agent design with roles, tool schemas and log-based checks.",
+ "use_when": [
+  "deciding between one agent and several",
+  "agents are slow or costly"
+ ],
+ "not_when": [
+  "splitting work right now: use parallel-agent-dispatch"
+ ],
+ "inputs": [
+  "goal and tasks"
+ ],
+ "optional": [
+  "latency and budget",
+  "run logs"
+ ],
+ "outputs": [
+  "architecture",
+  "tool schemas",
+  "bottleneck report"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "parallel-agent-dispatch",
+  "mcp-server-building",
+  "agent-memory-design"
+ ],
+ "asks": [
+  "Should this be one bot or a few that work together?",
+  "Design an assistant team that handles support tickets",
+  "Our agents take forever and cost a fortune, where is the waste"
+ ],
+ "caveats": [
+  "planner scoring is a heuristic"
+ ],
+ "notes": "Chosen over agent-workflow-designer: evaluates logs and warns against extra agents.",
+ "name": "Multi agent system design",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/agent-designer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "0d958afe40fbf41c1073feb7703e52440d5439da2b9da3695fe8ced4c98dbda1",
+   "references/tool_design_best_practices.md": "ff2aac14b86a32133f5aebb5e2486da04f9911c903466f6c317b273735f6206d",
+   "references/agent_architecture_patterns.md": "8d73a2c9e3618491fb5813b1ec59af0cb7410011690369c056986adada34b4c6",
+   "references/evaluation_methodology.md": "1537e9bc45118a0c64b073ff75644e041f069e9059acda98ae525cf001834464",
+   "agent_evaluator.py": "2ec004789f7403a3a7c95ff07a8fa85917b1bb7948d1e6d474c94050928b677e",
+   "agent_planner.py": "0770a4041483e58e4869ed379820f366c1bac56045a06d4b7c218ea649718791",
+   "tool_schema_generator.py": "a95369bd7132c83e210a51c1357788d478e3acbccc4a58f36ceb3cfb1e5fe087",
+   "assets/sample_execution_logs.json": "c95266fa3516741e56ea8268ae05e30f7a7fce675a65e7d0c99870a411bdcd47",
+   "assets/sample_system_requirements.json": "ae67d58ba0687d7f3e2f4cad9c03d956a6254a32375e17a95ef455a6322d226a",
+   "assets/sample_tool_descriptions.json": "e29f18bed083565e2d2825398facf4991d5b642ad7ed65ff9c3b703266f99d04"
+  }
+ },
+ "files": {
+  "SKILL.md": "02d988470b11a351af30d3a067f8f3161afd3013074b6b0678bb635b06970edd",
+  "agent_evaluator.py": "2ec004789f7403a3a7c95ff07a8fa85917b1bb7948d1e6d474c94050928b677e",
+  "agent_planner.py": "0770a4041483e58e4869ed379820f366c1bac56045a06d4b7c218ea649718791",
+  "assets/sample_execution_logs.json": "c95266fa3516741e56ea8268ae05e30f7a7fce675a65e7d0c99870a411bdcd47",
+  "assets/sample_system_requirements.json": "ae67d58ba0687d7f3e2f4cad9c03d956a6254a32375e17a95ef455a6322d226a",
+  "assets/sample_tool_descriptions.json": "e29f18bed083565e2d2825398facf4991d5b642ad7ed65ff9c3b703266f99d04",
+  "references/agent_architecture_patterns.md": "8d73a2c9e3618491fb5813b1ec59af0cb7410011690369c056986adada34b4c6",
+  "references/evaluation_methodology.md": "1537e9bc45118a0c64b073ff75644e041f069e9059acda98ae525cf001834464",
+  "references/tool_design_best_practices.md": "ff2aac14b86a32133f5aebb5e2486da04f9911c903466f6c317b273735f6206d",
+  "tool_schema_generator.py": "a95369bd7132c83e210a51c1357788d478e3acbccc4a58f36ceb3cfb1e5fe087"
+ }
+}

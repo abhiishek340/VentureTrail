@@ -1,0 +1,73 @@
+{
+ "id": "sales-enablement",
+ "category": "sales",
+ "summary": "Creates sales decks, one-pagers, objection replies, call and demo scripts, and win-loss reviews.",
+ "use_when": [
+  "sellers lack material",
+  "preparing a demo",
+  "the same objections keep coming up"
+ ],
+ "not_when": [
+  "beating one named rival: use competitive-battlecard"
+ ],
+ "inputs": [
+  "product, buyer and sales stage"
+ ],
+ "optional": [
+  "call notes and lost deals"
+ ],
+ "outputs": [
+  "requested sales asset ready to use"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "competitive-battlecard",
+  "contract-proposal-writer"
+ ],
+ "asks": [
+  "Write a script for our first call with new prospects.",
+  "They keep saying it is too expensive. Give my reps good answers.",
+  "I demo on Thursday to a finance director and an IT lead. How do I run it?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent"
+ ],
+ "notes": "Five ready reference sets; more complete than shawnpang sales-script.",
+ "name": "Sales enablement",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/sales-enablement",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "7838eddbccf1daa1514a0507c0523399b6d1f95f8634c708fc53d84a4e9e9b2f",
+   "references/cold-call-scripts.md": "cc4e3248070804539f8c1de01fd63918d8e40a6ad858dea2a519d50a060e268f",
+   "references/deck-frameworks.md": "265eea6c1b358d10f2dd22fd987789a9d115c14d30bf77a9086734ac60659336",
+   "references/demo-scripts.md": "505616ebf73d30fe84a844540727ab8f3aeae29ebcda8c8ace28a18ada003da3",
+   "references/objection-library.md": "e0cdfeffc41afbdbe2c014bcd9b3c024318eac9bd23159e871ec796aba29e0b2",
+   "references/one-pager-templates.md": "2197326faff4ede03fb40e332e9c80a4e084d8efd48c74df8720d70817ac5ded",
+   "references/win-loss-analysis.md": "f6f34c503f4cc506a8f24bfea6e75b260e3eff661da206399e162960141f090a"
+  }
+ },
+ "files": {
+  "SKILL.md": "ca3b907fc7c11a3f8a2cb9bfd8c59db8ff000d6c7b92aefda9e0a984b38342e3",
+  "references/cold-call-scripts.md": "cc4e3248070804539f8c1de01fd63918d8e40a6ad858dea2a519d50a060e268f",
+  "references/deck-frameworks.md": "265eea6c1b358d10f2dd22fd987789a9d115c14d30bf77a9086734ac60659336",
+  "references/demo-scripts.md": "505616ebf73d30fe84a844540727ab8f3aeae29ebcda8c8ace28a18ada003da3",
+  "references/objection-library.md": "e0cdfeffc41afbdbe2c014bcd9b3c024318eac9bd23159e871ec796aba29e0b2",
+  "references/one-pager-templates.md": "2197326faff4ede03fb40e332e9c80a4e084d8efd48c74df8720d70817ac5ded",
+  "references/win-loss-analysis.md": "f6f34c503f4cc506a8f24bfea6e75b260e3eff661da206399e162960141f090a"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "id": "statistical-significance",
+ "category": "data-engineering",
+ "summary": "Whether a measured difference is real, with interval, effect size and required sample.",
+ "use_when": [
+  "an A/B test finished",
+  "sizing an experiment"
+ ],
+ "not_when": [
+  "designing the experiment itself: use ab-test-design",
+  "raw data is messy: use dataset-quality-audit"
+ ],
+ "inputs": [
+  "group sizes and results"
+ ],
+ "optional": [
+  "minimum effect that matters"
+ ],
+ "outputs": [
+  "test result",
+  "confidence interval",
+  "ship, hold or extend advice"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "dataset-quality-audit"
+ ],
+ "asks": [
+  "Variant B got 310 signups against 250, is that luck?",
+  "How many visitors do I need for this test?",
+  "The new page seems better, can I believe it"
+ ],
+ "caveats": [],
+ "notes": "Separates statistical from practical importance; scripts are stdlib only.",
+ "name": "Statistical significance",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/statistical-analyst/skills/statistical-analyst",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a3c252ce8ff4ff6fd221c5e4cd509648d805be4dbd3b073204fcfbb13dd5ee00",
+   "references/statistical-testing-concepts.md": "b62c368742be512f615f70febdff8c74260be8b7d46cb49d92cf223b54a58e8b",
+   "scripts/confidence_interval.py": "bd218701dd3c5890f75b3a14e3cb197100dc28f5b81368593e25d614f96fad73",
+   "scripts/hypothesis_tester.py": "0401053610880e2fa796e5190a8a7a4618b4ffef0552a67f5418415e02dfd75b",
+   "scripts/sample_size_calculator.py": "d4ac0454e2cfaabf67a4994bfac15c60f47b26cabb75615f42ca7437b36fbc19"
+  }
+ },
+ "files": {
+  "SKILL.md": "f3a97f7cfb277fb501068414ed8ad443c04a94f7d49a98719b13e1617e9ede03",
+  "references/statistical-testing-concepts.md": "b62c368742be512f615f70febdff8c74260be8b7d46cb49d92cf223b54a58e8b",
+  "scripts/confidence_interval.py": "bd218701dd3c5890f75b3a14e3cb197100dc28f5b81368593e25d614f96fad73",
+  "scripts/hypothesis_tester.py": "0401053610880e2fa796e5190a8a7a4618b4ffef0552a67f5418415e02dfd75b",
+  "scripts/sample_size_calculator.py": "d4ac0454e2cfaabf67a4994bfac15c60f47b26cabb75615f42ca7437b36fbc19"
+ }
+}

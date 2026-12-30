@@ -1,0 +1,61 @@
+{
+ "id": "meeting-summary",
+ "category": "communication",
+ "summary": "Turns a transcript into a plain summary with decisions, topics and action items.",
+ "use_when": [
+  "a meeting was recorded",
+  "absent people need the outcome",
+  "notes are messy"
+ ],
+ "not_when": [
+  "deciding if a meeting is needed: use meeting-discipline"
+ ],
+ "inputs": [
+  "transcript or notes"
+ ],
+ "optional": [
+  "participant list"
+ ],
+ "outputs": [
+  "dated summary, decisions and actions with owners"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "meeting-discipline",
+  "team-updates"
+ ],
+ "asks": [
+  "Summarise this call for people who missed it.",
+  "What did we decide in this meeting and who does what?",
+  "I have an hour of transcript and two minutes to brief my manager."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Short, plain output with date, people and owners.",
+ "name": "Meeting summary",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/summarize-meeting",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "4deabdd7f99c692ee800a80a4eaf6a688fb8873cdaaaea44b7f472499205f8e7"
+  }
+ },
+ "files": {
+  "SKILL.md": "f90637dd78e290fea66c31de9878a860f18ff7a16b05006f445d547c7971235e"
+ }
+}

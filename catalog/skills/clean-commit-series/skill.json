@@ -1,0 +1,72 @@
+{
+ "id": "clean-commit-series",
+ "category": "software-engineering",
+ "summary": "Mixed changes split into small commits that each build, with useful messages and no secrets.",
+ "use_when": [
+  "a working tree mixes unrelated edits",
+  "history must be reviewable",
+  "about to push"
+ ],
+ "not_when": [
+  "writing release notes: use release-notes-and-versioning"
+ ],
+ "inputs": [
+  "a git working tree"
+ ],
+ "optional": [
+  "commit message convention"
+ ],
+ "outputs": [
+  "commit plan",
+  "commit messages"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "release-notes-and-versioning",
+  "secrets-hygiene",
+  "finish-feature-branch"
+ ],
+ "asks": [
+  "I have a giant pile of uncommitted edits, help me split it up",
+  "Write a decent message for this change",
+  "Tidy my work into pieces a reviewer can follow before I push"
+ ],
+ "caveats": [
+  "no secret scanner is included; read staged changes yourself or use one such as gitleaks"
+ ],
+ "notes": "Strong references on splitting, messages and leaked-secret response; useful even without the scripts.",
+ "name": "Clean commit series",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/commit-craft/skills/commit-craft",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "e407804d890a40a6bb622bfd37a050ac81c255a13ea9d492346ed052830c1173",
+   "references/commit_series_design.md": "799ec30796e3966d76512ce5d2aed4edd1af21aff28f7593f62bb01906e65ddd",
+   "references/message_discipline.md": "2a812904bed508d7cba4e1aa5923958ed2b88f9a6fca35e773bbba78e63c36c2",
+   "references/secret_response.md": "c3df80f93090cd4915cb059d03640de008b8704e5b50054981ce775d87847555",
+   "assets/series_checklist.md": "5f30cc48f67bcec720e750f92b875101450d81fd6016be4fb5dc15a9f685d38b"
+  }
+ },
+ "files": {
+  "SKILL.md": "b5fdc22a241f05c1ea7afd38938ff1131369a95e67ef5baa61a5eaf7d6731a60",
+  "assets/series_checklist.md": "a9bff640e134cb880029a8f418e6c6ab99855fb7b0ac851b373281d87894435a",
+  "references/commit_series_design.md": "7121d98dd4d265ec419867a554308b7150f4acd66912d9f50cee010d9d595e28",
+  "references/message_discipline.md": "2a812904bed508d7cba4e1aa5923958ed2b88f9a6fca35e773bbba78e63c36c2",
+  "references/secret_response.md": "5be0bacdbb5091f965181b8830bc187c1f3b01ba46ed55c918b381d417ca70d6"
+ }
+}

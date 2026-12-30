@@ -1,0 +1,74 @@
+{
+ "id": "skill-creation-with-evals",
+ "category": "skill-authoring",
+ "summary": "A new or improved agent skill, tested against runs without it and revised.",
+ "use_when": [
+  "turning a routine into a skill",
+  "a skill triggers at the wrong time"
+ ],
+ "not_when": [
+  "rules agents tend to skip: use pressure-tested-skills",
+  "vetting someone else's skill: use skill-safety-review"
+ ],
+ "inputs": [
+  "what the skill should do"
+ ],
+ "optional": [
+  "example requests",
+  "existing draft"
+ ],
+ "outputs": [
+  "skill folder",
+  "test results"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "pressure-tested-skills",
+  "skill-safety-review",
+  "prompt-evaluation"
+ ],
+ "asks": [
+  "Teach my assistant how we write reports",
+  "Make a reusable instruction pack out of what we just did",
+  "This skill never kicks in when it should, repair it"
+ ],
+ "caveats": [
+  "viewer, benchmark and packaging scripts are not shipped; compare results by hand",
+  "some steps are Claude specific"
+ ],
+ "notes": "Best evaluation loop of the authoring skills; Apache-2.0.",
+ "name": "Skill creation with evals",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "anthropics/skills",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "path": "skills/skill-creator",
+  "license": "Apache-2.0",
+  "copyright": "Copyright 2026 Anthropic, PBC.",
+  "license_file": "licenses/anthropics_skills/LICENSE-skill-creation-with-evals",
+  "originals": {
+   "SKILL.md": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf",
+   "references/schemas.md": "8e8876180a8989b406a4d3edddf875b04cdfd5805cc8616686d552b11ce4455f",
+   "agents/grader.md": "57134da0c1a4eea33fbd74a1c9c44aa814f07d6bc64de303edb586f941e5d21a",
+   "agents/comparator.md": "fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e",
+   "agents/analyzer.md": "bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a"
+  }
+ },
+ "files": {
+  "SKILL.md": "b024c8c8d9cbb292f62243fc79dc530ba154e08d4e3a3598136d9bf144569af4",
+  "agents/analyzer.md": "bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a",
+  "agents/comparator.md": "fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e",
+  "agents/grader.md": "57134da0c1a4eea33fbd74a1c9c44aa814f07d6bc64de303edb586f941e5d21a",
+  "references/schemas.md": "8e8876180a8989b406a4d3edddf875b04cdfd5805cc8616686d552b11ce4455f"
+ }
+}

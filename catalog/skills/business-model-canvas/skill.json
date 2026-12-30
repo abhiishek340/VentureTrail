@@ -1,0 +1,59 @@
+{
+ "id": "business-model-canvas",
+ "category": "business-strategy",
+ "summary": "Maps how a business creates, delivers and captures value across the nine Business Model Canvas blocks.",
+ "use_when": [
+  "describing an operating business",
+  "comparing two business models",
+  "finding weak links between blocks"
+ ],
+ "not_when": [
+  "the idea is untested: use lean-canvas"
+ ],
+ "inputs": [
+  "business description"
+ ],
+ "optional": [
+  "revenue and cost data"
+ ],
+ "outputs": [
+  "filled canvas with dependencies and risks"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "lean-canvas",
+  "monetization-options"
+ ],
+ "asks": [
+  "Lay out how our marketplace makes money, who we rely on and what it costs to run.",
+  "I want to compare running this as an agency versus as software.",
+  "A new board member asked how all the pieces of our company fit together. Can you map it?"
+ ],
+ "caveats": [],
+ "notes": "Kept beside lean-canvas because it fits operating companies rather than raw ideas.",
+ "name": "Business model canvas",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/business-model",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "515621fd8a41ecba5b7234d0d9e1e50185ba33805c4dd170b66364281f84acc8"
+  }
+ },
+ "files": {
+  "SKILL.md": "2a511314fdf621044a9ff2618eedd07f77b36ba38517d612705d04b7102b69fe"
+ }
+}

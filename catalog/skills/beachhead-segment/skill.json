@@ -1,0 +1,60 @@
+{
+ "id": "beachhead-segment",
+ "category": "founder-intelligence",
+ "summary": "Picks the first narrow customer segment to win by scoring candidates on pain, budget, reach and referral.",
+ "use_when": [
+  "several audiences look possible",
+  "a launch needs one first market",
+  "early sales are scattered"
+ ],
+ "not_when": [
+  "the segment is known and needs a profile: use ideal-customer-profile"
+ ],
+ "inputs": [
+  "product and candidate segments"
+ ],
+ "optional": [
+  "customer data so far"
+ ],
+ "outputs": [
+  "ranked segments, chosen first market and expansion path"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "ideal-customer-profile",
+  "market-sizing"
+ ],
+ "asks": [
+  "We could sell to schools, gyms or clinics. Who should we go after first?",
+  "Everyone seems like a potential customer and we are spreading thin. Help us focus on one group.",
+  "Our first 40 users are all over the place. Which kind should we double down on to get a foothold?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Clear scoring criteria for the first market; no competing source covers it as directly.",
+ "name": "Beachhead segment",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-go-to-market/skills/beachhead-segment",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a3f94e98c05315938ad80d5e2103eab70096abfa40881dfb2c22a731d923ea5f"
+  }
+ },
+ "files": {
+  "SKILL.md": "004c71cf5749eba13ab999d571a0b66420cdaf25b12a5f6290005e75afd3ae5e"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "pestle-analysis",
+ "category": "business-strategy",
+ "summary": "Scans political, economic, social, technology, legal and environmental factors affecting a business.",
+ "use_when": [
+  "planning for a regulated or changing market",
+  "annual strategy review",
+  "entering a new country"
+ ],
+ "not_when": [
+  "comparing named rivals: use competitive-analysis"
+ ],
+ "inputs": [
+  "business and region"
+ ],
+ "optional": [
+  "time horizon"
+ ],
+ "outputs": [
+  "prioritised external factors with likely impact and responses"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "porters-five-forces",
+  "international-expansion"
+ ],
+ "asks": [
+  "What outside changes over the next three years could hurt our solar installation company?",
+  "Give me the big external trends and rules affecting private clinics in Spain.",
+  "We are doing yearly planning and want to know what is shifting in the world around us, not inside the firm."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder",
+  "suggests web research for evidence"
+ ],
+ "notes": "Adds outside-world factors that five forces leaves out.",
+ "name": "Pestle analysis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/pestle-analysis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "6b264055b74a8632ad41edf51766a56c4f20c7e90a4d16603915f4e17194c857"
+  }
+ },
+ "files": {
+  "SKILL.md": "0c1b6811b91993f3e23b9839fbb047f00f40b82466a314b11a742d86deab6e62"
+ }
+}

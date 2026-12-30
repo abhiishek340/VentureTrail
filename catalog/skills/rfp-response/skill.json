@@ -1,0 +1,77 @@
+{
+ "id": "rfp-response",
+ "category": "sales",
+ "summary": "Extracts tender requirements, matches them to real proof and advises whether to bid.",
+ "use_when": [
+  "a tender or RFP arrives",
+  "a bid decision is needed",
+  "requirements must be tracked"
+ ],
+ "not_when": [
+  "a simple client proposal: use contract-proposal-writer"
+ ],
+ "inputs": [
+  "RFP text and proof points"
+ ],
+ "optional": [
+  "deal context"
+ ],
+ "outputs": [
+  "requirement matrix, gaps, win themes and bid advice"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "contract-proposal-writer",
+  "deal-desk"
+ ],
+ "asks": [
+  "The city sent a 60-page tender. What are they asking for and should we go for it?",
+  "Match our past projects to the questions in this document.",
+  "We answer every request for proposal and win almost none. Is this one worth the effort?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "The win-rate percentage comes from hand-set weights, not data. Use it to compare bids, never as a real probability."
+ ],
+ "notes": "Surfaces gaps rather than inventing proof; stronger than sales-engineer RFP scoring.",
+ "name": "RFP response",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "commercial/skills/rfp-responder",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "7eaaf958a00abbb7cdf13ab53236e3dbe0c246798adc7355b4113ef9011123bc",
+   "assets/rfp_intake_template.md": "e530f70ebddac245394f351cfe2c1f6a06d2365497350ed4f2efc86d41352704",
+   "references/rfp_anti_patterns.md": "1e5f4e504fc8a341be6efbc2644c3646e1304cc6e62c73f2b79f86c3015c2b67",
+   "references/rfp_strategy_canon.md": "fcba5c1b7cfb5191baaef9f6f20729de44419059e975434f19b3dafe9574e23b",
+   "references/shipley_method_canon.md": "7fd46c6040ce7237839bd85c25e33e57960048bcc975bb51c5ffdd3c19c0cb90",
+   "scripts/response_drafter.py": "cf2a34884b86f7e1d97961ed9847f739cbd53f67a6e1ded04adae4df34cb3d6f",
+   "scripts/rfp_parser.py": "cc6dca6cdddcc9f0d083fb44bd600e4a9e2bd82de17373bd4afb647faa81e568",
+   "scripts/winrate_predictor.py": "e494d317a491c7609e4afcb7b1c293b23ea5fcb4d0e2c3b112016c7dc568de6a"
+  }
+ },
+ "files": {
+  "SKILL.md": "88dee974013535a8b2b378ac1895f72fdea14fa0a154c692202838d1dc3c6a1b",
+  "assets/rfp_intake_template.md": "e530f70ebddac245394f351cfe2c1f6a06d2365497350ed4f2efc86d41352704",
+  "references/rfp_anti_patterns.md": "4ef457b41618dffd896643b1b4397d73ee8ed1561b922c4302c94154e80ac762",
+  "references/rfp_strategy_canon.md": "0d2b6840a87c80e529ba805de8f0a4d6616a66b66e434181893940642474810c",
+  "references/shipley_method_canon.md": "ff5a9be8e6d800a79049f40b483e1a66ae052644325c528cc4f235aaefbe4a11",
+  "scripts/response_drafter.py": "cf2a34884b86f7e1d97961ed9847f739cbd53f67a6e1ded04adae4df34cb3d6f",
+  "scripts/rfp_parser.py": "cc6dca6cdddcc9f0d083fb44bd600e4a9e2bd82de17373bd4afb647faa81e568",
+  "scripts/winrate_predictor.py": "e494d317a491c7609e4afcb7b1c293b23ea5fcb4d0e2c3b112016c7dc568de6a"
+ }
+}

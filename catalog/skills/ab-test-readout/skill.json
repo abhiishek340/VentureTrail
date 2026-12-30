@@ -1,0 +1,62 @@
+{
+ "id": "ab-test-readout",
+ "category": "analytics",
+ "summary": "Checks experiment results for validity and significance and advises to ship, extend or stop.",
+ "use_when": [
+  "a test ended",
+  "results look odd or marginal",
+  "metrics disagree"
+ ],
+ "not_when": [
+  "planning the test: use ab-test-design"
+ ],
+ "inputs": [
+  "visitors and conversions per version"
+ ],
+ "optional": [
+  "secondary metrics and test length"
+ ],
+ "outputs": [
+  "validity checks, lift, confidence and decision"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "ab-test-design"
+ ],
+ "asks": [
+  "Version B got 260 sales from 5,100 visits, A got 215 from 5,000. Did B win?",
+  "Should we ship this change based on the test data?",
+  "Signups rose but refunds rose too in our experiment. What do we do?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder",
+  "writes Python for calculations; check library availability"
+ ],
+ "notes": "Includes sample-ratio and guardrail checks before calling a winner.",
+ "name": "A/B test readout",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-data-analytics/skills/ab-test-analysis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "9956966671d6d19d42acb6150307fd7954d16d1d150e8fd8277f99eec9a949e0"
+  }
+ },
+ "files": {
+  "SKILL.md": "0095b37910104f92920c5c542256ebeada1507378133ea10ce02913634ec1482"
+ }
+}

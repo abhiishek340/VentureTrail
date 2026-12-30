@@ -1,0 +1,87 @@
+{
+ "id": "financial-analysis",
+ "category": "finance",
+ "summary": "Calculates ratios, budget variances, forecasts and a DCF valuation from financial statements.",
+ "use_when": [
+  "analysing statements",
+  "actuals differ from budget",
+  "estimating what a company is worth"
+ ],
+ "not_when": [
+  "subscription metrics: use saas-metrics-coach"
+ ],
+ "inputs": [
+  "income statement, balance sheet and cash flow"
+ ],
+ "optional": [
+  "budget and prior year"
+ ],
+ "outputs": [
+  "ratio, variance, forecast and valuation reports"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "month-end-close",
+  "business-investment-case"
+ ],
+ "asks": [
+  "Here are our yearly accounts. How healthy are we?",
+  "Compare what we spent with what we budgeted and explain the big gaps.",
+  "Roughly what would this company be worth given its cash flows?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "a valuation depends on its assumptions and is not investment, tax or audit advice"
+ ],
+ "notes": "Widest offline calculation set for standard statements.",
+ "name": "Financial analysis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "finance/skills/financial-analyst",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "cf71815e44247f834605fa745d21b79a468f40449ba6c4602285f347d0d36f04",
+   "assets/dcf_analysis_template.md": "07593113bc953a5c3d6010daeb2a0cfa9e427d02ca5a0f1b453a5ce25bd47500",
+   "assets/forecast_report_template.md": "8683aef2844e510075cd1c0fc08d85c8656480d7fd494b3b4dd9e396e3b4a227",
+   "assets/variance_report_template.md": "428aa3e407b8f15b08b460e0523d97d90a9bb82cb151600aea3f14b3d8847c33",
+   "references/financial-ratios-guide.md": "a1c7b935963a738981427a8e3a8807e7d912e3579fbacac86d8888c459223a40",
+   "references/forecasting-best-practices.md": "f12e8496eeb7a6626c65a82b72cce326c5e364d1856d715f5928a08aed078282",
+   "references/industry-adaptations.md": "3884033f3ecbdcecd4be44b8926320e2398c754c6332dbd56c85b86477d4e047",
+   "references/valuation-methodology.md": "d7cedb0aa0325bdf2d956d8b3ff21e08bd2d2ab6c8c79b1fa758ff4e16fe1b5d",
+   "scripts/budget_variance_analyzer.py": "e033cd7fdca26ce1dd0d85070e748c091eb2bb6eab974b75d70bee6829ac49c6",
+   "scripts/dcf_valuation.py": "f2617ea1becb439a454001d9ff261f4d995e98c3fb96006ef54ccb1f3d618c81",
+   "scripts/forecast_builder.py": "5ea5b660747ad11ea7354fd6625e95c745cee0ef21497999e7079e816c1656d9",
+   "scripts/ratio_calculator.py": "64f8a8074ad235da54b13c73027661d2f58c8c7a1a3b5815e57f0ceecf45d82e",
+   "assets/sample_financial_data.json": "1e7f486e62e9de2b585a10a6b0ace771cfed26bd02575e305234c3e3a54a902c"
+  }
+ },
+ "files": {
+  "SKILL.md": "b1f949125973466328b4dba279fe534c98244d53c5f989853074ee7201d260cb",
+  "assets/dcf_analysis_template.md": "07593113bc953a5c3d6010daeb2a0cfa9e427d02ca5a0f1b453a5ce25bd47500",
+  "assets/forecast_report_template.md": "8683aef2844e510075cd1c0fc08d85c8656480d7fd494b3b4dd9e396e3b4a227",
+  "assets/sample_financial_data.json": "1e7f486e62e9de2b585a10a6b0ace771cfed26bd02575e305234c3e3a54a902c",
+  "assets/variance_report_template.md": "428aa3e407b8f15b08b460e0523d97d90a9bb82cb151600aea3f14b3d8847c33",
+  "references/financial-ratios-guide.md": "a1c7b935963a738981427a8e3a8807e7d912e3579fbacac86d8888c459223a40",
+  "references/forecasting-best-practices.md": "f12e8496eeb7a6626c65a82b72cce326c5e364d1856d715f5928a08aed078282",
+  "references/industry-adaptations.md": "3884033f3ecbdcecd4be44b8926320e2398c754c6332dbd56c85b86477d4e047",
+  "references/valuation-methodology.md": "d7cedb0aa0325bdf2d956d8b3ff21e08bd2d2ab6c8c79b1fa758ff4e16fe1b5d",
+  "scripts/budget_variance_analyzer.py": "e033cd7fdca26ce1dd0d85070e748c091eb2bb6eab974b75d70bee6829ac49c6",
+  "scripts/dcf_valuation.py": "f2617ea1becb439a454001d9ff261f4d995e98c3fb96006ef54ccb1f3d618c81",
+  "scripts/forecast_builder.py": "5ea5b660747ad11ea7354fd6625e95c745cee0ef21497999e7079e816c1656d9",
+  "scripts/ratio_calculator.py": "64f8a8074ad235da54b13c73027661d2f58c8c7a1a3b5815e57f0ceecf45d82e"
+ }
+}

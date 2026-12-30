@@ -1,0 +1,61 @@
+{
+ "id": "failure-postmortem",
+ "category": "decision-making",
+ "summary": "Runs a blameless review of a missed quarter, failed hire or lost deal and turns causes into owned changes.",
+ "use_when": [
+  "a business target was missed",
+  "a hire or launch failed",
+  "the same problem keeps returning"
+ ],
+ "not_when": [
+  "reviewing a normal sprint: use team-retrospective"
+ ],
+ "inputs": [
+  "what was expected and what happened"
+ ],
+ "optional": [
+  "timeline and people involved"
+ ],
+ "outputs": [
+  "root cause, ignored signals, change register and check date"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "pre-mortem",
+  "team-retrospective"
+ ],
+ "asks": [
+  "We missed our sales goal by 40 percent. Help us work out why without blaming people.",
+  "The new manager we hired quit after two months. What should we learn?",
+  "This is the third product release customers ignored. I want the real reason and changes that stick."
+ ],
+ "caveats": [
+  "written as an upstream slash command; ignore the command line"
+ ],
+ "notes": "Business failures rather than outages; adds verification date that most templates miss.",
+ "name": "Failure postmortem",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/executive-mentor/skills/postmortem",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5d4072ed68a3a793636c45dacd78c012813115a08260e5fc903c0f9ffc43d6a6"
+  }
+ },
+ "files": {
+  "SKILL.md": "60a462eaa14c56e6baf7a9b7508435d698ebc36c7b8368d691ebf3250cbb3deb"
+ }
+}

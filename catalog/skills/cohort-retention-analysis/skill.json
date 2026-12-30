@@ -1,0 +1,63 @@
+{
+ "id": "cohort-retention-analysis",
+ "category": "analytics",
+ "summary": "Groups users by start date and shows how retention and feature use change over time.",
+ "use_when": [
+  "retention needs a closer look",
+  "comparing before and after a release",
+  "average numbers hide a trend"
+ ],
+ "not_when": [
+  "headline SaaS figures: use saas-metrics-coach"
+ ],
+ "inputs": [
+  "user activity export"
+ ],
+ "optional": [
+  "events and segments"
+ ],
+ "outputs": [
+  "retention table, patterns and follow-up questions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "saas-metrics-coach",
+  "metrics-dashboard-design"
+ ],
+ "asks": [
+  "Do customers who joined this year stick around longer than last year's?",
+  "Here is our login data. When do people drop off?",
+  "We changed the welcome flow in April. Did later signups behave differently?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder",
+  "usually writes pandas code; the library must be available"
+ ],
+ "notes": "Data to findings workflow; product-analytics has a thinner method.",
+ "name": "Cohort retention analysis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-data-analytics/skills/cohort-analysis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "bd721a429e58c71a1a488ac1e89ba2bcbb9e179cb9c0b5eac44a3c3b3e9fdb15"
+  }
+ },
+ "files": {
+  "SKILL.md": "9cd0c492ca15b93556f5ba885f68384f10e4fcaa365d647e1bc63247bcaa46b7"
+ }
+}

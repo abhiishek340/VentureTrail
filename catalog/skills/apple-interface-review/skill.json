@@ -1,0 +1,73 @@
+{
+ "id": "apple-interface-review",
+ "category": "design-ux",
+ "summary": "An Apple-platform UI designed or audited against the Human Interface Guidelines.",
+ "use_when": [
+  "designing an iOS or macOS screen",
+  "checking tap targets and contrast"
+ ],
+ "not_when": [
+  "web UI: use ui-finish-check",
+  "store rejection: use mobile-store-release"
+ ],
+ "inputs": [
+  "screen design or code"
+ ],
+ "optional": [
+  "platform",
+  "sizes and colours"
+ ],
+ "outputs": [
+  "scored findings",
+  "fixes"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "mobile-store-release",
+  "accessibility-audit"
+ ],
+ "asks": [
+  "Does my iPhone settings screen feel native?",
+  "Are these buttons big enough to tap?",
+  "Go over our Mac app layout the way an Apple designer would"
+ ],
+ "caveats": [
+  "guidelines change; confirm on Apple's site"
+ ],
+ "notes": "Current to Liquid Glass and clear on what it cannot measure.",
+ "name": "Apple interface review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "product-team/apple-hig-expert/skills/apple-hig-expert",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "7795436a32cedc8c2fde9f145a35c5e8a7118f8d023a1013daf602127670f247",
+   "references/platform-specifics.md": "f35d12a4a53d99d0c807c6001aae54ef2be286e9f2a30b7f5942545ad03ef0ae",
+   "references/accessibility.md": "90a404c83c39f06d2e271f127532069fab01a94a68becc6d9ada3c7e5e89acd8",
+   "references/visual-design.md": "03a788f65e7787e06769e1b7cfbacc1d1d340c906439bc3ce5a4a769cbf54fab",
+   "templates/hig-audit-template.md": "a6578946bc276483f2654e59226cfc84c6dbce3187d78c15419f4762c3b12a66",
+   "scripts/hig_checker.py": "437568fd8d4b2cc55a9975ff30be516733ee1c5d215a860b24f501fe581fc8b1"
+  }
+ },
+ "files": {
+  "SKILL.md": "b54c474b64a7d82f4810cc6feadbbc72bb0975facbdf7b9d58ceefc8b498d42e",
+  "references/accessibility.md": "90a404c83c39f06d2e271f127532069fab01a94a68becc6d9ada3c7e5e89acd8",
+  "references/platform-specifics.md": "f35d12a4a53d99d0c807c6001aae54ef2be286e9f2a30b7f5942545ad03ef0ae",
+  "references/visual-design.md": "03a788f65e7787e06769e1b7cfbacc1d1d340c906439bc3ce5a4a769cbf54fab",
+  "scripts/hig_checker.py": "437568fd8d4b2cc55a9975ff30be516733ee1c5d215a860b24f501fe581fc8b1",
+  "templates/hig-audit-template.md": "a6578946bc276483f2654e59226cfc84c6dbce3187d78c15419f4762c3b12a66"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "id": "project-tracking",
+ "category": "productivity",
+ "summary": "Keeps projects moving with a clear board, next actions, owners and regular status checks.",
+ "use_when": [
+  "work is scattered across tools",
+  "a project has stalled",
+  "a status view is needed"
+ ],
+ "not_when": [
+  "company-wide roadmap: use roadmap-planning"
+ ],
+ "inputs": [
+  "projects and current tasks"
+ ],
+ "optional": [
+  "issue tracker access"
+ ],
+ "outputs": [
+  "organised board, blockers and next actions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "roadmap-planning"
+ ],
+ "asks": [
+  "Set up a simple board for my three client projects.",
+  "What is stuck and what should happen next on the office move?",
+  "Tasks live in chat, email and my head. Get them in one place and keep it current."
+ ],
+ "caveats": [
+  "a local markdown board works; GitHub, Linear, Notion and Plane need your own account and access"
+ ],
+ "notes": "Tool-neutral method with adapters; senior-pm is aimed at large portfolios.",
+ "name": "Project tracking",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/project-manager",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "5f12ff10e8abb7f906a23338f1ba1c1d03a826201faa54b93b332d326ae1bd75",
+   "references/adapters.md": "4dc10ae1228212adbe70d565681ead9782343aed751cf8dc602cbe7ab8a79562",
+   "references/boards.md": "d2197969a999e1f58443ada7c0ff2482cdb418bda5dee233199e9b3cc42ea36f",
+   "references/methodology.md": "4e8bbad72fb0cdaa21583ee0a0b57e337280cfc89b673cec4572932ba3bd12ec"
+  }
+ },
+ "files": {
+  "SKILL.md": "7e2a1d8de392e7bd9c211de9748b23ccd050fb9ce3335064bffcb1b757397709",
+  "references/adapters.md": "a350989828efbc74619104e7057627db4480c6f2336d1dbaa03f64984470af82",
+  "references/boards.md": "c98d00860501fe560ccaa2d494a4e5d2fe5440075ccb3b9b65f625f06d9309dc",
+  "references/methodology.md": "4e8bbad72fb0cdaa21583ee0a0b57e337280cfc89b673cec4572932ba3bd12ec"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "id": "chaos-experiments",
+ "category": "quality-assurance",
+ "summary": "A controlled failure experiment with steady state, blast radius and abort rules.",
+ "use_when": [
+  "testing resilience on purpose",
+  "planning a game day"
+ ],
+ "not_when": [
+  "a real outage: use outage-command",
+  "load testing: use performance-profiling"
+ ],
+ "inputs": [
+  "service and hypothesis"
+ ],
+ "optional": [
+  "traffic numbers",
+  "tooling"
+ ],
+ "outputs": [
+  "experiment plan",
+  "abort criteria",
+  "write-up"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "slo-error-budgets",
+  "outage-command"
+ ],
+ "asks": [
+  "What happens if our cache dies? Test it safely",
+  "Plan a day where we break things on purpose",
+  "I want to know the app survives losing a server without hurting customers"
+ ],
+ "caveats": [
+  "plans only; run faults only on systems you own and with the owner's yes"
+ ],
+ "notes": "Insists on abort criteria and sizes the impact first.",
+ "name": "Chaos experiments",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/chaos-engineering/skills/chaos-engineering",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "7fe93991e23adf08def1a6d2a7e1633d24042de588ee83ac6b5080ed1572aa48",
+   "references/attack_taxonomy.md": "ccb48ba7828cb882f3353412602cff5cc36a55672c400d725ebdedb6c0806d7a",
+   "references/tooling_landscape.md": "5af425de956d94d501a31fd4f15e47198d0e2e1d83fe7db558a8b035728c8c4d",
+   "references/experiment_design.md": "7493d598e1cc9ee3b8d87247802693d6c42014541bc1cd2c63eb562fe17c83c6",
+   "references/chaos_principles.md": "974f45b2b9dafe82194b1f3a9e915f1fea22e625e319b49a229deee8f32e9098",
+   "assets/experiment_template.md": "c73f54b6b2811ab547f65b369058d2b1e5669abc89e9b2dcb3077797971a2812",
+   "assets/postmortem_template.md": "acd08cfed6b6b2eff2b1b37288069e671a2f78a41de7bd1cb56021757e935fc0",
+   "scripts/blast_radius_calculator.py": "2d3fb23df4c2263b21e765b7be1ec8cb42c7171f03c84857f3f692aa90ee4d29",
+   "scripts/experiment_designer.py": "b70b2d3724b057d8dae8079967c9c1e55fe7d635aba9dc5d450c62a125029333",
+   "scripts/experiment_postmortem.py": "b44cf701b473e33b529e2f4b9e9d8c4f699aaa732a4c7738d8e10332e61e3149"
+  }
+ },
+ "files": {
+  "SKILL.md": "f2302c2492e1dc75a42f16e7ec14300132c09ebd8a3ca5644884e644b1272a80",
+  "assets/experiment_template.md": "c73f54b6b2811ab547f65b369058d2b1e5669abc89e9b2dcb3077797971a2812",
+  "assets/postmortem_template.md": "acd08cfed6b6b2eff2b1b37288069e671a2f78a41de7bd1cb56021757e935fc0",
+  "references/attack_taxonomy.md": "ccb48ba7828cb882f3353412602cff5cc36a55672c400d725ebdedb6c0806d7a",
+  "references/chaos_principles.md": "974f45b2b9dafe82194b1f3a9e915f1fea22e625e319b49a229deee8f32e9098",
+  "references/experiment_design.md": "7493d598e1cc9ee3b8d87247802693d6c42014541bc1cd2c63eb562fe17c83c6",
+  "references/tooling_landscape.md": "5af425de956d94d501a31fd4f15e47198d0e2e1d83fe7db558a8b035728c8c4d",
+  "scripts/blast_radius_calculator.py": "2d3fb23df4c2263b21e765b7be1ec8cb42c7171f03c84857f3f692aa90ee4d29",
+  "scripts/experiment_designer.py": "b70b2d3724b057d8dae8079967c9c1e55fe7d635aba9dc5d450c62a125029333",
+  "scripts/experiment_postmortem.py": "b44cf701b473e33b529e2f4b9e9d8c4f699aaa732a4c7738d8e10332e61e3149"
+ }
+}

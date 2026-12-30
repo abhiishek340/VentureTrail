@@ -1,0 +1,68 @@
+{
+ "id": "content-strategy",
+ "category": "marketing",
+ "summary": "Plans topics, formats and distribution that match customer questions and business goals.",
+ "use_when": [
+  "blog posts bring no results",
+  "starting a content programme",
+  "choosing topics to own"
+ ],
+ "not_when": [
+  "writing social posts: use social-content"
+ ],
+ "inputs": [
+  "audience, goals and current content"
+ ],
+ "optional": [
+  "keyword or sales-call data"
+ ],
+ "outputs": [
+  "topic pillars, prioritised ideas and distribution plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "seo-audit",
+  "social-content",
+  "copywriting"
+ ],
+ "asks": [
+  "What should we write about to attract accountants?",
+  "We have 90 blog posts and barely any readers. What is the plan?",
+  "I can publish twice a month at most. Pick subjects that will bring in buyers."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Connects topics to buying stages and distribution instead of listing titles.",
+ "name": "Content strategy",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/content-strategy",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "475d3c462eaa7475cba34da991f0ecd4596abb2502309c385cd5fd5deb3ba0c9",
+   "references/content-distribution.md": "1861a1aab0627ab29c279000879a9889242da1ba85e677acdc759c66a6241778",
+   "references/headless-cms.md": "1950496e9255362904bf734eb4e9b559af913856e4f914ec7e09e1f006003c09"
+  }
+ },
+ "files": {
+  "SKILL.md": "57333b02b2aabb2d246230d0b3e5936e2c333cd4875877e49fd5319ce427f7eb",
+  "references/content-distribution.md": "e099b1cd9a401647cee96abd94c2580303c7b33c605b9fb826d5289450311349",
+  "references/headless-cms.md": "1950496e9255362904bf734eb4e9b559af913856e4f914ec7e09e1f006003c09"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "id": "slo-error-budgets",
+ "category": "devops",
+ "summary": "Reliability targets with the right signal, an error budget and burn-rate alerts.",
+ "use_when": [
+  "setting a reliability target",
+  "reviewing existing SLOs"
+ ],
+ "not_when": [
+  "dashboards and logs: use service-observability",
+  "an outage is happening: use outage-command"
+ ],
+ "inputs": [
+  "service and user journeys"
+ ],
+ "optional": [
+  "past availability data"
+ ],
+ "outputs": [
+  "SLO definition",
+  "error budget policy",
+  "alert thresholds"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "service-observability",
+  "outage-command",
+  "chaos-experiments"
+ ],
+ "asks": [
+  "How reliable should checkout be?",
+  "We promised 99.9, how much downtime is that?",
+  "Page us only when customers are really going to notice"
+ ],
+ "caveats": [
+  "script paths in the text are relative to the skill folder or the upstream repo; adjust them"
+ ],
+ "notes": "Follows the SRE workbook approach and names common target mistakes.",
+ "name": "SLO error budgets",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/slo-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c51e6782b651247ea012cb9ece427ed51a19a211e5cafe17c2fa9b17e90f926a",
+   "references/slo_principles.md": "5a99f431d9d62bee701c60bf4d2968ec4bb183455a4a1bc4c3a354af24640cf7",
+   "references/composition.md": "43504d690cb3179f12e94c923f72b7b904eff68fc154b8c10a5f9c33fe76a8a4",
+   "references/sli_design.md": "9a3015a3e4e1499bbff56e29aec39fcbc94628453d076295a16445899ac92a47",
+   "references/error_budget.md": "c8ea82b0da087c95e5b230b06e2fb79fbc34598ad1ceec21400e0a985f75e121",
+   "assets/error_budget_policy.md": "14ad5e7d47c71b54e92f74ddf6b37e0f8ee7c8c3768631e3da06fd7106688cad",
+   "scripts/error_budget_calculator.py": "d21930618cee371cbc5c13153e09bc69a7222b9c7eea626810b5c2a13fd6351f",
+   "scripts/slo_designer.py": "c38b441e43839cfbc862de4f40d99c5a25b9efa9960f6a32f74a3e91503b9f25",
+   "scripts/slo_review.py": "edcda8a19e081baff6b2e47cca850d7ba964f8b8874d51982e7ef45395b253ac"
+  }
+ },
+ "files": {
+  "SKILL.md": "1e64f058242f3ed375f40ad2ea151cfc14d9c6d4f706e354c0c78b61b972499e",
+  "assets/error_budget_policy.md": "14ad5e7d47c71b54e92f74ddf6b37e0f8ee7c8c3768631e3da06fd7106688cad",
+  "references/composition.md": "6b53d2a2b07d64a8bd7ef641f2643145ed399136aff5f05e7893f6cc7c9909a6",
+  "references/error_budget.md": "c8ea82b0da087c95e5b230b06e2fb79fbc34598ad1ceec21400e0a985f75e121",
+  "references/sli_design.md": "9a3015a3e4e1499bbff56e29aec39fcbc94628453d076295a16445899ac92a47",
+  "references/slo_principles.md": "5a99f431d9d62bee701c60bf4d2968ec4bb183455a4a1bc4c3a354af24640cf7",
+  "scripts/error_budget_calculator.py": "d21930618cee371cbc5c13153e09bc69a7222b9c7eea626810b5c2a13fd6351f",
+  "scripts/slo_designer.py": "c38b441e43839cfbc862de4f40d99c5a25b9efa9960f6a32f74a3e91503b9f25",
+  "scripts/slo_review.py": "edcda8a19e081baff6b2e47cca850d7ba964f8b8874d51982e7ef45395b253ac"
+ }
+}

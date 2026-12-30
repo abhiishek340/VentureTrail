@@ -1,0 +1,69 @@
+{
+ "id": "markdown-knowledge-wiki",
+ "category": "knowledge-management",
+ "summary": "An interlinked markdown wiki an agent builds from your sources and keeps current.",
+ "use_when": [
+  "research spans many sources",
+  "notes need upkeep"
+ ],
+ "not_when": [
+  "shared team knowledge: use team-knowledge-base",
+  "documenting code: use codebase-wiki"
+ ],
+ "inputs": [
+  "topic and sources"
+ ],
+ "optional": [
+  "folder location",
+  "tag rules"
+ ],
+ "outputs": [
+  "wiki pages with sources",
+  "index and change log"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "team-knowledge-base",
+  "book-notes",
+  "codebase-wiki"
+ ],
+ "asks": [
+  "Turn the articles I save into something I can look things up in",
+  "File this paper into my notes and link it up",
+  "I am researching batteries for months, keep it all organised as I go"
+ ],
+ "caveats": [
+  "the wiki folder is yours to choose; ~/wiki is only the default",
+  "tool names such as read_file and search_files stand for your own assistant's tools"
+ ],
+ "notes": "Chosen over two similar wiki skills: self-contained, plain files, no scripts needed.",
+ "name": "Markdown knowledge wiki",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/research/llm-wiki",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "9daba3ad70e63a13e3d59a5a076e784411853de289f1596335cc482842ced758",
+   "references/typed-graph.md": "dc42eb67afb400cb157b8810186b357346d39a6671b91eef8b2f2a41e35e82a2"
+  }
+ },
+ "files": {
+  "SKILL.md": "f67c70bcd7ccb8fb1bf23b833f234ebbadf8b5a465231a799a7d0473e4e63a94",
+  "references/typed-graph.md": "dc42eb67afb400cb157b8810186b357346d39a6671b91eef8b2f2a41e35e82a2"
+ }
+}

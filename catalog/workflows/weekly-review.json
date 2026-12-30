@@ -1,0 +1,70 @@
+{
+ "id": "weekly-review",
+ "name": "Weekly business review",
+ "summary": "Look at what changed, what is stuck and the three things that matter next week.",
+ "use_when": [
+  "the week is being closed or planned"
+ ],
+ "not_when": [
+  "a single meeting has to be summarised"
+ ],
+ "asks": [
+  "Do my weekly review",
+  "What should I focus on next week?",
+  "Prepare the weekly business review for the team"
+ ],
+ "inputs": [
+  "this week's records"
+ ],
+ "outputs": [
+  "a one-page review",
+  "at most three priorities with owners"
+ ],
+ "steps": [
+  {
+   "key": "week",
+   "auto": "weekly",
+   "do": "Put together the last seven days",
+   "needs": []
+  },
+  {
+   "key": "now",
+   "auto": "today",
+   "do": "List what needs attention",
+   "needs": []
+  },
+  {
+   "key": "clash",
+   "auto": "conflicts",
+   "do": "Find records that disagree",
+   "needs": []
+  },
+  {
+   "key": "tasks",
+   "role": "project-manager",
+   "do": "Choose at most three priorities and give each an owner and a check",
+   "needs": [
+    "week",
+    "now",
+    "clash"
+   ]
+  },
+  {
+   "key": "learn",
+   "role": "knowledge-curator",
+   "do": "Pick out what is worth remembering",
+   "needs": [
+    "week"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Write the review on one page",
+   "needs": [
+    "tasks",
+    "learn"
+   ]
+  }
+ ]
+}

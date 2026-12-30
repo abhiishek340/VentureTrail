@@ -1,0 +1,60 @@
+{
+ "id": "value-proposition",
+ "category": "product-management",
+ "summary": "States who the product is for, why they need it, what changes and why it beats the alternative.",
+ "use_when": [
+  "the pitch is unclear",
+  "features are not linked to value",
+  "messaging work is about to start"
+ ],
+ "not_when": [
+  "writing page copy: use copywriting"
+ ],
+ "inputs": [
+  "product and customer segment"
+ ],
+ "optional": [
+  "alternatives used today"
+ ],
+ "outputs": [
+  "six-part value proposition and one-line statement"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "product-marketing-context",
+  "copywriting"
+ ],
+ "asks": [
+  "Explain in plain words why a small shop should use our stock tool.",
+  "I struggle to say what makes us worth paying for.",
+  "Customers ask what they get that their spreadsheet does not already give them. Help me answer."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Six-part before and after structure is simpler to apply than the classic canvas.",
+ "name": "Value proposition",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/value-proposition",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "b07cc0399582fc178be31b513b313d2420c7941dd568b52a0bf6cfb0ab6c4ec7"
+  }
+ },
+ "files": {
+  "SKILL.md": "844cb2536519ea29b95ed48a2a99370ec6fabd87182014858835884297cdae73"
+ }
+}

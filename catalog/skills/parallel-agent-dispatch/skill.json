@@ -1,0 +1,64 @@
+{
+ "id": "parallel-agent-dispatch",
+ "category": "agent-development",
+ "summary": "Independent problems split across agents with tight briefs, then merged and checked.",
+ "use_when": [
+  "several unrelated failures",
+  "independent research or fixes"
+ ],
+ "not_when": [
+  "tasks share files or state",
+  "a full written plan: use plan-execution-with-subagents"
+ ],
+ "inputs": [
+  "list of independent tasks"
+ ],
+ "optional": [
+  "constraints per task"
+ ],
+ "outputs": [
+  "agent briefs",
+  "combined verified result"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "plan-execution-with-subagents",
+  "multi-agent-system-design",
+  "isolated-git-worktree"
+ ],
+ "asks": [
+  "Three different test files are failing, fix them at once",
+  "Have several helpers look into these separately",
+  "These jobs have nothing to do with each other, no need to do them one by one"
+ ],
+ "caveats": [
+  "needs a host that supports sub-agents"
+ ],
+ "notes": "Short, clear rules for when not to parallelise.",
+ "name": "Parallel agent dispatch",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/dispatching-parallel-agents",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c"
+  }
+ },
+ "files": {
+  "SKILL.md": "f9fc2b6d6ac27338e8c8a67c6ea7161029b0c49cf80a70bb56e9c5943225fa1c"
+ }
+}

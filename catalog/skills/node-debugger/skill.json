@@ -1,0 +1,67 @@
+{
+ "id": "node-debugger",
+ "category": "software-engineering",
+ "summary": "A Node.js process stepped through with breakpoints, scope inspection and profiles from the terminal.",
+ "use_when": [
+  "console.log is not enough",
+  "a Node process hangs",
+  "capturing a heap snapshot"
+ ],
+ "not_when": [
+  "Python code: use python-debugger",
+  "broad performance work: use performance-profiling"
+ ],
+ "inputs": [
+  "Node program or test"
+ ],
+ "optional": [
+  "process id",
+  "breakpoint location"
+ ],
+ "outputs": [
+  "paused-state findings",
+  "CPU or heap profile"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "systematic-debugging",
+  "python-debugger",
+  "performance-profiling"
+ ],
+ "asks": [
+  "Set a breakpoint in this Node script and show me the closure values",
+  "My Express server froze, attach and find out where",
+  "Logging gets me nowhere in this TypeScript job, let me step through it"
+ ],
+ "caveats": [
+  "contains sections about the Hermes TUI; ignore them",
+  "scripted use needs chrome-remote-interface"
+ ],
+ "notes": "Practical inspector commands not found elsewhere.",
+ "name": "Node debugger",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/software-development/node-inspect-debugger",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "a6f45d5ebb7e2669743943759ab17513acc844a187f7ea17e8efa79ee26109d8"
+  }
+ },
+ "files": {
+  "SKILL.md": "961559e1ae7881d5e15c27cf87288de705eee3bf2f4bf4413abfb0e65ba2accf"
+ }
+}

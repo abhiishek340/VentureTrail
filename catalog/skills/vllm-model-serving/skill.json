@@ -1,0 +1,77 @@
+{
+ "id": "vllm-model-serving",
+ "category": "ai-engineering",
+ "summary": "An open model served on your GPUs with vLLM behind an OpenAI-compatible API.",
+ "use_when": [
+  "self-hosting a model",
+  "batch inference on many prompts",
+  "a model barely fits in memory"
+ ],
+ "not_when": [
+  "hosted API costs only: use llm-cost-reduction"
+ ],
+ "inputs": [
+  "model",
+  "GPU details"
+ ],
+ "optional": [
+  "traffic target",
+  "quantization preference"
+ ],
+ "outputs": [
+  "server configuration",
+  "monitoring and tuning steps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "lora-fine-tuning",
+  "docker-container-setup"
+ ],
+ "asks": [
+  "Host Llama on our own graphics cards",
+  "Run 50k prompts through a local model overnight",
+  "I want an in-house endpoint that behaves like the OpenAI one"
+ ],
+ "caveats": [
+  "needs a supported GPU",
+  "examples name older models",
+  "never expose the server to a network without an API key and firewall",
+  "vLLM flags change between versions; check vllm serve --help"
+ ],
+ "notes": "Practical deployment, quantization and troubleshooting references.",
+ "name": "Vllm model serving",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/mlops/inference/serving-llms-vllm",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "1c64cbeec7e77ffc682da5fcf06d03741f1ecd7055a8f5c2fa12408716644c17",
+   "references/server-deployment.md": "12087660adc7bc03fe42e3b67010c3f4bf1010e68d8051916f33cb8924c5981f",
+   "references/troubleshooting.md": "cdce5424a143a7e9f603fafb89727dc608efb73950601404019b59fe3c95b79f",
+   "references/optimization.md": "0f860d337adb1d0723d4070d8b3144517f111ad7f653606927bc67a7a019b1ac",
+   "references/quantization.md": "5fb30ea9e8fbec4a7f3047f37d10c0900d10cd2df66555818ffd425a3b29b270"
+  }
+ },
+ "files": {
+  "SKILL.md": "7233b560c72210d84225d07fdc97a604c8f6042780b47f2e8766193fcd2bd643",
+  "references/optimization.md": "d1e90805b863545ce79c0b08d07f2862264fa1e6ae9c39fca7cc6bc0f6a14b20",
+  "references/quantization.md": "19782288df888056aa06a94e81c92e749acd9bef6a61012ea9c672891062ef8f",
+  "references/server-deployment.md": "e169d145af2f99d01f0376df075ae7b4f3929dd9f8bdf5268eec6fffdaba1b6f",
+  "references/troubleshooting.md": "fe5ffbdf3e85f37a63c0b4a45ad7f3e0b958bc38474fbda1b2a08e075eebf2a6"
+ }
+}

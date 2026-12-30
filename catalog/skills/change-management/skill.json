@@ -1,0 +1,63 @@
+{
+ "id": "change-management",
+ "category": "leadership",
+ "summary": "Plans how people adopt a reorganisation, new tool or strategy using ADKAR for small companies.",
+ "use_when": [
+  "a new process is not used",
+  "a reorganisation is planned",
+  "staff resist or feel tired of change"
+ ],
+ "not_when": [
+  "writing the announcement itself: use internal-change-announcement"
+ ],
+ "inputs": [
+  "the change and who is affected"
+ ],
+ "optional": [
+  "past change history"
+ ],
+ "outputs": [
+  "stage-by-stage adoption plan and resistance responses"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "internal-change-announcement",
+  "stakeholder-map"
+ ],
+ "asks": [
+  "We bought new software and everyone still uses spreadsheets.",
+  "Plan the move from two teams to one without a revolt.",
+  "This is the fourth big shake-up this year and people are exhausted. How do I handle it?"
+ ],
+ "caveats": [
+  "mentions sibling upstream skills that may not be installed"
+ ],
+ "notes": "Startup-paced version with adoption checks; covers behaviour, not only messages.",
+ "name": "Change management",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/change-management",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "7320d1f32a197fb5628b6f9654b9259de347bc2a7d24703bce75c2bb35d91833",
+   "references/change-playbook.md": "e7f6168ddb7ccad13c603f0365a6cc1494bfc3aa6d20aceeb2c93aaa9289c430"
+  }
+ },
+ "files": {
+  "SKILL.md": "d8d4888c46fc0c1ff49c7644fc72796a1566d2b70f20226fede586142f4f240d",
+  "references/change-playbook.md": "49465df14d311e836906893ddc965a1c77a89e42aaf95c89d75f6c56485055b8"
+ }
+}

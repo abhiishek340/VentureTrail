@@ -1,0 +1,65 @@
+{
+ "id": "repo-threat-model",
+ "category": "security",
+ "summary": "A threat model of a repo: assets, trust boundaries, abuse paths and mitigations.",
+ "use_when": [
+  "before launching a sensitive feature",
+  "security review needs a model"
+ ],
+ "not_when": [
+  "line-level code issues: use secure-coding-standards"
+ ],
+ "inputs": [
+  "repository"
+ ],
+ "optional": [
+  "deployment and exposure details"
+ ],
+ "outputs": [
+  "threat model document"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "secure-coding-standards",
+  "llm-app-security",
+  "pre-deploy-gate"
+ ],
+ "asks": [
+  "Who might attack this app and how?",
+  "Map the risky parts of our upload service",
+  "Walk through where outsiders could get at customer data in this codebase"
+ ],
+ "caveats": [
+  "upstream repo is marked deprecated"
+ ],
+ "notes": "Ties claims to code evidence and checks assumptions with the user; Apache-2.0.",
+ "name": "Repo threat model",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "openai/skills",
+  "commit": "49f948faa9258a0c61caceaf225e179651397431",
+  "path": "skills/.curated/security-threat-model",
+  "license": "Apache-2.0",
+  "copyright": "Copyright its authors",
+  "license_file": "licenses/openai_skills/LICENSE-repo-threat-model",
+  "originals": {
+   "SKILL.md": "1283c0dd62a8104d9edda4583569b5d8510b4ddaa45120687c999250fd96bad2",
+   "references/prompt-template.md": "81a59aa3fb3ac3a739d6a26ab38e4015965f215581ee54becef21a2b121ec29b",
+   "references/security-controls-and-assets.md": "d536cfa9acad2523dc39134bcf33b9566c29dd9a57b407cbc9901637230c6b98"
+  }
+ },
+ "files": {
+  "SKILL.md": "f7ce2d3c6fad7c870e78c1667009e9493c4b3160fb5a952f8f7765db3ab516ce",
+  "references/prompt-template.md": "81a59aa3fb3ac3a739d6a26ab38e4015965f215581ee54becef21a2b121ec29b",
+  "references/security-controls-and-assets.md": "d536cfa9acad2523dc39134bcf33b9566c29dd9a57b407cbc9901637230c6b98"
+ }
+}

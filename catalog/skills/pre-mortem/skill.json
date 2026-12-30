@@ -1,0 +1,60 @@
+{
+ "id": "pre-mortem",
+ "category": "decision-making",
+ "summary": "Imagines a launch has failed and sorts the causes into real threats, overblown worries and unspoken issues.",
+ "use_when": [
+  "before a launch or big project",
+  "the team seems to be holding back worries",
+  "deciding which risks block release"
+ ],
+ "not_when": [
+  "something already went wrong: use failure-postmortem"
+ ],
+ "inputs": [
+  "plan or PRD"
+ ],
+ "optional": [
+  "launch date"
+ ],
+ "outputs": [
+  "sorted risks with owners and mitigation for launch blockers"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "strategy-red-team",
+  "failure-postmortem",
+  "prd-writer"
+ ],
+ "asks": [
+  "We launch in three weeks. Pretend it flopped and tell me why.",
+  "What could go wrong with this release, and which of it must we fix first?",
+  "I suspect people on the team have doubts about the project they are not saying. Help draw them out."
+ ],
+ "caveats": [],
+ "notes": "The tigers, paper tigers and elephants split makes it more actionable than a plain risk list.",
+ "name": "Pre mortem",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/pre-mortem",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "0e5d92bdcf0e955be4c819d539b4de5054695b86ad465f4cdb03d4c8f7a0a3b9"
+  }
+ },
+ "files": {
+  "SKILL.md": "36ddc1298e9e9401aec4652489571e5de80bf7bb035a5aa812a4027083e13285"
+ }
+}

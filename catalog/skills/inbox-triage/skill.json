@@ -1,0 +1,63 @@
+{
+ "id": "inbox-triage",
+ "category": "personal-intelligence",
+ "summary": "Email threads sorted by what they need, with reply drafts for your approval.",
+ "use_when": [
+  "inbox is overwhelming",
+  "looking for unanswered messages"
+ ],
+ "not_when": [
+  "newsletters or cold outreach"
+ ],
+ "inputs": [
+  "mailbox access or exported threads"
+ ],
+ "optional": [
+  "time window",
+  "writing samples"
+ ],
+ "outputs": [
+  "prioritised list",
+  "draft replies"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "brain-dump-sorting",
+  "guided-weekly-review"
+ ],
+ "asks": [
+  "Which emails actually need me today?",
+  "Draft answers to the urgent ones",
+  "Two hundred unread, help me dig out without sending anything yet"
+ ],
+ "caveats": [
+  "needs your own mail connector",
+  "names Hermes connectors"
+ ],
+ "notes": "Chosen over inbox-setup and inbox-triage pair: self-contained, never sends by default.",
+ "name": "Inbox triage",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "skills/email/email-inbox-triage",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "24d6729f777b92f4bacbb78f98b38483da826101e3d83a1b04ff6014d13b1ac6"
+  }
+ },
+ "files": {
+  "SKILL.md": "78f02324498c1ae806a6eb263b51b0ac37c8d004bcb7132bc5a7a774b2f29bdb"
+ }
+}

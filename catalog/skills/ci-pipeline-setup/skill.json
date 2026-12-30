@@ -1,0 +1,77 @@
+{
+ "id": "ci-pipeline-setup",
+ "category": "devops",
+ "summary": "A starter GitHub Actions or GitLab pipeline based on what the repo actually uses.",
+ "use_when": [
+  "a repo has no CI",
+  "moving between CI providers"
+ ],
+ "not_when": [
+  "an existing check is failing: use failing-ci-repair"
+ ],
+ "inputs": [
+  "repository"
+ ],
+ "optional": [
+  "platform",
+  "deploy target"
+ ],
+ "outputs": [
+  "pipeline YAML",
+  "stack detection"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "failing-ci-repair",
+  "pre-deploy-gate",
+  "docker-container-setup"
+ ],
+ "asks": [
+  "Run our tests on every push",
+  "Set up GitLab checks for this Python project",
+  "Nothing stops broken code reaching main, put an automatic check in place"
+ ],
+ "caveats": [
+  "generated YAML is a baseline; check action versions",
+  "The generator always sets the npm cache; for pnpm or Yarn, change the cache setting and add the setup step."
+ ],
+ "notes": "Simple detect, generate, validate flow that starts without deploys.",
+ "name": "CI pipeline setup",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/ci-cd-pipeline-builder",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "2bebf5dab7b2130226a685f2d9d87de147afb4901837eb40563229afbf07a31a",
+   "references/deployment-gates.md": "5ce89322ba481151de81e0bfcac88ad7b9ee1554a3b4b9dfba93443cba44ab53",
+   "references/gitlab-ci-templates.md": "fbc55219c6af120fb779bdb3d1a4049fa8047263a7bf648aaa9ec8e2dd0098e8",
+   "references/github-actions-templates.md": "e10ac9bd46a2edcf837124810f5573a3611a115dea8e321eb88988eafc4cd36a",
+   "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
+   "scripts/pipeline_generator.py": "f9700992a848d54e0383d4b1d2dd5015abfca118d9b4e064ab0e7e553f1aca70",
+   "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
+  }
+ },
+ "files": {
+  "SKILL.md": "c81b66f3667e024da5dfb0f29afb65f5a2d81991129ed7366d587c74aabd9ec2",
+  "references/deployment-gates.md": "ad99a94d18e495f7d5aa0bcc260b1d304f436bd72961dbd38425a1dc77a79c1a",
+  "references/github-actions-templates.md": "a2bce1801066953cee523e22a1720b97f9c1bce290a873b34843f10dc41c6280",
+  "references/gitlab-ci-templates.md": "d826268841c09f56c66277eb4fe044c2329dc259fa58097dd7550cd18e398687",
+  "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
+  "scripts/pipeline_generator.py": "2be6aca3564685e2feac7fdbb1479392f97cfd08fea25c0f68398c62a5a45a62",
+  "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
+ }
+}

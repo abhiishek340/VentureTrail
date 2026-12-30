@@ -1,0 +1,73 @@
+{
+ "id": "security-breach-response",
+ "category": "security",
+ "summary": "A suspected breach triaged, contained and documented, with evidence kept.",
+ "use_when": [
+  "signs of intrusion",
+  "a credential leaked and was used"
+ ],
+ "not_when": [
+  "ordinary outage: use outage-command",
+  "no sign of misuse: use secrets-hygiene"
+ ],
+ "inputs": [
+  "what was observed"
+ ],
+ "optional": [
+  "logs",
+  "affected systems",
+  "jurisdiction"
+ ],
+ "outputs": [
+  "severity",
+  "containment steps",
+  "evidence and notice list"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "secrets-hygiene",
+  "outage-command",
+  "cloud-posture-check"
+ ],
+ "asks": [
+  "I think someone got into our server",
+  "Strange logins from another country, what now?",
+  "A laptop with customer data was stolen, who do I tell and in what order"
+ ],
+ "caveats": [
+  "regulatory deadlines need legal confirmation; the text gives two start points for the clock, so count from discovery",
+  "the triage script's false-positive check matches names such as backup or dev, so real attacks can match; confirm every hit with the asset owner",
+  "California notice rules changed in 2026; confirm all deadlines and penalties with counsel"
+ ],
+ "notes": "Structured on NIST guidance with deadlines and evidence handling.",
+ "name": "Security breach response",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/incident-response",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a24b23b6089e6856cdbb0d3b046a1f301bfd09140c0eb820ace00612f43cc554",
+   "references/regulatory-deadlines.md": "ede39c252d05db4d984bd183a05a3c6cb347c95d91f1cca859647f864943a5e2",
+   "scripts/incident_triage.py": "6439647478bf6bcc302b10aaf05026bc3e0b18e77e213333709fffe2b221e9f0"
+  }
+ },
+ "files": {
+  "SKILL.md": "69880a5db0a3de7382b95771b9b1483154adf320be6e5809ec59ab5fada26e6c",
+  "references/regulatory-deadlines.md": "594b96993b1ec241a1dbf230010488fe09aa2a02f9e9e4da82f60aefcc8ac3d1",
+  "scripts/incident_triage.py": "6439647478bf6bcc302b10aaf05026bc3e0b18e77e213333709fffe2b221e9f0"
+ }
+}

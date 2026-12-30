@@ -1,0 +1,70 @@
+{
+ "id": "churn-prevention",
+ "category": "customer-success",
+ "summary": "Reduces cancellations with better cancel flows, save offers and failed-payment recovery.",
+ "use_when": [
+  "customers cancel subscriptions",
+  "cards fail at renewal",
+  "designing a cancel page"
+ ],
+ "not_when": [
+  "spotting unhappy accounts early: use customer-health-score"
+ ],
+ "inputs": [
+  "churn data and current cancel flow"
+ ],
+ "optional": [
+  "cancel reasons and billing tool"
+ ],
+ "outputs": [
+  "cancel flow, offers, payment recovery and measures"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "customer-health-score",
+  "email-sequences"
+ ],
+ "asks": [
+  "People keep cancelling after three months. What can we do?",
+  "Design what someone sees when they click cancel, without being sleazy.",
+  "We lose customers just because their card expired. How do we stop that?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required",
+  "Cancellation rules differ by country and change; check the law where you sell before adding steps to a cancel flow.",
+  "Benchmarks and save-rate targets are upstream figures without sources; use your own baseline."
+ ],
+ "notes": "Separates voluntary and payment churn; avoids dark patterns.",
+ "name": "Churn prevention",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/churn-prevention",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "fccc064c829b09fdc35f423c0306b6ddd4068226e4841df1747c60910707e30e",
+   "references/cancel-flow-patterns.md": "4a69de9a8b989d830948b09eafdc220da9d7ccc09a869707b2bffb2093dae4d9",
+   "references/dunning-playbook.md": "4738fbc58b81e6e6030e9effd827f13e60af387045d0d02a2a03cedbc54fd2a9",
+   "references/retention-math.md": "268eeea05f0617155fbed2bd42198c28da9218dbc59bd83a5af05c6e94a17b42"
+  }
+ },
+ "files": {
+  "SKILL.md": "18c81c2625ec5541e507e12fb5e9eee53cdb70cf3e9bb7ac36fa269a478e19aa",
+  "references/cancel-flow-patterns.md": "22a2c57de7cd21ed7856018d60a668f2c61057e807cc187d129932ed6992c667",
+  "references/dunning-playbook.md": "b2cb59b480aed203674875202a8005d12db082bd2bf43aa003004a0b14a7470c",
+  "references/retention-math.md": "268eeea05f0617155fbed2bd42198c28da9218dbc59bd83a5af05c6e94a17b42"
+ }
+}

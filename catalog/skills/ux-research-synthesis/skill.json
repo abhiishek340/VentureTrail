@@ -1,0 +1,71 @@
+{
+ "id": "ux-research-synthesis",
+ "category": "design-ux",
+ "summary": "Personas, journey maps and usability test plans based on user data.",
+ "use_when": [
+  "planning a usability test",
+  "making sense of interviews"
+ ],
+ "not_when": [
+  "statistics on an experiment: use statistical-significance"
+ ],
+ "inputs": [
+  "research data or goal"
+ ],
+ "optional": [
+  "product area",
+  "participants"
+ ],
+ "outputs": [
+  "personas",
+  "journey map",
+  "test plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "user-personas",
+  "customer-journey-map",
+  "user-research-synthesis"
+ ],
+ "asks": [
+  "Why do people give up during onboarding?",
+  "Plan a test with five users for our new menu",
+  "I have twelve interview notes, tell me who our users really are"
+ ],
+ "caveats": [],
+ "notes": "Full method references for journeys and usability testing.",
+ "name": "UX research synthesis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "product-team/skills/ux-researcher-designer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a7bdd54a5dbbd0a258e916dd5a77c221188e23327e60590a4d666439e5f1f88f",
+   "references/journey-mapping-guide.md": "27059750646dfbbc036dd5d647df70d63591afa1a5454de3326fb9ad672b81ac",
+   "references/persona-methodology.md": "a31e7a35880af5d7768f337f165dab9168a88016fed91e39f187cfa9c2fc1e5f",
+   "references/usability-testing-frameworks.md": "0a71d1fc59676df7d005f6bdc42e09ed94e924b6ef98837f5877f0bf3fc31676",
+   "references/example-personas.md": "e2f8d8a65f3c1c4d4be0edc03db3e382592b03c51946bdcba610984da99e9750"
+  }
+ },
+ "files": {
+  "SKILL.md": "c71c754eabb0ee00fbb97ddbabde4811ceedc8304352cfd0c69cd07decc74884",
+  "references/example-personas.md": "262130165221ba19b88bf5c89d0444012ecfe64197c30fc09123af8040b21164",
+  "references/journey-mapping-guide.md": "27059750646dfbbc036dd5d647df70d63591afa1a5454de3326fb9ad672b81ac",
+  "references/persona-methodology.md": "a31e7a35880af5d7768f337f165dab9168a88016fed91e39f187cfa9c2fc1e5f",
+  "references/usability-testing-frameworks.md": "0a71d1fc59676df7d005f6bdc42e09ed94e924b6ef98837f5877f0bf3fc31676"
+ }
+}

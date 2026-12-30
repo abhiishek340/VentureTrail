@@ -1,0 +1,73 @@
+{
+ "id": "terraform-infrastructure",
+ "category": "devops",
+ "summary": "Terraform modules and state reviewed or written for safety, reuse and clear structure.",
+ "use_when": [
+  "writing or reviewing .tf files",
+  "setting up remote state"
+ ],
+ "not_when": [
+  "live IAM or bucket exposure: use cloud-posture-check"
+ ],
+ "inputs": [
+  "Terraform code or infrastructure goal"
+ ],
+ "optional": [
+  "cloud provider",
+  "environments"
+ ],
+ "outputs": [
+  "module code",
+  "security and structure findings"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "cloud-posture-check",
+  "cloud-cost-analysis",
+  "docker-container-setup"
+ ],
+ "asks": [
+  "Look over our infra code before we apply it",
+  "How should I share state between teammates?",
+  "Turn this sprawling pile of tf files into something reusable"
+ ],
+ "caveats": [
+  "scanner is pattern-based; also run terraform validate and plan",
+  "Provider versions in the samples are older majors; check current ones."
+ ],
+ "notes": "Decision-focused with two offline analysers.",
+ "name": "Terraform infrastructure",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/terraform-patterns/skills/terraform-patterns",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "291a6b2901633172f4f847c6f61b9e049612bffbb17d89f4f497cf770aad6ae5",
+   "references/state-management.md": "2facd9d41b7852dcb23767db525b8751d2722b51a67adac4878bac33864e5b49",
+   "references/module-patterns.md": "d75ccd64948b6fa9d74deb6b23eef3ca3a83939eb39502cca30ef0ac476af67f",
+   "references/patterns-catalog.md": "377ea705bf41617d61a6370d7634eecfd43fb230f25bc5efb7672f95b8d963f0",
+   "scripts/tf_module_analyzer.py": "b191076b4b1566bbcb0601b230a467a9d56c32aa707b9055e674224a44b94847"
+  }
+ },
+ "files": {
+  "SKILL.md": "c996e0014c96f46890ea80f24d2f8ec24d073a4e0fad7e893a690bba01f57835",
+  "references/module-patterns.md": "d75ccd64948b6fa9d74deb6b23eef3ca3a83939eb39502cca30ef0ac476af67f",
+  "references/patterns-catalog.md": "4493034c2fe2914a7a1eeda716172cac6d67767f7564b154c49707670fc74ac2",
+  "references/state-management.md": "9d8d508736c4e94a10e1931dc1d2f1541386cb4bc8dc87b87418eb964343ab16",
+  "scripts/tf_module_analyzer.py": "b191076b4b1566bbcb0601b230a467a9d56c32aa707b9055e674224a44b94847"
+ }
+}

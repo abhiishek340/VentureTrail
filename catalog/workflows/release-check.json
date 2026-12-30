@@ -1,0 +1,81 @@
+{
+ "id": "release-check",
+ "name": "Check a release",
+ "summary": "Compare the release evidence with the exact revision, look for risks and prepare the way back.",
+ "use_when": [
+  "a version is about to be released or deployed"
+ ],
+ "not_when": [
+  "the feature is not finished",
+  "an outage is going on"
+ ],
+ "asks": [
+  "Are we ready to release version 2.3?",
+  "Check whether this build can go to production",
+  "Do a go or no-go check before Friday's deployment"
+ ],
+ "inputs": [
+  "the revision",
+  "the imported test report"
+ ],
+ "outputs": [
+  "a go or wait verdict tied to one revision",
+  "steps to release and to go back"
+ ],
+ "steps": [
+  {
+   "key": "evidence",
+   "auto": "ready",
+   "do": "Check decision, tests, review and risks for this revision",
+   "needs": []
+  },
+  {
+   "key": "tests",
+   "role": "qa-engineer",
+   "do": "Run the tests on the release revision and report the counts",
+   "needs": [
+    "evidence"
+   ]
+  },
+  {
+   "key": "plan",
+   "role": "devops-engineer",
+   "do": "Write the release steps, what to watch and how to go back",
+   "needs": [
+    "evidence"
+   ],
+   "skill": "pre-deploy-gate"
+  },
+  {
+   "key": "verify",
+   "role": "evidence-verifier",
+   "do": "Check each claim about readiness against its source",
+   "needs": [
+    "evidence",
+    "tests",
+    "plan"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Say go or wait and why",
+   "needs": [
+    "tests",
+    "plan",
+    "verify"
+   ],
+   "gate": true
+  },
+  {
+   "key": "deploy",
+   "role": "devops-engineer",
+   "do": "Release, watch and confirm",
+   "needs": [
+    "answer"
+   ],
+   "effect": "deploys to production",
+   "optional": true
+  }
+ ]
+}

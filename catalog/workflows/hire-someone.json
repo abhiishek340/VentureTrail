@@ -1,0 +1,70 @@
+{
+ "id": "hire-someone",
+ "name": "Hire for a role",
+ "summary": "Decide whether to hire, describe the work and prepare fair interviews.",
+ "use_when": [
+  "a position has to be filled or is being considered"
+ ],
+ "not_when": [
+  "someone has to be let go"
+ ],
+ "asks": [
+  "We need to hire our first engineer",
+  "Help me hire a sales person",
+  "Should we hire a designer, and how do we interview?"
+ ],
+ "inputs": [
+  "the work that is not getting done",
+  "budget"
+ ],
+ "outputs": [
+  "hire, contract or wait",
+  "a job description",
+  "an interview plan with scorecards"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "need",
+   "role": "business-strategist",
+   "do": "Compare hiring with a contractor, automation and waiting",
+   "needs": [
+    "known"
+   ],
+   "skill": "people-planning"
+  },
+  {
+   "key": "cost",
+   "role": "financial-analyst",
+   "do": "Calculate what the role does to runway",
+   "needs": [
+    "known"
+   ]
+  },
+  {
+   "key": "role",
+   "role": "project-manager",
+   "do": "Write the job description and first tasks",
+   "needs": [
+    "need",
+    "cost"
+   ],
+   "skill": "job-description",
+   "gate": true
+  },
+  {
+   "key": "interview",
+   "role": "project-manager",
+   "do": "Prepare the same questions and scorecard for everyone",
+   "needs": [
+    "role"
+   ],
+   "skill": "interview-kit"
+  }
+ ]
+}

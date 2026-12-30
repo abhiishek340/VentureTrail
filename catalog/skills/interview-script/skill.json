@@ -1,0 +1,61 @@
+{
+ "id": "interview-script",
+ "category": "product-management",
+ "summary": "Prepares a customer interview guide that asks about past behaviour instead of opinions.",
+ "use_when": [
+  "about to talk to customers",
+  "earlier interviews gave polite answers",
+  "training someone to interview"
+ ],
+ "not_when": [
+  "asking many people the same thing: use survey-design"
+ ],
+ "inputs": [
+  "research goal and interviewee type"
+ ],
+ "optional": [
+  "hypotheses"
+ ],
+ "outputs": [
+  "timed script with probes and a note template"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-research-synthesis",
+  "customer-research"
+ ],
+ "asks": [
+  "I am calling five restaurant owners this week. What should I ask?",
+  "Write questions that show whether people truly have this problem.",
+  "Folks always tell me they love the idea and then never buy. How do I get honest answers in a chat?"
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Applies The Mom Test well, including questions to avoid.",
+ "name": "Interview script",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-discovery/skills/interview-script",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "892ca53da9852d4e6516d2305f0c0eb2db370bf39693c6c6797154b44bec9b4c"
+  }
+ },
+ "files": {
+  "SKILL.md": "ae181500613bf9a2360c73c9015fc206ae282ac6a2ec146793335f8c5c2bc4ab"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "id": "plan-launch",
+ "name": "Plan a launch",
+ "summary": "Choose who hears what, where and when, with drafts ready for approval.",
+ "use_when": [
+  "a product or feature is ready to be announced"
+ ],
+ "not_when": [
+  "it is not built yet",
+  "the question is whether it is safe to deploy"
+ ],
+ "asks": [
+  "Plan the launch of our new mobile app",
+  "Write a launch plan with announcement emails",
+  "How do we announce the new feature to customers?"
+ ],
+ "inputs": [
+  "who it is for",
+  "what is new and proven",
+  "date"
+ ],
+ "outputs": [
+  "a launch plan with owners",
+  "draft messages",
+  "a rule for judging the launch"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "message",
+   "role": "marketing-strategist",
+   "do": "Choose the audience, the message and the proof, and draft the announcement",
+   "needs": [
+    "known"
+   ],
+   "skill": "product-launch"
+  },
+  {
+   "key": "measure",
+   "role": "growth-analyst",
+   "do": "Say which number will show that it worked and when to stop",
+   "needs": [
+    "known"
+   ]
+  },
+  {
+   "key": "facts",
+   "role": "evidence-verifier",
+   "do": "Check every claim in the drafts",
+   "needs": [
+    "message"
+   ]
+  },
+  {
+   "key": "tasks",
+   "role": "project-manager",
+   "do": "Turn the plan into owned tasks",
+   "needs": [
+    "message",
+    "measure"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Put the plan on one page for approval",
+   "needs": [
+    "message",
+    "measure",
+    "facts",
+    "tasks"
+   ],
+   "gate": true
+  },
+  {
+   "key": "send",
+   "role": "marketing-strategist",
+   "do": "Publish and send the approved messages",
+   "needs": [
+    "answer"
+   ],
+   "effect": "publishes and sends messages",
+   "optional": true
+  }
+ ]
+}

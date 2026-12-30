@@ -1,0 +1,88 @@
+{
+ "id": "accessibility-audit",
+ "category": "accessibility",
+ "summary": "WCAG 2.2 A and AA problems found in UI code, fixed per framework and rechecked.",
+ "use_when": [
+  "checking a site for compliance",
+  "fixing keyboard or contrast issues"
+ ],
+ "not_when": [
+  "general visual finish: use ui-finish-check"
+ ],
+ "inputs": [
+  "UI source code"
+ ],
+ "optional": [
+  "framework",
+  "brand colours"
+ ],
+ "outputs": [
+  "findings by severity",
+  "code fixes",
+  "report"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "ui-finish-check",
+  "react-nextjs-frontend",
+  "design-system-tokens"
+ ],
+ "asks": [
+  "Can blind users use our site?",
+  "Is this grey text readable enough?",
+  "A client demands WCAG compliance, find what fails and repair it"
+ ],
+ "caveats": [
+  "source scanning finds only part of WCAG; test with keyboard and screen reader",
+  "the scanner uses critical, serious, moderate and minor, while the report uses Critical, Major and Minor; treat serious as Major"
+ ],
+ "notes": "Deepest accessibility material available, covering five frameworks.",
+ "name": "Accessibility audit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/a11y-audit/skills/a11y-audit",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "2bb916d7d7273810dd58958155e91c36e2288dc774c598695015d7f8b623c457",
+   "references/testing-checklist.md": "5bf71ecc3ed2e080ec37e62460863539e886981cf864466000fa72d2acfbae47",
+   "references/color-contrast-guide.md": "5cae29f643f7e064a36b4b8e8ca2ca5d62db5c5d7861571e9e4e95d77b273cea",
+   "references/ci-cd-integration.md": "b1c25d7792173520ed25d4da741f445d05c771f9772256b8cf77e910b762692c",
+   "references/wcag-22-new-criteria.md": "4aa02091a952ed22c9e5baf7a97598632164f7cd5a37a3c588482ec3e187051f",
+   "references/framework-a11y-patterns.md": "e2694afd26dc7e0e1cc4f4b47571268c2a213e830159e83d050fb9b926193274",
+   "references/aria-patterns.md": "00770605444696d7a55aa52438ec7947e256c450440b21f12f5fa954a79ebbad",
+   "references/audit-report-template.md": "db9203c5119d3e020d40914b38dfaae5289ad955ef07e4d97a4c5dce5691c7c2",
+   "references/examples-by-framework.md": "50c1ba5a69ce4312f86b9161b7f0c3774f025a3ddf7214dce8b8aee35d9c8a02",
+   "references/wcag-quick-ref.md": "481b32dc92e7bd5286795fff1cde31bea4936451bd15b8b812be3fc76d549b6e",
+   "scripts/a11y_scanner.py": "a641c73d02c58b38c51c00bd6c8f89eac0f20cb6f98c1d97cb2c8f9b829f2217",
+   "scripts/contrast_checker.py": "7297629494559a6e07c7e6067b30f639df4290d9595faf5e261ecbf37d1a9030"
+  }
+ },
+ "files": {
+  "SKILL.md": "613da373cd84ab569327f2333ff527a8fea59892b693b6eef5ed6986e430ed0c",
+  "references/aria-patterns.md": "00770605444696d7a55aa52438ec7947e256c450440b21f12f5fa954a79ebbad",
+  "references/audit-report-template.md": "2f784e8f8a368897478a92c45a2e75022e292604bf5ff905570f28b1b68a53e4",
+  "references/ci-cd-integration.md": "63c9ab665d87c40e31ab87ada36f77f7a6bf148b99494dd07a49501aa1e8c09b",
+  "references/color-contrast-guide.md": "5a98f0a5a0f1fb25e013539f992fdac68273882be69388e35631f3a3cedb2271",
+  "references/examples-by-framework.md": "50c1ba5a69ce4312f86b9161b7f0c3774f025a3ddf7214dce8b8aee35d9c8a02",
+  "references/framework-a11y-patterns.md": "e2694afd26dc7e0e1cc4f4b47571268c2a213e830159e83d050fb9b926193274",
+  "references/testing-checklist.md": "d0997b66d79ebddc963444c081ed2e5250d3ee962058b66412a3dd5561af4631",
+  "references/wcag-22-new-criteria.md": "478b88dd5c73b2a8d26cbf5d1d2eb6f6dafb55536f82bbc33c25c8021e28f4bd",
+  "references/wcag-quick-ref.md": "481b32dc92e7bd5286795fff1cde31bea4936451bd15b8b812be3fc76d549b6e",
+  "scripts/a11y_scanner.py": "a641c73d02c58b38c51c00bd6c8f89eac0f20cb6f98c1d97cb2c8f9b829f2217",
+  "scripts/contrast_checker.py": "7297629494559a6e07c7e6067b30f639df4290d9595faf5e261ecbf37d1a9030"
+ }
+}

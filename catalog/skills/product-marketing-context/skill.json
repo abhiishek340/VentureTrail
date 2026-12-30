@@ -1,0 +1,66 @@
+{
+ "id": "product-marketing-context",
+ "category": "marketing",
+ "summary": "Captures audience, positioning, proof and brand voice in one file that other marketing work can reuse.",
+ "use_when": [
+  "starting marketing for a product",
+  "messaging differs between channels",
+  "other marketing skills need context"
+ ],
+ "not_when": [
+  "only a one-line pitch: use value-proposition"
+ ],
+ "inputs": [
+  "product, customers and alternatives"
+ ],
+ "optional": [
+  "site, reviews and brand rules"
+ ],
+ "outputs": [
+  "positioning and brand context document"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "value-proposition",
+  "copywriting",
+  "marketing-plan"
+ ],
+ "asks": [
+  "Write down who we sell to and how we talk about ourselves so everyone uses the same thing.",
+  "Read our website and draft our positioning.",
+  "Every freelancer describes our company differently. Give them one source to work from."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "writes .agents/product-marketing.md; choose a project path"
+ ],
+ "notes": "Foundation file for the other marketing skills; replaces lighter positioning prompts.",
+ "name": "Product marketing context",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/product-marketing",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "8724160ff01c7d3738d5cd4b39ee23bddb23e040cc372d7fffb38c65cb483af0",
+   "references/brand-voice.md": "932f3453db2761f03050792e39800150495dab449750b40913a4314ea97e7672"
+  }
+ },
+ "files": {
+  "SKILL.md": "2b70e24decafee1a97a32919bed76a540a24077d9b2b40bf52202608e60a7f1f",
+  "references/brand-voice.md": "932f3453db2761f03050792e39800150495dab449750b40913a4314ea97e7672"
+ }
+}

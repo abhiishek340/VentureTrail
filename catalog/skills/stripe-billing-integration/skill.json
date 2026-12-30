@@ -1,0 +1,70 @@
+{
+ "id": "stripe-billing-integration",
+ "category": "backend",
+ "summary": "Stripe checkout, subscriptions, usage billing and webhooks that survive retries.",
+ "use_when": [
+  "adding paid plans",
+  "webhooks fail or run twice",
+  "plan upgrades need proration"
+ ],
+ "not_when": [
+  "choosing prices",
+  "other payment providers: use third-party-integration"
+ ],
+ "inputs": [
+  "app stack",
+  "billing model"
+ ],
+ "optional": [
+  "existing user schema"
+ ],
+ "outputs": [
+  "checkout and webhook code",
+  "test steps"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "third-party-integration",
+  "backend-service-development",
+  "transactional-email"
+ ],
+ "asks": [
+  "Let people pay monthly for my app",
+  "Customers get charged but their account does not upgrade",
+  "Set up plan switching with fair part-month charges"
+ ],
+ "caveats": [
+  "pins the 2024-04-10 API and old usage-record calls; check current Stripe docs",
+  "examples mostly Next.js",
+  "code targets Stripe API 2024-04-10; newer versions change usage records, invoice previews and period fields, so check Stripe's docs",
+  "only Next.js code is included, not Express or Django"
+ ],
+ "notes": "Complete idempotent webhook example and practical pitfalls.",
+ "name": "Stripe billing integration",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/stripe-integration-expert",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c482a522e143258bc29c5355e160cf14a0931dac74e2b8c2bd8763473bc15dce"
+  }
+ },
+ "files": {
+  "SKILL.md": "4d03285cf2cfb3b8ad5ec787c514e7122fc4cbd34f240de5b11bfbed644375ac"
+ }
+}

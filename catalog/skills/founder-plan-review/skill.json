@@ -1,0 +1,60 @@
+{
+ "id": "founder-plan-review",
+ "category": "product-management",
+ "summary": "Reviews a product or build plan for ambition, scope, failure modes and missing decisions.",
+ "use_when": [
+  "a plan is written but not started",
+  "unsure whether scope is too small or large",
+  "important work needs a hard review"
+ ],
+ "not_when": [
+  "the strategy itself is in doubt: use strategy-red-team"
+ ],
+ "inputs": [
+  "plan document"
+ ],
+ "optional": [
+  "codebase or product context"
+ ],
+ "outputs": [
+  "scope choice, challenged premises and gaps to fix"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "prd-writer",
+  "strategy-red-team"
+ ],
+ "asks": [
+  "Review this build plan like a demanding CEO.",
+  "Is this project aiming too low or trying to do too much?",
+  "Check my plan before the team starts on it. I want scope and failure cases questioned."
+ ],
+ "caveats": [
+  "reads git history when a codebase exists"
+ ],
+ "notes": "Standalone port of plan-ceo-review; the main gstack version needs its own runtime.",
+ "name": "Founder plan review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "garrytan/gstack",
+  "commit": "63a5acfd39b77327eb29a43a392be78b6c000758",
+  "path": "openclaw/skills/gstack-openclaw-ceo-review",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Garry Tan",
+  "license_file": "licenses/garrytan_gstack/LICENSE",
+  "originals": {
+   "SKILL.md": "59e1a3c40c41d4482bf905f032ea7ebeeb3ec9155a4868b39978eb3b270d693c"
+  }
+ },
+ "files": {
+  "SKILL.md": "1a080550ce95c7c347c9c8dc9613161d079ecec87511dfdf37b4d018636ac98c"
+ }
+}

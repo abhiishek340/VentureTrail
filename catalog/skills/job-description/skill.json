@@ -1,0 +1,62 @@
+{
+ "id": "job-description",
+ "category": "hiring",
+ "summary": "Writes a clear, inclusive job post that starts from the problem the hire must solve.",
+ "use_when": [
+  "opening a role",
+  "a post attracts the wrong people",
+  "rewriting an old posting"
+ ],
+ "not_when": [
+  "planning interviews: use interview-kit"
+ ],
+ "inputs": [
+  "role, level and responsibilities"
+ ],
+ "optional": [
+  "pay range and benefits"
+ ],
+ "outputs": [
+  "400 to 700 word job post"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "interview-kit",
+  "candidate-outreach"
+ ],
+ "asks": [
+  "Write a posting for our first customer support person.",
+  "This job ad got 200 weak applicants. Improve it.",
+  "I know I need help with operations but not what to call it or how to describe it."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "some places require a pay range in the advert; check local rules"
+ ],
+ "notes": "Checks bias, jargon and inflated requirements; best of the job post skills read.",
+ "name": "Job description",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/job-description",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "26e953a9f73b177b5275371fb00d03f1c0033c3482fc094489408403ff18b8d2"
+  }
+ },
+ "files": {
+  "SKILL.md": "b2cd7298e814e4f7d3936856d49729d51bf0f5c098c86dd60eee0990b6a97a45"
+ }
+}

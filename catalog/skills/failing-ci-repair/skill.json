@@ -1,0 +1,65 @@
+{
+ "id": "failing-ci-repair",
+ "category": "devops",
+ "summary": "Failing GitHub Actions checks traced to the log line, with a fix applied after approval.",
+ "use_when": [
+  "a pull request has red checks",
+  "a job fails only in CI"
+ ],
+ "not_when": [
+  "no pipeline yet: use ci-pipeline-setup",
+  "flaky browser test: use flaky-playwright-fix"
+ ],
+ "inputs": [
+  "pull request or branch"
+ ],
+ "optional": [
+  "repository path"
+ ],
+ "outputs": [
+  "failure summary",
+  "approved fix"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "ci-pipeline-setup",
+  "systematic-debugging",
+  "flaky-playwright-fix"
+ ],
+ "asks": [
+  "My PR has a red X, sort it out",
+  "Why did the GitHub build fail?",
+  "It passes on my laptop but the pull request checks do not, find out and propose a fix"
+ ],
+ "caveats": [
+  "needs an authenticated gh CLI"
+ ],
+ "notes": "Has a full manual fallback and asks before changing code; Apache-2.0.",
+ "name": "Failing CI repair",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "openai/skills",
+  "commit": "49f948faa9258a0c61caceaf225e179651397431",
+  "path": "skills/.curated/gh-fix-ci",
+  "license": "Apache-2.0",
+  "copyright": "Copyright its authors",
+  "license_file": "licenses/openai_skills/LICENSE-failing-ci-repair",
+  "originals": {
+   "SKILL.md": "7b326b4a2f0f5f85122144628ec02077e48841e0e0e82efce88b3415bcfb7c26"
+  }
+ },
+ "files": {
+  "SKILL.md": "bb2531d6284c623f47913c87e119884904652317132da0146298964cf7e0cbba"
+ }
+}

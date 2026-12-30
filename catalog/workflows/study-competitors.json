@@ -1,0 +1,79 @@
+{
+ "id": "study-competitors",
+ "name": "Study competitors",
+ "summary": "Compare what customers use today, with a source and date for every claim.",
+ "use_when": [
+  "someone asks who the competitors are or how a product compares"
+ ],
+ "not_when": [
+  "the wish is to copy a rival's text or design"
+ ],
+ "asks": [
+  "Who are our competitors and how do we compare?",
+  "Analyse the competition for invoicing software",
+  "Compare us with the three biggest rivals"
+ ],
+ "inputs": [
+  "what you offer and to whom"
+ ],
+ "outputs": [
+  "a comparison with sources",
+  "gaps nobody serves",
+  "what could prove it wrong"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "find",
+   "role": "research-analyst",
+   "do": "List what customers use today, including spreadsheets and doing nothing",
+   "needs": [
+    "known"
+   ],
+   "skill": "competitive-analysis"
+  },
+  {
+   "key": "reviews",
+   "role": "research-analyst",
+   "do": "Collect what customers of rivals praise and complain about",
+   "needs": [
+    "known"
+   ],
+   "skill": "review-mining"
+  },
+  {
+   "key": "verify",
+   "role": "evidence-verifier",
+   "do": "Open the source behind each important claim",
+   "needs": [
+    "find",
+    "reviews"
+   ]
+  },
+  {
+   "key": "choose",
+   "role": "business-strategist",
+   "do": "Lay out where to compete and where not to",
+   "needs": [
+    "find",
+    "reviews",
+    "verify"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Give the comparison and the choice in one page",
+   "needs": [
+    "find",
+    "choose",
+    "verify"
+   ]
+  }
+ ]
+}

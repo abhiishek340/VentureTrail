@@ -1,0 +1,76 @@
+{
+ "id": "company-cash-review",
+ "category": "finance",
+ "summary": "Reviews company transactions, categories and month-end cash and projects simple scenarios.",
+ "use_when": [
+  "a small company wants a monthly money review",
+  "spending categories are messy",
+  "projecting cash from bank exports"
+ ],
+ "not_when": [
+  "fundraising models: use startup-cfo"
+ ],
+ "inputs": [
+  "bank or accounting exports"
+ ],
+ "optional": [
+  "company settings"
+ ],
+ "outputs": [
+  "monthly report, categories, cash view and scenarios"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "startup-cfo",
+  "month-end-close"
+ ],
+ "asks": [
+  "Go through our bank export and tell me where the money went in March.",
+  "Give me a simple money report for my small agency every month.",
+  "I just want to know how much cash we will have at the end of the quarter if nothing changes."
+ ],
+ "caveats": [
+  "expects a COMPANY_CFO_ROOT data folder; set it to a project folder",
+  "private financial data should stay local",
+  "reports name customers and partner payments; keep them out of shared repositories"
+ ],
+ "notes": "Practical categorisation rules and known traps for owner-run companies.",
+ "name": "Company cash review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/company-cfo",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "aeb00ab7a5c14bcb1577b951b0b8624aaccbc1226a2907bfb095c5d7eec8e560",
+   "references/categorization.md": "94197e83dfb4769c4625ca1531525b9170fdbfd955c218632eaab77d83fe1a54",
+   "references/company-config-template.md": "faa0f82822d1a457bad2ce14ab92936d2794d02759f8a1e6cae52e9a917fe65d",
+   "references/eom-cash-methodology.md": "0b2de69b9dbfff2f492193b99215eade36198a72d293e00f91e0e52731b54d88",
+   "references/report-template.md": "6b7e3ab74ed47f8c5a1e8c7920c66f727a0560a7368fd7ff364a0aac4e13f84f",
+   "references/scenario-projector.md": "91ec23b1587cf049d34dc013be67cf251d7d8c34ffcd1d6457960907ccdaf955",
+   "references/traps.md": "a78f7e664c55b50c6440776d84b7a082ae398fc5ed2f056ec42f776b0c5c4e2d"
+  }
+ },
+ "files": {
+  "SKILL.md": "cceb8b2fcb421cc0221c3416b24d033241b38b4cc76acb6d948bdaa4b3bdb62e",
+  "references/categorization.md": "94197e83dfb4769c4625ca1531525b9170fdbfd955c218632eaab77d83fe1a54",
+  "references/company-config-template.md": "8aee3f80cf9be204708b5dabea066946a7d48d215fbf44cc4ed7d7a1e78ed2e8",
+  "references/eom-cash-methodology.md": "0b2de69b9dbfff2f492193b99215eade36198a72d293e00f91e0e52731b54d88",
+  "references/report-template.md": "6b7e3ab74ed47f8c5a1e8c7920c66f727a0560a7368fd7ff364a0aac4e13f84f",
+  "references/scenario-projector.md": "91ec23b1587cf049d34dc013be67cf251d7d8c34ffcd1d6457960907ccdaf955",
+  "references/traps.md": "a78f7e664c55b50c6440776d84b7a082ae398fc5ed2f056ec42f776b0c5c4e2d"
+ }
+}

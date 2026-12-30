@@ -1,0 +1,98 @@
+{
+ "id": "ai-search-optimization",
+ "category": "seo",
+ "summary": "Improves how AI assistants find, describe and cite a business or its content.",
+ "use_when": [
+  "AI answers mention rivals but not you",
+  "AI tools give wrong facts about the brand",
+  "planning content for AI search"
+ ],
+ "not_when": [
+  "classic search issues: use seo-audit"
+ ],
+ "inputs": [
+  "site and key customer questions"
+ ],
+ "optional": [
+  "current AI answers"
+ ],
+ "outputs": [
+  "visibility check, content fixes and tracking plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "seo-audit",
+  "content-strategy"
+ ],
+ "asks": [
+  "When I ask ChatGPT for the best payroll tools we are never listed. How do we change that?",
+  "Make our help pages easier for AI assistants to quote.",
+  "A chatbot told a customer we do not ship abroad, which is wrong. Can we correct that?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "check-ai-crawlers.mjs is not included; inspect robots.txt by hand",
+  "field changes quickly; verify claims"
+ ],
+ "notes": "Evidence-led and admits volatility; far deeper than other AI-search prompts.",
+ "name": "AI search optimization",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/ai-seo",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "d17536c27724cfbd3c945c0e133bd5cbe6f1740f998dcaac5c66db55a4ea1862",
+   "references/agent-defaults.md": "4f009f323b381553961914bf7d67755ee3c178dd10f1570f61fe306cd0054b21",
+   "references/agent-readiness.md": "3cb4469933bc760388d369f94048baf9e5b45112875274e1315d88816b188a61",
+   "references/ai-attribution.md": "accaf004e50fd92d16e5e1b57ce0aa5f5c0f88d1ba7bb2ce6939de29fe3e1728",
+   "references/answer-accuracy.md": "4d72463ec0adbde5054350c367e8f3d22a3c941bcf5b5cd822d492813481fd0c",
+   "references/citations-vs-recommendations.md": "a349feaab6d2decb510c16d88de9268c4cb12a5010b08974cf3da3ed51065479",
+   "references/content-patterns.md": "29b02223d199f793ee6a9e6d992f696925e831e495e2f868acfb4e6d8655d19c",
+   "references/content-types.md": "a157654be611dedd30fb500167e879462ff80e49f1615cffa6967195003db05b",
+   "references/fact-consistency.md": "6f1b18c7e1faa5b25ba448e2d000682c85119380970b861e5c5409176f7983f4",
+   "references/format-volatility.md": "235858ee4d820dd0b89d3c7ffc65f4f59c7904f63feef7d2fff78cc6818caddf",
+   "references/how-ai-search-works.md": "7674fec327479c6e1130408f7306912303d0f08849cf549591ad0366518ce9e4",
+   "references/linkedin-ai-citations.md": "0c507f26d2e0e5691110b95b3bd66bcff13aa629aa07f9cf985dedf265603682",
+   "references/multilingual-and-commerce.md": "5d65db4b85c9c257f4d052a9b3b65bb2f72af140076e2b2dc4cf7dd34d111057",
+   "references/okf.md": "b458c804cd495ed6cd58f5f7d53e16a406d842340bb6bfbb1f91a943e1f8010b",
+   "references/platform-ranking-factors.md": "de20fe89ae7a5def26ff644f061823870468eadc5ceae186f7cd747611dd82ef",
+   "references/positioning-and-consensus.md": "b7618247e57a4560c3785155c34de77adc232784b7dd91b2c44a77a73617b9b4",
+   "references/prompt-portfolio.md": "8891f4e747d4eb17a4a2f1d075a081d4261a6084eaa1e9fdb862ed09ebb505c0",
+   "references/youtube-ai-citations.md": "eee24cd9f377db5f59933c775a740f5ff7ece9f238b051157ba72531d9507a99"
+  }
+ },
+ "files": {
+  "SKILL.md": "52829d4887a07043c6e4cfd2fc56d6a0fdd6cad81071e2447f0d0ad3fabf927b",
+  "references/agent-defaults.md": "4f009f323b381553961914bf7d67755ee3c178dd10f1570f61fe306cd0054b21",
+  "references/agent-readiness.md": "7c113238f3ca18310ea9639591eaf2053bbe4d85445c0659a33d038c8a6b855b",
+  "references/ai-attribution.md": "a54ee27f6bfd9420fdc50423ee95e365e6752404e1ab835a47f8155ad206d682",
+  "references/answer-accuracy.md": "4d72463ec0adbde5054350c367e8f3d22a3c941bcf5b5cd822d492813481fd0c",
+  "references/citations-vs-recommendations.md": "a349feaab6d2decb510c16d88de9268c4cb12a5010b08974cf3da3ed51065479",
+  "references/content-patterns.md": "29b02223d199f793ee6a9e6d992f696925e831e495e2f868acfb4e6d8655d19c",
+  "references/content-types.md": "20b9bcfa449bb08933f9de63a33952c3fdef52855c3552ceb3da17379500ea26",
+  "references/fact-consistency.md": "6f1b18c7e1faa5b25ba448e2d000682c85119380970b861e5c5409176f7983f4",
+  "references/format-volatility.md": "235858ee4d820dd0b89d3c7ffc65f4f59c7904f63feef7d2fff78cc6818caddf",
+  "references/how-ai-search-works.md": "7674fec327479c6e1130408f7306912303d0f08849cf549591ad0366518ce9e4",
+  "references/linkedin-ai-citations.md": "0c507f26d2e0e5691110b95b3bd66bcff13aa629aa07f9cf985dedf265603682",
+  "references/multilingual-and-commerce.md": "5d65db4b85c9c257f4d052a9b3b65bb2f72af140076e2b2dc4cf7dd34d111057",
+  "references/okf.md": "b458c804cd495ed6cd58f5f7d53e16a406d842340bb6bfbb1f91a943e1f8010b",
+  "references/platform-ranking-factors.md": "1dad00db66c0df322f2939baa6bbeecdd777ede441c993d24b1d4ea0115b75f1",
+  "references/positioning-and-consensus.md": "b7618247e57a4560c3785155c34de77adc232784b7dd91b2c44a77a73617b9b4",
+  "references/prompt-portfolio.md": "8891f4e747d4eb17a4a2f1d075a081d4261a6084eaa1e9fdb862ed09ebb505c0",
+  "references/youtube-ai-citations.md": "eee24cd9f377db5f59933c775a740f5ff7ece9f238b051157ba72531d9507a99"
+ }
+}

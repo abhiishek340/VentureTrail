@@ -1,0 +1,63 @@
+{
+ "id": "investor-data-room",
+ "category": "fundraising",
+ "summary": "Plans the folders and documents investors expect and finds what is missing for your stage.",
+ "use_when": [
+  "diligence is about to start",
+  "documents are scattered",
+  "preparing for a sale"
+ ],
+ "not_when": [
+  "writing the pitch: use pitch-deck"
+ ],
+ "inputs": [
+  "stage and documents you have"
+ ],
+ "optional": [
+  "investor request list"
+ ],
+ "outputs": [
+  "folder structure, gap list and access plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "pitch-deck",
+  "startup-cfo",
+  "merger-acquisition-playbook"
+ ],
+ "asks": [
+  "An investor asked for our documents. What do I need to share?",
+  "Check which papers we lack before due diligence.",
+  "Term sheet is signed and they want to look through everything by Friday. Get me organised."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "not legal advice"
+ ],
+ "notes": "Stage-aware checklist with access rules; ARCAS self-diligence needs its repo files.",
+ "name": "Investor data room",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/data-room",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "2d371187378e5742de3512f531030465e85b7e4b40373ec0cc33b114a6c1ecf5"
+  }
+ },
+ "files": {
+  "SKILL.md": "dc921ada3e330b027f7088658cc1724e2385c5258935baa4066476513e61b1de"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "id": "founder-thought-leadership",
+ "category": "marketing",
+ "summary": "Builds a founder's public voice around earned expertise, with topics, frameworks and a content plan.",
+ "use_when": [
+  "a founder wants to be known in a field",
+  "starting to post as a person",
+  "building in public"
+ ],
+ "not_when": [
+  "posts for a company account: use social-content"
+ ],
+ "inputs": [
+  "expertise, audience and platform"
+ ],
+ "optional": [
+  "past posts"
+ ],
+ "outputs": [
+  "topic territory, original frameworks and two-week plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "social-content",
+  "press-relations"
+ ],
+ "asks": [
+  "Help me get known on LinkedIn as someone who understands food safety.",
+  "I am a technical founder and never post. Where do I start?",
+  "I have opinions nobody in our industry says out loud. How do I turn them into a following?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Tests whether ideas are truly earned; personal voice rather than brand calendar.",
+ "name": "Founder thought leadership",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/founder-thought-leadership",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "4cf306b452729f7f8c71a5721e5c622429cb92169e48913561ba94ba4be32080"
+  }
+ },
+ "files": {
+  "SKILL.md": "2da48c95773de22bdbebe3f4cd027925a8d4a60a733cf3c218e4b454117588ee"
+ }
+}

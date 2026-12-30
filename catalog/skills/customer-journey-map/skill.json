@@ -1,0 +1,61 @@
+{
+ "id": "customer-journey-map",
+ "category": "product-management",
+ "summary": "Maps each stage of a customer experience with actions, feelings, pain points and opportunities.",
+ "use_when": [
+  "an experience spans several channels",
+  "finding where customers drop out",
+  "aligning teams on the experience"
+ ],
+ "not_when": [
+  "fixing first-use activation: use user-onboarding"
+ ],
+ "inputs": [
+  "customer type and scenario"
+ ],
+ "optional": [
+  "analytics and feedback"
+ ],
+ "outputs": [
+  "stage-by-stage map with ranked opportunities"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-personas",
+  "user-onboarding"
+ ],
+ "asks": [
+  "Show the steps someone goes through from hearing about us to renewing.",
+  "Where do our patients get frustrated between booking and follow-up?",
+  "Marketing, sales and support each see only their part. Draw the full picture of what a buyer lives through."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Straightforward map tied to opportunities; only dedicated source.",
+ "name": "Customer journey map",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-market-research/skills/customer-journey-map",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "656c0e16318b3b24870065a8eabb8a116b72e47c167472836ce76ea97ec5c75e"
+  }
+ },
+ "files": {
+  "SKILL.md": "187a31ee6be06bfeef07d42ed1cee9af172b34108a2b28ccfdfc59a53acd02dc"
+ }
+}

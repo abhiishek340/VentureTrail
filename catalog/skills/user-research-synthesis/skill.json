@@ -1,0 +1,62 @@
+{
+ "id": "user-research-synthesis",
+ "category": "product-management",
+ "summary": "Turns interview transcripts and notes into jobs, pain points, surprises and confidence-rated insights.",
+ "use_when": [
+  "several interviews are finished",
+  "raw notes are piling up",
+  "sharing findings with the team"
+ ],
+ "not_when": [
+  "sorting feature requests: use feature-request-synthesis"
+ ],
+ "inputs": [
+  "transcripts or notes"
+ ],
+ "optional": [
+  "research questions"
+ ],
+ "outputs": [
+  "per-interview summary and cross-interview insights"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "interview-script",
+  "customer-research",
+  "user-personas"
+ ],
+ "asks": [
+  "I did eight customer calls. Pull out what matters.",
+  "Summarise this interview and highlight anything unexpected.",
+  "These transcripts seem to contradict each other. What can we safely conclude?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Covers one and many interviews, so phuryn summarize-interview was not needed.",
+ "name": "User research synthesis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/user-research-synthesis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "49719b232c4c13b3d928cd81718749abadc2c2ac8cb1bc0ffdd02e0e7956549a"
+  }
+ },
+ "files": {
+  "SKILL.md": "fec146abd314507361032addb9e5f194aae3f3eb9ef4b5abe9e44def3e2e2fbe"
+ }
+}

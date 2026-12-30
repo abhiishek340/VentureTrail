@@ -1,0 +1,91 @@
+{
+ "id": "b2b-prospecting",
+ "category": "sales",
+ "summary": "Builds a small, qualified prospect list from real buying signals, with account research and compliance checks.",
+ "use_when": [
+  "starting outbound sales",
+  "a lead list needs quality checks",
+  "researching one target account"
+ ],
+ "not_when": [
+  "sorting inbound leads: use revenue-operations"
+ ],
+ "inputs": [
+  "ideal customer and offer"
+ ],
+ "optional": [
+  "CRM exclusions and location"
+ ],
+ "outputs": [
+  "qualified list with sources, signals and contact notes"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "ideal-customer-profile",
+  "sales-enablement",
+  "entity-dossier"
+ ],
+ "asks": [
+  "Find 25 bakeries in Ohio that might need our ordering system.",
+  "Research this company before I contact them.",
+  "How can I tell which firms are likely to need us right now instead of guessing?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "follow local privacy and contact law",
+  "names paid third-party tools; none are required",
+  "Prospect lists are personal data; the regional email rules in the text are a summary, not legal advice.",
+  "No email-writing or sending skill is included; the text still refers to an upstream \"cold-email\" skill in its reference files."
+ ],
+ "notes": "Evidence and compliance first; bulk sending is left out along with the cold-email skill.",
+ "name": "B2b prospecting",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/prospecting",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "4345dd91d8014e6f0054b0a2672268aa1903a33304511b7c5c3cc81c7aec078f",
+   "references/account-research.md": "cf09a7f41b4963d919dcdf96d659fe898a1ade5328ab481864419f6dd1d4bba9",
+   "references/b2b-prospecting.md": "b7a05da9d1584cc8d21432a43fe1ba802c4f9a6c601e3885d4117cc9d4d52f37",
+   "references/compliance.md": "ef2f869b4f1d43c0f1eb6cd63b069f7a975b732cfe607ad68378fb5353239556",
+   "references/data-sources.md": "95d7b160c6b300411cf9772adf7b1cdcccd1099af2d48692eb5f66970e6f465e",
+   "references/demand-signals.md": "489b8fb96a828578b6812bfabfbba8ce86d07545b21716a873501ba4d464f4ee",
+   "references/enrichment-playbook.md": "dcdb131d83e0a010fdbb572c828b621e9db10f96b6fafd891499683ed9a4a63c",
+   "references/list-sizing-and-refill.md": "b96a6957fc1e6f9452e2116dd8a1cf3c412cc69af70ae6bea612db0169e52bd1",
+   "references/local-prospecting.md": "1dd71471a3413d5b0a9d230b1e42ca95469c617285bf7e2abdfa463428367fc3",
+   "references/saas-prospecting.md": "18be53f055f3f8a2ca647dccc8d8d8d177a0df5820193463542f87fa4eeafcf8",
+   "references/signal-plays.md": "e7b3e2f03d644e845f45e2f54349829a2650fae1206eae51ecaefbd85027ed9b",
+   "references/signal-testing.md": "bc18b229c8a5de093dd7ca5158cc32e4048d8a640d8b72d7fd0ed7d869378108",
+   "references/sourcing-and-enrichment.md": "df9b7cc3b58eed2e5c0a7ad39e250387af05541ddbab817918d73399a1182c6b"
+  }
+ },
+ "files": {
+  "SKILL.md": "7b3e5d5985e5b78cbfedf55a0d12c2565ba9dd69b52f2005b2b3489cb9798255",
+  "references/account-research.md": "cf09a7f41b4963d919dcdf96d659fe898a1ade5328ab481864419f6dd1d4bba9",
+  "references/b2b-prospecting.md": "b7a05da9d1584cc8d21432a43fe1ba802c4f9a6c601e3885d4117cc9d4d52f37",
+  "references/compliance.md": "ef2f869b4f1d43c0f1eb6cd63b069f7a975b732cfe607ad68378fb5353239556",
+  "references/data-sources.md": "50bfef46ffb514fc92249cf82e25f97794271ce5946018821838e9f72fc72dba",
+  "references/demand-signals.md": "f0241247f5fc305ee9ba3b98c3bf5ec9af75d00242cb19e74952a649d1352bd6",
+  "references/enrichment-playbook.md": "dcdb131d83e0a010fdbb572c828b621e9db10f96b6fafd891499683ed9a4a63c",
+  "references/list-sizing-and-refill.md": "b96a6957fc1e6f9452e2116dd8a1cf3c412cc69af70ae6bea612db0169e52bd1",
+  "references/local-prospecting.md": "1dd71471a3413d5b0a9d230b1e42ca95469c617285bf7e2abdfa463428367fc3",
+  "references/saas-prospecting.md": "d5070a63817f55488921badaf9ca4ae61c733342a239fa42c8ac47fa358706b0",
+  "references/signal-plays.md": "9c74a7e131ecb5e4faca33fa139f96bca1d3f92c6dcce82a85e75d71565e6b85",
+  "references/signal-testing.md": "bc18b229c8a5de093dd7ca5158cc32e4048d8a640d8b72d7fd0ed7d869378108",
+  "references/sourcing-and-enrichment.md": "00337b2dc338bb3e235b9981d7c15cc277f8832664238f6d5095982c99cb335e"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "id": "app-store-optimization",
+ "category": "seo",
+ "summary": "Audits an app store listing and improves title, keywords, screenshots and ratings.",
+ "use_when": [
+  "an app gets few downloads",
+  "launching in the App Store or Google Play",
+  "store visitors do not install"
+ ],
+ "not_when": [
+  "website search traffic: use seo-audit"
+ ],
+ "inputs": [
+  "app name or store link"
+ ],
+ "optional": [
+  "competing apps and keyword data"
+ ],
+ "outputs": [
+  "scored listing audit and rewritten metadata"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "seo-audit",
+  "conversion-optimization"
+ ],
+ "asks": [
+  "Hardly anyone finds our meditation app in the App Store. Help.",
+  "Rewrite our Google Play description and title.",
+  "Plenty of people open our store page but few install. What should the screenshots say?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "store limits change; verify",
+  "names paid third-party tools; none are required",
+  "Store limits and benchmark numbers were collected upstream up to March 2026; check the current Apple and Google pages before relying on them."
+ ],
+ "notes": "Store specs and scoring rubric for both platforms.",
+ "name": "App store optimization",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/aso",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "6ac626df25669b4072244e067c197eda372635d6352e6206809bc5b135e28a15",
+   "references/apple-specs.md": "92a14c9ddc613466d8a028ffea31dbcd7974e616017b781287b63b0ccba4812d",
+   "references/benchmarks.md": "64b33412338388f8d6b4cafc12a8547afff9d64ca37646a996cf1baecf54043c",
+   "references/google-play-specs.md": "8a47707817aa40684f51ccc16e8b718ca6acaa27e3b1a00d2fdc21dd63b6ad9e",
+   "references/report-template.md": "f67c8827c4600cb1e392c8cad05ed5740f9cd01321fd715a9e851e37ec0047b2",
+   "references/scoring-criteria.md": "9792e3c9a93dc6e2dffda0a87e0ed6e592dd778c29f614d52b883df7f9956340"
+  }
+ },
+ "files": {
+  "SKILL.md": "c8a6f942a20454da6a60f67e1dad26e65dc62e22a4a3ce02306ed08391d0e878",
+  "references/apple-specs.md": "92a14c9ddc613466d8a028ffea31dbcd7974e616017b781287b63b0ccba4812d",
+  "references/benchmarks.md": "2c6dbd4dbfb4390c3606a3abbc0345aa85a063eb7e323597a68df8649e3b4df3",
+  "references/google-play-specs.md": "8a47707817aa40684f51ccc16e8b718ca6acaa27e3b1a00d2fdc21dd63b6ad9e",
+  "references/report-template.md": "f67c8827c4600cb1e392c8cad05ed5740f9cd01321fd715a9e851e37ec0047b2",
+  "references/scoring-criteria.md": "9792e3c9a93dc6e2dffda0a87e0ed6e592dd778c29f614d52b883df7f9956340"
+ }
+}

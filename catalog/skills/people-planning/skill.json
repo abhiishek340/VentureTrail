@@ -1,0 +1,74 @@
+{
+ "id": "people-planning",
+ "category": "hiring",
+ "summary": "Plans headcount, pay bands, equity and team structure with costs and business reasons.",
+ "use_when": [
+  "planning next year's hires",
+  "pay is inconsistent",
+  "the team is outgrowing its structure"
+ ],
+ "not_when": [
+  "sizing a support or operations queue"
+ ],
+ "inputs": [
+  "team list, goals and budget"
+ ],
+ "optional": [
+  "salary data"
+ ],
+ "outputs": [
+  "headcount plan, pay bands and structure advice"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "job-description",
+  "culture-builder"
+ ],
+ "asks": [
+  "We are 15 people and want to be 30. Who do we hire and when?",
+  "How should we set fair salaries and stock for the team?",
+  "Two people doing the same job earn very different amounts. Sort out our pay levels."
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "built-in salary benchmarks are dated; use current local data",
+  "rating distributions are only a guide",
+  "dismissal, pay and rating decisions need HR or legal advice for the person's country"
+ ],
+ "notes": "Only source combining cost modelling, pay bands and structure.",
+ "name": "People planning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/chro-advisor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "24fc00cedc9f114eaae8697411786ce796d1edc5d0f4dab8ef69c36a1ccf5155",
+   "references/comp_frameworks.md": "109c3bebf02461b1552e68c78131443b0338dbea771b021e16ac9e6f09da9ccc",
+   "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
+   "references/people_strategy.md": "159d16d9f3db6463bb398edf62951ed2e277711de091edc799d2d45bba5ac760",
+   "scripts/comp_benchmarker.py": "e748abe77e79d70d7f3e57ceda3deeddbbc3a36c546dba1a11cf506ebe3aac85",
+   "scripts/hiring_plan_modeler.py": "79a1e7f2b5059a5c3af2d0b7b614b7d2d614673a48fda6ebb8e78533088b1d86"
+  }
+ },
+ "files": {
+  "SKILL.md": "51d01ec4276a3947fa0199f0656e0d3ff2ba3d0869d5db71a92f467ed63556eb",
+  "references/comp_frameworks.md": "009bdf6b9dc80403cc2c29031875a3c0e04a1d3c35690bb03919006eafbb88e9",
+  "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
+  "references/people_strategy.md": "32d12283803629ea9e82f6dbce319b0ee6ac855707ad75013a4d584ccdb25d36",
+  "scripts/comp_benchmarker.py": "e748abe77e79d70d7f3e57ceda3deeddbbc3a36c546dba1a11cf506ebe3aac85",
+  "scripts/hiring_plan_modeler.py": "79a1e7f2b5059a5c3af2d0b7b614b7d2d614673a48fda6ebb8e78533088b1d86"
+ }
+}

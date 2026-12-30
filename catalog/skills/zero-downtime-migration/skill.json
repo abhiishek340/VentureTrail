@@ -1,0 +1,85 @@
+{
+ "id": "zero-downtime-migration",
+ "category": "architecture",
+ "summary": "A phased plan to change a live schema or system, with compatibility checks and rollback.",
+ "use_when": [
+  "altering a busy table",
+  "moving databases or services",
+  "a cutover needs a rollback path"
+ ],
+ "not_when": [
+  "small ORM migration: use sql-query-tuning"
+ ],
+ "inputs": [
+  "current and target state"
+ ],
+ "optional": [
+  "before and after schema JSON",
+  "downtime limit"
+ ],
+ "outputs": [
+  "migration plan",
+  "compatibility report",
+  "rollback runbook"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "database-schema-design",
+  "system-architecture-decisions",
+  "feature-flag-rollout"
+ ],
+ "asks": [
+  "Rename a column on a table that never stops getting writes",
+  "Move us off the old database without going offline",
+  "We need to switch providers live and be able to back out if it goes badly"
+ ],
+ "caveats": [
+  "time estimates from the planner are rough",
+  "Run repair and rollback steps on a copy first and keep a tested backup."
+ ],
+ "notes": "Most complete migration material: patterns, reconciliation and three offline checkers.",
+ "name": "Zero downtime migration",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/migration-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "de6e0bfe89775babc3aaff3f8904ba523edfef9577711a2dc41ff58077241ff2",
+   "references/migration_patterns_catalog.md": "b7844ddde251f778e718de966047d3b769fe635b9c6e1f2fe99f77956946c338",
+   "references/data_reconciliation_strategies.md": "aede8a22789a7f21e881f56a996b7bdbd6588d67e73e09b5dc04c40b1b6c25d1",
+   "references/zero_downtime_techniques.md": "182d357f6756d1b3053af63627f0e0717b89bfb77e2f8e0d08b657fa55bf6c56",
+   "scripts/compatibility_checker.py": "b78ed4ba2d954f38f5fb5f52ebb1cd9819ca7824f60021ef8d2dfeb89687d565",
+   "scripts/migration_planner.py": "cc8a1b1042b9e87fb0ad1ab42fb5fead90175b69d34bfa5d14ad025e539d7aaf",
+   "scripts/rollback_generator.py": "5ee0ce71dbd4cd8a134ece4e5c282f7ceb860164431ca5138bfa4996eba372eb",
+   "assets/database_schema_after.json": "4084b584c3fe328c4f0d70a1c1bcfdee08d392bc3b264b3cfbb06769ca1d3362",
+   "assets/database_schema_before.json": "77c0979da2c460aedd9c5b9e094ecdfa9d4a9826503af9113e82b8b8e23ed59c",
+   "assets/sample_database_migration.json": "4061dfddb70dc6713e53c38603199d2c02c5c21204a4b9fa27dab2e060bd5892"
+  }
+ },
+ "files": {
+  "SKILL.md": "dc7b6598658c6439ce39214e6b15b57a08a6c63bce7e1606cdac15c5f6f5ced9",
+  "assets/database_schema_after.json": "4084b584c3fe328c4f0d70a1c1bcfdee08d392bc3b264b3cfbb06769ca1d3362",
+  "assets/database_schema_before.json": "77c0979da2c460aedd9c5b9e094ecdfa9d4a9826503af9113e82b8b8e23ed59c",
+  "assets/sample_database_migration.json": "4061dfddb70dc6713e53c38603199d2c02c5c21204a4b9fa27dab2e060bd5892",
+  "references/data_reconciliation_strategies.md": "aede8a22789a7f21e881f56a996b7bdbd6588d67e73e09b5dc04c40b1b6c25d1",
+  "references/migration_patterns_catalog.md": "b7844ddde251f778e718de966047d3b769fe635b9c6e1f2fe99f77956946c338",
+  "references/zero_downtime_techniques.md": "182d357f6756d1b3053af63627f0e0717b89bfb77e2f8e0d08b657fa55bf6c56",
+  "scripts/compatibility_checker.py": "b78ed4ba2d954f38f5fb5f52ebb1cd9819ca7824f60021ef8d2dfeb89687d565",
+  "scripts/migration_planner.py": "cc8a1b1042b9e87fb0ad1ab42fb5fead90175b69d34bfa5d14ad025e539d7aaf",
+  "scripts/rollback_generator.py": "5ee0ce71dbd4cd8a134ece4e5c282f7ceb860164431ca5138bfa4996eba372eb"
+ }
+}

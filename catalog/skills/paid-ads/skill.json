@@ -1,0 +1,101 @@
+{
+ "id": "paid-ads",
+ "category": "marketing",
+ "summary": "Plans, audits and improves paid search and social campaigns with budget and payback checks.",
+ "use_when": [
+  "starting paid advertising",
+  "ad costs are rising",
+  "auditing an ad account"
+ ],
+ "not_when": [
+  "only new ad visuals or text: use ad-creative"
+ ],
+ "inputs": [
+  "platform, offer, budget and goal"
+ ],
+ "optional": [
+  "account exports and results"
+ ],
+ "outputs": [
+  "campaign structure, targeting, audit findings and actions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "ad-creative",
+  "conversion-optimization",
+  "marketing-attribution"
+ ],
+ "asks": [
+  "We have 3,000 a month for Google ads. How should we set it up?",
+  "Look at this ad report and tell me what to turn off.",
+  "Clicks got twice as expensive since autumn and sales did not move. What is going on?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "ad platforms change often; verify settings",
+  "never change live spend without approval",
+  "Reference files use upstream skill names; the Related Skills list shows the catalog equivalents.",
+  "Links to the upstream tool guides need a connection."
+ ],
+ "notes": "Deep channel playbooks with guardrails against unsafe account changes.",
+ "name": "Paid ads",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/ads",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "508776db317fa6f79ddb4aff5d877bd5768afe1d6ea9a7d5f410b89f15ab5056",
+   "references/abm-playbook.md": "acb5c89ced4497674d012d015504a5c8e17c619bd2fc1f0191d833a9957eb44a",
+   "references/ad-copy-templates.md": "853ab37e23b75aa3355bdbed9a1357948e635dbdf737be5a1a7aa0126d701206",
+   "references/audience-targeting.md": "21ed7c99fb1124ca38635d6f313cc2f3ca49a192f390cd55293b7bd5a028e1b1",
+   "references/audit-guardrails.md": "5373841bb69dc8fa16bd3c4effff2a259712a4beaa32d7b9b745f46f1e83daa0",
+   "references/b2b-paid-playbook.md": "21dc1125905f8d985763996afb24a2bf54539330535b7b2b45c052901c5b2006",
+   "references/chatgpt-ads.md": "59e343cda8c830f1921b5418538b86499bda3d8e160896f53e76835c887c7f28",
+   "references/creative-research-automation.md": "1dd23921401b5efe2c844e17dee30d6e460da37ef0e42870f9438227d3858a19",
+   "references/google-ads-audit-checklist.md": "9fe5765a07c32824a1fec0dc450f23540971a9c84149cf0859f9e1aa85074be3",
+   "references/google-search-playbook.md": "8055f63b09e4869f3a936debd403ebae6459d8089c9a48a6380a6f750900f07e",
+   "references/linkedin-b2b-playbook.md": "8f38aadbf24c1a554fbaa47bf2f24bac0c4773fa16f65d34c1c600e5e3d8a6ee",
+   "references/meta-andromeda-playbook.md": "45ffa037024e0540600b4b92587307cc05f9dc2b0923ebca41f7310d7c8fb305",
+   "references/meta-decision-system.md": "130382166cb1caab91cde47824e599cf0e03326be38755798df84e04c7626201",
+   "references/operating-check.md": "dbbbf9e554e61cf24f86850ce68ba52d2cc56531f8b70bf9345a473ffa3a7bdd",
+   "references/payback-period.md": "77b0f35b65b35cdee53881105a16498e3e4538b657923a176b99a19b807daba1",
+   "references/platform-setup-checklists.md": "de264906dcecb812f8ff57ad71fc05986bf5667708acb42f2769e845403969a5",
+   "references/reading-google-ads-data.md": "e5bb10f5bd81eabaae63c005a9be8c3f70d63df60e192dcd37faf3718ff0fd09",
+   "references/rsa-output-spec.md": "285fec5c1671c9cc1a4cdfbcf06d8a54a022cbad52693941457d90e1f2c5f503"
+  }
+ },
+ "files": {
+  "SKILL.md": "9ce4b80c5faf3df0d53bc457f6abae6e03582a450ccc527c17ab0c661dbd0a65",
+  "references/abm-playbook.md": "d270d7470eb7ad0eaf85e06f5daf5ab87654b9dd8ebef42561454e1eccee09ab",
+  "references/ad-copy-templates.md": "e0fc94c761ad477910f1b21c1e91b55d3fa1cfdf7c0ae1f5e78d6e2fa82d9ac1",
+  "references/audience-targeting.md": "2edf2023ba6ade40cf33b7cae6c884e8fbecfea5ef901f6df149af04d1e0fdcc",
+  "references/audit-guardrails.md": "5373841bb69dc8fa16bd3c4effff2a259712a4beaa32d7b9b745f46f1e83daa0",
+  "references/b2b-paid-playbook.md": "21dc1125905f8d985763996afb24a2bf54539330535b7b2b45c052901c5b2006",
+  "references/chatgpt-ads.md": "59e343cda8c830f1921b5418538b86499bda3d8e160896f53e76835c887c7f28",
+  "references/creative-research-automation.md": "1dd23921401b5efe2c844e17dee30d6e460da37ef0e42870f9438227d3858a19",
+  "references/google-ads-audit-checklist.md": "2269a3a4fd454cdc25b97ce9ea0b2778f54e761a178bb32ce30fb382394c5367",
+  "references/google-search-playbook.md": "8055f63b09e4869f3a936debd403ebae6459d8089c9a48a6380a6f750900f07e",
+  "references/linkedin-b2b-playbook.md": "8f38aadbf24c1a554fbaa47bf2f24bac0c4773fa16f65d34c1c600e5e3d8a6ee",
+  "references/meta-andromeda-playbook.md": "45ffa037024e0540600b4b92587307cc05f9dc2b0923ebca41f7310d7c8fb305",
+  "references/meta-decision-system.md": "130382166cb1caab91cde47824e599cf0e03326be38755798df84e04c7626201",
+  "references/operating-check.md": "dbbbf9e554e61cf24f86850ce68ba52d2cc56531f8b70bf9345a473ffa3a7bdd",
+  "references/payback-period.md": "77b0f35b65b35cdee53881105a16498e3e4538b657923a176b99a19b807daba1",
+  "references/platform-setup-checklists.md": "467533806c759bba8e5d0ef3643336464d358311977ef592383f6e8ce0b3abc4",
+  "references/reading-google-ads-data.md": "e5bb10f5bd81eabaae63c005a9be8c3f70d63df60e192dcd37faf3718ff0fd09",
+  "references/rsa-output-spec.md": "285fec5c1671c9cc1a4cdfbcf06d8a54a022cbad52693941457d90e1f2c5f503"
+ }
+}

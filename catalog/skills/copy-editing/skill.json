@@ -1,0 +1,66 @@
+{
+ "id": "copy-editing",
+ "category": "marketing",
+ "summary": "Edits marketing text in focused passes for clarity, voice, proof and specificity.",
+ "use_when": [
+  "a draft exists and needs polish",
+  "old content is stale",
+  "text sounds stiff or generic"
+ ],
+ "not_when": [
+  "writing from scratch: use copywriting"
+ ],
+ "inputs": [
+  "the draft"
+ ],
+ "optional": [
+  "brand voice"
+ ],
+ "outputs": [
+  "edited copy with reasons for changes"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "copywriting"
+ ],
+ "asks": [
+  "Tidy up this product page, it feels bloated.",
+  "Go over my newsletter and make it sound like a human wrote it.",
+  "This brochure is three years old and full of jargon. Freshen it without losing the meaning."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent"
+ ],
+ "notes": "Multi-pass method with a checklist; also covers content refresh.",
+ "name": "Copy editing",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/copy-editing",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "253b06371fc4d910c9aded8cece9289543cb1819840a346fb4a7ac56f6b814ee",
+   "references/checklist.md": "4cf94c922286223681fc53721fcc65ae7299f1e36e797e7397d369d674580c60",
+   "references/content-refresh.md": "ba73cdf278fe6b552eee27eb1452494f11f9d17ef67d720657e0982f76fb961b",
+   "references/plain-english-alternatives.md": "df4f820d4c63ae8a517c64a243c101658352cd07d002355bf3c97de0a00f3775"
+  }
+ },
+ "files": {
+  "SKILL.md": "956768ac67fb0ae5baa30de3e70834093e333baae16444fc195d73439d63c332",
+  "references/checklist.md": "4cf94c922286223681fc53721fcc65ae7299f1e36e797e7397d369d674580c60",
+  "references/content-refresh.md": "33d52874c8d53228cd57507338bcfd6317580e7174d960fceba03e0cbfc9fe29",
+  "references/plain-english-alternatives.md": "df4f820d4c63ae8a517c64a243c101658352cd07d002355bf3c97de0a00f3775"
+ }
+}

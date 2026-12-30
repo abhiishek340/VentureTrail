@@ -1,0 +1,91 @@
+{
+ "id": "marketing-plan",
+ "category": "marketing",
+ "summary": "Builds a full marketing plan with diagnosis, priorities, budget, owners and measures.",
+ "use_when": [
+  "a new year or quarter starts",
+  "marketing is a set of random tactics",
+  "a new marketing hire or client"
+ ],
+ "not_when": [
+  "planning one launch: use product-launch"
+ ],
+ "inputs": [
+  "business stage, goals and budget"
+ ],
+ "optional": [
+  "current channel results"
+ ],
+ "outputs": [
+  "prioritised plan with budget, timeline and metrics"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "product-launch",
+  "content-strategy",
+  "paid-ads"
+ ],
+ "asks": [
+  "Plan how we promote our dental software over the next 12 months.",
+  "We try a bit of everything. Tell us where to put our 5k a month.",
+  "I am the first marketer here. What should happen in my first two quarters?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "writes to ~/marketing-plans; use the project instead",
+  "links example-quietude.md, not included"
+ ],
+ "notes": "Most complete planner found; the 68 KB worked example is left out to save space.",
+ "name": "Marketing plan",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/marketing-plan",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "36a9ecf77c664c3bcf55be48c83d453c69a99478b1c55925418606ded71cec7a",
+   "references/aarrr-framework.md": "f90529cffbca655c3ed1f36581522d320ceb35aee00f75e1c1a38464bde3c33e",
+   "references/budget-planning.md": "1e2c0fab00de430ebeb7f30738ee36af6bd1125ff166fa42ed0cf0c020161fb2",
+   "references/client-types.md": "36f575bb199a55643a6207327d58a2e0456c59048ccbefff6400fa5d02d08d54",
+   "references/current-state-rubric.md": "c5e56fa2f53ad9e263526c8ef68197da7dbebdb12ec7c49bfc5de7bf75f89a37",
+   "references/funding-stage-unlocks.md": "3c6fb3a2894cd5b619548c32f64c163137d07bcaf045f71d4dac32b553c1293b",
+   "references/growth-patterns.md": "d8ad4b771ddd8a3a8feaa4eb8f2f8b5f1d432c9e14ec9fcb2cf4fddbb7fa27a3",
+   "references/idea-cross-reference.md": "3b50f92ed1dd52a639f7609f850530665aca43ce6470cfc2c620e9b404b48536",
+   "references/market-sizing.md": "1a9e8f351d0f8793ca5be0619fc1bebcc45b6077b3fdcabb5735913ce8efd8c8",
+   "references/measurement-framework.md": "bc4fc074896f0ff9fb486d0b92e9a6429483f9aa6b2efd7701c9da090888430e",
+   "references/methodology.md": "0192f1a4794aa830a61f58fefa312aa3bdae10adbe1f65ca4af57aef2ad46513",
+   "references/ops-stack-mapping.md": "330864d063b5fe9f681f608d29e56732e83120b90e0832c391a3b0f930bc1ee6",
+   "references/plan-template.md": "b34a4d11a324e48ddd472ed0e389e8d24d43a2fddb1cb2de3f3da8e3fc321e97",
+   "references/team-and-agency-model.md": "e02651141fccbb65644da80b1e4a5cb69d8e13122c3fe200d5d6f5bf35a48c48"
+  }
+ },
+ "files": {
+  "SKILL.md": "d2e87633de1ab371c4e4315626f72b39639a88e3b28030b9c2e5364aab5b0ea8",
+  "references/aarrr-framework.md": "f90529cffbca655c3ed1f36581522d320ceb35aee00f75e1c1a38464bde3c33e",
+  "references/budget-planning.md": "6de543fdc9927013adffd1674c244da3cd9c616ff66b039c5ee8a70bf073dc41",
+  "references/client-types.md": "36f575bb199a55643a6207327d58a2e0456c59048ccbefff6400fa5d02d08d54",
+  "references/current-state-rubric.md": "c5e56fa2f53ad9e263526c8ef68197da7dbebdb12ec7c49bfc5de7bf75f89a37",
+  "references/funding-stage-unlocks.md": "3c6fb3a2894cd5b619548c32f64c163137d07bcaf045f71d4dac32b553c1293b",
+  "references/growth-patterns.md": "3978061b5fe7626bc2068085da5a9afefb67d3ee51af1e50e999da3d90ba582e",
+  "references/idea-cross-reference.md": "ce84bc4ed133e88aa118f67eb995dbfb81139c37d5622d139fec5b8ea46eb017",
+  "references/market-sizing.md": "1a9e8f351d0f8793ca5be0619fc1bebcc45b6077b3fdcabb5735913ce8efd8c8",
+  "references/measurement-framework.md": "bc4fc074896f0ff9fb486d0b92e9a6429483f9aa6b2efd7701c9da090888430e",
+  "references/methodology.md": "7026d5ce0d6300808c50dca6139552d0e3bd2f76ad1ae920287a5335654cc260",
+  "references/ops-stack-mapping.md": "92bf47bfa16c73101c06cc3a6e28a54c4c0a4fcf89c0763a225a95ac8ec726b2",
+  "references/plan-template.md": "ada0b46ba0c523925f8943f9280004f2f97c258af06d896c8d213af5575bd9ae",
+  "references/team-and-agency-model.md": "e02651141fccbb65644da80b1e4a5cb69d8e13122c3fe200d5d6f5bf35a48c48"
+ }
+}

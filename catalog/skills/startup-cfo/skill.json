@@ -1,0 +1,68 @@
+{
+ "id": "startup-cfo",
+ "category": "finance",
+ "summary": "Models burn, runway, unit economics and dilution and sets triggers for cutting or raising.",
+ "use_when": [
+  "runway is uncertain",
+  "planning a round and dilution",
+  "deciding when to cut costs"
+ ],
+ "not_when": [
+  "monthly bookkeeping: use month-end-close"
+ ],
+ "inputs": [
+  "cash, revenue, costs and hiring plan"
+ ],
+ "optional": [
+  "cap table and round terms"
+ ],
+ "outputs": [
+  "runway scenarios, dilution model and decision triggers"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "saas-metrics-coach",
+  "scenario-war-room",
+  "investor-data-room"
+ ],
+ "asks": [
+  "We have 600k in the bank and spend 70k a month. How long do we last if we hire two people?",
+  "How much of my company will I own after raising 2 million?",
+  "At what point do I have to start cutting costs if the round drags on?"
+ ],
+ "caveats": [
+  "benchmarks and round terms date quickly; valuations, yields and round sizes are from 2024-2025, so check current figures"
+ ],
+ "notes": "Covers strategy level finance with three calculators; ARCAS unit-economics needs its repo scripts.",
+ "name": "Startup CFO",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/cfo-advisor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "361b4a8c3f8bc4d8f15b522ab246a4040437b7e2d278696f9569c06fc1893b78",
+   "references/cash_management.md": "a59cd6e86181d5cccd317cf42cca4a98652a71cdf090c1806c5d6fadf95c1ce9",
+   "references/financial_planning.md": "add005ec25556262a740c6870216a0a99ec6ae13138b95d20c1948b73c1327f6",
+   "references/fundraising_playbook.md": "6b6bae2764394bb88ecd71676b9ab8748f621b1585e84da76852e700522338d1"
+  }
+ },
+ "files": {
+  "SKILL.md": "4e8a222d95af5945a9e1e70931404b80479757f6712646a6e25f4f8261814391",
+  "references/cash_management.md": "6e4c6076ff741bdeced082eaa3cfa8cfe9b1f311cec19f2bfba278a6a31fd940",
+  "references/financial_planning.md": "add005ec25556262a740c6870216a0a99ec6ae13138b95d20c1948b73c1327f6",
+  "references/fundraising_playbook.md": "041513751a25fbf09308dbba5d601e286f52c0b102d4ecfd1283fc5132cce052"
+ }
+}

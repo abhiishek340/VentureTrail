@@ -1,0 +1,66 @@
+{
+ "id": "international-expansion",
+ "category": "business-strategy",
+ "summary": "Scores new countries, picks an entry mode and builds a localisation and launch checklist.",
+ "use_when": [
+  "choosing the next country",
+  "deciding between partner, hire or entity",
+  "preparing a market entry plan"
+ ],
+ "not_when": [
+  "choosing a customer segment at home: use beachhead-segment"
+ ],
+ "inputs": [
+  "current business and candidate countries"
+ ],
+ "optional": [
+  "budget and existing foreign demand"
+ ],
+ "outputs": [
+  "market scorecard, entry mode and localisation checklist"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "pestle-analysis",
+  "partnership-planner"
+ ],
+ "asks": [
+  "We are doing well in the UK. Should Germany or the US be next?",
+  "What do we need to sort out before selling our software in Japan?",
+  "People from Canada keep signing up. How do we decide if it is worth going there properly?"
+ ],
+ "caveats": [
+  "mentions sibling upstream skills that may not be installed",
+  "regional rules can be out of date; verify",
+  "pricing, tax and legal notes are general; get local advice before entering a market"
+ ],
+ "notes": "Scoring matrix plus regional and entry playbooks; only full source on this topic.",
+ "name": "International expansion",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/intl-expansion",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "51c02c77b1dabfbc1953f3647cbd93ee4a13f1bf5258b94631a0211c12f14980",
+   "references/market-entry-playbook.md": "16935e5400821298cb3cd4a978211171b87a9559f7ac271df3870f13a4a54288",
+   "references/regional-guide.md": "9fbde9154ba15de41afe0a3a7b25eb2e772d2cf55bb314112ae3cbc52686424e"
+  }
+ },
+ "files": {
+  "SKILL.md": "59ba4e85128ad88b52804912245e55670714ec5065d29f7b16d7433900cb2c40",
+  "references/market-entry-playbook.md": "0d8b83e436557329c44c8cf2d623242665c4ecb7ee6cff16a5525281cd2d93f0",
+  "references/regional-guide.md": "fcb3461456bad782fbc9ef3fa8bb1b055bde351c72d2cd30408872020f9323e1"
+ }
+}

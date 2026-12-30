@@ -1,0 +1,79 @@
+{
+ "id": "market-sizing",
+ "category": "research",
+ "summary": "Sizes a market top-down and bottom-up, compares the two and scores segments for size and reach.",
+ "use_when": [
+  "an investor asks how big the market is",
+  "two market estimates disagree",
+  "picking segments worth pursuing"
+ ],
+ "not_when": [
+  "writing survey questions: use survey-design"
+ ],
+ "inputs": [
+  "market definition, prices and customer counts"
+ ],
+ "optional": [
+  "survey plan"
+ ],
+ "outputs": [
+  "TAM, SAM and SOM by two methods with assumptions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "survey-design",
+  "beachhead-segment",
+  "pitch-deck"
+ ],
+ "asks": [
+  "How big is the market for scheduling software for hair salons?",
+  "I need believable market numbers for my investor slides.",
+  "One report says 2 billion, my own count says 90 million. Which should I trust?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder"
+ ],
+ "notes": "Runnable triangulation; lool-ventures sizing is deeper but stops without its plugin runtime.",
+ "name": "Market sizing",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "research-ops/skills/market-research",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "b835c54b2681b4ff1768181c3b03108073289f2a07963ad101d72133b84d9657",
+   "assets/market_research_brief_template.md": "211dba32d174b62b741b73e08732c5e40170f2dffafd84b8e45aa4d795f1a8da",
+   "references/market_sizing_canon.md": "8aaa68b34491317e183f0e3f31d1b3e5494c79831ff0b9f98e5d031a8d8507e5",
+   "references/segmentation_and_ci.md": "20d318b2632e82de0e156a6f296292a3c3939d7d5e346cc7b88f1d7181999c72",
+   "references/survey_methodology.md": "477d0508ac4d7485850fbe371ecda25c62e2fcd6db483fec994c394075d725f6",
+   "scripts/config_loader.py": "12479462255f27eef0cb45eb2a903d205849b35af58bd229e2876d11fa8cc9ae",
+   "scripts/market_sizer.py": "baad9dc0d2c144f47a24126c0781878b6a41a9e093d99420f605806a936cac6c",
+   "scripts/sample_size_planner.py": "633bb10418b65a3b9923fab465bd3802d232ffbce0ae0f543c510c414efad574",
+   "scripts/segmentation_scorer.py": "11387bc2d135b90d2de8b55cbd36fd02d983950750160a0dbc8077bc5acd1d56"
+  }
+ },
+ "files": {
+  "SKILL.md": "8ab394d3db360c9185de2ed145575fe89b4f83958f512414c518850d2430b011",
+  "assets/market_research_brief_template.md": "211dba32d174b62b741b73e08732c5e40170f2dffafd84b8e45aa4d795f1a8da",
+  "references/market_sizing_canon.md": "8aaa68b34491317e183f0e3f31d1b3e5494c79831ff0b9f98e5d031a8d8507e5",
+  "references/segmentation_and_ci.md": "20d318b2632e82de0e156a6f296292a3c3939d7d5e346cc7b88f1d7181999c72",
+  "references/survey_methodology.md": "477d0508ac4d7485850fbe371ecda25c62e2fcd6db483fec994c394075d725f6",
+  "scripts/config_loader.py": "12479462255f27eef0cb45eb2a903d205849b35af58bd229e2876d11fa8cc9ae",
+  "scripts/market_sizer.py": "baad9dc0d2c144f47a24126c0781878b6a41a9e093d99420f605806a936cac6c",
+  "scripts/sample_size_planner.py": "633bb10418b65a3b9923fab465bd3802d232ffbce0ae0f543c510c414efad574",
+  "scripts/segmentation_scorer.py": "11387bc2d135b90d2de8b55cbd36fd02d983950750160a0dbc8077bc5acd1d56"
+ }
+}

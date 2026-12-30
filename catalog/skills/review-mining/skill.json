@@ -1,0 +1,63 @@
+{
+ "id": "review-mining",
+ "category": "competitive-intelligence",
+ "summary": "Extracts ranked complaints, praise and switching reasons from public reviews of competing products.",
+ "use_when": [
+  "finding gaps rivals leave open",
+  "collecting customer wording",
+  "checking an idea against real complaints"
+ ],
+ "not_when": [
+  "analysing your own feedback: use feature-request-synthesis"
+ ],
+ "inputs": [
+  "products or category"
+ ],
+ "optional": [
+  "pasted reviews"
+ ],
+ "outputs": [
+  "ranked pain points with quotes and opportunities"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "customer-research",
+  "competitive-analysis"
+ ],
+ "asks": [
+  "What do people hate about the popular accounting apps?",
+  "Read these one-star reviews and tell me what we could do better.",
+  "Users of the market leader seem annoyed. Is there a pattern we could build on?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "review sites may block automated reading; paste reviews instead"
+ ],
+ "notes": "Verbatim quotes with frequency and severity; more specific than sentiment-analysis.",
+ "name": "Review mining",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/review-mining",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "960f30980285198c991a0f79cf22d3a83f902d0a3accd4c6ba2f85beb0a90bb5"
+  }
+ },
+ "files": {
+  "SKILL.md": "aef21c6da53747b862bf7b975cb73f3b3090b019e82dca76c0b42fe898300332"
+ }
+}

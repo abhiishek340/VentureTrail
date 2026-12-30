@@ -1,0 +1,68 @@
+{
+ "id": "comparison-pages",
+ "category": "seo",
+ "summary": "Creates honest comparison and alternative pages for people choosing between products.",
+ "use_when": [
+  "buyers search for you versus a rival",
+  "wanting an alternatives page",
+  "sales needs public comparisons"
+ ],
+ "not_when": [
+  "an internal sales card: use competitive-battlecard"
+ ],
+ "inputs": [
+  "your product and competitors"
+ ],
+ "optional": [
+  "verified competitor facts"
+ ],
+ "outputs": [
+  "page structure, comparison tables and copy"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "competitor-profiling",
+  "competitive-battlecard",
+  "copywriting"
+ ],
+ "asks": [
+  "Write a page comparing us with Mailchimp.",
+  "People search for alternatives to our biggest rival. How do we catch them?",
+  "Can we say publicly why we are a better pick for small teams without being unfair?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "competitor facts must be checked before publishing"
+ ],
+ "notes": "Four page formats plus rules on fair claims and upkeep.",
+ "name": "Comparison pages",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/competitors",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "4dcb8ae5cf614d26c6c47746260d92b06e53a22266202791def619b8b4c9c9c1",
+   "references/content-architecture.md": "893b0bf30a630753bff02345029a96959ac359a5221467132d553d8e09a2d433",
+   "references/templates.md": "138f4367a45fc9cc775f9fd67324f8a6f1e1f5c3c1a90bd952db4731f080844f"
+  }
+ },
+ "files": {
+  "SKILL.md": "1627c36706225c888ebac361956b6c840f44ca0b7094a22ef934ba7e0431e653",
+  "references/content-architecture.md": "04e7ddd64fcebf9193e8ec7bb297930e91b4db69f2ac6d3f18386cd47a9608eb",
+  "references/templates.md": "138f4367a45fc9cc775f9fd67324f8a6f1e1f5c3c1a90bd952db4731f080844f"
+ }
+}

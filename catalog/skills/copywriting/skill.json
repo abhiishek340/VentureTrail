@@ -1,0 +1,69 @@
+{
+ "id": "copywriting",
+ "category": "marketing",
+ "summary": "Writes clear, specific marketing copy for homepages, landing pages and feature pages.",
+ "use_when": [
+  "a page needs new copy",
+  "the headline says little",
+  "launching a landing page"
+ ],
+ "not_when": [
+  "improving existing text: use copy-editing",
+  "finding why visitors leave: use conversion-optimization"
+ ],
+ "inputs": [
+  "page purpose, audience and offer"
+ ],
+ "optional": [
+  "customer quotes and proof"
+ ],
+ "outputs": [
+  "page copy with headline and call-to-action options"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "copy-editing",
+  "product-marketing-context",
+  "conversion-optimization"
+ ],
+ "asks": [
+  "Write the homepage for our lawn care service.",
+  "I need a landing page for our free trial that does not sound salesy.",
+  "People read our site and still ask what we do. Rewrite the top part."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent"
+ ],
+ "notes": "More depth and AI-tell checks than the shawnpang landing-page skill.",
+ "name": "Copywriting",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/copywriting",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "209ca5af0bd4ee9564167ceb2d7e30f7a04da9da5a95c6f533a664469475a3c1",
+   "references/ai-tells.md": "42b841f27084ffcb6bcb770e4a2d5efd614fe7987842725404d10fcbbceea903",
+   "references/copy-frameworks.md": "d5c15516c71cbd0cd5e5adc0d0ebb64b78b1b425281c3c7a1f08bbb4af54a6bf",
+   "references/natural-transitions.md": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683"
+  }
+ },
+ "files": {
+  "SKILL.md": "2f2fbd34695239dc136d67df8c5444e6dd3475792047336f799f2d7648112264",
+  "references/ai-tells.md": "8cb926bc65703ec1a82842464e43d2f24bf408302dc5c8f312145033a34fb84f",
+  "references/copy-frameworks.md": "10ad4659f8fa3ee0edf892425816df86476a467d99bc00eef5e2fe2c0f7f7c65",
+  "references/natural-transitions.md": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683"
+ }
+}

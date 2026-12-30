@@ -1,0 +1,65 @@
+{
+ "id": "finish-feature-branch",
+ "category": "software-engineering",
+ "summary": "Completed branch work merged, sent as a pull request or kept, with safe cleanup.",
+ "use_when": [
+  "tests pass and the branch is ready",
+  "unsure whether to merge or open a PR",
+  "cleaning up a worktree"
+ ],
+ "not_when": [
+  "work is still failing tests: use systematic-debugging"
+ ],
+ "inputs": [
+  "a branch with finished work"
+ ],
+ "optional": [
+  "base branch"
+ ],
+ "outputs": [
+  "merged branch or pull request",
+  "clean workspace"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "isolated-git-worktree",
+  "clean-commit-series",
+  "verify-before-done"
+ ],
+ "asks": [
+  "The feature is done, what now?",
+  "Wrap this branch up and get it into main",
+  "Coding is complete, help me land it and clear the leftovers without losing files"
+ ],
+ "caveats": [
+  "ignored files such as .env are not listed by the check; look for them before removing a worktree"
+ ],
+ "notes": "Unusually careful about never deleting uncommitted files.",
+ "name": "Finish feature branch",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/finishing-a-development-branch",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "7824c297fbe22e14d21d7622c7ebdc24c23aac3e2887762586ab2de860a8f9b9"
+  }
+ },
+ "files": {
+  "SKILL.md": "ab2427a1a1cd8916df1930e4fb5c11117c59e2c687e446bdba8bfab21851c242"
+ }
+}

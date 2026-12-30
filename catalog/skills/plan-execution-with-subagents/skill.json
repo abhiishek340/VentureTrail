@@ -1,0 +1,90 @@
+{
+ "id": "plan-execution-with-subagents",
+ "category": "agent-development",
+ "summary": "A written plan carried out by fresh agents, with review after each task.",
+ "use_when": [
+  "a plan has several separable tasks",
+  "quality matters more than cost"
+ ],
+ "not_when": [
+  "no plan yet: use implementation-plan",
+  "unrelated quick fixes: use parallel-agent-dispatch"
+ ],
+ "inputs": [
+  "implementation plan",
+  "repository"
+ ],
+ "optional": [
+  "model choices"
+ ],
+ "outputs": [
+  "reviewed commits",
+  "decision ledger"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "implementation-plan",
+  "parallel-agent-dispatch",
+  "finish-feature-branch"
+ ],
+ "asks": [
+  "Build everything in this plan and check each piece",
+  "Work through these ten tasks without asking me every time",
+  "Take the plan document and get it done, with someone else reviewing each step"
+ ],
+ "caveats": [
+  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
+  "some shell helper scripts are not shipped; extract tasks and diffs by hand",
+  "runs without pausing except for four named stops",
+  "Uses many sub-agent calls, so token cost is high; needs an assistant that can start sub-agents."
+ ],
+ "notes": "Complete prompts for builder and reviewers; strongest execution skill read.",
+ "name": "Plan execution with subagents",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/subagent-driven-development",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "f1fb1d55d7d3b98b35c6991851fbdcb8183ea9c72fa95e87513e3e643eb6d25c",
+   "implementer-prompt.md": "b8ddb561a3a0e881be025f89f96978d9bacd9c07e117a4f75104362534f8b2f0",
+   "task-reviewer-prompt.md": "61a04c2fb29907887d8babee1594f5e35ae26d461e7e584f5b7c283215165e08",
+   "references/fix-loop.md": "1938ce707915efc44021e563ebc29666329e20ad861b6c50b89f305b8f4e8d8b",
+   "references/branch-guard.md": "e411798d30dbc55beda46011ed4100e578b823d304d3804f66648b08ceeddffc",
+   "references/resuming.md": "ff6e38bde2276faa2a7e93513086caded0ea10edbf2ec7f349a7e3b0d7c668c4",
+   "references/handling-reports.md": "8f759cdd4936220c38aab05b6d6c48c6df8ac8f146b0f37a6d2facbf87133c67",
+   "references/preflight.md": "3ea21c5fc1af1a190ac8a9d19ceb0849b47bf2ffe27b87dffcc21b6a0539776c",
+   "references/final-review.md": "800f8f406660c859b2d5d2a24e5100d5f567e2e32f0a1063da92489d568184cb",
+   "references/batching.md": "b54dc7e23dbfb90db89bcb2fb3af591aabf6a271a165fbc0da4c6f9439980eac",
+   "references/cannot-verify.md": "e698713a15e0eabf1a2ab26ffe1bb04bf70c9d6d2e2060d44a0f9a1bdd4408bf",
+   "re-review-prompt.md": "ad54d0a10f1c2c8e656456e0a46e654af5dfe5ee6bcef63428cfd69b8dcd9311"
+  }
+ },
+ "files": {
+  "SKILL.md": "72bae46393b26d9d6c266a3d9a0f328e4234f99867d86efb2ffe807d2a499621",
+  "implementer-prompt.md": "b8ddb561a3a0e881be025f89f96978d9bacd9c07e117a4f75104362534f8b2f0",
+  "re-review-prompt.md": "3b4517f2e105af6a5be1ac8a235e8d498cf03cb1e6b67478dea4df05199472d9",
+  "references/batching.md": "b54dc7e23dbfb90db89bcb2fb3af591aabf6a271a165fbc0da4c6f9439980eac",
+  "references/branch-guard.md": "dbd63b9a054b384a0a88cb447a76d533355ded9d5e54af923338d6601b2ced01",
+  "references/cannot-verify.md": "e698713a15e0eabf1a2ab26ffe1bb04bf70c9d6d2e2060d44a0f9a1bdd4408bf",
+  "references/final-review.md": "9d2f85c5a56e01487f12c877fabf76661d049d4ce0a113b392ed74d527b6088c",
+  "references/fix-loop.md": "01b267873eaa417c855d9cc16ebe33d19c9bfc30460eba888e7b633b0da62e30",
+  "references/handling-reports.md": "8f759cdd4936220c38aab05b6d6c48c6df8ac8f146b0f37a6d2facbf87133c67",
+  "references/preflight.md": "3ea21c5fc1af1a190ac8a9d19ceb0849b47bf2ffe27b87dffcc21b6a0539776c",
+  "references/resuming.md": "ff6e38bde2276faa2a7e93513086caded0ea10edbf2ec7f349a7e3b0d7c668c4",
+  "task-reviewer-prompt.md": "8b06b9b0ec9b91858e17c5a24753193fa02ee709550023b3a6f09e03fda337bc"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "id": "cloud-cost-analysis",
+ "category": "devops",
+ "summary": "A cloud bill explained: who spends, whether commitments pay off, and which spikes are real.",
+ "use_when": [
+  "the bill jumped",
+  "spend has no owner",
+  "considering reserved capacity"
+ ],
+ "not_when": [
+  "LLM API spend: use llm-cost-reduction"
+ ],
+ "inputs": [
+  "FOCUS format billing CSV"
+ ],
+ "optional": [
+  "required tags",
+  "usage units"
+ ],
+ "outputs": [
+  "ownership report",
+  "commitment check",
+  "anomaly list"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "llm-cost-reduction",
+  "terraform-infrastructure"
+ ],
+ "asks": [
+  "AWS charged us 40 percent more this month, why?",
+  "Which team is spending all this on Google Cloud?",
+  "Are the reservations we bought actually paying for themselves"
+ ],
+ "caveats": [
+  "needs an export in the FOCUS schema"
+ ],
+ "notes": "Works across three clouds offline with sound definitions.",
+ "name": "Cloud cost analysis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/cloud-finops/skills/cloud-finops",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "946e8c7616509b0b1b259eb5b130519eb3dec703a037886389c58b656618d062",
+   "references/commitments_and_esr.md": "4d118f4cf945d2e43743b4fac3e7dcdd3ba51f2fa5395f64900429b02bb1abd3",
+   "references/focus_and_allocation.md": "3686faa4ab9218dd9401d3b95476e1b80a40401c27292d98e9540e9b2709d7ab",
+   "references/anomalies_and_unit_economics.md": "95d98c603b208f25a1f9057463fb9cdbc58a2d042d8a83961320d81067c332bf",
+   "assets/finops_review_template.md": "b13e62b988e6bf3a2a878ba4a4c27daa1591eef85374b87fe273ff7d2cab96a6",
+   "scripts/allocation_check.py": "540d38a320896f928d609944bcb4f38c3cdb8a0e766a3c3b31cb6417a5952602",
+   "scripts/focus_common.py": "8748eca0505599d7ef8e9fa553cda4eff41947cc94dc692fcaea6a1156eaf964",
+   "scripts/commitment_check.py": "0358fd5ccf85f4088125bb11074494830cf19b2fd9db5dfba40f45b3366f9e64",
+   "scripts/cost_anomaly.py": "ca2a28009f0ba64d0d2ad9fb30b13bed50d9a912979b8ff5b24669879bb4136d",
+   "assets/focus_export.example.csv": "5f475057caaa02676344b13de2f1b9fe940ab9d8366468018bd394e782f11f77"
+  }
+ },
+ "files": {
+  "SKILL.md": "b6dae2194fc8284c920ea4ef5a067f1a26cca51c2f4b59be36d355c1a5c8f521",
+  "assets/finops_review_template.md": "b13e62b988e6bf3a2a878ba4a4c27daa1591eef85374b87fe273ff7d2cab96a6",
+  "assets/focus_export.example.csv": "5f475057caaa02676344b13de2f1b9fe940ab9d8366468018bd394e782f11f77",
+  "references/anomalies_and_unit_economics.md": "95d98c603b208f25a1f9057463fb9cdbc58a2d042d8a83961320d81067c332bf",
+  "references/commitments_and_esr.md": "4d118f4cf945d2e43743b4fac3e7dcdd3ba51f2fa5395f64900429b02bb1abd3",
+  "references/focus_and_allocation.md": "3686faa4ab9218dd9401d3b95476e1b80a40401c27292d98e9540e9b2709d7ab",
+  "scripts/allocation_check.py": "540d38a320896f928d609944bcb4f38c3cdb8a0e766a3c3b31cb6417a5952602",
+  "scripts/commitment_check.py": "0358fd5ccf85f4088125bb11074494830cf19b2fd9db5dfba40f45b3366f9e64",
+  "scripts/cost_anomaly.py": "ca2a28009f0ba64d0d2ad9fb30b13bed50d9a912979b8ff5b24669879bb4136d",
+  "scripts/focus_common.py": "8748eca0505599d7ef8e9fa553cda4eff41947cc94dc692fcaea6a1156eaf964"
+ }
+}

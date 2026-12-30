@@ -1,0 +1,71 @@
+{
+ "id": "email-sequences",
+ "category": "marketing",
+ "summary": "Designs lifecycle emails such as welcome, trial, nurture, win-back and price-change sequences.",
+ "use_when": [
+  "new signups get no follow-up",
+  "trial users go quiet",
+  "announcing a price change"
+ ],
+ "not_when": [
+  "contacting strangers one by one: use b2b-prospecting"
+ ],
+ "inputs": [
+  "goal, audience and trigger"
+ ],
+ "optional": [
+  "current emails and results"
+ ],
+ "outputs": [
+  "sequence with timing, subject lines and copy"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-onboarding",
+  "churn-prevention",
+  "copywriting"
+ ],
+ "asks": [
+  "Write the emails people get in the first two weeks after signing up.",
+  "Help me tell customers our price is going up in May.",
+  "Half our trial users never come back after day one. What messages might bring them back?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Covers opted-in lifecycle mail; cold-email was rejected for deliverability evasion advice.",
+ "name": "Email sequences",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/emails",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "55ad75cc551d37f1d22e809e4dfb77e85b9888b5ae348baf988ef305a777ef0c",
+   "references/copy-guidelines.md": "c0295eead3210e7ffb214f545a960ffcc126b211732f1b468776fbb84cf720e5",
+   "references/email-types.md": "a5dd4f0555a7b21d2ff426948d15657825b9d16265652563f5e272d2e1879bfd",
+   "references/price-change-sequence.md": "d8c761814d0664467b9e3332441e8c9a155fcf6030c4148bd0c130cb39562357",
+   "references/sequence-templates.md": "f8f318f10e29abcd009cbee29e2bd178981d96c973099b508d30af6c10ab8d79"
+  }
+ },
+ "files": {
+  "SKILL.md": "2d5bc2dcc5dce7ec6e1f16eb56e44486d652ee09ddb91067aca3d412ac25a920",
+  "references/copy-guidelines.md": "1c746d893931ed1cc0b74100486c9c2fbf4e16fa0523c28200cffa12b05625be",
+  "references/email-types.md": "a5dd4f0555a7b21d2ff426948d15657825b9d16265652563f5e272d2e1879bfd",
+  "references/price-change-sequence.md": "d8c761814d0664467b9e3332441e8c9a155fcf6030c4148bd0c130cb39562357",
+  "references/sequence-templates.md": "f8f318f10e29abcd009cbee29e2bd178981d96c973099b508d30af6c10ab8d79"
+ }
+}

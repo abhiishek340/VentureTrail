@@ -1,0 +1,70 @@
+{
+ "id": "lora-fine-tuning",
+ "category": "ai-engineering",
+ "summary": "An open model adapted to your data with LoRA or QLoRA on limited GPU memory.",
+ "use_when": [
+  "fine-tuning on one GPU",
+  "serving several task variants"
+ ],
+ "not_when": [
+  "prompting may be enough: use prompt-evaluation"
+ ],
+ "inputs": [
+  "base model",
+  "training data"
+ ],
+ "optional": [
+  "GPU memory"
+ ],
+ "outputs": [
+  "training script",
+  "adapter or merged model"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "vllm-model-serving",
+  "prompt-evaluation"
+ ],
+ "asks": [
+  "Teach a 7B model our support tone with one GPU",
+  "Training runs out of memory, what can I change?",
+  "Customise an open model on my own examples without a data centre"
+ ],
+ "caveats": [
+  "library versions move fast; check current docs",
+  "Memory figures are rough; test with your own model, sequence length and batch size.",
+  "Many base models need licence acceptance before download."
+ ],
+ "notes": "Clear parameter choices; axolotl and unsloth skills are thinner.",
+ "name": "Lora fine tuning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/mlops/peft",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "9c9dea66a3e774e0821ef50765dbaec2bc561111a0b87ebb09c93ea504bf6d22",
+   "references/troubleshooting.md": "06645be59b9ad0461e837fce5a1b0a7121b19a1353635c04fdf9df5a13578738",
+   "references/advanced-usage.md": "8663cf75afa2e1048832f680c8594b2709c0205603133ab5e81561697c847659"
+  }
+ },
+ "files": {
+  "SKILL.md": "383e845053b3bfd5f49a63989a5cd091d7a4331fca9136a6c5132e6d3bfa25e3",
+  "references/advanced-usage.md": "4ebd6f5892f40e3ca6448df31aa89b44eb91223ffdf2382a0c1c46b962a3b866",
+  "references/troubleshooting.md": "d8fcea9510b5dc8b6c65d8dc55dc69d1a63e4a85250015f1f39a414810723d76"
+ }
+}

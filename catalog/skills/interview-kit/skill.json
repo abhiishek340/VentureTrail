@@ -1,0 +1,61 @@
+{
+ "id": "interview-kit",
+ "category": "hiring",
+ "summary": "Builds a structured interview process with questions, scorecards and bias checks.",
+ "use_when": [
+  "several people will interview",
+  "hiring decisions feel random",
+  "a new role has no process"
+ ],
+ "not_when": [
+  "writing the advert: use job-description"
+ ],
+ "inputs": [
+  "role, level and key skills"
+ ],
+ "optional": [
+  "number of rounds"
+ ],
+ "outputs": [
+  "interview stages, questions, scorecards and debrief guide"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "job-description",
+  "people-planning"
+ ],
+ "asks": [
+  "What should we ask people applying to be our first sales rep?",
+  "Make a fair scoring sheet for interviewing designers.",
+  "Three of us interview and we always disagree afterwards. Give us a common way to judge."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Anchored one to four ratings and independent scoring; usable without any repo tooling.",
+ "name": "Interview kit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/interview-kit",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "d838727f6f050bbffb144946ee5f3d5df2186bbb3ed6339c71c534b360526d60"
+  }
+ },
+ "files": {
+  "SKILL.md": "c2244347024a767ddfaa5d45676fc19ccce155737b792217722f47deee12891e"
+ }
+}

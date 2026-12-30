@@ -1,0 +1,70 @@
+{
+ "id": "fix-bug",
+ "name": "Find and fix a bug",
+ "summary": "Reproduce the failure, find the cause, fix it and prove it with a test that failed before.",
+ "use_when": [
+  "something that should work is broken, crashes or gives wrong results"
+ ],
+ "not_when": [
+  "a new feature is wanted",
+  "production is down right now"
+ ],
+ "asks": [
+  "The login page crashes when the email is empty",
+  "Fix the bug where totals are wrong after a refund",
+  "Users see an error when uploading a photo, please debug it"
+ ],
+ "inputs": [
+  "what happens and what should happen",
+  "how to make it happen"
+ ],
+ "outputs": [
+  "the cause, with proof",
+  "a fix with a regression test"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "cause",
+   "role": "data-analyst",
+   "do": "Reproduce it and narrow it down until one cause explains every symptom",
+   "needs": [
+    "known"
+   ],
+   "skill": "systematic-debugging"
+  },
+  {
+   "key": "fix",
+   "role": "backend-engineer",
+   "do": "Write a test that fails for this cause, then fix it",
+   "needs": [
+    "cause"
+   ],
+   "skill": "proven-regression-test"
+  },
+  {
+   "key": "check",
+   "role": "qa-engineer",
+   "do": "Run the full suite and look for the same mistake elsewhere",
+   "needs": [
+    "fix"
+   ],
+   "skill": "verify-before-done"
+  },
+  {
+   "key": "review",
+   "role": "independent-reviewer",
+   "do": "Judge whether the cause is fixed or only the symptom",
+   "needs": [
+    "cause",
+    "fix",
+    "check"
+   ]
+  }
+ ]
+}

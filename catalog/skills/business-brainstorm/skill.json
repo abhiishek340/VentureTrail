@@ -1,0 +1,65 @@
+{
+ "id": "business-brainstorm",
+ "category": "founder-intelligence",
+ "summary": "Pressure-tests one business idea on nine points and ends in a clear verdict: build, sleep on it or pass.",
+ "use_when": [
+  "you have a business idea and want an honest verdict",
+  "deciding whether an idea deserves the next month",
+  "checking a new idea against businesses you already run"
+ ],
+ "not_when": [
+  "the idea is chosen and needs evidence: use idea-validation-experiments",
+  "you want hard questions about demand only: use founder-forcing-questions"
+ ],
+ "inputs": [
+  "the idea in one or two sentences and why now"
+ ],
+ "optional": [
+  "existing businesses, audience and time available"
+ ],
+ "outputs": [
+  "scored brief with a build, sleep or pass verdict"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "founder-forcing-questions",
+  "lean-canvas"
+ ],
+ "asks": [
+  "I want to build a booking tool for mobile dog groomers. Is it worth my time?",
+  "Score this idea honestly and tell me to drop it if it is weak: a newsletter for warehouse managers.",
+  "I already run two small products. Does this third idea fit or just distract me?"
+ ],
+ "caveats": [
+  "stores notes under ~/.config/makerskills; keep them in the project instead",
+  "Domain availability needs web access; check the registrar before relying on it."
+ ],
+ "notes": "Nine-point scoring with a framework file; willing to say no.",
+ "name": "Business brainstorm",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/business-brainstorm",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "193b0336cac3b42ab2a741236e2fb650e859e6f13dddfd0b2923216b61c99506",
+   "references/framework.md": "139b619c767d7018874784a480c2a320cb6b6641f9c5fbb72ff14653b0eb6f0f"
+  }
+ },
+ "files": {
+  "SKILL.md": "00b7a42efc03a98d19029e20ebafeb3dc8f77254700f6d88572d4c4cf8c6f156",
+  "references/framework.md": "8beab787b549672290f34c918a606919d6d91fb3e1329465f1543b046f94a548"
+ }
+}

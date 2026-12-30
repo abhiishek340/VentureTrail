@@ -1,0 +1,63 @@
+{
+ "id": "user-personas",
+ "category": "product-management",
+ "summary": "Creates evidence-based personas with jobs, pains, gains and surprising insights from research data.",
+ "use_when": [
+  "the team lacks a shared picture of users",
+  "research must be made memorable",
+  "designing for distinct user types"
+ ],
+ "not_when": [
+  "defining who to sell to: use ideal-customer-profile"
+ ],
+ "inputs": [
+  "research data or product context"
+ ],
+ "optional": [
+  "analytics"
+ ],
+ "outputs": [
+  "personas with goals, pains and fit"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-research-synthesis",
+  "customer-journey-map",
+  "ideal-customer-profile"
+ ],
+ "asks": [
+  "Describe our three main kinds of users based on this survey.",
+  "Build profiles of the people using our budgeting app.",
+  "New hires never understand who we make this for. Give them something concrete."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder",
+  "Without interview or survey data the result is a set of guesses to test, not personas."
+ ],
+ "notes": "Requires data and jobs rather than invented demographics.",
+ "name": "User personas",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-market-research/skills/user-personas",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "012eb8ea4a6ec51bb72ddf41f48d8520f26c7f4e43ff82d69d1074e3503087ca"
+  }
+ },
+ "files": {
+  "SKILL.md": "3f6cfdb444da857300ea82a5166f9e512275ec79472b99ba87a11168f90ac6e8"
+ }
+}

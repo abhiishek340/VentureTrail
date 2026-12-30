@@ -1,0 +1,82 @@
+{
+ "id": "plan-grilling-with-adrs",
+ "category": "architecture",
+ "summary": "One-question-at-a-time challenge of a plan that settles terms and records key decisions.",
+ "use_when": [
+  "a plan has hidden assumptions",
+  "team terms are inconsistent",
+  "an irreversible choice needs a record"
+ ],
+ "not_when": [
+  "no plan yet: use design-before-build"
+ ],
+ "inputs": [
+  "a plan",
+  "repository or docs"
+ ],
+ "optional": [
+  "existing glossary",
+  "existing decision records"
+ ],
+ "outputs": [
+  "resolved decisions",
+  "glossary updates",
+  "decision records"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "design-before-build",
+  "system-architecture-decisions"
+ ],
+ "asks": [
+  "Poke holes in my design until nothing is fuzzy",
+  "We all mean different things by \"account\", sort it out while reviewing the plan",
+  "Interrogate me about this approach and note down whatever we settle"
+ ],
+ "caveats": [
+  "uses CONTEXT.md and docs/adr by convention"
+ ],
+ "notes": "Chosen over plain grill-me because it checks code and keeps the outcome.",
+ "name": "Plan grilling with adrs",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/grill-with-docs/skills/grill-with-docs",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "16be0bff061ebce9817bc20feb1a60dc6c86587822582c7658d41c6fed4a9abd",
+   "CONTEXT-FORMAT.md": "450513d503051865ad73ee06bca0b02b3458eef95e674a473582f4e5f006b99c",
+   "ADR-FORMAT.md": "0aa2fbe63435ca6f668f99555e869b494995082ae56f9b80bf28a42888bbd223",
+   "references/context_md_as_artifact.md": "0450a4ffe19742f7e2aa9943382afcf59323a8233416bb806734221fd296b04e",
+   "references/adr_practice.md": "0c9b4b8992dc9296cfdf19696aa4c99e5b66a7feade1f6a2d4a2c49f86fcd0b3",
+   "references/ubiquitous_language.md": "2b588604e104a17e1f22d5eb58ae737664ec4f53efdc49b231f687a72499de4a",
+   "scripts/adr_scanner.py": "834e8b515957ee5329957e96c39ac325edc6d30055cd68b92438bdf95c988dd2",
+   "scripts/context_md_linter.py": "6671d6c6831df1c8f82c80e3dca224ed2ccb5e4b4513d7bb664ba3dd52742f68",
+   "scripts/glossary_code_consistency.py": "8d0cb960942a5cce74c5cf28e9d75467308ee16c7eb1bdd64cc25b69469f8726"
+  }
+ },
+ "files": {
+  "ADR-FORMAT.md": "0aa2fbe63435ca6f668f99555e869b494995082ae56f9b80bf28a42888bbd223",
+  "CONTEXT-FORMAT.md": "450513d503051865ad73ee06bca0b02b3458eef95e674a473582f4e5f006b99c",
+  "SKILL.md": "f6711f59088bb68a6cf5c2bb247678be6c72ec07d2181aee39f8fdd7280d4a80",
+  "references/adr_practice.md": "0c9b4b8992dc9296cfdf19696aa4c99e5b66a7feade1f6a2d4a2c49f86fcd0b3",
+  "references/context_md_as_artifact.md": "0450a4ffe19742f7e2aa9943382afcf59323a8233416bb806734221fd296b04e",
+  "references/ubiquitous_language.md": "2b588604e104a17e1f22d5eb58ae737664ec4f53efdc49b231f687a72499de4a",
+  "scripts/adr_scanner.py": "834e8b515957ee5329957e96c39ac325edc6d30055cd68b92438bdf95c988dd2",
+  "scripts/context_md_linter.py": "6671d6c6831df1c8f82c80e3dca224ed2ccb5e4b4513d7bb664ba3dd52742f68",
+  "scripts/glossary_code_consistency.py": "8d0cb960942a5cce74c5cf28e9d75467308ee16c7eb1bdd64cc25b69469f8726"
+ }
+}

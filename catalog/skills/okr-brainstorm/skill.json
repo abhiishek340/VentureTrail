@@ -1,0 +1,60 @@
+{
+ "id": "okr-brainstorm",
+ "category": "product-management",
+ "summary": "Drafts several sets of team OKRs with inspiring objectives and measurable key results.",
+ "use_when": [
+  "quarter planning",
+  "goals read like task lists",
+  "team goals must match company goals"
+ ],
+ "not_when": [
+  "checking goals across departments"
+ ],
+ "inputs": [
+  "company goals and team"
+ ],
+ "optional": [
+  "baseline metrics"
+ ],
+ "outputs": [
+  "alternative OKR sets with rationale"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "north-star-metric"
+ ],
+ "asks": [
+  "Write goals for our product team for next quarter.",
+  "Turn \"improve onboarding\" into something we can measure.",
+  "Our targets are basically a to-do list. Make them about results."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Offers alternatives and explains OKR versus KPI clearly.",
+ "name": "OKR brainstorm",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/brainstorm-okrs",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "9d4fcbc779aad7bcf4b4793148be31bec4bfe70e08f5885cf34635ecd08c47ee"
+  }
+ },
+ "files": {
+  "SKILL.md": "214e83b5f44016b106b548449e3a2850f917ca3d75435114624b0bc7f885131b"
+ }
+}

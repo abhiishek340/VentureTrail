@@ -1,0 +1,60 @@
+{
+ "id": "feature-request-synthesis",
+ "category": "product-management",
+ "summary": "Groups feedback and feature requests into themes scored by importance, satisfaction and strategic fit.",
+ "use_when": [
+  "hundreds of requests need sorting",
+  "deciding what feedback to act on",
+  "preparing a feedback summary"
+ ],
+ "not_when": [
+  "analysing interview transcripts: use user-research-synthesis"
+ ],
+ "inputs": [
+  "feedback export or notes"
+ ],
+ "optional": [
+  "product goals and segments"
+ ],
+ "outputs": [
+  "ranked themes with quotes, risks and next tests"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "prioritization-frameworks",
+  "user-research-synthesis"
+ ],
+ "asks": [
+  "Here are 200 feature requests. What do customers really want?",
+  "Sort last month's feedback and tell me the top three things to work on.",
+  "Everyone shouts about something different in our feedback inbox. Is there a common thread?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Has a scored output table; chosen over phuryn analyze-feature-requests, which is similar.",
+ "name": "Feature request synthesis",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/feedback-synthesis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "cb2adaeb56d0a42d8a873bc6eec6cfc47e6d77649ae6efa5b0701afb06929ea6"
+  }
+ },
+ "files": {
+  "SKILL.md": "430bb290c7b4fe10c3435d605976a7027612d5e2b4ba9f2c1130268f6c020576"
+ }
+}

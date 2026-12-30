@@ -1,0 +1,81 @@
+{
+ "id": "press-relations",
+ "category": "marketing",
+ "summary": "Finds story angles, writes pitches and press releases, and prepares crisis statements.",
+ "use_when": [
+  "news is worth covering",
+  "pitching a journalist",
+  "a public problem needs a response"
+ ],
+ "not_when": [
+  "announcing a change to staff: use internal-change-announcement"
+ ],
+ "inputs": [
+  "news or situation"
+ ],
+ "optional": [
+  "target outlets and spokesperson"
+ ],
+ "outputs": [
+  "angles, pitch, release or holding statement"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "product-launch",
+  "founder-thought-leadership"
+ ],
+ "asks": [
+  "How do I get our local paper to write about the shop?",
+  "Write a press release for our new funding.",
+  "A customer complaint is going viral. What do we say publicly today?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "media contacts, outlets and request services go out of date; check each before use"
+ ],
+ "notes": "Covers earned media and crisis in one place with journalist-friendly rules.",
+ "name": "Press relations",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/public-relations",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "e97ecd0ecb73a5f163086482a99cd9674e26162308a0f69e58c44d9c1787e3f9",
+   "references/crisis-communications.md": "55a00b7d23af710a4fe23b695707c1cc361ac94673bcd93ca76a2be0c0834aea",
+   "references/journalist-pitching.md": "ba0b853771cbf6eb29540694b0dee72a393cd79b46d7fd2d9b70c8bbcf85c663",
+   "references/media-outlets.md": "49c727db10a86d0d227275b970a131d677961ef7cf16e0fc8ced588688133899",
+   "references/newsjacking.md": "73930fd20a8fcf73f6d47c28d9a1574f241006434267b9043e8ab0461f0f2d42",
+   "references/podcast-guest-prep.md": "cd6dba9a9961a74777a0c7e7df1e7132264aa7e04f93375f092fb826ec720b19",
+   "references/press-platforms.md": "e999335222a30df0954e324e6d35ea269c5d9228c609c0f33bc1d2bb528fb244",
+   "references/press-releases.md": "7e48263371de121817338c92b9b4a39c42814bf68baecf2e24dbfd9da603a8ad",
+   "references/statement-templates.md": "65bfd1995ddcacd9dadaaa9174b586c831e857ac163b0f53ec35ff9e4f81fc52",
+   "references/story-angles.md": "2fc3597707d8eab35dc021e2e0e79af82b56283cb8bc024011e78b995e56db07"
+  }
+ },
+ "files": {
+  "SKILL.md": "e43a8cc5340664b7d92ee6e66e8c10dbef35b65385b839ff385290a5bb5b8976",
+  "references/crisis-communications.md": "55a00b7d23af710a4fe23b695707c1cc361ac94673bcd93ca76a2be0c0834aea",
+  "references/journalist-pitching.md": "06c51e9d26cd65e23ef9d7aa29ee25b094585db7a9fc9213200ea771d447cf3e",
+  "references/media-outlets.md": "f23d220621aba06560bf47c73f256bb4d71a2f5acd2c70cd19e852e2bf7ead94",
+  "references/newsjacking.md": "1f8a5c0c9da3e385d9221e07ffa1f907d2673b809a9916df686f7bf11865b3ee",
+  "references/podcast-guest-prep.md": "0a637b004edee797e9509dbc2b58db483a87adcf8632351d6537b6864161df77",
+  "references/press-platforms.md": "8a95170d2e9377eb459114a7931625e711db15ccc27d63f36aa9162ac72c4253",
+  "references/press-releases.md": "7e48263371de121817338c92b9b4a39c42814bf68baecf2e24dbfd9da603a8ad",
+  "references/statement-templates.md": "65bfd1995ddcacd9dadaaa9174b586c831e857ac163b0f53ec35ff9e4f81fc52",
+  "references/story-angles.md": "1cb64638e318564c0716f92082a90875b27f0299c3004427f1728435afd24403"
+ }
+}

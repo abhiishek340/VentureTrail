@@ -4,8 +4,10 @@ A skill is a folder with SKILL.md for the assistant and skill.json for this modu
 `catalog/skills` and are found through a small generated index. A project can keep its own in
 `.venturetrail/skills`, where they are found the same way without changing any VentureTrail code.
 """
+import collections
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -231,7 +233,22 @@ def index_of(manifests):
         row = {k: entry[k] for k in INDEXED if entry.get(k)}
         row["asks"] = entry["asks"][:2]
         entries.append(row)
+    _vocabulary(entries, {read_manifest(p)["id"]: Path(p).parent/"SKILL.md" for p in manifests})
     return dict(format=1, skills=sorted(entries, key=lambda e: e["id"]))
+
+
+def _vocabulary(entries, texts, size=60):
+    """Give each entry the words that set its instructions apart, so a request in other words still finds it."""
+    from .router import words  # pylint: disable=import-outside-toplevel
+    bags = {}
+    for entry in entries:
+        body = re.sub(r"```.*?```|^>.*?$|https?://\S+", " ", texts[entry["id"]].read_text(encoding="utf-8").split("\n---\n", 1)[-1].split("## Working rules")[0], flags=re.S | re.M)
+        bags[entry["id"]] = collections.Counter(w for w in words(body) if not w.isdigit() and len(w) > 2)
+    seen = collections.Counter(w for bag in bags.values() for w in bag)
+    for entry in entries:
+        bag = bags[entry["id"]]
+        ranked = sorted(bag, key=lambda w: (-(1+math.log(bag[w]))*math.log(len(bags)/seen[w]+.01), w))
+        entry["terms"] = " ".join(sorted(ranked[:size]))
 
 
 # Copying into an assistant's skill folder ---------------------------------------------

@@ -1,0 +1,76 @@
+{
+ "id": "app-localization",
+ "category": "frontend",
+ "summary": "Translation files and UI code checked for missing keys, bad plurals and hardcoded text.",
+ "use_when": [
+  "adding a language",
+  "reviewing translation files",
+  "preparing an app for translation"
+ ],
+ "not_when": [
+  "translating marketing copy"
+ ],
+ "inputs": [
+  "locale files or UI source"
+ ],
+ "optional": [
+  "target languages",
+  "library in use"
+ ],
+ "outputs": [
+  "blocking issues",
+  "pseudo-locale for testing"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "react-nextjs-frontend",
+  "accessibility-audit"
+ ],
+ "asks": [
+  "We are adding Russian and Arabic, what will break?",
+  "Find text in the app that is not translatable",
+  "Check our French files match the English ones before release"
+ ],
+ "caveats": [
+  "checks text but does not translate it"
+ ],
+ "notes": "Deterministic checks with real plural rules; all scripts are offline.",
+ "name": "App localization",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/i18n-localization",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "e20911d5f84c4c7e6c86b9b6e91af9ea7ed26a7f0401a08e8c6e1eeb17e0fa59",
+   "references/layout_rtl_pseudo.md": "b6adef41da2f9a0ecf98363fc8ed179c1872734b1c0c00bbb397d7d5bc985d29",
+   "references/string_routing_and_formatting.md": "ed40d2b42b420f73f999861e550e711f75c3124da0ea8a01f9da7f49f6914b6f",
+   "references/plurals_and_messages.md": "7d14d3f9b2454e0b01dea9d04142f6788b7d471ee9b7627b5f38cc5f6e020f3e",
+   "scripts/hardcoded_strings.py": "ed5a12a69d9a9c35976172b693192202e628a753a02878aa8a845a50fca142e1",
+   "scripts/locale_sync.py": "088952e6dce25e280ebf812b878a4bd670ec27b0b5ce457392a087e71b76cfe0",
+   "scripts/pseudo_localize.py": "697f4af2265eed09cc88bec142c2be45ea0285542623760b36dceb31cfd6c314"
+  }
+ },
+ "files": {
+  "SKILL.md": "34739a8d769366ab4fcb58284fe8b3ff964491bd3a21c8ca85ef610aed83dc6d",
+  "references/layout_rtl_pseudo.md": "b6adef41da2f9a0ecf98363fc8ed179c1872734b1c0c00bbb397d7d5bc985d29",
+  "references/plurals_and_messages.md": "7d14d3f9b2454e0b01dea9d04142f6788b7d471ee9b7627b5f38cc5f6e020f3e",
+  "references/string_routing_and_formatting.md": "ed40d2b42b420f73f999861e550e711f75c3124da0ea8a01f9da7f49f6914b6f",
+  "scripts/hardcoded_strings.py": "ed5a12a69d9a9c35976172b693192202e628a753a02878aa8a845a50fca142e1",
+  "scripts/locale_sync.py": "088952e6dce25e280ebf812b878a4bd670ec27b0b5ce457392a087e71b76cfe0",
+  "scripts/pseudo_localize.py": "697f4af2265eed09cc88bec142c2be45ea0285542623760b36dceb31cfd6c314"
+ }
+}

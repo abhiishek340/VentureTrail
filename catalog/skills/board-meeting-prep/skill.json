@@ -1,0 +1,58 @@
+{
+ "id": "board-meeting-prep",
+ "category": "leadership",
+ "summary": "Prepares a leader for a board meeting with hard questions, numbers to know and honest framing.",
+ "use_when": [
+  "a board meeting is near",
+  "bad results must be explained",
+  "a difficult director attends"
+ ],
+ "not_when": [
+  "writing the regular update: use investor-update"
+ ],
+ "inputs": [
+  "agenda and current results"
+ ],
+ "optional": [
+  "director names and concerns"
+ ],
+ "outputs": [
+  "likely questions, answers, narrative and checklist"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "investor-update",
+  "pitch-deck"
+ ],
+ "asks": [
+  "My board meets on Friday and we had a bad quarter. Prepare me.",
+  "What tough questions will directors ask about our spending?",
+  "One investor always catches me off guard. Let us practise."
+ ],
+ "caveats": [],
+ "notes": "Focuses on adversarial questions; board-deck-builder is mostly a slide outline.",
+ "name": "Board meeting prep",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/executive-mentor/skills/board-prep",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "651287a6ac0545f35c4a924f9b1f1185ed520f9c743c6559b993da9c9aef7bdc"
+  }
+ },
+ "files": {
+  "SKILL.md": "2bb91d165718250ba971e133753e17c990a0c733864b3afb9d0220d9024cee55"
+ }
+}

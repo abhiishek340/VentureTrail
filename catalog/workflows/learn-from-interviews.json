@@ -1,0 +1,67 @@
+{
+ "id": "learn-from-interviews",
+ "name": "Learn from customer interviews",
+ "summary": "Turn conversations into problems, evidence for and against, and what to ask next.",
+ "use_when": [
+  "there are interview notes, calls or support tickets to make sense of"
+ ],
+ "not_when": [
+  "no conversations have taken place"
+ ],
+ "asks": [
+  "Make sense of these ten customer interviews",
+  "What did we learn from the user calls?",
+  "Synthesize our interview notes into insights"
+ ],
+ "inputs": [
+  "the notes, imported as sources or interviews"
+ ],
+ "outputs": [
+  "problems with counts and sources",
+  "what contradicts them",
+  "questions for the next talks"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "themes",
+   "role": "data-analyst",
+   "do": "Group what people did and said, count people instead of mentions",
+   "needs": [
+    "known"
+   ],
+   "skill": "user-research-synthesis"
+  },
+  {
+   "key": "verify",
+   "role": "evidence-verifier",
+   "do": "Check each theme against the notes and look for the opposite",
+   "needs": [
+    "themes"
+   ]
+  },
+  {
+   "key": "next",
+   "role": "product-manager",
+   "do": "Say which problem matters most and what is still a guess",
+   "needs": [
+    "themes",
+    "verify"
+   ]
+  },
+  {
+   "key": "learn",
+   "role": "knowledge-curator",
+   "do": "Pick out what is worth remembering",
+   "needs": [
+    "themes",
+    "verify"
+   ]
+  }
+ ]
+}

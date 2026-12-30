@@ -1,0 +1,71 @@
+{
+ "id": "link-building",
+ "category": "seo",
+ "summary": "Plans ways to earn links through useful assets, partners and relevant personal outreach.",
+ "use_when": [
+  "good pages do not rank",
+  "a new site has little authority",
+  "choosing safe link tactics"
+ ],
+ "not_when": [
+  "technical site problems: use seo-audit"
+ ],
+ "inputs": [
+  "site, topics and existing assets"
+ ],
+ "optional": [
+  "backlink data"
+ ],
+ "outputs": [
+  "tactics by effort and risk, prospects and messages"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "seo-audit",
+  "press-relations"
+ ],
+ "asks": [
+  "How do we get other sites to link to our salary guide?",
+  "Someone offered to sell us 50 backlinks. Good idea?",
+  "Our pages are better than the ones above us in search. How do we earn some authority?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required",
+  "outreach must stay personal and low volume",
+  "buying followed links breaks Google's spam policy; keep to earned or labelled links"
+ ],
+ "notes": "Has a clear risk policy against bought or spam links.",
+ "name": "Link building",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/link-building",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "8db0bc64b35611cfc5de60cdf27cc4441044dcfe4646059758c1109e664d389b",
+   "references/prospecting-and-outreach.md": "604a7863938144e496405bc5e92e1622b698a5f1b652f2f3eea816dbfce9813b",
+   "references/risk-policy.md": "1633e29dceca29669b462d0cf01952eb303d8eb70622c8f4c487c996209fc67f",
+   "references/tactics.md": "a03af97971dbfcf92000fd4c9c874e9a2af6e035ef135390b0dedfbc620487fc"
+  }
+ },
+ "files": {
+  "SKILL.md": "b2fd3231a781816b8a0bf0f7d1e7819a58c3f2b321249e11fd89078c7909c467",
+  "references/prospecting-and-outreach.md": "1c8a48c31576476e7d1180a68c1ac2e9dcacfcc3282a9200697cac4299172567",
+  "references/risk-policy.md": "3d0e3b8ac44e55b67961329bf99a5ecc3fa8597c4439a91a205e76a8c63f4120",
+  "references/tactics.md": "a03af97971dbfcf92000fd4c9c874e9a2af6e035ef135390b0dedfbc620487fc"
+ }
+}

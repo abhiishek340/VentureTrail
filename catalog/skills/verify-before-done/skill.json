@@ -1,0 +1,60 @@
+{
+ "id": "verify-before-done",
+ "category": "software-engineering",
+ "summary": "Claims of \"done\" backed by a fresh command run and its actual output.",
+ "use_when": [
+  "about to say a fix works",
+  "before a commit or pull request",
+  "checking another agent's success report"
+ ],
+ "not_when": [
+  "a full pre-release audit: use pre-deploy-gate"
+ ],
+ "inputs": [
+  "the claim being made"
+ ],
+ "optional": [
+  "test, lint or build commands"
+ ],
+ "outputs": [
+  "evidence for or against the claim"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "test-driven-development",
+  "pre-deploy-gate",
+  "finish-feature-branch"
+ ],
+ "asks": [
+  "Are you sure that actually works? Show me",
+  "Don't tell me it passes unless you ran it",
+  "Prove the build is really green before I merge"
+ ],
+ "caveats": [],
+ "notes": "Small but concrete: maps each kind of claim to the evidence it needs.",
+ "name": "Verify before done",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/verification-before-completion",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3"
+  }
+ },
+ "files": {
+  "SKILL.md": "67dc1a7b52813ff4f988b7975e7324c4ced202ac0ae1045a9861eb80cc64952a"
+ }
+}

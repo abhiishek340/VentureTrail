@@ -1,0 +1,62 @@
+{
+ "id": "roadmap-planning",
+ "category": "product-management",
+ "summary": "Turns a feature list into an outcome-based now, next and later roadmap checked against team capacity.",
+ "use_when": [
+  "too many ideas and no order",
+  "the roadmap is a list of features",
+  "quarterly planning"
+ ],
+ "not_when": [
+  "ranking only a backlog: use prioritization-frameworks"
+ ],
+ "inputs": [
+  "initiatives and goals"
+ ],
+ "optional": [
+  "team capacity and deadlines"
+ ],
+ "outputs": [
+  "now, next, later roadmap with outcomes and dependencies"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "prioritization-frameworks",
+  "product-strategy-canvas",
+  "okr-brainstorm"
+ ],
+ "asks": [
+  "Help me put these 25 ideas into a plan for the next two quarters.",
+  "Our roadmap is just features with dates. Make it about results.",
+  "Sales wants one thing, support another, and there are four of us. What do we do when?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Adds scoring, sequencing and capacity checks missing from phuryn outcome-roadmap.",
+ "name": "Roadmap planning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/roadmap-planning",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "3506f9a43f7699185d5e54e3115e72c42140008fa78b303f0aaa806935f89f9f"
+  }
+ },
+ "files": {
+  "SKILL.md": "b94e7b93d92aaad2f1513c0944644b4aaf0ab45fa3fe45a28140db49cd7caee8"
+ }
+}

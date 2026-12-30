@@ -1,0 +1,64 @@
+{
+ "id": "investor-research",
+ "category": "fundraising",
+ "summary": "Builds a tiered list of suitable investors with fit, conflicts and warm paths.",
+ "use_when": [
+  "starting a raise",
+  "qualifying a list of funds",
+  "checking a fund before a meeting"
+ ],
+ "not_when": [
+  "writing the message: use fundraising-emails"
+ ],
+ "inputs": [
+  "stage, sector, location and round size"
+ ],
+ "optional": [
+  "existing contacts"
+ ],
+ "outputs": [
+  "tiered investor table and outreach order"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "fundraising-emails",
+  "pitch-deck",
+  "entity-dossier"
+ ],
+ "asks": [
+  "Which investors back early health software in Europe?",
+  "Clean up this list of 80 funds and tell me who to contact first.",
+  "A partner at a fund wants to chat. Are they even a fit, and do they own a rival of ours?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "fund details change; verify before outreach"
+ ],
+ "notes": "Includes conflict checks and fit tiers rather than a raw list.",
+ "name": "Investor research",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/investor-research",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "fd64e67dc9bacbab06b43032bedb551b836ccd011ab4b61d4e154b08b290cdb2"
+  }
+ },
+ "files": {
+  "SKILL.md": "d0cf5f440389bd2ba9f7c21f5e28bb5a7a3fa1548febd288d5c29615927af23b"
+ }
+}

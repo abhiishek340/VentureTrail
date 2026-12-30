@@ -1,0 +1,72 @@
+{
+ "id": "exploratory-web-qa",
+ "category": "quality-assurance",
+ "summary": "A running web app explored like a user, with bugs, screenshots and severity.",
+ "use_when": [
+  "before a release",
+  "no scripted tests exist"
+ ],
+ "not_when": [
+  "repeatable tests: use playwright-test-writing",
+  "visual finish: use ui-finish-check"
+ ],
+ "inputs": [
+  "app URL",
+  "scope"
+ ],
+ "optional": [
+  "test account",
+  "output folder"
+ ],
+ "outputs": [
+  "bug report with evidence"
+ ],
+ "permissions": [
+  "write_files",
+  "run_commands",
+  "browser",
+  "network"
+ ],
+ "related": [
+  "playwright-test-writing",
+  "ui-finish-check",
+  "pre-deploy-gate"
+ ],
+ "asks": [
+  "Click around my site and tell me what is broken",
+  "Test the staging app like a picky customer",
+  "Try to trip up my signup flow and write down each problem"
+ ],
+ "caveats": [
+  "written for the Hermes browser tool; use any browser automation",
+  "only test sites you control",
+  "the code uses another assistant's browser helpers; your assistant must translate it to its own browser tool"
+ ],
+ "notes": "Good evidence rules and issue taxonomy; gstack QA needs its own binaries.",
+ "name": "Exploratory web QA",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "skills/software-development/dogfood",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "b0c93d87d160da63ad489743880bdcee634ccb7f5b68c15a668ef80048b37916",
+   "references/issue-taxonomy.md": "b90546fab5b59494ebea35b957ccc1d98bab8eaeaaa3529a142b15ea96df2b31",
+   "templates/dogfood-report-template.md": "6db9127715d3d1482542e48dd2d71fcb25238e614b1e5739ec193fa143962a26"
+  }
+ },
+ "files": {
+  "SKILL.md": "cfc72999f8a308d7207f28135c206b0c5383c243230a4d36cd419e59ac20f9f0",
+  "references/issue-taxonomy.md": "b90546fab5b59494ebea35b957ccc1d98bab8eaeaaa3529a142b15ea96df2b31",
+  "templates/dogfood-report-template.md": "6db9127715d3d1482542e48dd2d71fcb25238e614b1e5739ec193fa143962a26"
+ }
+}

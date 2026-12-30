@@ -1,0 +1,78 @@
+{
+ "id": "entity-dossier",
+ "category": "research",
+ "summary": "Researches one company or person against a stated hypothesis, including evidence that would disprove it.",
+ "use_when": [
+  "preparing for an important meeting",
+  "checking a partner or acquisition target",
+  "testing a belief about a company"
+ ],
+ "not_when": [
+  "a broad topic: use deep-research",
+  "tracking rivals over time: use competitor-monitoring"
+ ],
+ "inputs": [
+  "exact subject, purpose and hypothesis"
+ ],
+ "optional": [
+  "depth"
+ ],
+ "outputs": [
+  "tiered findings, timeline, red flags and talking points"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "deep-research",
+  "competitor-profiling"
+ ],
+ "asks": [
+  "I am meeting the head of a hotel chain on Tuesday. What should I know?",
+  "Check out this supplier before we sign a two-year deal.",
+  "I think this firm is quietly leaving the consumer market. Find proof for and against."
+ ],
+ "caveats": [
+  "expects Node docx for output; Markdown is fine",
+  "citation tracker writes to ~/.dossier_sessions",
+  "names paid data tools; none are required",
+  "Checking a person for hiring, tenancy or credit has its own legal rules; this skill is not a background check service.",
+  "Research logs stay in ~/.dossier_sessions until you delete them."
+ ],
+ "notes": "Forces disconfirming evidence and source tiers, which generic company lookups lack.",
+ "name": "Entity dossier",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "research/dossier/skills/dossier",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "433cf78872598e053197e8968c5579ff4780bfc746265393cebe6ac836c04871",
+   "references/conversation_hook_quality.md": "669efb4fcf531245b8b943d511221adb60392bd664f228eb766ba0ea19d6a9ee",
+   "references/hypothesis_testing_discipline.md": "7814176847ff6f2c19d652a4812f2feb0c2ac7023f841ace584414206e251170",
+   "references/subject_type_source_matrix.md": "d5d1fe8d549de3e0907df74f85023f8e779bbf81be4b53538a5256f667b29447",
+   "scripts/citation_tracker.py": "4608a3c5d81e1c5b9b82590193fbf3862557a58ffbd3fcabb296daf79ec7d507",
+   "scripts/disconfirming_evidence_balance.py": "53e38fca66cd7203663075ddfa1e84bf55a936c931e4bb320bba415fd53d9fb3"
+  }
+ },
+ "files": {
+  "SKILL.md": "23f2e5c0c6ef52c372f559f7324adcf6a17a93e6902b172e40f8843ed0965648",
+  "references/conversation_hook_quality.md": "669efb4fcf531245b8b943d511221adb60392bd664f228eb766ba0ea19d6a9ee",
+  "references/hypothesis_testing_discipline.md": "7814176847ff6f2c19d652a4812f2feb0c2ac7023f841ace584414206e251170",
+  "references/subject_type_source_matrix.md": "b51be0301a0c49d1af182a6dbb425e6020600b2d0665c6b7427d6ab3da593933",
+  "scripts/citation_tracker.py": "4608a3c5d81e1c5b9b82590193fbf3862557a58ffbd3fcabb296daf79ec7d507",
+  "scripts/disconfirming_evidence_balance.py": "53e38fca66cd7203663075ddfa1e84bf55a936c931e4bb320bba415fd53d9fb3"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "id": "direction-check",
+ "category": "personal-intelligence",
+ "summary": "A frank pause to test whether current work still serves the goal.",
+ "use_when": [
+  "deep in details for a long time",
+  "repeated dead ends"
+ ],
+ "not_when": [
+  "code bug: use systematic-debugging"
+ ],
+ "inputs": [
+  "the conversation so far"
+ ],
+ "optional": [
+  "original goal"
+ ],
+ "outputs": [
+  "reassessment",
+  "one recommended direction"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "design-before-build",
+  "guided-weekly-review"
+ ],
+ "asks": [
+  "Are we solving the right problem?",
+  "We have been at this for hours, zoom out",
+  "I feel like I am going in circles, tell me honestly if this still makes sense"
+ ],
+ "caveats": [
+  "bias scripts match keywords only"
+ ],
+ "notes": "Ends with a required recommendation, not open musing.",
+ "name": "Direction check",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/reflect/skills/reflect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "e63a3c948c3f03d26069cbd1ad59708b7925bcfa717a8805bd370ba7e5a21a04",
+   "references/cognitive_bias_canon.md": "1d201d611819248b00cf17e3af2732ea74a5fb80add1f7efec09b4edf61be691",
+   "references/honest_output_discipline.md": "3efcbd34ea705d238cf4a9768826c7d6b0c02423fe2a0d4aaed53db71809df0e",
+   "references/conversation_reflection_practice.md": "23bbe922521b61009b10c69dda407bc27cec7fb188f2319fe227872ec039b11f",
+   "scripts/bias_pattern_detector.py": "7584678dcda1476dbb96ca50d104df1b11270a15866198a3e996f6580e17a815",
+   "scripts/conversation_depth_analyzer.py": "27591aa5eb299432c8e87bcfc6c21afee4e1c5eeffac3ee3ff6904e3b5f42bf8",
+   "scripts/directional_recommendation_validator.py": "8e3b75e297d9646e3341a55f542492ecb48574d1167c40be93d1165cfdda0cba"
+  }
+ },
+ "files": {
+  "SKILL.md": "bab5f29be41bf745cc212fa9289bd085b0c612f127dbb10af0073ba4e0d67ba7",
+  "references/cognitive_bias_canon.md": "1d201d611819248b00cf17e3af2732ea74a5fb80add1f7efec09b4edf61be691",
+  "references/conversation_reflection_practice.md": "23bbe922521b61009b10c69dda407bc27cec7fb188f2319fe227872ec039b11f",
+  "references/honest_output_discipline.md": "3efcbd34ea705d238cf4a9768826c7d6b0c02423fe2a0d4aaed53db71809df0e",
+  "scripts/bias_pattern_detector.py": "7584678dcda1476dbb96ca50d104df1b11270a15866198a3e996f6580e17a815",
+  "scripts/conversation_depth_analyzer.py": "27591aa5eb299432c8e87bcfc6c21afee4e1c5eeffac3ee3ff6904e3b5f42bf8",
+  "scripts/directional_recommendation_validator.py": "8e3b75e297d9646e3341a55f542492ecb48574d1167c40be93d1165cfdda0cba"
+ }
+}

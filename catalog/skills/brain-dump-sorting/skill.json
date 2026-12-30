@@ -1,0 +1,71 @@
+{
+ "id": "brain-dump-sorting",
+ "category": "personal-intelligence",
+ "summary": "A messy stream of thoughts sorted into projects, tasks and links, nothing dropped.",
+ "use_when": [
+  "too much in your head",
+  "a long unstructured note"
+ ],
+ "not_when": [
+  "permanent knowledge: use markdown-knowledge-wiki"
+ ],
+ "inputs": [
+  "the raw thoughts"
+ ],
+ "optional": [
+  "workspace files"
+ ],
+ "outputs": [
+  "projects, tasks and connections"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "guided-weekly-review",
+  "deep-work-planning"
+ ],
+ "asks": [
+  "Here is everything on my mind, make sense of it",
+  "Sort this rambling voice note into things to do",
+  "My head is full, let me just type and you put it in order"
+ ],
+ "caveats": [
+  "looks at workspace files for context; limit the folder"
+ ],
+ "notes": "Keeps the user's wording and matches output to input size.",
+ "name": "Brain dump sorting",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/capture/skills/capture",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "253245a56a67449db650d9e8904568523e2093e1f4846c12fa6d296b16293e56",
+   "references/workspace_detection.md": "36f47df2a927268fe060d159a3d020ed9bb4e3c9a1c5cc66cb468c230d4081b0",
+   "references/complexity_matching.md": "125468961c4150e80f18b7e423af5fad51fbb0a7e661a26626f6f378f7c1fe69",
+   "references/voice_preservation.md": "c0e03cdbfccda4663efa4f289d5096c5ad1f283ea7d52954a84ef5d8a01f4bd6",
+   "scripts/complexity_estimator.py": "e22353441d35452b1406b8398ae4ad3c288606979dfc2139a2bb3ff369dcc308",
+   "scripts/dump_classifier.py": "cb788c95e3ce9bd7ad21fd8be5bf8b52a319c5bd86602e8df3d063d455f9e3c4",
+   "scripts/workspace_inventory.py": "f97e19dc6ddd6cec9c12d3e6947475e3c215e780b8101d104de7f35b04e3ef80"
+  }
+ },
+ "files": {
+  "SKILL.md": "85b5581cafc64ea3e22599d28515b1db9f1d555c96366590d106ad1cb8aa229c",
+  "references/complexity_matching.md": "125468961c4150e80f18b7e423af5fad51fbb0a7e661a26626f6f378f7c1fe69",
+  "references/voice_preservation.md": "c0e03cdbfccda4663efa4f289d5096c5ad1f283ea7d52954a84ef5d8a01f4bd6",
+  "references/workspace_detection.md": "36f47df2a927268fe060d159a3d020ed9bb4e3c9a1c5cc66cb468c230d4081b0",
+  "scripts/complexity_estimator.py": "e22353441d35452b1406b8398ae4ad3c288606979dfc2139a2bb3ff369dcc308",
+  "scripts/dump_classifier.py": "cb788c95e3ce9bd7ad21fd8be5bf8b52a319c5bd86602e8df3d063d455f9e3c4",
+  "scripts/workspace_inventory.py": "f97e19dc6ddd6cec9c12d3e6947475e3c215e780b8101d104de7f35b04e3ef80"
+ }
+}

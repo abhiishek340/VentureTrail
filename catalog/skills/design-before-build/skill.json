@@ -1,0 +1,66 @@
+{
+ "id": "design-before-build",
+ "category": "architecture",
+ "summary": "A short agreed design that clarifies purpose, compares approaches and gets approval first.",
+ "use_when": [
+  "the request leaves big gaps",
+  "several approaches are plausible"
+ ],
+ "not_when": [
+  "design agreed: use implementation-plan",
+  "stress-testing an existing plan: use plan-grilling-with-adrs"
+ ],
+ "inputs": [
+  "the idea"
+ ],
+ "optional": [
+  "existing project context"
+ ],
+ "outputs": [
+  "chosen approach",
+  "short design document"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "implementation-plan",
+  "plan-grilling-with-adrs",
+  "spec-first-development"
+ ],
+ "asks": [
+  "I want to add teams to my app but have not thought it through",
+  "Help me work out what this feature should be",
+  "Got a half-baked idea for a sync tool, talk it over with me first"
+ ],
+ "caveats": [
+  "mentions sibling \"superpowers:\" skills; use the related entries here instead",
+  "the optional visual companion server is not shipped"
+ ],
+ "notes": "Sizes the process to the task and lets trivial work skip it.",
+ "name": "Design before build",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/brainstorming",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3",
+   "builder-check-prompt.md": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e"
+  }
+ },
+ "files": {
+  "SKILL.md": "5de4effc3ddc2a4d019312b4eabc46d3d7cd78dd65b4dba9472cdfef29e091a4",
+  "builder-check-prompt.md": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "id": "cinematic-scroll-pages",
+ "category": "frontend",
+ "summary": "A scroll-driven page with layered depth, text reveals and section transitions, no WebGL.",
+ "use_when": [
+  "a launch page should feel cinematic",
+  "adding parallax to an existing page"
+ ],
+ "not_when": [
+  "dense product UI: use react-nextjs-frontend",
+  "content-first pages: use distinctive-ui-design"
+ ],
+ "inputs": [
+  "brief",
+  "image assets"
+ ],
+ "optional": [
+  "mood",
+  "existing page"
+ ],
+ "outputs": [
+  "animated page code",
+  "reduced-motion handling"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "distinctive-ui-design",
+  "performance-profiling",
+  "accessibility-audit"
+ ],
+ "asks": [
+  "I want an Apple-style product page where things move as you scroll",
+  "Add depth and parallax to my hero section",
+  "Turn these flat PNGs into a dramatic storytelling site"
+ ],
+ "caveats": [
+  "image inspector (needs Pillow) and JS layer validator are not shipped",
+  "insists every page be cinematic; use judgement"
+ ],
+ "notes": "Best technique library, with accessibility and performance references.",
+ "name": "Cinematic scroll pages",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/epic-design",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "ab9df507ac62ccb649d0359764feb12d71d69f95902e87d6fa80ad31a4710e2d",
+   "references/text-animations.md": "86b8f5167e798fadcc2ea17ecb72283d46bc53c7635ca025e3e872232be46f78",
+   "references/inter-section-effects.md": "4ace7c4bfbdad7b74673197e340aa967e6589c6f5a9c257728efc08abf779ed9",
+   "references/examples.md": "f4a78043f288c0e504fda1c2219f660138c58e75b83ecd81d208ea16aee5730c",
+   "references/asset-pipeline.md": "9938c69b304d27f0a380efddc6a0f54d12850e8be90f4340e6ff6b4d34a01401",
+   "references/accessibility.md": "412b155d6fd56ec3567c365b6c6819cfb64983fe7a4c5714b6c3946d0c393049",
+   "references/performance.md": "76140171a8f1b3bb0d8abf42a1d8746824505b363dcc85f75b7c46c45fbccbd2",
+   "references/depth-system.md": "31ab0cdc4fc27aa1ba3e578ce74c0dd24a74ab5248c60ad0d23413b5d413233b",
+   "references/directional-reveals.md": "c60755414bbcdf0f72ab91a12111262df487d925ac008453036c2f8a20130641",
+   "references/motion-system.md": "e85d0ec48b9dd95af9ea36435a556169f3e9384a9a33263aeec441021325fefd"
+  }
+ },
+ "files": {
+  "SKILL.md": "4f5bab0b054e4cea311c7fdb8db3b02710479b98aa77ed779fbdc6016f226d28",
+  "references/accessibility.md": "412b155d6fd56ec3567c365b6c6819cfb64983fe7a4c5714b6c3946d0c393049",
+  "references/asset-pipeline.md": "ff185491a13ca029ce1bb6f4891957c9b44096a5ed41871969c1bbd0b3d61ab9",
+  "references/depth-system.md": "31ab0cdc4fc27aa1ba3e578ce74c0dd24a74ab5248c60ad0d23413b5d413233b",
+  "references/directional-reveals.md": "c60755414bbcdf0f72ab91a12111262df487d925ac008453036c2f8a20130641",
+  "references/examples.md": "f4a78043f288c0e504fda1c2219f660138c58e75b83ecd81d208ea16aee5730c",
+  "references/inter-section-effects.md": "4ace7c4bfbdad7b74673197e340aa967e6589c6f5a9c257728efc08abf779ed9",
+  "references/motion-system.md": "e85d0ec48b9dd95af9ea36435a556169f3e9384a9a33263aeec441021325fefd",
+  "references/performance.md": "76140171a8f1b3bb0d8abf42a1d8746824505b363dcc85f75b7c46c45fbccbd2",
+  "references/text-animations.md": "86b8f5167e798fadcc2ea17ecb72283d46bc53c7635ca025e3e872232be46f78"
+ }
+}

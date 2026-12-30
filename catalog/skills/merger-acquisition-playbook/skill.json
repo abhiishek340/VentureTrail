@@ -1,0 +1,67 @@
+{
+ "id": "merger-acquisition-playbook",
+ "category": "business-strategy",
+ "summary": "Guides buying a company or being bought, from rationale and diligence to terms and integration.",
+ "use_when": [
+  "an acquisition offer arrives",
+  "considering buying a small company",
+  "preparing for sale"
+ ],
+ "not_when": [
+  "raising investment instead: use investor-data-room"
+ ],
+ "inputs": [
+  "which side you are on and deal context"
+ ],
+ "optional": [
+  "financials and offer terms"
+ ],
+ "outputs": [
+  "diligence checklist, negotiation points and integration plan"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "investor-data-room",
+  "contract-review",
+  "business-investment-case"
+ ],
+ "asks": [
+  "A larger competitor just emailed asking if we would sell. What do we do now?",
+  "We want to buy a five-person agency. What should we check first?",
+  "If we wanted to be ready for an exit in a year, what has to be cleaned up?"
+ ],
+ "caveats": [
+  "links scripts in sibling upstream skills that are not included",
+  "valuation ranges are illustrative, not current",
+  "not legal advice"
+ ],
+ "notes": "Covers both sides with diligence and 100-day integration references.",
+ "name": "Merger acquisition playbook",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/ma-playbook",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "8a3b3fb1fbe87000aaec4fe78e3a923cb5df22b74f1472354aa1e41009ad1575",
+   "references/due-diligence-checklist.md": "3e8a7df084662958366379c39547cfb60bdb53ed5352a9ad82d5cdfd08d86c4c",
+   "references/integration-playbook.md": "3e306631beaee1098edbcf73ad1f75632db0155580dc174c1d9222c4f2240010"
+  }
+ },
+ "files": {
+  "SKILL.md": "60a8d33d9f148dbe5a665b7ea312e09516eb6243245e0b4a95dd00929667de17",
+  "references/due-diligence-checklist.md": "3e8a7df084662958366379c39547cfb60bdb53ed5352a9ad82d5cdfd08d86c4c",
+  "references/integration-playbook.md": "0adcc8024c900f4f06bbac38ec3daf69a6cd519daa75f201bf39c1754ee453bc"
+ }
+}

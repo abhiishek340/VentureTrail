@@ -1,0 +1,63 @@
+{
+ "id": "feasibility-spike",
+ "category": "software-engineering",
+ "summary": "Small throwaway experiments that answer whether an idea can work before anyone builds it.",
+ "use_when": [
+  "a technical unknown could kill the idea",
+  "comparing two libraries hands-on"
+ ],
+ "not_when": [
+  "the answer is in the docs",
+  "visual directions: use ui-mockup-variants"
+ ],
+ "inputs": [
+  "the idea or question"
+ ],
+ "optional": [
+  "constraints",
+  "candidate tools"
+ ],
+ "outputs": [
+  "runnable experiments",
+  "validated, partial or invalid verdict"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "design-before-build",
+  "ui-mockup-variants"
+ ],
+ "asks": [
+  "Is it even possible to stream this in under 100ms? Try it",
+  "Compare these two PDF parsers on my files quickly",
+  "Hack something disposable together so we know if this approach holds up"
+ ],
+ "caveats": [],
+ "notes": "Forces a clear question and verdict per experiment.",
+ "name": "Feasibility spike",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "skills/software-development/spike",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "99114d08a4b01bf6cb84de34a8f2c00fecedc08b697332f0df2b5c3f118c951e"
+  }
+ },
+ "files": {
+  "SKILL.md": "34743dbe1cd67af68a8547d3b261901bc65e915e67d71f8c66ef81de704ff895"
+ }
+}

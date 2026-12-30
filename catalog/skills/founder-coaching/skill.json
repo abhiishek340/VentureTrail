@@ -1,0 +1,64 @@
+{
+ "id": "founder-coaching",
+ "category": "leadership",
+ "summary": "Helps a founder delegate, manage energy, audit the calendar and grow into the leader role.",
+ "use_when": [
+  "everything depends on the founder",
+  "a founder is overloaded",
+  "moving from doing to leading"
+ ],
+ "not_when": [
+  "finding where work gets stuck in the business: use founder-bottleneck"
+ ],
+ "inputs": [
+  "role, team size and typical week"
+ ],
+ "optional": [
+  "calendar and energy notes"
+ ],
+ "outputs": [
+  "delegation plan, calendar changes and blind spots"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "founder-bottleneck"
+ ],
+ "asks": [
+  "I work 70 hours a week and still approve everything. Help me let go.",
+  "Look at my calendar and tell me what a CEO should not be doing.",
+  "My team grew to 20 and I feel like a fraud running it. Where do I begin?"
+ ],
+ "caveats": [
+  "not therapy or medical advice; refer burnout or distress to a professional",
+  "Not a replacement for a therapist or doctor; get professional help for burnout or low mood."
+ ],
+ "notes": "Concrete delegation ladder and calendar audit.",
+ "name": "Founder coaching",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/founder-coach",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5f5362010ee08b11424049f7911a0d2c42bc4c41b27819ddc7d14f2a88229d71",
+   "references/founder-toolkit.md": "2e363c579c29e0f968e75d265f4aade3030f2aa9c47995190260d030b049e457",
+   "references/leadership-growth.md": "52de3c8ca01a52c3e50b6a298904c9f484a95e290932f4975955818eae5d317a"
+  }
+ },
+ "files": {
+  "SKILL.md": "3eef3e8f5180573d7fa51930948cb07502fe82cd61617d9827a882942bd591b6",
+  "references/founder-toolkit.md": "2e363c579c29e0f968e75d265f4aade3030f2aa9c47995190260d030b049e457",
+  "references/leadership-growth.md": "52de3c8ca01a52c3e50b6a298904c9f484a95e290932f4975955818eae5d317a"
+ }
+}

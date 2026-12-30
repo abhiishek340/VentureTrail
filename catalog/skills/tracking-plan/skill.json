@@ -1,0 +1,68 @@
+{
+ "id": "tracking-plan",
+ "category": "analytics",
+ "summary": "Plans events, properties and conversions to track and how to check the setup.",
+ "use_when": [
+  "analytics are missing or wrong",
+  "a new site or product launches",
+  "event names are messy"
+ ],
+ "not_when": [
+  "interpreting retention data: use cohort-retention-analysis"
+ ],
+ "inputs": [
+  "goals, site or app and tools"
+ ],
+ "optional": [
+  "existing events"
+ ],
+ "outputs": [
+  "event plan, naming rules and test checklist"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "marketing-attribution",
+  "metrics-dashboard-design"
+ ],
+ "asks": [
+  "What should we measure on our new web shop?",
+  "Our Google Analytics setup is a mess. Plan it again.",
+  "I want to know which button leads to a booking but we record nothing today."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "references focus on GA4 and Tag Manager"
+ ],
+ "notes": "Event library and implementation checks; decisions come before events.",
+ "name": "Tracking plan",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/analytics",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "dc6dd07a1499ea823a6a2f8c1c3bfd8a03429b7972063958c21c670230c6c0aa",
+   "references/event-library.md": "c60e3e145e6b06258570350b614913ed9150143b4494a71396abaef479502b05",
+   "references/ga4-implementation.md": "a5715de092984fc148b1825f1edc7730813452876f991819c219b477ef03ed6d",
+   "references/gtm-implementation.md": "b88b4bf584c63ef08208c16b01c99e233568a14e8f483d6c19b9418721c190a3"
+  }
+ },
+ "files": {
+  "SKILL.md": "16b3e024da899c5397821a8ffc1d2fe7be6807f3486b11bcf6326a5bbd42a044",
+  "references/event-library.md": "c60e3e145e6b06258570350b614913ed9150143b4494a71396abaef479502b05",
+  "references/ga4-implementation.md": "a5715de092984fc148b1825f1edc7730813452876f991819c219b477ef03ed6d",
+  "references/gtm-implementation.md": "b88b4bf584c63ef08208c16b01c99e233568a14e8f483d6c19b9418721c190a3"
+ }
+}

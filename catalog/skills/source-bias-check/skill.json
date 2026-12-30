@@ -1,0 +1,65 @@
+{
+ "id": "source-bias-check",
+ "category": "research",
+ "summary": "Audits a study or article for bias in the data, the funder and the reporting, and states what it supports.",
+ "use_when": [
+  "a statistic seems too good",
+  "a vendor report drives a decision",
+  "a headline outruns its study"
+ ],
+ "not_when": [
+  "collecting new evidence: use deep-research"
+ ],
+ "inputs": [
+  "link, file or text of the source"
+ ],
+ "optional": [
+  "the claim you plan to use"
+ ],
+ "outputs": [
+  "supported and unsupported claims with quoted signs of bias"
+ ],
+ "permissions": [
+  "read_files",
+  "network"
+ ],
+ "related": [
+  "deep-research"
+ ],
+ "asks": [
+  "Can I trust this report saying AI saves companies 40 percent?",
+  "This article quotes a study. Does the study really say that?",
+  "A vendor sent us a benchmark where they win everything. What does it honestly show?"
+ ],
+ "caveats": [
+  "names LifeOS fetch tools; use the ordinary web reader",
+  "mentions optional LIFEOS customisation paths"
+ ],
+ "notes": "Three separate layers of bias, each tied to quoted evidence; nothing comparable elsewhere.",
+ "name": "Source bias check",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "danielmiessler/LifeOS",
+  "commit": "b0f3e2457e94c15e747c1f5bc0167ee46e916c66",
+  "path": "LifeOS/install/skills/BiasCheck",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025-2026 Daniel Miessler",
+  "license_file": "licenses/danielmiessler_LifeOS/LICENSE",
+  "originals": {
+   "SKILL.md": "ec780a8e6695c5af64da95dcc8e0bfff6253b24722e960d4e6f1a01b67992fe7",
+   "Intents/Check.md": "9d810eebd3798dfce9cd5c9aac54bd815a712bc687cf5d4cca7697984f952baf",
+   "BiasTaxonomy.md": "3a613be7083865ca78d301a10daf17495e70ab757fac85727b57ac2fd053cb9f"
+  }
+ },
+ "files": {
+  "BiasTaxonomy.md": "d9dbced4406e232a4052420c7ba2601c11f8f2c2b500898c649c16aabcf54160",
+  "Intents/Check.md": "10ab9eada05a2d6c84568af5bd051ecde6408b3a122a52b7d6708aef7aeb0606",
+  "SKILL.md": "fdd4ce000374691027a616de1a4247e3addbe5e57186d049124a165833dcaf4f"
+ }
+}

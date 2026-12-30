@@ -1,0 +1,78 @@
+{
+ "id": "guided-weekly-review",
+ "category": "personal-intelligence",
+ "summary": "A weekly reset that clears inboxes, checks every commitment and plans ahead.",
+ "use_when": [
+  "end of the week",
+  "a task system has lapsed"
+ ],
+ "not_when": [
+  "one day only: use deep-work-planning",
+  "team retrospective: use team-retrospective"
+ ],
+ "inputs": [
+  "notes or task lists"
+ ],
+ "optional": [
+  "calendar",
+  "stale-item age"
+ ],
+ "outputs": [
+  "open-loop list",
+  "completed review"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "deep-work-planning",
+  "brain-dump-sorting"
+ ],
+ "asks": [
+  "I have lost track of everything I promised people",
+  "Help me close out the week",
+  "Get my to-do system back to a state I believe in"
+ ],
+ "caveats": [],
+ "notes": "Chosen over weekly-review-planning: finds open loops from files and gates completion.",
+ "name": "Guided weekly review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/weekly-review/skills/weekly-review",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "1ac1bb8daf414834f8cdb0d62eaed97d1b8b81dce9ce1bb53263781c97766bde",
+   "references/review_cadence_design.md": "b87e5c673eff3f853127719ad0d3655650858c273702cf78919bafa8c65518ca",
+   "references/open_loop_psychology.md": "54b9acc9c8643435792386b8e814520251cfed1cebe77779e712d1b01c643d3d",
+   "references/gtd_weekly_review_canon.md": "25eb8b9f0558e607c93bed8fe7e97ab0f2d76f692c783f397bbcc881e67bf26c",
+   "assets/weekly_review_checklist.md": "34fd63216d9dc5524cae199e4203cb515af9d1c23590185204ade346420654f9",
+   "assets/example_weekly_review.md": "c366bf59c54e3ea71ee6db372b04ccb8d6923c9ac5d6318861f01a55ccb0d761",
+   "scripts/commitment_auditor.py": "98521736ad3c392ba4b89057b715bf94195a83d7b7c28d6b88ce57f1442ac47a",
+   "scripts/open_loop_scanner.py": "3c2be20fd34536e83971cb4abbd1a2114ad3725d267fea0120e1e08e4e01b24d",
+   "scripts/weekly_review_gate.py": "5847089a2a0f1077b0b11dc09be50978adeaf47ed22c0ab950b1881789690ace"
+  }
+ },
+ "files": {
+  "SKILL.md": "cec1e51b3456c8abb275ba87879ffc56a5b05b2f4b25eb1c025a0a4b2ea9a868",
+  "assets/example_weekly_review.md": "c366bf59c54e3ea71ee6db372b04ccb8d6923c9ac5d6318861f01a55ccb0d761",
+  "assets/weekly_review_checklist.md": "34fd63216d9dc5524cae199e4203cb515af9d1c23590185204ade346420654f9",
+  "references/gtd_weekly_review_canon.md": "25eb8b9f0558e607c93bed8fe7e97ab0f2d76f692c783f397bbcc881e67bf26c",
+  "references/open_loop_psychology.md": "54b9acc9c8643435792386b8e814520251cfed1cebe77779e712d1b01c643d3d",
+  "references/review_cadence_design.md": "b87e5c673eff3f853127719ad0d3655650858c273702cf78919bafa8c65518ca",
+  "scripts/commitment_auditor.py": "98521736ad3c392ba4b89057b715bf94195a83d7b7c28d6b88ce57f1442ac47a",
+  "scripts/open_loop_scanner.py": "3c2be20fd34536e83971cb4abbd1a2114ad3725d267fea0120e1e08e4e01b24d",
+  "scripts/weekly_review_gate.py": "5847089a2a0f1077b0b11dc09be50978adeaf47ed22c0ab950b1881789690ace"
+ }
+}

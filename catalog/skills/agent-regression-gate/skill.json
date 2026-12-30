@@ -1,0 +1,78 @@
+{
+ "id": "agent-regression-gate",
+ "category": "ai-engineering",
+ "summary": "A statistical pass or block verdict on whether an agent or model change made things worse.",
+ "use_when": [
+  "switching models",
+  "pass rate dropped slightly",
+  "flaky evaluation cases"
+ ],
+ "not_when": [
+  "no test cases yet: use prompt-evaluation"
+ ],
+ "inputs": [
+  "baseline and candidate trial results"
+ ],
+ "optional": [
+  "critical cases",
+  "expected tool path"
+ ],
+ "outputs": [
+  "gate verdict",
+  "flaky case list"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "prompt-evaluation",
+  "prompt-release-process"
+ ],
+ "asks": [
+  "Our agent went from 82 to 79 percent, is that real?",
+  "Can we swap to the newer model safely?",
+  "Some of our bot checks pass one run and fail the next, what do I trust"
+ ],
+ "caveats": [
+  "you must run the agent several times and record JSONL"
+ ],
+ "notes": "Correct paired statistics, all offline.",
+ "name": "Agent regression gate",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/agent-regression-evals",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "41347b539362c4c0cc65c97d0831b3a62862ef7926ede880b7c366cdb72584a8",
+   "references/eval_statistics.md": "063bb8cc134e67cc387706355b53683a1f3d7c3aa5a3a56568e34b78bf515609",
+   "references/flaky_cases_and_quarantine.md": "e91b2072524e5fea3b4cf1ee40d904c7b9254f2b65581ef915457c819ad1a909",
+   "references/trajectory_grading.md": "760e13a7228e8a1a456d9629b540b3a23cc44e4a36c73347c63eb82b8b2ea125",
+   "scripts/flake_detector.py": "05b1df7d65c694e78d94a3c54d5ae72ba1bb16e449e5548b2bf09bd9dd782e12",
+   "scripts/regression_gate.py": "feed9889f86ea8ef71f1190c000f5cb86493e9de5ccf3b354aaafed8e4f51b3c",
+   "scripts/trajectory_checker.py": "98d93af5381752553c9a69d0a800ea4a828c8048b4778ec5a5f649e4903947fc",
+   "assets/eval_case_spec.example.json": "39e425f038f98b191fe221cd1f0e180c6ada05017a4eb3dffcf6b82f5ecb5ea4"
+  }
+ },
+ "files": {
+  "SKILL.md": "bac803bdd9835b17a6d1362a4ae13bffb2ff18601cf483335d679879c9aa6803",
+  "assets/eval_case_spec.example.json": "39e425f038f98b191fe221cd1f0e180c6ada05017a4eb3dffcf6b82f5ecb5ea4",
+  "references/eval_statistics.md": "063bb8cc134e67cc387706355b53683a1f3d7c3aa5a3a56568e34b78bf515609",
+  "references/flaky_cases_and_quarantine.md": "e91b2072524e5fea3b4cf1ee40d904c7b9254f2b65581ef915457c819ad1a909",
+  "references/trajectory_grading.md": "760e13a7228e8a1a456d9629b540b3a23cc44e4a36c73347c63eb82b8b2ea125",
+  "scripts/flake_detector.py": "05b1df7d65c694e78d94a3c54d5ae72ba1bb16e449e5548b2bf09bd9dd782e12",
+  "scripts/regression_gate.py": "feed9889f86ea8ef71f1190c000f5cb86493e9de5ccf3b354aaafed8e4f51b3c",
+  "scripts/trajectory_checker.py": "98d93af5381752553c9a69d0a800ea4a828c8048b4778ec5a5f649e4903947fc"
+ }
+}

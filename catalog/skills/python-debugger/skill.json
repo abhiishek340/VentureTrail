@@ -1,0 +1,65 @@
+{
+ "id": "python-debugger",
+ "category": "software-engineering",
+ "summary": "A Python failure inspected live with pdb or debugpy, including crashes and running processes.",
+ "use_when": [
+  "a traceback does not explain the value",
+  "a long-running process misbehaves",
+  "inspecting state after a crash"
+ ],
+ "not_when": [
+  "Node code: use node-debugger",
+  "cause unknown at a higher level: use systematic-debugging"
+ ],
+ "inputs": [
+  "Python program or test"
+ ],
+ "optional": [
+  "process id"
+ ],
+ "outputs": [
+  "observed state at the fault",
+  "debug commands used"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "systematic-debugging",
+  "node-debugger"
+ ],
+ "asks": [
+  "Pause this Python script right where the list goes wrong",
+  "Attach to my running worker and see where it is stuck",
+  "The traceback is useless, I want to look at the variables when it dies"
+ ],
+ "caveats": [
+  "several recipes describe Hermes internals; ignore them",
+  "debugpy must be installed"
+ ],
+ "notes": "Only skill covering post-mortem and remote Python debugging.",
+ "name": "Python debugger",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/software-development/python-debugpy",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "2bde9c62f2d34fb5ab614217989644b0992404457c5d3081532da042ccb6c245"
+  }
+ },
+ "files": {
+  "SKILL.md": "4ff5451da079a60a514770a5f25d466a9efa4d62793a2e6b2d377ffaf9136e16"
+ }
+}

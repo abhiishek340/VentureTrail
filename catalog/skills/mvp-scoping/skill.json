@@ -1,0 +1,61 @@
+{
+ "id": "mvp-scoping",
+ "category": "product-management",
+ "summary": "Cuts a full feature vision down to the smallest version that tests one stated hypothesis.",
+ "use_when": [
+  "a first version is too big",
+  "time or money is short",
+  "deciding what to leave out"
+ ],
+ "not_when": [
+  "the idea has no demand evidence: use founder-forcing-questions"
+ ],
+ "inputs": [
+  "full vision and time available"
+ ],
+ "optional": [
+  "team size and hard requirements"
+ ],
+ "outputs": [
+  "must-have list, cut line and deferred items with triggers"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "prd-writer",
+  "founder-forcing-questions"
+ ],
+ "asks": [
+  "I have six weeks and a huge wish list. What makes the first version?",
+  "Help me cut this app down to what we truly need to launch.",
+  "Every feature feels essential and we never ship. Where do we draw the line?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Hypothesis first plus triggers for deferred items; only focused scoping skill.",
+ "name": "Mvp scoping",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/mvp-scoping",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a67d23ed2f4de1cdf6a01bbaa88035783896e260865c77cd44751aa49769849a"
+  }
+ },
+ "files": {
+  "SKILL.md": "386ce748bdef7a0e97ea2d62e8c17bf394892c53d7854eb6f18324d85eaf65d2"
+ }
+}

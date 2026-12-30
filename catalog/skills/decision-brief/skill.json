@@ -1,0 +1,64 @@
+{
+ "id": "decision-brief",
+ "category": "decision-making",
+ "summary": "Works through a stuck decision with framing, options, reversibility and a clear recommendation.",
+ "use_when": [
+  "torn between options",
+  "a choice keeps being postponed",
+  "a decision needs a written record"
+ ],
+ "not_when": [
+  "the decision involves people losing jobs or a co-founder: use hard-call"
+ ],
+ "inputs": [
+  "the decision and options"
+ ],
+ "optional": [
+  "deadline and constraints"
+ ],
+ "outputs": [
+  "recommendation, reasoning, review trigger"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "hard-call",
+  "first-principles",
+  "strategy-red-team"
+ ],
+ "asks": [
+  "I cannot decide whether to rebuild our site or patch it. Help me think it through.",
+  "Should I take the freelance contract or focus on my own product?",
+  "I have gone back and forth on this supplier for three weeks. Get me to a yes or no."
+ ],
+ "caveats": [
+  "may store output under ~/.config/makerskills; keep it in the project instead"
+ ],
+ "notes": "Chosen over gaios decide (template only) and ARCAS decision-framework (needs its scripts).",
+ "name": "Decision brief",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/decide",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "418f3ee94707d1da756f4bb0b435dbaa0ec596f3adf1a0b1e0f6001664b62c69",
+   "references/questions.md": "95a5e51cecdbc16a2f19cacdcd22f04f38778d5171a5099f29b3e324b9015741"
+  }
+ },
+ "files": {
+  "SKILL.md": "c0b1145fc5ad88a92a5e4000872c260a783c8ffedbab3e1b9ac9a97e504fb169",
+  "references/questions.md": "95a5e51cecdbc16a2f19cacdcd22f04f38778d5171a5099f29b3e324b9015741"
+ }
+}

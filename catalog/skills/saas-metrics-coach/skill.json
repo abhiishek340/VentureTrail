@@ -1,0 +1,74 @@
+{
+ "id": "saas-metrics-coach",
+ "category": "finance",
+ "summary": "Calculates SaaS metrics from raw numbers, compares them with benchmarks and names what to fix first.",
+ "use_when": [
+  "checking the health of a subscription business",
+  "churn or acquisition cost looks wrong",
+  "preparing metrics for investors"
+ ],
+ "not_when": [
+  "statements and valuation: use financial-analysis"
+ ],
+ "inputs": [
+  "MRR, customers, churn and spend"
+ ],
+ "optional": [
+  "gross margin and segment"
+ ],
+ "outputs": [
+  "metric table, status labels and 90-day focus"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "cohort-retention-analysis",
+  "startup-cfo"
+ ],
+ "asks": [
+  "We make 30k a month, have 150 customers and lost 6. How are we doing?",
+  "Work out our cost to win a customer and whether it pays back.",
+  "My co-founder says growth is fine, I think we have a leaky bucket. Settle it with numbers."
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "benchmarks are general; check the date and segment"
+ ],
+ "notes": "Written formulas, calculators and stated benchmarks; lool-ventures review needs its plugin runtime.",
+ "name": "SaaS metrics coach",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "finance/skills/saas-metrics-coach",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c05514d18aeeda298bc563d7347c260f0801865bd6d7b7c77a69f888d98b1735",
+   "assets/input-template.md": "235fcd9768c07b96baf32a34eea747d2647515dc4da067cc9ed5b0c61e1077b3",
+   "references/benchmarks.md": "c06584d2494a41710f7ac6e16bf878742078413fa17a3255a94e7dd094af2c0c",
+   "references/formulas.md": "df7acae541e96cb5164329e63aa1a4fdd9f67c32bf68a88e5f58ac07604497ff",
+   "scripts/metrics_calculator.py": "1bfcacc27aca6699cb955ec0dcfbad22bc5369617228b4744a8e26f1e4f176d9",
+   "scripts/quick_ratio_calculator.py": "f4e2c3e92dda6bac37ff5f1ea1b0e89c36d925df766e030265591eb20f03e66d",
+   "scripts/unit_economics_simulator.py": "db951c9c1bc6dca35c94ea0c6cfa7d02592b31b14e1b40502285f3ef131b0f45"
+  }
+ },
+ "files": {
+  "SKILL.md": "0c0315f404fd240619861300027648b3dcc616b11594de32ba9f64c3cee17f4c",
+  "assets/input-template.md": "235fcd9768c07b96baf32a34eea747d2647515dc4da067cc9ed5b0c61e1077b3",
+  "references/benchmarks.md": "c06584d2494a41710f7ac6e16bf878742078413fa17a3255a94e7dd094af2c0c",
+  "references/formulas.md": "df7acae541e96cb5164329e63aa1a4fdd9f67c32bf68a88e5f58ac07604497ff",
+  "scripts/metrics_calculator.py": "1bfcacc27aca6699cb955ec0dcfbad22bc5369617228b4744a8e26f1e4f176d9",
+  "scripts/quick_ratio_calculator.py": "f4e2c3e92dda6bac37ff5f1ea1b0e89c36d925df766e030265591eb20f03e66d",
+  "scripts/unit_economics_simulator.py": "db951c9c1bc6dca35c94ea0c6cfa7d02592b31b14e1b40502285f3ef131b0f45"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "id": "company-narrative",
+ "category": "communication",
+ "summary": "Keeps one truthful company story and adapts it for staff, investors, customers and candidates.",
+ "use_when": [
+  "different groups hear different stories",
+  "preparing an all-hands",
+  "the company changes direction"
+ ],
+ "not_when": [
+  "announcing one change: use internal-change-announcement"
+ ],
+ "inputs": [
+  "key facts and audiences"
+ ],
+ "optional": [
+  "recent messages"
+ ],
+ "outputs": [
+  "core story, audience versions and contradiction check"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "internal-change-announcement",
+  "investor-update"
+ ],
+ "asks": [
+  "Prepare my talk for the whole company next week.",
+  "We told investors one thing and staff another. Help me line it up.",
+  "We are moving away from our first product. How do I explain that to each group honestly?"
+ ],
+ "caveats": [
+  "mentions sibling upstream skills that may not be installed"
+ ],
+ "notes": "Contradiction check across audiences is unique among the sources.",
+ "name": "Company narrative",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/internal-narrative",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "d683bffb65e92fe9ad484a8d6460229a0e67cb8aa26825a52055ac380d894cef",
+   "references/narrative-frameworks.md": "5758069d14bcbf44f80b73df3fe3d0af95f733a5a6ea2af81467d841729ed637",
+   "templates/all-hands-template.md": "36a2b1a208f36a38403b2e18a86b792dfa169fdbd4d8b455c171d9f0060989cb"
+  }
+ },
+ "files": {
+  "SKILL.md": "e6efde8fc00bbff9799836b1fa60c6a134065a112cd0322173a62fdc8754a811",
+  "references/narrative-frameworks.md": "5758069d14bcbf44f80b73df3fe3d0af95f733a5a6ea2af81467d841729ed637",
+  "templates/all-hands-template.md": "36a2b1a208f36a38403b2e18a86b792dfa169fdbd4d8b455c171d9f0060989cb"
+ }
+}

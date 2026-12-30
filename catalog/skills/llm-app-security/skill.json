@@ -1,0 +1,70 @@
+{
+ "id": "llm-app-security",
+ "category": "security",
+ "summary": "An AI feature assessed for prompt injection, data leaks and tool misuse, with guardrails.",
+ "use_when": [
+  "launching a chatbot or agent",
+  "an agent reads untrusted content"
+ ],
+ "not_when": [
+  "ordinary web security: use secure-coding-standards",
+  "vetting a skill: use skill-safety-review"
+ ],
+ "inputs": [
+  "system description and tools"
+ ],
+ "optional": [
+  "sample prompts",
+  "access level"
+ ],
+ "outputs": [
+  "risk findings",
+  "guardrail design"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "repo-threat-model",
+  "secure-coding-standards",
+  "multi-agent-system-design"
+ ],
+ "asks": [
+  "Can users trick our support bot into leaking data?",
+  "Make my email-reading agent safer",
+  "What stops a web page from hijacking the assistant we built"
+ ],
+ "caveats": [
+  "the scanner never contacts your AI system; it only recognises known attack phrases in text you give it",
+  "test only systems you own",
+  "the scanner never contacts your AI system; try the prompts on the real system yourself"
+ ],
+ "notes": "Only dedicated AI-security skill; offline and focused on defence.",
+ "name": "LLM app security",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/ai-security",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "2eeb7358fa0d537ed2f0b525470f88ab3229043f5ca4fe69ced4835113b0c77c",
+   "references/atlas-coverage.md": "3807ef4d5d03137aa0cacba9c3ccfc880b80ab2f6824e2bddaf126367719e24f",
+   "scripts/ai_threat_scanner.py": "8daccd1d8ffc35d8b6d18acffee5c7b3f80bdb3e7145c07ea9fed76312d43473"
+  }
+ },
+ "files": {
+  "SKILL.md": "82d2b8cfbe9838b34fed8c5194c4dcdb6b468087c7b1b271850cce55850c6759",
+  "references/atlas-coverage.md": "3807ef4d5d03137aa0cacba9c3ccfc880b80ab2f6824e2bddaf126367719e24f",
+  "scripts/ai_threat_scanner.py": "8daccd1d8ffc35d8b6d18acffee5c7b3f80bdb3e7145c07ea9fed76312d43473"
+ }
+}

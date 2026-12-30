@@ -1,0 +1,61 @@
+{
+ "id": "product-strategy-canvas",
+ "category": "business-strategy",
+ "summary": "Writes a nine-part product strategy covering vision, segments, value, trade-offs, metrics and defensibility.",
+ "use_when": [
+  "a product has a roadmap but no strategy",
+  "aligning leaders on direction",
+  "choosing what not to do"
+ ],
+ "not_when": [
+  "only a roadmap is needed: use roadmap-planning"
+ ],
+ "inputs": [
+  "product, market and goals"
+ ],
+ "optional": [
+  "existing strategy notes"
+ ],
+ "outputs": [
+  "nine-section strategy with explicit trade-offs"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "roadmap-planning",
+  "strategy-red-team"
+ ],
+ "asks": [
+  "We ship lots of features but nobody can say what our strategy is. Help me write it.",
+  "Draft a direction for our invoicing tool, including what we will refuse to do.",
+  "Leadership wants two pages on where the product is heading and why rivals cannot copy it."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "More complete and trade-off focused than the strategist persona skills in other repos.",
+ "name": "Product strategy canvas",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/product-strategy",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "50d4bfe62ae71a321271a491148e8dca4715a6a7550f82ffba2ded06f036d5b8"
+  }
+ },
+ "files": {
+  "SKILL.md": "7f9659614dcd13cce57cf2f3d3822c0f3cf76bd61a0ba78666a34f9ff125c43e"
+ }
+}

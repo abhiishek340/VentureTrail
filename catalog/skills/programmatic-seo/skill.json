@@ -1,0 +1,67 @@
+{
+ "id": "programmatic-seo",
+ "category": "seo",
+ "summary": "Plans many useful search pages from a template and data while avoiding thin duplicates.",
+ "use_when": [
+  "many similar searches share a pattern",
+  "building location or integration pages",
+  "owning a useful dataset"
+ ],
+ "not_when": [
+  "a handful of articles: use content-strategy"
+ ],
+ "inputs": [
+  "page pattern and data source"
+ ],
+ "optional": [
+  "keyword data"
+ ],
+ "outputs": [
+  "page template, data plan, linking and quality rules"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "site-architecture",
+  "seo-audit"
+ ],
+ "asks": [
+  "We could have a page for every city we serve. How do we do it right?",
+  "Create a template for pages like \"connect X with Y\" for our 80 integrations.",
+  "We own data on thousands of trails. Could it bring visitors without looking like spam?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names paid third-party tools; none are required"
+ ],
+ "notes": "Insists on unique value per page and shows when not to do it.",
+ "name": "Programmatic SEO",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/programmatic-seo",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "f59dcb0892fc615d6df8f6debedd6b08de910ad220d5ec4a18e62f076a934c00",
+   "references/implementation-platforms.md": "27d86221387e0880768164d4d03513c85a594d11d12c7a6dd93ac17881c131e2",
+   "references/playbooks.md": "2b2acd3a0c0e5d60b1fb5b71a173aee7ca28de659a7e8ede3effe8525564eb0e"
+  }
+ },
+ "files": {
+  "SKILL.md": "11e4510a1d063474836b7fcc36471572264a647c19ddb8e9baf13f657b99b4d8",
+  "references/implementation-platforms.md": "970951920fd39b18a4fb90317a7c3e5f075315b27b78d8fcf757717376970232",
+  "references/playbooks.md": "eac95afc1f57285f10f6ed92368e485ead6ad16d86f8a989592b8e3f3ec3ffd3"
+ }
+}

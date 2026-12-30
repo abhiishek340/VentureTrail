@@ -1,0 +1,66 @@
+{
+ "id": "culture-builder",
+ "category": "leadership",
+ "summary": "Turns values into observable behaviours, rituals and a culture code, and spots warning signs.",
+ "use_when": [
+  "values are only slogans",
+  "the company is growing fast",
+  "behaviour contradicts stated values"
+ ],
+ "not_when": [
+  "attracting candidates: use employer-brand"
+ ],
+ "inputs": [
+  "company size, current habits and values"
+ ],
+ "optional": [
+  "survey results"
+ ],
+ "outputs": [
+  "behaviours for each value, rituals and culture code"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "employer-brand",
+  "people-planning",
+  "founder-coaching"
+ ],
+ "asks": [
+  "Our values are on the wall but nobody follows them. Make them real.",
+  "Help us write down how we work here before we hire ten more people.",
+  "A top performer treats colleagues badly and everyone sees it. What does that say about us?"
+ ],
+ "caveats": [
+  "mentions sibling upstream skills that may not be installed"
+ ],
+ "notes": "Behaviour anchors and stage-based rituals instead of generic values text.",
+ "name": "Culture builder",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/culture-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "ba12704699147477d81f881df782a9be18f6f6cf534e3391fb924a6bdabd1d06",
+   "references/culture-playbook.md": "2c99e74f3081568e2360a2a7b33531c29b9dee1422d644d3c15374f3c0b6ff62",
+   "templates/culture-code-template.md": "3c4656908369d831874bb4e19a23300199f2b3996fbf47dbedbcf33fdd21190b"
+  }
+ },
+ "files": {
+  "SKILL.md": "5313f9cfd93e44e61cd5a31574d23d868d17ffb7298bb12ea30553aeda415a8a",
+  "references/culture-playbook.md": "798f57902dc7086581b96649c4ba25f0d794d944a8f23f592016f92c5d10ec2e",
+  "templates/culture-code-template.md": "3c4656908369d831874bb4e19a23300199f2b3996fbf47dbedbcf33fdd21190b"
+ }
+}

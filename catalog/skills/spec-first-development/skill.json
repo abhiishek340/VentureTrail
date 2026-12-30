@@ -1,0 +1,78 @@
+{
+ "id": "spec-first-development",
+ "category": "architecture",
+ "summary": "A testable feature spec with numbered requirements, edge cases and acceptance criteria.",
+ "use_when": [
+  "several people build from one definition",
+  "tests must trace to requirements"
+ ],
+ "not_when": [
+  "idea still forming: use design-before-build",
+  "a small fix"
+ ],
+ "inputs": [
+  "feature description"
+ ],
+ "optional": [
+  "performance or security limits",
+  "API shape"
+ ],
+ "outputs": [
+  "specification",
+  "validation result",
+  "test stubs"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "implementation-plan",
+  "test-driven-development",
+  "design-before-build"
+ ],
+ "asks": [
+  "Write down exactly what password reset must do before we code it",
+  "Give me acceptance criteria for file upload",
+  "Define this feature tightly enough that QA can test from the document"
+ ],
+ "caveats": [
+  "very strict; relax for small work"
+ ],
+ "notes": "Includes an offline spec validator and test extractor.",
+ "name": "Spec first development",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/spec-driven-workflow",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "06fa81984398d6a6d408a85bfb740b52e47558942ec88783b7bb4f11b72cf5fe",
+   "references/spec_format_guide.md": "6625e272fe216dbf7e673c0da925c77bf6a55bb366321126a0829dfc0f52ed19",
+   "references/acceptance_criteria_patterns.md": "63c7f023c2138558b2b135bbd2c3a454bff0ac0347cee31de10b631cc110660e",
+   "references/bounded_autonomy_rules.md": "f590fd8d685ef9dace4dd1a72808815b4cca25163b0cbf340e42f923f2f001c0",
+   "scripts/spec_generator.py": "28ef547c2c88c4449654e3ea1920b68c802ee79ec8fb5c3c3e0261dbc24c68c1",
+   "scripts/spec_validator.py": "b468c0417a4f3285a12e4cd502daf5eaa4430c64796255f31de4c621f8c576a4",
+   "scripts/test_extractor.py": "df459a7528dd4787f8b3111fce789620331aa42c690c6de9258667f4b7ca4fc7"
+  }
+ },
+ "files": {
+  "SKILL.md": "7e14240d9918e242a8f9fd12fb2e07a7f0c32a4f7b83c6c3557cb9e9d50084ce",
+  "references/acceptance_criteria_patterns.md": "63c7f023c2138558b2b135bbd2c3a454bff0ac0347cee31de10b631cc110660e",
+  "references/bounded_autonomy_rules.md": "f590fd8d685ef9dace4dd1a72808815b4cca25163b0cbf340e42f923f2f001c0",
+  "references/spec_format_guide.md": "6625e272fe216dbf7e673c0da925c77bf6a55bb366321126a0829dfc0f52ed19",
+  "scripts/spec_generator.py": "28ef547c2c88c4449654e3ea1920b68c802ee79ec8fb5c3c3e0261dbc24c68c1",
+  "scripts/spec_validator.py": "b468c0417a4f3285a12e4cd502daf5eaa4430c64796255f31de4c621f8c576a4",
+  "scripts/test_extractor.py": "df459a7528dd4787f8b3111fce789620331aa42c690c6de9258667f4b7ca4fc7"
+ }
+}

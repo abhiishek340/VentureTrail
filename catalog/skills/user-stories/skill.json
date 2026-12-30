@@ -1,0 +1,59 @@
+{
+ "id": "user-stories",
+ "category": "product-management",
+ "summary": "Breaks a feature into user stories with acceptance criteria that meet INVEST.",
+ "use_when": [
+  "a spec must become backlog items",
+  "stories are too big or vague",
+  "acceptance criteria are missing"
+ ],
+ "not_when": [
+  "the feature is not yet defined: use prd-writer"
+ ],
+ "inputs": [
+  "feature description or design"
+ ],
+ "optional": [
+  "personas"
+ ],
+ "outputs": [
+  "stories with acceptance criteria"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "prd-writer",
+  "sprint-planning"
+ ],
+ "asks": [
+  "Split the checkout redesign into tickets my team can pick up.",
+  "Write acceptance criteria for letting users reset their password.",
+  "This backlog item is enormous and nobody knows when it is done. Fix that."
+ ],
+ "caveats": [],
+ "notes": "Chosen over job-stories and wwas in the same repo, which cover the same step.",
+ "name": "User stories",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/user-stories",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "8ce89cd81de5a3df7d504380d18c54cec6c59ccdb7fd18cbcb62b6b6183d0a55"
+  }
+ },
+ "files": {
+  "SKILL.md": "8186d5966743d3cb96f594bef305f2616a813372ed0d89dccd7e3cffe3ffea92"
+ }
+}

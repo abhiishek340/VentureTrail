@@ -1,0 +1,78 @@
+{
+ "id": "mobile-store-release",
+ "category": "frontend",
+ "summary": "An iOS or Android build checked against store rules, plus a widen, hold or halt rollout call.",
+ "use_when": [
+  "submitting an app update",
+  "Apple or Google rejected a build",
+  "deciding whether to widen a rollout"
+ ],
+ "not_when": [
+  "web deployment: use pre-deploy-gate"
+ ],
+ "inputs": [
+  "mobile project folder"
+ ],
+ "optional": [
+  "crash counts for both releases"
+ ],
+ "outputs": [
+  "blocker list",
+  "rollout decision"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "pre-deploy-gate",
+  "release-notes-and-versioning"
+ ],
+ "asks": [
+  "Apple bounced my build over a privacy manifest",
+  "Is our Android app ready to send to Google Play?",
+  "Crashes ticked up at 10 percent rollout, keep going or stop"
+ ],
+ "caveats": [
+  "store rules dated 2026-11-17; confirm current rules"
+ ],
+ "notes": "Concrete and dated rule tables with offline checkers.",
+ "name": "Mobile store release",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/mobile-release",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "1a5a048276dc041bb8c995d239d9b1f8558eb374e0bb2bc3d1ae77d1f5379e3f",
+   "references/ios_submission_rules.md": "b9c5619c505258d26af4fd9c797bd2e9df230516bcb63ec05ba8507458af8f93",
+   "references/play_release_rules.md": "3891ec1b8aed2510cb33b9f042f500be716573e7c27e0a1e252484855a6174c3",
+   "references/staged_rollout_gates.md": "545220f71b466a7acf363e4538e724802be436e426a30b7e6d9ecb7289a0e650",
+   "assets/release_checklist.md": "b2bf7194c1dfc95adc441b4a1105a9cf95e4b1a41b1406bc6decc71e5e1f1a74",
+   "scripts/android_release_check.py": "9f72f9d3d63c48ee96055b731ecc5775c308951fd32c7082d19555e863b02480",
+   "scripts/ios_privacy_manifest_check.py": "48ab9e93cf7677e8c5a6f0e69db5a16292258a9e5d103dde99b6d4dda4307750",
+   "scripts/rollout_gate.py": "0bd279988574f64113e3b13dac2ab7f3483d164fa0510011bb3dc3f445bcf6a3",
+   "assets/rollout.example.csv": "65ab5d7a927c01fca5a57614a9b9ddef818bf7fc726736351ce490d544e3d3a6"
+  }
+ },
+ "files": {
+  "SKILL.md": "103026c66ef886876efdc302719862d555d49b0e8a31aa0de7109d93713288df",
+  "assets/release_checklist.md": "b2bf7194c1dfc95adc441b4a1105a9cf95e4b1a41b1406bc6decc71e5e1f1a74",
+  "assets/rollout.example.csv": "65ab5d7a927c01fca5a57614a9b9ddef818bf7fc726736351ce490d544e3d3a6",
+  "references/ios_submission_rules.md": "b9c5619c505258d26af4fd9c797bd2e9df230516bcb63ec05ba8507458af8f93",
+  "references/play_release_rules.md": "3891ec1b8aed2510cb33b9f042f500be716573e7c27e0a1e252484855a6174c3",
+  "references/staged_rollout_gates.md": "545220f71b466a7acf363e4538e724802be436e426a30b7e6d9ecb7289a0e650",
+  "scripts/android_release_check.py": "9f72f9d3d63c48ee96055b731ecc5775c308951fd32c7082d19555e863b02480",
+  "scripts/ios_privacy_manifest_check.py": "48ab9e93cf7677e8c5a6f0e69db5a16292258a9e5d103dde99b6d4dda4307750",
+  "scripts/rollout_gate.py": "0bd279988574f64113e3b13dac2ab7f3483d164fa0510011bb3dc3f445bcf6a3"
+ }
+}

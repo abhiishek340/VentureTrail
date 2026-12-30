@@ -1,0 +1,65 @@
+{
+ "id": "weekly-git-retro",
+ "category": "engineering-management",
+ "summary": "An engineering retrospective drawn from git history, with trends and per-person notes.",
+ "use_when": [
+  "weekly team review",
+  "summarising what shipped"
+ ],
+ "not_when": [
+  "sprint point data: use sprint-analytics"
+ ],
+ "inputs": [
+  "git repository"
+ ],
+ "optional": [
+  "time window",
+  "comparison period"
+ ],
+ "outputs": [
+  "metrics and written retro"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "sprint-analytics",
+  "release-notes-and-versioning"
+ ],
+ "asks": [
+  "What did we ship this week?",
+  "Show how the team has been working lately from the repo",
+  "Compare the last fortnight of commits with the one before"
+ ],
+ "caveats": [
+  "assumes branch origin/main",
+  "line and commit counts are poor measures of people; do not use for appraisal",
+  "Commit and line counts do not measure anyone's performance; do not use the result for staff reviews."
+ ],
+ "notes": "gstack variant that works with plain git, no gstack binaries.",
+ "name": "Weekly git retro",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "garrytan/gstack",
+  "commit": "63a5acfd39b77327eb29a43a392be78b6c000758",
+  "path": "openclaw/skills/gstack-openclaw-retro",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Garry Tan",
+  "license_file": "licenses/garrytan_gstack/LICENSE",
+  "originals": {
+   "SKILL.md": "46425d5caf9220505d4ffeb88e15604895e34b8bacc147f723886051f56593b9"
+  }
+ },
+ "files": {
+  "SKILL.md": "7a8e2e8089854e0fadba2202dfc7e61051e588bc5ff7f1de0875f964906215da"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "id": "playwright-test-writing",
+ "category": "quality-assurance",
+ "summary": "Playwright browser tests for a flow, using stable selectors and your project style.",
+ "use_when": [
+  "a user flow has no browser test",
+  "adding tests with a new page"
+ ],
+ "not_when": [
+  "a test is flaky: use flaky-playwright-fix",
+  "component tests: use react-test-suite"
+ ],
+ "inputs": [
+  "flow, page or component"
+ ],
+ "optional": [
+  "existing test setup"
+ ],
+ "outputs": [
+  "test file",
+  "passing run"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "browser"
+ ],
+ "related": [
+  "flaky-playwright-fix",
+  "playwright-test-review",
+  "exploratory-web-qa"
+ ],
+ "asks": [
+  "Write a browser test that logs in and checks out",
+  "Cover the search page with end to end tests",
+  "Make sure signup keeps working by clicking through it automatically"
+ ],
+ "caveats": [
+  "the template folder it mentions is not shipped"
+ ],
+ "notes": "Clear locator and assertion rules that hold up without the templates.",
+ "name": "Playwright test writing",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/playwright-pro/skills/generate",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Reza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE-playwright-test-writing",
+  "originals": {
+   "SKILL.md": "45dc5d6296689b4b972d8bd48a4271c3d24445b6f155dcc5c981a7b3df8fe6a5"
+  }
+ },
+ "files": {
+  "SKILL.md": "3dda2b9d5709f00b8ad2394318863d2918f077f7779714e136a4a7ba5d11a270"
+ }
+}

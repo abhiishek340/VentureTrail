@@ -1,0 +1,97 @@
+{
+ "id": "validate-idea",
+ "name": "Validate a startup idea",
+ "summary": "Test whether an idea deserves building: demand, market, money and the strongest case against it, ending in go, wait or stop.",
+ "use_when": [
+  "someone has a business or product idea and asks whether it is worth building",
+  "demand has not been shown yet"
+ ],
+ "not_when": [
+  "the product exists and the question is about one feature",
+  "only a name or a pitch is wanted"
+ ],
+ "asks": [
+  "Is my idea for a meal planning app worth building?",
+  "Validate this startup idea before I quit my job",
+  "Should I pursue this business idea or drop it?"
+ ],
+ "inputs": [
+  "who has the problem",
+  "what you already know from real conversations",
+  "money and time you can risk"
+ ],
+ "outputs": [
+  "a verdict with reasons",
+  "the riskiest assumption and a cheap test",
+  "objections with answers"
+ ],
+ "steps": [
+  {
+   "key": "known",
+   "auto": "recall",
+   "do": "Collect what is already recorded about the goal",
+   "needs": []
+  },
+  {
+   "key": "customer",
+   "role": "product-manager",
+   "do": "Say who has the problem, how they cope today and what would make them switch",
+   "needs": [
+    "known"
+   ],
+   "skill": "founder-forcing-questions"
+  },
+  {
+   "key": "rivals",
+   "role": "research-analyst",
+   "do": "Find what people use today, including doing nothing",
+   "needs": [
+    "known"
+   ],
+   "skill": "competitive-analysis"
+  },
+  {
+   "key": "market",
+   "role": "financial-analyst",
+   "do": "Work out the size of the reachable market from counts and prices",
+   "needs": [
+    "known"
+   ],
+   "skill": "market-sizing"
+  },
+  {
+   "key": "test",
+   "role": "growth-analyst",
+   "do": "Design the cheapest test of the riskiest assumption, with a rule fixed in advance",
+   "needs": [
+    "customer",
+    "rivals"
+   ],
+   "skill": "idea-validation-experiments"
+  },
+  {
+   "key": "challenge",
+   "role": "critical-challenger",
+   "do": "Make the strongest case for not doing this",
+   "needs": [
+    "customer",
+    "rivals",
+    "market",
+    "test"
+   ]
+  },
+  {
+   "key": "answer",
+   "role": "chief-of-staff",
+   "do": "Say go, wait or stop, answer each objection and name the next test",
+   "needs": [
+    "customer",
+    "rivals",
+    "market",
+    "test",
+    "challenge"
+   ],
+   "gate": true
+  }
+ ]
+}

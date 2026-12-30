@@ -1,0 +1,62 @@
+{
+ "id": "competitive-battlecard",
+ "category": "competitive-intelligence",
+ "summary": "Creates a one-page sales card for beating a named competitor with honest strengths and objection replies.",
+ "use_when": [
+  "sales keep losing to one rival",
+  "preparing for a competitive call",
+  "training new sellers"
+ ],
+ "not_when": [
+  "general sales material: use sales-enablement"
+ ],
+ "inputs": [
+  "competitor and your product"
+ ],
+ "optional": [
+  "win and loss notes"
+ ],
+ "outputs": [
+  "battlecard with positioning, objections and landmine questions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "sales-enablement",
+  "competitor-profiling"
+ ],
+ "asks": [
+  "Give my sales team one page on how to win against Zendesk.",
+  "Prospects keep saying the other vendor is cheaper. What do we reply?",
+  "I have a call tomorrow and they are also talking to our biggest rival. Prep me."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Compact format sellers can use; admits where the competitor is stronger.",
+ "name": "Competitive battlecard",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-go-to-market/skills/competitive-battlecard",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "89a82a58675d7c82f9d9d2efc7ab81ca0597264804d4ab722ae354d767ebac21"
+  }
+ },
+ "files": {
+  "SKILL.md": "8bf53d3d8af1bbca0cb0f0a6468708a57f9f53f7e357edc42af503f4c004a9b0"
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "id": "codebase-wiki",
+ "category": "knowledge-management",
+ "summary": "Browsable docs for a codebase: overview, modules, diagrams and setup.",
+ "use_when": [
+  "joining an unfamiliar repo",
+  "a project lacks documentation"
+ ],
+ "not_when": [
+  "one function explained"
+ ],
+ "inputs": [
+  "repository"
+ ],
+ "optional": [
+  "modules to focus on",
+  "output folder"
+ ],
+ "outputs": [
+  "markdown docs with Mermaid diagrams"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands",
+  "network"
+ ],
+ "related": [
+  "architecture-diagram",
+  "markdown-knowledge-wiki"
+ ],
+ "asks": [
+  "I just inherited this repo, explain how it fits together",
+  "Document our whole project for new developers",
+  "Where would I even begin reading this code? Leave me something to refer back to"
+ ],
+ "caveats": [
+  "tool names (terminal, read_file, search_files, write_file) stand for your own assistant's tools",
+  "large repositories cost many tokens; start with a few modules"
+ ],
+ "notes": "Chosen over codebase-onboarding, which mostly fills a template.",
+ "name": "Codebase wiki",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/software-development/code-wiki",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Nous Research",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE",
+  "originals": {
+   "SKILL.md": "dbf00a9861001200a7484355a264a8eec7632f142c2db655cd2eb827948c782c",
+   "templates/architecture.md": "91f4c340c29460d777ba1317ec0d46da677f2768d848e74ee3ac90d1699bbc60",
+   "templates/getting-started.md": "190b3e93cfa8872de69f846a86b7250a154ce3ed3c50d3127eeae8c0a02c1f36",
+   "templates/module.md": "5a5f02b93dc45712a444c279e4b993a01937436082a0c8a9e64e2fa7f597a8d7"
+  }
+ },
+ "files": {
+  "SKILL.md": "554854535335b167543e802bd5827458a27796f6ddecfb892badb2fa502d7e02",
+  "templates/architecture.md": "91f4c340c29460d777ba1317ec0d46da677f2768d848e74ee3ac90d1699bbc60",
+  "templates/getting-started.md": "190b3e93cfa8872de69f846a86b7250a154ce3ed3c50d3127eeae8c0a02c1f36",
+  "templates/module.md": "5a5f02b93dc45712a444c279e4b993a01937436082a0c8a9e64e2fa7f597a8d7"
+ }
+}

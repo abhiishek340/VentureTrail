@@ -1,0 +1,96 @@
+{
+ "id": "multi-language-code-review",
+ "category": "software-engineering",
+ "summary": "A merge verdict on a diff or file, with blocking and minor findings, using rules per language.",
+ "use_when": [
+  "reviewing a pull request",
+  "checking a pasted function",
+  "reviewing in an unfamiliar language"
+ ],
+ "not_when": [
+  "API contract review: use rest-api-design-review",
+  "security report: use secure-coding-standards"
+ ],
+ "inputs": [
+  "code, diff or commit"
+ ],
+ "optional": [
+  "base branch",
+  "severity threshold"
+ ],
+ "outputs": [
+  "findings with severity",
+  "merge verdict"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "review-feedback-response",
+  "secure-coding-standards",
+  "rest-api-design-review"
+ ],
+ "asks": [
+  "Look over this Go handler before I merge it",
+  "What is wrong with this function?",
+  "Second pair of eyes on my Kotlin change please, is it safe to land"
+ ],
+ "caveats": [
+  "some helper scripts call git/gh or the network and are not shipped; do those steps by hand",
+  "the quality checker uses regex heuristics; treat scores as hints"
+ ],
+ "notes": "Broadest coverage: 13 language rule files loaded one at a time.",
+ "name": "Multi language code review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/code-reviewer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "405fe797b4ff1be76148de2cf9cb9584705279da59803c9a9c1ea78e0e93bc9c",
+   "languages/swift.md": "bbbe37806511bd9ebaad0a9b747fc6519e63905d02e1e193140cd8e79a5cfa0a",
+   "languages/kotlin.md": "f41e22a9349e99cca742a68f5ecec2c49f2875381d1cabd1b529b5060f022490",
+   "languages/go.md": "58c1c8c79c3e20d8af9c9ee9f98d19eb093a0ac1dbfd43a32293f37023a2159f",
+   "languages/python.md": "0e5433e03bca59e31482b44c844f7b04fd8ec392b76920bb4e73b0aa9d66973a",
+   "languages/csharp.md": "da500be2edaf7c1b0304708d94d49fd61bfb3c7e97610501cfe0fcd17800f5cc",
+   "languages/c.md": "0ef5fb582026e9ee4d94387b3aac3dafd6d7e83707e4d7d0b3c9b3faf4710e75",
+   "languages/rust.md": "ae2d67df41e321534808d2fc72a1f063f7d3d23601ed871ffdfe069ab2f61841",
+   "languages/php.md": "2d11f8a03374577c3f5dece75a5fde845cb90cb720a57d141bd905f5ac1356cd",
+   "languages/java.md": "660fdd99556c3bad10c41b8491724db21002cc3bf84b1b956fbfbaf9f2c638b6",
+   "languages/dart.md": "531bde4c4912b307c0756847a696b484d6bf33ae52fc18cec1da09ba99c7a4b7",
+   "languages/ruby.md": "854daa731b3355636ae8c0a21269f4d96f334eb8ff41a6f7de183c57533060d7",
+   "languages/cpp.md": "5cd06cbdb55a53b699b0e5c49d0e7de63592f6199dcb6640e7f22347c6c17b5d",
+   "languages/typescript.md": "657f2e21bd8bc05dff64ed7b30589ddffed207e064fc503a50595cdf330dee78",
+   "rules/universal.md": "f6d292c24a6bb81dac9c6a628e50bbe508a6417068823e53d052d90073a1d748",
+   "scripts/code_quality_checker.py": "df2f1be10fb9a0d8f7ab888e548897d6fd280b755136d38a0c9efc96eb07beb8"
+  }
+ },
+ "files": {
+  "SKILL.md": "37848deeb8ac33dfa85378e9f0b961c1730ccc83b90090973e2494410c22b551",
+  "languages/c.md": "0ef5fb582026e9ee4d94387b3aac3dafd6d7e83707e4d7d0b3c9b3faf4710e75",
+  "languages/cpp.md": "5cd06cbdb55a53b699b0e5c49d0e7de63592f6199dcb6640e7f22347c6c17b5d",
+  "languages/csharp.md": "da500be2edaf7c1b0304708d94d49fd61bfb3c7e97610501cfe0fcd17800f5cc",
+  "languages/dart.md": "531bde4c4912b307c0756847a696b484d6bf33ae52fc18cec1da09ba99c7a4b7",
+  "languages/go.md": "58c1c8c79c3e20d8af9c9ee9f98d19eb093a0ac1dbfd43a32293f37023a2159f",
+  "languages/java.md": "660fdd99556c3bad10c41b8491724db21002cc3bf84b1b956fbfbaf9f2c638b6",
+  "languages/kotlin.md": "f41e22a9349e99cca742a68f5ecec2c49f2875381d1cabd1b529b5060f022490",
+  "languages/php.md": "2d11f8a03374577c3f5dece75a5fde845cb90cb720a57d141bd905f5ac1356cd",
+  "languages/python.md": "0e5433e03bca59e31482b44c844f7b04fd8ec392b76920bb4e73b0aa9d66973a",
+  "languages/ruby.md": "854daa731b3355636ae8c0a21269f4d96f334eb8ff41a6f7de183c57533060d7",
+  "languages/rust.md": "ae2d67df41e321534808d2fc72a1f063f7d3d23601ed871ffdfe069ab2f61841",
+  "languages/swift.md": "bbbe37806511bd9ebaad0a9b747fc6519e63905d02e1e193140cd8e79a5cfa0a",
+  "languages/typescript.md": "657f2e21bd8bc05dff64ed7b30589ddffed207e064fc503a50595cdf330dee78",
+  "rules/universal.md": "f6d292c24a6bb81dac9c6a628e50bbe508a6417068823e53d052d90073a1d748",
+  "scripts/code_quality_checker.py": "df2f1be10fb9a0d8f7ab888e548897d6fd280b755136d38a0c9efc96eb07beb8"
+ }
+}

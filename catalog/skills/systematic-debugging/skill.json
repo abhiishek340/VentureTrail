@@ -1,0 +1,72 @@
+{
+ "id": "systematic-debugging",
+ "category": "software-engineering",
+ "summary": "A four-phase routine that finds the root cause of a bug before any fix is written.",
+ "use_when": [
+  "a test fails and the cause is unclear",
+  "a bug came back after a quick fix",
+  "behaviour differs between environments"
+ ],
+ "not_when": [
+  "a whole feature is broken: use broken-feature-repair",
+  "the alert is about slowness: use measure-before-fixing"
+ ],
+ "inputs": [
+  "symptom or error output",
+  "access to the code"
+ ],
+ "optional": [
+  "recent changes",
+  "logs"
+ ],
+ "outputs": [
+  "confirmed root cause",
+  "failing test",
+  "single fix"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "test-driven-development",
+  "broken-feature-repair",
+  "proven-regression-test"
+ ],
+ "asks": [
+  "This function returns the wrong total sometimes and I have no idea why",
+  "I keep patching this error and it keeps coming back",
+  "Checkout blew up after yesterday's change, work out what really went wrong"
+ ],
+ "caveats": [],
+ "notes": "Clearest hypothesis discipline of the debugging skills read; the Hermes copy is an adaptation of it.",
+ "name": "Systematic debugging",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/systematic-debugging",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "4dde5f76c1be1fa303299b7396dfe628ea91ed46e77287886894192647ef7ea8",
+   "condition-based-waiting.md": "e8318032f57e4c93727f426a4a54c7ece688b5e5303061f8bf987d0c926918bd",
+   "defense-in-depth.md": "09859b8ddde6fc68802c82565308403f9e19dbd8014c9760be6160dcf25f6f41",
+   "root-cause-tracing.md": "75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8"
+  }
+ },
+ "files": {
+  "SKILL.md": "3f850dc0d6684f20f4952e394b1afb9b7774fb0034c4e8e834f40f0241662105",
+  "condition-based-waiting.md": "9535cdf8967917fb5e9fa4e5f1511ea4d2890cbbe7d4e318e3bc51b3268c5a64",
+  "defense-in-depth.md": "09859b8ddde6fc68802c82565308403f9e19dbd8014c9760be6160dcf25f6f41",
+  "root-cause-tracing.md": "86a3fca54c948a6c6e331a5300be452673f4de12e6ef0f4325295ad8453e0ffb"
+ }
+}

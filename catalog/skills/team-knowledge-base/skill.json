@@ -1,0 +1,74 @@
+{
+ "id": "team-knowledge-base",
+ "category": "knowledge-management",
+ "summary": "A shared folder of people, meetings, procedures and decisions an agent can answer from.",
+ "use_when": [
+  "knowledge lives in heads and chats",
+  "several people add notes"
+ ],
+ "not_when": [
+  "personal notes: use markdown-knowledge-wiki"
+ ],
+ "inputs": [
+  "team content"
+ ],
+ "optional": [
+  "shared vault",
+  "meeting tool"
+ ],
+ "outputs": [
+  "structured records",
+  "trust-weighted answers"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "markdown-knowledge-wiki",
+  "session-handoff"
+ ],
+ "asks": [
+  "Put everything our company knows in one place",
+  "What did we agree with that client last spring?",
+  "New staff keep asking the same things, build somewhere they can find answers"
+ ],
+ "caveats": [
+  "mentions sibling skills and paid meeting tools for optional sync",
+  "get consent before storing personal data",
+  "Sensitivity tags are labels, not access control: anyone who can open the folder can read every file.",
+  "Get consent and check local rules before storing call transcripts or contact details."
+ ],
+ "notes": "Adds authorship and trust levels that personal wikis lack.",
+ "name": "Team knowledge base",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/company-brain",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "5d79c42e06b19aa9120e24098ac3801a5646095bdf39030dd22cbac2a05374b0",
+   "references/auto-sync-sources.md": "71a69ea2d3c5e1031f5bd0c69295b176579b87094d59ed4e30cde0b02fd88195",
+   "references/rollout.md": "c88bee38bf9f63dbab58aafa3023b153b13736aae4a99360513a00870b316adb",
+   "references/vault-config.md": "45d57c6bb5d082ab8e479288201be644a7c0474f275f7b80d44f901ea71d36bd",
+   "references/schema.md": "56f8134cd3b508386c1377aab62b2893f86f1c5e94698bd4f6e46f58e3da5330"
+  }
+ },
+ "files": {
+  "SKILL.md": "94f3847eac0bc919d03ce65b7e15c248201464bed0c162680ffe7cf1db02626a",
+  "references/auto-sync-sources.md": "22406c96436e21cd11c8e39ad942530254a0571f6e9e850fda664a9d42c2877e",
+  "references/rollout.md": "c88bee38bf9f63dbab58aafa3023b153b13736aae4a99360513a00870b316adb",
+  "references/schema.md": "334c182f8c5b94efc86a61d09b60dcffaa0dec0ae6f74f0d80863425cc9ca16d",
+  "references/vault-config.md": "c1dcceec9cb48815330f98a78061a258fd369de2faa069799d829a4aa2572bf3"
+ }
+}

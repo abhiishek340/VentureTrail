@@ -1,0 +1,72 @@
+{
+ "id": "dataset-quality-audit",
+ "category": "data-engineering",
+ "summary": "A dataset profiled for missing values, outliers and inconsistencies, with fixes ranked.",
+ "use_when": [
+  "before analysis or model training",
+  "numbers in a dashboard look off"
+ ],
+ "not_when": [
+  "ongoing pipeline design: use data-pipeline-engineering"
+ ],
+ "inputs": [
+  "CSV or similar file"
+ ],
+ "optional": [
+  "columns that matter",
+  "known-good baseline"
+ ],
+ "outputs": [
+  "quality score",
+  "remediation plan"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "data-pipeline-engineering",
+  "statistical-significance"
+ ],
+ "asks": [
+  "Can I trust this CSV?",
+  "Check this export for gaps and weird values",
+  "Something in the customer file smells wrong, inspect it before I build charts"
+ ],
+ "caveats": [
+  "missingness type is a guess, not proof",
+  "The script reads CSV only.",
+  "The score from data_profiler.py uses fixed values for duplicates and freshness."
+ ],
+ "notes": "Offline profilers with clear steps from finding to fix.",
+ "name": "Dataset quality audit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/data-quality-auditor/skills/data-quality-auditor",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "82ad3222e95c9739bcaa16e0395924cb9cf92fee89e301ee543be74104bc7b02",
+   "references/data-quality-concepts.md": "f4058a9742ee9de9bf5f1daa03642e9d33fc5f52ec702fcc858a937cb5540756",
+   "scripts/data_profiler.py": "778ad37c7d455ad690e4d3636460c76bbee18fc445125c34faed7682dee188f8",
+   "scripts/missing_value_analyzer.py": "dd709bffad4a6bfc936673845d7bedc78a6fe9bde6b9fc45afbd81ee8f3d0b9b",
+   "scripts/outlier_detector.py": "bab9d8dbb455a55e794d2dbf461e47371efe66c12a42dadeed425d370fd9cfa6"
+  }
+ },
+ "files": {
+  "SKILL.md": "0eb1c5f70f16fb5599c7cbd8095c6dc5268c167dee41e87cb2f14ecf5dfdaf03",
+  "references/data-quality-concepts.md": "f4058a9742ee9de9bf5f1daa03642e9d33fc5f52ec702fcc858a937cb5540756",
+  "scripts/data_profiler.py": "778ad37c7d455ad690e4d3636460c76bbee18fc445125c34faed7682dee188f8",
+  "scripts/missing_value_analyzer.py": "dd709bffad4a6bfc936673845d7bedc78a6fe9bde6b9fc45afbd81ee8f3d0b9b",
+  "scripts/outlier_detector.py": "bab9d8dbb455a55e794d2dbf461e47371efe66c12a42dadeed425d370fd9cfa6"
+ }
+}

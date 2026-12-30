@@ -1,0 +1,64 @@
+{
+ "id": "proven-regression-test",
+ "category": "quality-assurance",
+ "summary": "A regression test shown to fail without the fix and pass with it.",
+ "use_when": [
+  "a bug fix needs proof",
+  "doubting an existing test"
+ ],
+ "not_when": [
+  "writing new features: use test-driven-development"
+ ],
+ "inputs": [
+  "the bug and its fix"
+ ],
+ "optional": [
+  "test command"
+ ],
+ "outputs": [
+  "red, green, red evidence"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "test-driven-development",
+  "systematic-debugging",
+  "verify-before-done"
+ ],
+ "asks": [
+  "Prove this test would actually catch the bug",
+  "I fixed it, now make sure it can never sneak back",
+  "Does this check do anything at all, or would it be green regardless"
+ ],
+ "caveats": [
+  "overlaps with systematic-debugging on finding the cause"
+ ],
+ "notes": "Adds the revert step most testing skills omit.",
+ "name": "Proven regression test",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/red-green-proof",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "abb7b8a73897636849ead9810b65753a07e6f0e17dc0d38cecd2486c98f57e3c",
+   "scripts/red_green_evidence.py": "72cbf0ddfe09b4a8d8ff77bf0192c13f1a0f1bdf4729a69ce3cc2b5c2003061e"
+  }
+ },
+ "files": {
+  "SKILL.md": "9e2c35efc7f00f58806a01f901d7cc8a64af186bc902449c4f69531e8feb8e55",
+  "scripts/red_green_evidence.py": "72cbf0ddfe09b4a8d8ff77bf0192c13f1a0f1bdf4729a69ce3cc2b5c2003061e"
+ }
+}

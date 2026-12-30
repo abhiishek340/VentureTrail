@@ -1,0 +1,75 @@
+{
+ "id": "procurement-spend-review",
+ "category": "finance",
+ "summary": "Groups company spend, finds duplicate tools and plans supplier consolidation with risks shown.",
+ "use_when": [
+  "software costs keep rising",
+  "several tools do the same job",
+  "yearly supplier review"
+ ],
+ "not_when": [
+  "judging one vendor's performance"
+ ],
+ "inputs": [
+  "spend list by supplier"
+ ],
+ "optional": [
+  "renewal dates and purchase order dates"
+ ],
+ "outputs": [
+  "spend breakdown, duplicates and consolidation plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [],
+ "asks": [
+  "We pay for 60 different tools. Which can we drop?",
+  "Break down what we spend with suppliers and where it grew most.",
+  "Three teams each bought their own survey software. Is merging them worth the hassle?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "input must be converted to JSON",
+  "market percentages in the references carry no dates or links; do not quote them as fact"
+ ],
+ "notes": "Counts switching cost and refuses risky single sourcing.",
+ "name": "Procurement spend review",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-operations/skills/procurement-optimizer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "fd528725f6c20ba2e5428358facd8caa3e64eb972997cdbc068e6aa5754ed401",
+   "assets/spend_intake_template.md": "f8c1558fc36d2cb797213779570fd7ea7f3874b249982d699ca66d90f9463499",
+   "references/procurement_anti_patterns.md": "0e8876769dd02f9a9f17d41438e2155b2b0b48f3022017b139f8dda94e978db2",
+   "references/saas_management_canon.md": "327398f720cfa225ab887a563c2ba38a88a988bdbb6782a24ba7d3e0467892a9",
+   "references/spend_management_canon.md": "8579fc7881cec0be7f0e607405170d3ef8a47336bf8f1689a0a17cf7b17db5ad",
+   "scripts/purchasing_cycle_analyzer.py": "edd777baec057c336b9ea4d80069cd3f0b48763ed3b6c0036576bb7acbd983f4",
+   "scripts/spend_categorizer.py": "cada266be1b811418f5425107a00cf3f3b837d714f7531ddfcea059ad0dac15a",
+   "scripts/supplier_consolidation.py": "4918bbc449936220818c7415f329c45e3f72cade513eec1f21710abfdd58eb3d"
+  }
+ },
+ "files": {
+  "SKILL.md": "9cb1bdfee1a8eecf68fb5c0b0f69f10a880c1d15f1e7e71386d7c03d98ad8c34",
+  "assets/spend_intake_template.md": "f8c1558fc36d2cb797213779570fd7ea7f3874b249982d699ca66d90f9463499",
+  "references/procurement_anti_patterns.md": "1e2a8597ad2af2989245f3eb850c6db4a36d06510165de5150cf947357cd1f0e",
+  "references/saas_management_canon.md": "22b7a72e42fefbce5a73f0b846a61d2b4b87dd0d70ba88a628fed9a273b38eaa",
+  "references/spend_management_canon.md": "aa95bd76ca7a4e5ac7a83c9ed62434ce4de1837e29dfe18315cff2fd42690c6e",
+  "scripts/purchasing_cycle_analyzer.py": "edd777baec057c336b9ea4d80069cd3f0b48763ed3b6c0036576bb7acbd983f4",
+  "scripts/spend_categorizer.py": "cada266be1b811418f5425107a00cf3f3b837d714f7531ddfcea059ad0dac15a",
+  "scripts/supplier_consolidation.py": "4918bbc449936220818c7415f329c45e3f72cade513eec1f21710abfdd58eb3d"
+ }
+}

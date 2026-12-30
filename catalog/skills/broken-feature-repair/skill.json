@@ -1,0 +1,66 @@
+{
+ "id": "broken-feature-repair",
+ "category": "software-engineering",
+ "summary": "A broken module repaired end to end: scope, dependency map, diagnosis, ordered fixes, verification.",
+ "use_when": [
+  "an entire feature stopped working",
+  "a module has several linked failures",
+  "inherited code needs to be made to work"
+ ],
+ "not_when": [
+  "one clear bug: use systematic-debugging"
+ ],
+ "inputs": [
+  "the feature or folder",
+  "a way to run it"
+ ],
+ "optional": [
+  "logs",
+  "known failures"
+ ],
+ "outputs": [
+  "dependency map",
+  "diagnosis report",
+  "fixes with test results"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "systematic-debugging",
+  "verify-before-done"
+ ],
+ "asks": [
+  "Login is totally broken, get the whole thing working again",
+  "Nothing in the billing module works since the merge",
+  "Take the export area from busted to usable, whatever it needs"
+ ],
+ "caveats": [
+  "quotes an unsourced \"40%\" figure"
+ ],
+ "notes": "Handles feature-level repair that single-bug debugging skills exclude.",
+ "name": "Broken feature repair",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/focused-fix",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "300c47dfc2d501df36f065ef4599cfc362dc6dfdd190b92ce6533c4e1faac772"
+  }
+ },
+ "files": {
+  "SKILL.md": "1b43d71daafefca5eee304508f2145eaba7cd0846e423f0398693a6e3bf36075"
+ }
+}

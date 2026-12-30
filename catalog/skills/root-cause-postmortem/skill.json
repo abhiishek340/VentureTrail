@@ -1,0 +1,78 @@
+{
+ "id": "root-cause-postmortem",
+ "category": "engineering-management",
+ "summary": "A blameless review of an incident using the cause method that suits it.",
+ "use_when": [
+  "after an outage",
+  "a failure keeps recurring"
+ ],
+ "not_when": [
+  "still down: use outage-command",
+  "a code bug: use systematic-debugging"
+ ],
+ "inputs": [
+  "incident facts and timeline"
+ ],
+ "optional": [
+  "logs",
+  "people involved"
+ ],
+ "outputs": [
+  "contributing causes",
+  "corrective actions"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "outage-command",
+  "systematic-debugging"
+ ],
+ "asks": [
+  "Why does this keep happening every month end?",
+  "Write up last week's failure without blaming anyone",
+  "Our release went wrong for several reasons, untangle them properly"
+ ],
+ "caveats": [
+  "optional LifeOS preferences folder will not exist",
+  "names sibling LifeOS skills"
+ ],
+ "notes": "Method selection guide plus evidence rules; standalone by its own statement.",
+ "name": "Root cause postmortem",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "danielmiessler/LifeOS",
+  "commit": "b0f3e2457e94c15e747c1f5bc0167ee46e916c66",
+  "path": "LifeOS/install/skills/RootCauseAnalysis",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025-2026 Daniel Miessler",
+  "license_file": "licenses/danielmiessler_LifeOS/LICENSE",
+  "originals": {
+   "SKILL.md": "5cda1406eb996ad0fd0c1a631fa6c67e0c7df881d7f42b61b4d7a4e828ea6111",
+   "MethodSelection.md": "fcb1c5765ecff6a67d8eb78a2f9c6906d9b2844fca23b3012a83a18dc674ff01",
+   "Foundation.md": "596c18b0c4a85d56ca7afc01022fc0d9abb71be2c930067e1758fa5dc40fa1a8",
+   "Intents/FiveWhys.md": "df049984105ad387a837fb7d7ad68dbe8e8f88e29e404f22fefd796b5382edf2",
+   "Intents/KepnerTregoe.md": "df253e49315ff5c7fce35ba440b2745469d1580d4706d16f0d7f76dbbf7d86a8",
+   "Intents/FaultTree.md": "5858576bcdce35135d6be8d0323f8dbbb111f5257d96453527c9c87c676170d9",
+   "Intents/Postmortem.md": "eae0a8a05e5e9652f048a76ca2bbed441e3a8d1cf478fdbb138c79d23d6b5e81",
+   "Intents/Fishbone.md": "5720823af831f70ffa15764377bc9aae07a75773b1286bd3af33e1bc2863c884"
+  }
+ },
+ "files": {
+  "Foundation.md": "596c18b0c4a85d56ca7afc01022fc0d9abb71be2c930067e1758fa5dc40fa1a8",
+  "Intents/FaultTree.md": "babb153d43c03d8239cb164541a87c1387645f7ea5c927073442b905a5690297",
+  "Intents/Fishbone.md": "d9b0c16eba46ccb3a97c67e0636dab66c0c0a7a9b72e403d676aa182c1328e9a",
+  "Intents/FiveWhys.md": "fc4e521217dddf33f7a47d561a43dca6207608ac20db2e0cbcd2c4a1ade0edbf",
+  "Intents/KepnerTregoe.md": "df253e49315ff5c7fce35ba440b2745469d1580d4706d16f0d7f76dbbf7d86a8",
+  "Intents/Postmortem.md": "3fc8649520fa0be573c05ad67d2dc5f32aa2191e01ec7529aafbcf664a15c81e",
+  "MethodSelection.md": "fcb1c5765ecff6a67d8eb78a2f9c6906d9b2844fca23b3012a83a18dc674ff01",
+  "SKILL.md": "e7b12d24c9ba856b6c1e4d0331f50824c6fa5bec6490347953615931c8210dbe"
+ }
+}

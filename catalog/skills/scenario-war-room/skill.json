@@ -1,0 +1,67 @@
+{
+ "id": "scenario-war-room",
+ "category": "decision-making",
+ "summary": "Models up to three shocks hitting at once, how they cascade across the business, and the early warnings.",
+ "use_when": [
+  "planning for combined bad events",
+  "board asks for contingency plans",
+  "one customer is a large share of revenue"
+ ],
+ "not_when": [
+  "testing one assumption: use strategy-red-team"
+ ],
+ "inputs": [
+  "up to three shocks with likelihood"
+ ],
+ "optional": [
+  "ARR, runway and team size"
+ ],
+ "outputs": [
+  "base, stress and severe cases, triggers and hedges"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "startup-cfo",
+  "strategy-red-team"
+ ],
+ "asks": [
+  "What happens to us if our biggest client leaves and the funding round slips?",
+  "Plan for losing two engineers right before our main launch.",
+  "Suppose sales drop by a third while costs go up. How bad does it get and when would we know?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "the modeler is interactive when run without arguments",
+  "The bundled script prints a made-up sample company unless run with --interactive; probabilities are your guesses."
+ ],
+ "notes": "Compound cascades with trigger points; stress-test in the same repo handles only one assumption.",
+ "name": "Scenario war room",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "c-level-advisor/skills/scenario-war-room",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "5bb3b2a159e0c329041cc280af152cc4dd76481d28e82b7122f1a196aaa38a0e",
+   "references/scenario-planning.md": "36666ee887908386fb6b835749e98ffe16ea7989c4189128b99de3f4354e6944",
+   "scripts/scenario_modeler.py": "7fcaf02add160d8edebf2f1af857afa2fde05a5b7aad599bba0f4294fa57729a"
+  }
+ },
+ "files": {
+  "SKILL.md": "17aae97b9c9a5edfa026ba2f936a5f0199a29f4568f9f978135da3713a9f5c36",
+  "references/scenario-planning.md": "36666ee887908386fb6b835749e98ffe16ea7989c4189128b99de3f4354e6944",
+  "scripts/scenario_modeler.py": "7fcaf02add160d8edebf2f1af857afa2fde05a5b7aad599bba0f4294fa57729a"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "id": "riskiest-assumptions",
+ "category": "product-management",
+ "summary": "Lists hidden assumptions behind a product idea across eight risk types and how to test each.",
+ "use_when": [
+  "before investing in a concept",
+  "a business case rests on guesses",
+  "planning discovery work"
+ ],
+ "not_when": [
+  "challenging a whole strategy: use strategy-red-team"
+ ],
+ "inputs": [
+  "product idea"
+ ],
+ "optional": [
+  "evidence already held"
+ ],
+ "outputs": [
+  "assumptions by risk type with confidence and test ideas"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "idea-validation-experiments",
+  "opportunity-solution-tree"
+ ],
+ "asks": [
+  "What are we taking for granted with this new marketplace?",
+  "List everything that has to be true for this feature to work.",
+  "Before we ask for budget, which of our guesses are the most dangerous?"
+ ],
+ "caveats": [],
+ "notes": "Eight risk categories include go-to-market, ethics and team, wider than the usual four.",
+ "name": "Riskiest assumptions",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-discovery/skills/identify-assumptions-new",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "962b1e0c01e45ceb930e4d806c0ffb05e36cf25dcfef5497e7828d89d6ae474b"
+  }
+ },
+ "files": {
+  "SKILL.md": "2cf8aa263f8ccabd997a04e2be021402fd93536c83984d477ac101ed0af8ab57"
+ }
+}

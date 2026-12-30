@@ -1,0 +1,64 @@
+{
+ "id": "implementation-plan",
+ "category": "software-engineering",
+ "summary": "A task-by-task build plan with files, interfaces and tests, ready for someone new to the code.",
+ "use_when": [
+  "a spec is agreed and work spans several files",
+  "handing a build to another engineer or agent"
+ ],
+ "not_when": [
+  "requirements are still vague: use design-before-build",
+  "a one-line change"
+ ],
+ "inputs": [
+  "spec or requirements",
+  "repository access"
+ ],
+ "optional": [
+  "preferred plan location"
+ ],
+ "outputs": [
+  "written implementation plan"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "design-before-build",
+  "plan-execution-with-subagents",
+  "spec-first-development"
+ ],
+ "asks": [
+  "We agreed on the notifications feature, break it into steps a new hire could follow",
+  "Turn this spec into an ordered list of coding tasks",
+  "Before anyone touches code, lay out which files change and in what sequence"
+ ],
+ "caveats": [
+  "default save path is docs/superpowers/plans; choose your own",
+  "mentions sibling \"superpowers:\" skills; use the related entries here instead"
+ ],
+ "notes": "Best plan format read: records decisions rather than pre-writing the code.",
+ "name": "Implementation plan",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/writing-plans",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b"
+  }
+ },
+ "files": {
+  "SKILL.md": "27d46f872702d9e9584b5d0992df86217d34288ae4cf79ae0e1a8ac0cd14c6b8"
+ }
+}

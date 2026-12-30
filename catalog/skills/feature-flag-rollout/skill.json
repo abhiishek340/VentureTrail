@@ -1,0 +1,78 @@
+{
+ "id": "feature-flag-rollout",
+ "category": "devops",
+ "summary": "A staged feature release with a flag, kill switch and removal date.",
+ "use_when": [
+  "releasing to a few users first",
+  "old flags are piling up"
+ ],
+ "not_when": [
+  "mobile store rollouts: use mobile-store-release"
+ ],
+ "inputs": [
+  "feature to release"
+ ],
+ "optional": [
+  "traffic size",
+  "flag provider"
+ ],
+ "outputs": [
+  "rollout plan",
+  "kill switch check"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "pre-deploy-gate",
+  "zero-downtime-migration",
+  "slo-error-budgets"
+ ],
+ "asks": [
+  "Turn this on for five percent of customers first",
+  "We need an off switch for the new checkout",
+  "Clean up the pile of old toggles nobody remembers"
+ ],
+ "caveats": [
+  "the stale-flag scanner is not shipped (calls git); search for flags by hand"
+ ],
+ "notes": "Covers the full life of a flag including removal.",
+ "name": "Feature flag rollout",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/feature-flags-architect",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "bc3b6fed8b01a664f4b539bea0cc260c188b2c11c5c3c3574fbe6f7cd2636ab5",
+   "references/flag_taxonomy.md": "5090bbf68dfa31351062c593895b1d5d4a37387f44f160b1f3975f3f3f7feb9f",
+   "references/flag_lifecycle.md": "434c0e11e90352f55960120f820e3fc5737da20bd2f5b9a15c2f6f93d7860d46",
+   "references/rollout_strategies.md": "e986d2aab463b96cfbea5bc771e373b79039ae135c32da9fceb654243c2f3f35",
+   "references/provider_comparison.md": "081a37d16f4c2a49e4bf8689de90fce4657e37cf52ff464c6a6fa95a1d7848a8",
+   "assets/flag_request_template.md": "aa0fd6f5f80937129984fd58751f28c43d1f500368612047b4d6dfe7746f4370",
+   "scripts/kill_switch_audit.py": "37ee5804880bd31108ae81d3dd13f2ca7c797bc3d8dde94ed892b0a0aacf3657",
+   "scripts/rollout_planner.py": "3606a3bd2aaa93e6e502b8d416c2879907a1b9b58cd1639a01b1c058cb7fd080"
+  }
+ },
+ "files": {
+  "SKILL.md": "fac47b5d9ebc798776b6894204a2bcf225d1181d7b20a79a5e4fdfcaaa732dfb",
+  "assets/flag_request_template.md": "aa0fd6f5f80937129984fd58751f28c43d1f500368612047b4d6dfe7746f4370",
+  "references/flag_lifecycle.md": "07e8714775858a3319aaa7327e4abdff431242d1dd2107b3e9e77403a3efa9a7",
+  "references/flag_taxonomy.md": "8372e8d8d7359e5ccc41dcb3d194e79a2c84d780c5109db99f637942f9a2dc78",
+  "references/provider_comparison.md": "a6273208f249a865af2957758f62e6ee6bbe190797653140931f4e7f59b2fa34",
+  "references/rollout_strategies.md": "e986d2aab463b96cfbea5bc771e373b79039ae135c32da9fceb654243c2f3f35",
+  "scripts/kill_switch_audit.py": "37ee5804880bd31108ae81d3dd13f2ca7c797bc3d8dde94ed892b0a0aacf3657",
+  "scripts/rollout_planner.py": "3606a3bd2aaa93e6e502b8d416c2879907a1b9b58cd1639a01b1c058cb7fd080"
+ }
+}

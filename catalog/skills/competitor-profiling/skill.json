@@ -1,0 +1,68 @@
+{
+ "id": "competitor-profiling",
+ "category": "competitive-intelligence",
+ "summary": "Builds a structured profile of one competitor from its site, pricing, reviews and search presence.",
+ "use_when": [
+  "studying one rival in depth",
+  "a competitor changed direction",
+  "building reusable competitor files"
+ ],
+ "not_when": [
+  "scoring several products side by side"
+ ],
+ "inputs": [
+  "competitor website"
+ ],
+ "optional": [
+  "your own positioning"
+ ],
+ "outputs": [
+  "profile with sources, strengths, gaps and date"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "competitive-analysis",
+  "competitor-monitoring",
+  "comparison-pages"
+ ],
+ "asks": [
+  "Tell me everything useful about this competitor from their website.",
+  "Make a fact sheet on the company that keeps beating us in deals.",
+  "A startup with nearly the same pitch just raised money. Dig into them for me."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names Firecrawl and DataForSEO; ordinary web reading works"
+ ],
+ "notes": "Templates plus a tool fallback path make profiles repeatable.",
+ "name": "Competitor profiling",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/competitor-profiling",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d",
+   "references/templates.md": "710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91",
+   "references/tool-reference.md": "fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79"
+  }
+ },
+ "files": {
+  "SKILL.md": "6692b3dae78bec4302aefd8a4b280ce106fb1f1e584d5eeb182ce4d08fb79207",
+  "references/templates.md": "710d78cb519012eb7e39f63643e22d7b9026c91c569262b44c45535c10717a91",
+  "references/tool-reference.md": "fda64910bc1b3a2bc7df21c15701220849b4b79a58a51f9d3ccae1b7311dbd79"
+ }
+}

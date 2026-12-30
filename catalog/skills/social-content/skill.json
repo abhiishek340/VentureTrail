@@ -1,0 +1,87 @@
+{
+ "id": "social-content",
+ "category": "marketing",
+ "summary": "Creates and plans social posts by platform, with hooks, formats and a repeatable calendar.",
+ "use_when": [
+  "posting regularly on social media",
+  "turning long content into posts",
+  "posts get little response"
+ ],
+ "not_when": [
+  "building a founder voice: use founder-thought-leadership"
+ ],
+ "inputs": [
+  "topic, platform and goal"
+ ],
+ "optional": [
+  "existing content and past results"
+ ],
+ "outputs": [
+  "posts, formats and content calendar"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "network"
+ ],
+ "related": [
+  "content-strategy",
+  "founder-thought-leadership"
+ ],
+ "asks": [
+  "Turn this article into five LinkedIn posts.",
+  "Plan a month of Instagram content for our cafe.",
+  "We post every day and hear crickets. What should we do differently?"
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "platform rules change; verify limits",
+  "names paid third-party tools; none are required",
+  "reading LinkedIn or X with an automated tool can get the account restricted"
+ ],
+ "notes": "Platform limits and format references are far more complete than other sources.",
+ "name": "Social content",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/social",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "3186ee1abb1f62016555ee04166d04065730826752418621868a7b2a44d88460",
+   "references/carousel-frameworks.md": "a2b5d2359b5f0a2a14cccb99da7650f6770ba8f592970eac2c67babe14bb78bb",
+   "references/chinese-platforms.md": "71e814cd2af184350f626b547ee852774f74e07e91a68f019ad7b6567770865c",
+   "references/listening-sources-template.md": "12ca654a90e02e5093d419591e1d7303d4ebdc2ffdb73ae706f17b5b95c8d4e9",
+   "references/listening.md": "59db8bc4b2d8520b39698c07cf9561795fe1850fea217e3aa33d7821b56b2211",
+   "references/platform-limits.md": "6c26997252e973a56c20c72b148172f8bc625198d26416bfe2b2644a3db1105a",
+   "references/platforms.md": "bb8c2f466184518a1290edbea99eef6b7dcad8e1f8091453d4dc5a21831b66b9",
+   "references/post-templates.md": "9cca4680c95801daedfd8acadf9089d0083784c2567784888807569896f71d9b",
+   "references/reverse-engineering.md": "c27bef59d463b3b11331c1770f4a23e9e6bbce7d7c8db1e7f7f4f14ba206243f",
+   "references/ship-post.md": "b9c60b300bc72d2540aef367bb1588b0e955dc1423303c5265b27a3dfb75f9b6",
+   "references/short-form-video.md": "065366f6280fa9f0102e8a4949cbfd331dce670eb461c48d11f5df4596651142",
+   "references/x-algorithm.md": "943b2c5a819aad53ebf62a1652adc47956d6fdf738e18cd98eeb609819a66180"
+  }
+ },
+ "files": {
+  "SKILL.md": "a6f5058531b36ac157333e0fedca5d7d8b28d5979f56e3c3a0f09d1224a53f22",
+  "references/carousel-frameworks.md": "a2b5d2359b5f0a2a14cccb99da7650f6770ba8f592970eac2c67babe14bb78bb",
+  "references/chinese-platforms.md": "b229120a4e07459920459ed0e848447143b20381809b65f710d9cd9b13af63f5",
+  "references/listening-sources-template.md": "12ca654a90e02e5093d419591e1d7303d4ebdc2ffdb73ae706f17b5b95c8d4e9",
+  "references/listening.md": "74ec04c88ab35a8c5141c8edfa0e27c59f0a828a0b821a55473e5352a508d782",
+  "references/platform-limits.md": "6c26997252e973a56c20c72b148172f8bc625198d26416bfe2b2644a3db1105a",
+  "references/platforms.md": "02287d6e6db8161c2c9b0035d3a898bbbd26225aaa02d6496cfde82945dff595",
+  "references/post-templates.md": "9cca4680c95801daedfd8acadf9089d0083784c2567784888807569896f71d9b",
+  "references/reverse-engineering.md": "7556a559ab7c642ad7634f93c001358dfcdc7ac1418dfac7e2a9bda88169958c",
+  "references/ship-post.md": "45a1e6229a36c91fdc983263edd16de2a703a41bbb29d6f74c5879457a371210",
+  "references/short-form-video.md": "ae413a3a517c20716051bd5113f38bdd2ce1c46e90c866a862f6088883fe6473",
+  "references/x-algorithm.md": "943b2c5a819aad53ebf62a1652adc47956d6fdf738e18cd98eeb609819a66180"
+ }
+}

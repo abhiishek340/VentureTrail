@@ -1,0 +1,78 @@
+{
+ "id": "sales-forecast",
+ "category": "sales",
+ "summary": "Produces commit, best-case and pipeline-only forecasts with stated assumptions and cohort revenue.",
+ "use_when": [
+  "a quarterly bookings number is due",
+  "net retention hides weak cohorts",
+  "a board wants one number"
+ ],
+ "not_when": [
+  "reviewing current pipeline quality: use pipeline-health"
+ ],
+ "inputs": [
+  "open deals and past conversion rates"
+ ],
+ "optional": [
+  "retention by cohort"
+ ],
+ "outputs": [
+  "three forecast numbers, assumptions and weak cohorts"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "pipeline-health",
+  "startup-cfo"
+ ],
+ "asks": [
+  "How much will we sell next quarter, realistically?",
+  "Give me a safe number and an optimistic number for the board.",
+  "Retention looks flat overall but I suspect newer customers leave faster. Project it out."
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "input must be converted to JSON",
+  "Default stage conversion and retention rates are upstream starting guesses; replace them with your own history."
+ ],
+ "notes": "Never gives a single unexplained number; distinct from the backward-looking pipeline check.",
+ "name": "Sales forecast",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "commercial/skills/commercial-forecaster",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "7f5c6d47a1eaf79e578f280b8242ec87ef1c6bb8d20bef0caef9dcc7ff1f4b94",
+   "assets/forecast_intake_template.md": "9bb919bc110749fbc2143238f05acdccc0085ca4d522b7a6994067a118c5c5c2",
+   "references/cohort_analysis_canon.md": "10384663b78e292d38dc56f31cc78f0a077daf6a322549117bc0c8b6b0e02fb3",
+   "references/forecast_anti_patterns.md": "02420e11265457a65cc53c993ca8bc8065806bbbddd79530fbace400538a325f",
+   "references/saas_forecasting_canon.md": "a751dddc4834c9bc0724dc646027963ec611a8323b481504c9a006c07c1ec5d3",
+   "scripts/bookings_forecaster.py": "4156dab94903425c733b6a23231b7eb82a6ce0ee9f6141c5e7c2aeb0a5d65f90",
+   "scripts/cohort_arr_projector.py": "0499539e482214ab8cb41462df7799acf39b4fa2ce1d47ed1569903b9dfdb2b3",
+   "scripts/funnel_confidence_scorer.py": "a1a1ec977fef3a8808f2f71a943538d29b3b0053ceeb3ed5d26e6d6fff212062"
+  }
+ },
+ "files": {
+  "SKILL.md": "56b56733df6018333d04c043b1169c0dd872a9c33b2db9998261fe83b340e75a",
+  "assets/forecast_intake_template.md": "9bb919bc110749fbc2143238f05acdccc0085ca4d522b7a6994067a118c5c5c2",
+  "references/cohort_analysis_canon.md": "10384663b78e292d38dc56f31cc78f0a077daf6a322549117bc0c8b6b0e02fb3",
+  "references/forecast_anti_patterns.md": "1bfca62cf2fe26a9058311a0da7bbaf652b326f5213aab383422cff2f5ddd4a3",
+  "references/saas_forecasting_canon.md": "a751dddc4834c9bc0724dc646027963ec611a8323b481504c9a006c07c1ec5d3",
+  "scripts/bookings_forecaster.py": "4156dab94903425c733b6a23231b7eb82a6ce0ee9f6141c5e7c2aeb0a5d65f90",
+  "scripts/cohort_arr_projector.py": "0499539e482214ab8cb41462df7799acf39b4fa2ce1d47ed1569903b9dfdb2b3",
+  "scripts/funnel_confidence_scorer.py": "a1a1ec977fef3a8808f2f71a943538d29b3b0053ceeb3ed5d26e6d6fff212062"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "id": "book-notes",
+ "category": "knowledge-management",
+ "summary": "Chapter-by-chapter notes from a book: key ideas, quotes, actions and optional quiz cards.",
+ "use_when": [
+  "reading a long PDF or EPUB",
+  "studying a book"
+ ],
+ "not_when": [
+  "many sources over time: use markdown-knowledge-wiki"
+ ],
+ "inputs": [
+  "book file or public-domain link"
+ ],
+ "optional": [
+  "summary, quotes or study mode"
+ ],
+ "outputs": [
+  "notes with page references"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "markdown-knowledge-wiki"
+ ],
+ "asks": [
+  "Give me the main points of each chapter in this PDF",
+  "Make study cards from this textbook",
+  "I will never finish this 400 page book, pull out what matters"
+ ],
+ "caveats": [
+  "EPUB and MOBI need pandoc or Calibre",
+  "use only books you may copy"
+ ],
+ "notes": "Clear chunking plan for long files.",
+ "name": "Book notes",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "path": "skills/read-book",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license_file": "licenses/coreyhaines31_makerskills/LICENSE",
+  "originals": {
+   "SKILL.md": "d5a8532afea59bde8d953545f645c98f1b2f30d4382f0c442574f45e33d14fa5",
+   "references/sources.md": "f47bfab5aa1993ad2af499890ff69cb197f3b798eea946bdebb579be1a0babb5",
+   "references/output-modes.md": "17b04b8da151ae04b2c9c5ee8f7ac6d00ccc2797e06d1276bfc3428208f66be2"
+  }
+ },
+ "files": {
+  "SKILL.md": "4c6a06c28592b6a31fb5081a57379e4f59003fcabe05885e7f17c07df6e95bda",
+  "references/output-modes.md": "ccb8dc9988527c0f634cca8e4faf6bc2cdb55ce031739150fb55efe1dedfbd43",
+  "references/sources.md": "f47bfab5aa1993ad2af499890ff69cb197f3b798eea946bdebb579be1a0babb5"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "id": "pre-deploy-gate",
+ "category": "devops",
+ "summary": "A pass, fail or manual checklist across eight areas before code goes live.",
+ "use_when": [
+  "about to go live",
+  "first production launch"
+ ],
+ "not_when": [
+  "mobile stores: use mobile-store-release",
+  "detailed security review: use secure-coding-standards"
+ ],
+ "inputs": [
+  "repository"
+ ],
+ "optional": [
+  "stack and hosting"
+ ],
+ "outputs": [
+  "go or no-go report"
+ ],
+ "permissions": [
+  "read_files",
+  "run_commands"
+ ],
+ "related": [
+  "secure-coding-standards",
+  "verify-before-done",
+  "feature-flag-rollout"
+ ],
+ "asks": [
+  "Is this app ready to go live?",
+  "Check everything before I deploy tonight",
+  "What have I forgotten before real customers use this"
+ ],
+ "caveats": [
+  "checks are pattern-based and lean towards Next.js and Supabase",
+  "a clear result only means no known pattern was found; manual checks still need answers"
+ ],
+ "notes": "Wide, concrete checks with file and line evidence.",
+ "name": "Pre deploy gate",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/skills/ship-gate",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "80645e9d72993bd114ac7ff962c9ad29b0c4b4e836aec763973c12226de0b70d",
+   "references/patterns.md": "d2e5d27963a5a3697f52283c1db3d200eaf0898123abf34b06fb25fdae300db0",
+   "references/checks.md": "54f40a29d0d6431b311c6070e4fe1b2a8258d77c0c0d0642203c99875eb0cc4f",
+   "scripts/ship_gate_scanner.py": "4f01a74f318f976ea2987835ec2232d2a0ceb3311ac1fd34978642d45957fda5"
+  }
+ },
+ "files": {
+  "SKILL.md": "6d46e1a72871125511514071f867f65f36ba65ba06bd53c463059c9312d5bcea",
+  "references/checks.md": "54f40a29d0d6431b311c6070e4fe1b2a8258d77c0c0d0642203c99875eb0cc4f",
+  "references/patterns.md": "d2e5d27963a5a3697f52283c1db3d200eaf0898123abf34b06fb25fdae300db0",
+  "scripts/ship_gate_scanner.py": "4f01a74f318f976ea2987835ec2232d2a0ceb3311ac1fd34978642d45957fda5"
+ }
+}

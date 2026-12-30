@@ -1,0 +1,62 @@
+{
+ "id": "candidate-outreach",
+ "category": "hiring",
+ "summary": "Writes personal messages to individual candidates and requests for referrals, with gentle follow-ups.",
+ "use_when": [
+  "approaching someone who is not applying",
+  "asking contacts for names",
+  "few replies from candidates"
+ ],
+ "not_when": [
+  "posting a public advert: use job-description"
+ ],
+ "inputs": [
+  "role and details about the person"
+ ],
+ "optional": [
+  "shared connection"
+ ],
+ "outputs": [
+  "message, follow-ups and referral request"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "job-description",
+  "employer-brand"
+ ],
+ "asks": [
+  "Write a message to an engineer whose talk I liked. I want to hire her.",
+  "Ask my old colleagues if they know a good bookkeeper.",
+  "I contacted seven people about the role and nobody answered. What should I say instead?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "send individually; not for bulk messaging",
+  "Rules on contacting candidates and keeping their data differ by country; stop when someone asks you to."
+ ],
+ "notes": "Requires genuine research on one person, so it is not mass outreach.",
+ "name": "Candidate outreach",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/sourcing-outreach",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "62af1398f671a7ab330aedadccf5b6abfe990bd93c8dc42b749c0f43fd5183fc"
+  }
+ },
+ "files": {
+  "SKILL.md": "9cbfab3fcc597284c208a1b86d8f669e3c12cfa617fa88f8e05f12e76266efcc"
+ }
+}

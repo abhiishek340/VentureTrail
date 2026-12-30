@@ -1,0 +1,62 @@
+{
+ "id": "prd-writer",
+ "category": "product-management",
+ "summary": "Writes a short product requirements document with problem, users, value, scope and release plan.",
+ "use_when": [
+  "a feature needs a written spec",
+  "aligning engineering and design",
+  "turning notes into requirements"
+ ],
+ "not_when": [
+  "splitting work into tickets: use user-stories"
+ ],
+ "inputs": [
+  "problem or feature idea"
+ ],
+ "optional": [
+  "research, metrics and constraints"
+ ],
+ "outputs": [
+  "eight-section PRD"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "user-stories",
+  "pre-mortem",
+  "mvp-scoping"
+ ],
+ "asks": [
+  "Write up the requirements for adding team accounts to our app.",
+  "Turn these messy meeting notes into a spec the developers can use.",
+  "Engineering keeps asking what exactly we want from the export feature. Put it on paper."
+ ],
+ "caveats": [
+  "uses $ARGUMENTS as the input placeholder"
+ ],
+ "notes": "Lean eight sections in plain words; best PRD template among the sources read.",
+ "name": "PRD writer",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-execution/skills/create-prd",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "e3aa10a437ed7f748a957bd5d1eb06d8fa3f56dc728dcb93ce484387ecc3fa13"
+  }
+ },
+ "files": {
+  "SKILL.md": "d4e9db4a405e133343f81b9e4f173cbb0219197155d4322fbc4fbf6f71d979db"
+ }
+}

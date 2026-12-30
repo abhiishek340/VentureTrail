@@ -1,0 +1,63 @@
+{
+ "id": "pitch-deck",
+ "category": "fundraising",
+ "summary": "Writes or reviews an investor deck slide by slide with a clear story and headline claims.",
+ "use_when": [
+  "raising pre-seed to Series A",
+  "an existing deck gets no replies",
+  "preparing a live pitch"
+ ],
+ "not_when": [
+  "reporting to an existing board: use board-meeting-prep"
+ ],
+ "inputs": [
+  "company facts, traction and round size"
+ ],
+ "optional": [
+  "current deck and investor type"
+ ],
+ "outputs": [
+  "slide-by-slide content and weak spots"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "market-sizing",
+  "investor-research",
+  "fundraising-emails"
+ ],
+ "asks": [
+  "Write the slides for our 1.5 million seed round.",
+  "Investors skim my deck and pass. What is wrong with it?",
+  "I have ten minutes on stage next week in front of angels. What story do I tell?"
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "mentions a pptx skill for file export"
+ ],
+ "notes": "Usable without a runtime; lool-ventures deck-review depends on its scripts and sub-agents.",
+ "name": "Pitch deck",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/pitch-deck",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "327fb4764ffe5f391de2e7106714c7bef470c4da3771a434003bd141dfe2ee49"
+  }
+ },
+ "files": {
+  "SKILL.md": "160810c2ebe1d5c0ad516eca7f862756d1144060bcf43d0f6a4df077bf57bf76"
+ }
+}

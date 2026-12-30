@@ -1,0 +1,86 @@
+{
+ "id": "customer-health-score",
+ "category": "customer-success",
+ "summary": "Scores account health, churn risk and growth potential and prepares business reviews.",
+ "use_when": [
+  "managing many accounts",
+  "renewals are at risk",
+  "preparing a customer review meeting"
+ ],
+ "not_when": [
+  "fixing the cancel process: use churn-prevention"
+ ],
+ "inputs": [
+  "usage, support and contract data by account"
+ ],
+ "optional": [
+  "relationship notes"
+ ],
+ "outputs": [
+  "health scores, risk list, actions and review templates"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "churn-prevention",
+  "saas-metrics-coach"
+ ],
+ "asks": [
+  "Which of our 60 clients are likely to leave?",
+  "Prepare a quarterly review for our biggest customer.",
+  "A client went quiet and their contract ends in two months. How worried should I be?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "benchmarks and default thresholds are upstream estimates without named sources; calibrate on your own accounts",
+  "Benchmarks and default thresholds are upstream estimates; calibrate on your own renewals and churn."
+ ],
+ "notes": "Has scoring scripts plus playbooks; chosen over the prose-only churn-analysis.",
+ "name": "Customer health score",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-growth/skills/customer-success-manager",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "54b13f595cfa511aa2aefb02605d6f828e3228ca359e8c2b17ffb0be23e8f167",
+   "assets/executive_business_review_template.md": "6db74584eff31aa9056b58538f4d4fc31c56a2070c30f1425b45bd8cee1cc54c",
+   "assets/onboarding_checklist_template.md": "238ed39d71afdc5f7db53d50f179c821f81e6c4664be13134a87ca40d01e92c3",
+   "assets/qbr_template.md": "09f70ccd3e245cb576f2fc51846f7d65b781e3758b2f2285d65191a04d18111c",
+   "assets/success_plan_template.md": "a57ff20ccc43144de5b4432ed571b1ae3c50f44aea6ab7a2c63eaa16c7446be4",
+   "references/cs-metrics-benchmarks.md": "d4c1c6416162d3159ce619388b09a85728614a205b9c1ce955641fe00eb32469",
+   "references/cs-playbooks.md": "2cbc6f6caa69ce752a067cef4ff1366edceaba237079ea77d4f0f09ff60db670",
+   "references/health-scoring-framework.md": "b1029b9b89cc1d7c309404b288463c295601e376d74e5fa4fb5505cf99e66916",
+   "scripts/churn_risk_analyzer.py": "28f1220ce71076d7b688ba54a084f74c49dbc9c4071caad97913dcf59ea59102",
+   "scripts/expansion_opportunity_scorer.py": "849b133c3d6f11366ee2942f9a1a5095721e8eccc4f00ba3e55a672e2a5d9b90",
+   "scripts/health_score_calculator.py": "930cbf75994fe0a9050908b19293a00a26daaaef0520149d56f25c673dda6f82",
+   "assets/sample_customer_data.json": "4d6b0edb04c7c38c5fbc4299edd0ffc6e4e82864956dfd504bc5bbb20a2998f6"
+  }
+ },
+ "files": {
+  "SKILL.md": "867b38d49222c1b42fcd31d58721e01f05f8857fc0b533b94e88f8892f343e59",
+  "assets/executive_business_review_template.md": "6db74584eff31aa9056b58538f4d4fc31c56a2070c30f1425b45bd8cee1cc54c",
+  "assets/onboarding_checklist_template.md": "238ed39d71afdc5f7db53d50f179c821f81e6c4664be13134a87ca40d01e92c3",
+  "assets/qbr_template.md": "09f70ccd3e245cb576f2fc51846f7d65b781e3758b2f2285d65191a04d18111c",
+  "assets/sample_customer_data.json": "4d6b0edb04c7c38c5fbc4299edd0ffc6e4e82864956dfd504bc5bbb20a2998f6",
+  "assets/success_plan_template.md": "a57ff20ccc43144de5b4432ed571b1ae3c50f44aea6ab7a2c63eaa16c7446be4",
+  "references/cs-metrics-benchmarks.md": "e4a1c8f9c778c78bd66f592c1931f93cfa94f0a70d9c546eece4c6552d42703d",
+  "references/cs-playbooks.md": "2cbc6f6caa69ce752a067cef4ff1366edceaba237079ea77d4f0f09ff60db670",
+  "references/health-scoring-framework.md": "b1029b9b89cc1d7c309404b288463c295601e376d74e5fa4fb5505cf99e66916",
+  "scripts/churn_risk_analyzer.py": "28f1220ce71076d7b688ba54a084f74c49dbc9c4071caad97913dcf59ea59102",
+  "scripts/expansion_opportunity_scorer.py": "849b133c3d6f11366ee2942f9a1a5095721e8eccc4f00ba3e55a672e2a5d9b90",
+  "scripts/health_score_calculator.py": "930cbf75994fe0a9050908b19293a00a26daaaef0520149d56f25c673dda6f82"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "id": "pipeline-health",
+ "category": "sales",
+ "summary": "Measures pipeline coverage, deal ageing, forecast accuracy and go-to-market efficiency from exports.",
+ "use_when": [
+  "weekly pipeline review",
+  "forecasts keep missing",
+  "checking sales efficiency"
+ ],
+ "not_when": [
+  "predicting bookings: use sales-forecast"
+ ],
+ "inputs": [
+  "deal list with stage, value and age"
+ ],
+ "optional": [
+  "past forecasts and spend"
+ ],
+ "outputs": [
+  "coverage, risk flags, accuracy and efficiency report"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "sales-forecast",
+  "revenue-operations"
+ ],
+ "asks": [
+  "Here are our open deals. Are we in trouble this quarter?",
+  "How far off were our sales forecasts last year?",
+  "One client makes up most of what we hope to close. How risky is our list?"
+ ],
+ "caveats": [
+  "examples call python scripts/... relative to the skill folder",
+  "target values are rules of thumb without dates; use your own history first"
+ ],
+ "notes": "Calculates from data, while revenue-operations designs the process.",
+ "name": "Pipeline health",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-growth/skills/revenue-operations",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "fe3e0ae8c10dda07b764d7e15278ace034d3912a834a983bdcc2c23bce726b21",
+   "assets/forecast_report_template.md": "d5fc7865da7090e3129947510d8e52e0e2de303b226cf449a7f6be9bb882efd4",
+   "assets/gtm_dashboard_template.md": "8028b672cd8690b5179f8c2ebe76a15af52e94226cf86d38d6613e309dfd3b2c",
+   "assets/pipeline_review_template.md": "a1a92a3804c52dadda9b848e6e6e4f839b1079a8178b752d8c287199c93dab61",
+   "references/gtm-efficiency-benchmarks.md": "26e1cc88ae8f1763ec385b05687702e0eaa21c6a0f3e757d0bdd21d7abab4487",
+   "references/pipeline-management-framework.md": "08e6a7cde7f20f09e9d2bbd9aba627da86539cb3b8e73878c13edda2625d751a",
+   "references/revops-metrics-guide.md": "44a77dcd376dc12fba409c018f9f6f5548a73313b284ee8104cdf774f69e2b38",
+   "scripts/forecast_accuracy_tracker.py": "6bb62c2f53a50fdc5aadd7c52347720d34ca0192d437ac1686d6b74a4bf4ab7e",
+   "scripts/gtm_efficiency_calculator.py": "141559eea539799a64cb36e0817da4c81d1f9114ee75fdcdc7cf245601450f40",
+   "scripts/pipeline_analyzer.py": "2a400523053c099437f306b0f69e0a458dfb2bf657a0a24e812cf003d80e0654",
+   "assets/expected_output.json": "a8517740adbf869db2cf1adee56d21b5a0ce90a9455fbe9a5590e44ee336d414",
+   "assets/sample_forecast_data.json": "7efd9309e7fa4a7758da9d3c6eded2437713255b1a1f85ef317de34ea27a8bfa",
+   "assets/sample_gtm_data.json": "67c69e32935188cdaca4ed18644e25210d82ff957619015ca03b83c8b66f9d29",
+   "assets/sample_pipeline_data.json": "97d8f7aabe077616c14be1121b048be473e21c83a34a199a7142ff7e1d79dcf6"
+  }
+ },
+ "files": {
+  "SKILL.md": "6052d751a4d2cc661d9675f40e2dc15daf98ae5ac18b1da3b92b86dd49581d51",
+  "assets/expected_output.json": "a8517740adbf869db2cf1adee56d21b5a0ce90a9455fbe9a5590e44ee336d414",
+  "assets/forecast_report_template.md": "d5fc7865da7090e3129947510d8e52e0e2de303b226cf449a7f6be9bb882efd4",
+  "assets/gtm_dashboard_template.md": "8028b672cd8690b5179f8c2ebe76a15af52e94226cf86d38d6613e309dfd3b2c",
+  "assets/pipeline_review_template.md": "a1a92a3804c52dadda9b848e6e6e4f839b1079a8178b752d8c287199c93dab61",
+  "assets/sample_forecast_data.json": "7efd9309e7fa4a7758da9d3c6eded2437713255b1a1f85ef317de34ea27a8bfa",
+  "assets/sample_gtm_data.json": "67c69e32935188cdaca4ed18644e25210d82ff957619015ca03b83c8b66f9d29",
+  "assets/sample_pipeline_data.json": "97d8f7aabe077616c14be1121b048be473e21c83a34a199a7142ff7e1d79dcf6",
+  "references/gtm-efficiency-benchmarks.md": "898f1e5944fcf2ae125773b89806bbd94a04aa8d42535db5a71a349eb2283c1b",
+  "references/pipeline-management-framework.md": "08e6a7cde7f20f09e9d2bbd9aba627da86539cb3b8e73878c13edda2625d751a",
+  "references/revops-metrics-guide.md": "44a77dcd376dc12fba409c018f9f6f5548a73313b284ee8104cdf774f69e2b38",
+  "scripts/forecast_accuracy_tracker.py": "6bb62c2f53a50fdc5aadd7c52347720d34ca0192d437ac1686d6b74a4bf4ab7e",
+  "scripts/gtm_efficiency_calculator.py": "141559eea539799a64cb36e0817da4c81d1f9114ee75fdcdc7cf245601450f40",
+  "scripts/pipeline_analyzer.py": "2a400523053c099437f306b0f69e0a458dfb2bf657a0a24e812cf003d80e0654"
+ }
+}

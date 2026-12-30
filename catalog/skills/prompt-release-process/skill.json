@@ -1,0 +1,64 @@
+{
+ "id": "prompt-release-process",
+ "category": "ai-engineering",
+ "summary": "Production prompts versioned, tested, promoted and rolled back like code.",
+ "use_when": [
+  "prompts are scattered in code",
+  "a prompt edit caused a regression"
+ ],
+ "not_when": [
+  "improving one prompt: use prompt-evaluation"
+ ],
+ "inputs": [
+  "current prompts and where they live"
+ ],
+ "optional": [
+  "CI system",
+  "team size"
+ ],
+ "outputs": [
+  "prompt registry",
+  "evaluation pipeline",
+  "rollback playbook"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "prompt-evaluation",
+  "agent-regression-gate",
+  "feature-flag-rollout"
+ ],
+ "asks": [
+  "Someone tweaked a prompt and support tickets went up, stop that happening",
+  "Where should we keep all our prompts?",
+  "We need history and undo for the instructions our AI feature uses"
+ ],
+ "caveats": [
+  "looks for project-context.md"
+ ],
+ "notes": "Starts with a simple file registry before a database one.",
+ "name": "Prompt release process",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering/prompt-governance/skills/prompt-governance",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a2c6e1a95c48025e801e4c97c75a616081001890fae75f4fa5a278cb16101eb8"
+  }
+ },
+ "files": {
+  "SKILL.md": "8f89d748dd984114e05bb46da56829f7d58721d142ae9664931d546917b51af4"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "distinctive-ui-design",
+ "category": "frontend",
+ "summary": "A page or interface with a deliberate visual identity instead of a generated-looking default.",
+ "use_when": [
+  "designing a new page",
+  "an existing UI looks generic"
+ ],
+ "not_when": [
+  "tokens and scales: use design-system-tokens",
+  "checking a finished UI: use ui-finish-check"
+ ],
+ "inputs": [
+  "what the product is and for whom"
+ ],
+ "optional": [
+  "brand assets",
+  "existing code"
+ ],
+ "outputs": [
+  "design direction",
+  "styled interface code"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "ui-mockup-variants",
+  "design-system-tokens",
+  "ui-finish-check"
+ ],
+ "asks": [
+  "Make this landing page not look like every other AI site",
+  "Design a home page for my ceramics studio",
+  "My dashboard is bland, give it some character"
+ ],
+ "caveats": [],
+ "notes": "Specific about overused patterns and self-critique; Apache-2.0.",
+ "name": "Distinctive UI design",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "anthropics/skills",
+  "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "path": "skills/frontend-design",
+  "license": "Apache-2.0",
+  "copyright": "Copyright its authors",
+  "license_file": "licenses/anthropics_skills/LICENSE-distinctive-ui-design",
+  "originals": {
+   "SKILL.md": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+  }
+ },
+ "files": {
+  "SKILL.md": "d15d4b8240af6e71b073d1775263349abc44ce78114cc6a4be49cfa49725d392"
+ }
+}

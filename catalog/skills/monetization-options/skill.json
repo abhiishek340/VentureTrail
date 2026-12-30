@@ -1,0 +1,58 @@
+{
+ "id": "monetization-options",
+ "category": "business-strategy",
+ "summary": "Compares several ways to charge for a product with fit, risks and cheap validation tests.",
+ "use_when": [
+  "a free product needs revenue",
+  "adding a second income stream",
+  "unsure who should pay"
+ ],
+ "not_when": [
+  "the model is set and price levels are open: use pricing-packaging"
+ ],
+ "inputs": [
+  "product and users"
+ ],
+ "optional": [
+  "usage data and costs"
+ ],
+ "outputs": [
+  "revenue options with trade-offs and tests"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "pricing-packaging",
+  "business-model-canvas"
+ ],
+ "asks": [
+  "We have 8,000 free users and no income. How could we charge?",
+  "What are different ways a podcast app could earn money without ads?",
+  "Our tool is popular but it does not pay the bills yet. Lay out the possibilities and how to try them."
+ ],
+ "caveats": [],
+ "notes": "Sits before pricing: decides the model, not the number.",
+ "name": "Monetization options",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "phuryn/pm-skills",
+  "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+  "path": "pm-product-strategy/skills/monetization-strategy",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Pawel Huryn",
+  "license_file": "licenses/phuryn_pm-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "2306d3c987e9572258fa1327a864049965dda3e4e873093482c6b671d686eea5"
+  }
+ },
+ "files": {
+  "SKILL.md": "4377c3d2e4080a03b8ffe4e0d15ebf1096e45283cd4998fbaea04922950a623e"
+ }
+}

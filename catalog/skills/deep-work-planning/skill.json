@@ -1,0 +1,77 @@
+{
+ "id": "deep-work-planning",
+ "category": "personal-intelligence",
+ "summary": "A time-blocked day that protects focus hours and limits shallow work.",
+ "use_when": [
+  "too many tasks for today",
+  "no time for focused work"
+ ],
+ "not_when": [
+  "reviewing the week: use guided-weekly-review"
+ ],
+ "inputs": [
+  "tasks with rough minutes"
+ ],
+ "optional": [
+  "fixed meetings",
+  "working hours"
+ ],
+ "outputs": [
+  "time-blocked schedule",
+  "focus log"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "guided-weekly-review",
+  "brain-dump-sorting"
+ ],
+ "asks": [
+  "Plan my day so I can finally write",
+  "I have nine things to do and four hours",
+  "Meetings eat everything, carve out quiet time for the hard stuff"
+ ],
+ "caveats": [
+  "four-hour focus limit is a rule of thumb"
+ ],
+ "notes": "Real arithmetic and limits rather than advice.",
+ "name": "Deep work planning",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "productivity/deep-work/skills/deep-work",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "ed801572d6e8c24b795383950b2b20139a455d4d9f157d8a5d2383863ae2f499",
+   "references/deep_work_canon.md": "5e69530063315e18ddfa24b282f1dd4719312f10973c6ca690e4de4ba0e5c84c",
+   "references/time_blocking_method.md": "619881a190f9e0c8217416c3c6c7932f2d0ea99fab49164f829deaea6abe6712",
+   "references/shallow_work_budget.md": "d1ccf2ead7dceefbc3163d7bad9b5f9840c266ad420934311831e1edb6ac366d",
+   "assets/shutdown_checklist.md": "3691af0c2c8fc6e320f81ed4c70e1bf11f1f63fb6a1d186789d51689f707a60a",
+   "assets/example_time_block_plan.md": "33c5830a93034c80f4f5f716d7b1b720a7d9e2de25d50dd0d5a14523404690ac",
+   "scripts/shallow_work_auditor.py": "b63c2169db29c191cf0873cae1f44656ff5814a61de617d893bdb54f090b0511",
+   "scripts/time_block_planner.py": "2138c565beb963b1ffab3292039cf27aef43a737cf1fa31f725ca499f69248ec"
+  }
+ },
+ "files": {
+  "SKILL.md": "41149a216d05ac0e0ed490d380f1f322eecb05ca04bb78880ba2b063a84ab423",
+  "assets/example_time_block_plan.md": "0277ce4c2e2827dcb1df248fb5d452cf314d98a148e2a145ef1b36360ec07d14",
+  "assets/shutdown_checklist.md": "6b778d0c3acdca5798d8f9d214f89eab72c3f23610959635b7e514e273de973b",
+  "references/deep_work_canon.md": "5e69530063315e18ddfa24b282f1dd4719312f10973c6ca690e4de4ba0e5c84c",
+  "references/shallow_work_budget.md": "8a272f2326ef15091b0f189132d89cdc8285e86cfdb01c5e8080262fc83e0c2e",
+  "references/time_blocking_method.md": "619881a190f9e0c8217416c3c6c7932f2d0ea99fab49164f829deaea6abe6712",
+  "scripts/shallow_work_auditor.py": "b63c2169db29c191cf0873cae1f44656ff5814a61de617d893bdb54f090b0511",
+  "scripts/time_block_planner.py": "2138c565beb963b1ffab3292039cf27aef43a737cf1fa31f725ca499f69248ec"
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "id": "ad-creative",
+ "category": "marketing",
+ "summary": "Produces ad concepts, hooks and variations and plans what to test next.",
+ "use_when": [
+  "ads have gone stale",
+  "many headline versions are needed",
+  "briefing a designer or creator"
+ ],
+ "not_when": [
+  "targeting and budgets: use paid-ads"
+ ],
+ "inputs": [
+  "offer, audience and platform"
+ ],
+ "optional": [
+  "past ad results"
+ ],
+ "outputs": [
+  "angles, hooks, copy variations and creative briefs"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "paid-ads",
+  "copywriting"
+ ],
+ "asks": [
+  "Give me 15 headlines for our running shoe ads.",
+  "Our Facebook ad stopped working. I need fresh angles.",
+  "Brief a video creator on three short clips to sell our meal planner."
+ ],
+ "caveats": [
+  "expects .agents/product-marketing.md; ask the user instead when it is absent",
+  "names image and video generation tools; not required"
+ ],
+ "notes": "Angle-first approach with platform specs; pairs with paid-ads without overlap.",
+ "name": "Ad creative",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "coreyhaines31/marketingskills",
+  "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+  "path": "skills/ad-creative",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Corey Haines",
+  "license_file": "licenses/coreyhaines31_marketingskills/LICENSE",
+  "originals": {
+   "SKILL.md": "2225a25c17ed564b1563e22f491d90e6d211e2bca7699bfb710918e3dbf48d14",
+   "references/awareness-headlines.md": "0f9b2408e402ad03956ff84bf31e5c594371dd3e2974c5390c42af4e3c60ed4d",
+   "references/creative-review-page.md": "03518911b1648bce12a3d579c5979b97442af50de24ff74809a43ba3395dcb3a",
+   "references/creative-roadmap.md": "a0be737841d8a73f0cf02094c9ed1e3f7c050e1c6f867794b1fa8b64dbf3b50e",
+   "references/generative-tools.md": "4b9de6f12d1dec258711a979431b979902d6d0076173e7a27d70754d8c5c7dca",
+   "references/hook-system.md": "2967ecbf32423bbb70ca9587b0af8d257466c852106fe909f6447bbab9a18002",
+   "references/imessage-video-ads.md": "99627f4a43f9ee8394be49c95bb865496037cf9901dfcdc1d1b0af9d86396aec",
+   "references/meta-creative-formats.md": "46f6261b368f720f960367f7c164bf9ac23520504331d3b325215d100edccbdf",
+   "references/motion-video-ads.md": "05908657e1c587a19382f50901666acc722d8f48425fc59c2b8cd777d83ed139",
+   "references/platform-specs.md": "ee8a065aabbda068b88bf5f39e156a74164f18588d80e946993f136278963086",
+   "references/short-form-video-specs.md": "1aa1cc498e350ed00ec4783b60d2eddee5bc98f25750761f6086742d0758f953",
+   "references/static-ad-templates.md": "0f09a356486c906a0d7f1ea87473e1c782b5f6c50ec44dc6756cd719d4de0217"
+  }
+ },
+ "files": {
+  "SKILL.md": "9d85f6b6c4be1d983b5954f4de4830a0603f09868172895f7426d28815f0d717",
+  "references/awareness-headlines.md": "0f9b2408e402ad03956ff84bf31e5c594371dd3e2974c5390c42af4e3c60ed4d",
+  "references/creative-review-page.md": "f8902749ce1a19e542be9ab6cd2a782e34134ad8ca99426c9af33ebae94eabe5",
+  "references/creative-roadmap.md": "e80cbfe7a7d30756a2937d1a32b0f2d3c5ca0c99ebf81955e79a797fbae5ed57",
+  "references/generative-tools.md": "4b9de6f12d1dec258711a979431b979902d6d0076173e7a27d70754d8c5c7dca",
+  "references/hook-system.md": "2967ecbf32423bbb70ca9587b0af8d257466c852106fe909f6447bbab9a18002",
+  "references/imessage-video-ads.md": "99627f4a43f9ee8394be49c95bb865496037cf9901dfcdc1d1b0af9d86396aec",
+  "references/meta-creative-formats.md": "ee11beb2692c5e4ba3ad064db4d40c4313e78c0333081b6c68878ead6023ca0d",
+  "references/motion-video-ads.md": "05908657e1c587a19382f50901666acc722d8f48425fc59c2b8cd777d83ed139",
+  "references/platform-specs.md": "ee8a065aabbda068b88bf5f39e156a74164f18588d80e946993f136278963086",
+  "references/short-form-video-specs.md": "adc94844c1149acf1e5b7e97be957125bbb742573abcfa096b7300b3896093c5",
+  "references/static-ad-templates.md": "0f09a356486c906a0d7f1ea87473e1c782b5f6c50ec44dc6756cd719d4de0217"
+ }
+}

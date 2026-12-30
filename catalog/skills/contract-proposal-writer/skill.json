@@ -1,0 +1,64 @@
+{
+ "id": "contract-proposal-writer",
+ "category": "sales",
+ "summary": "Drafts proposals, statements of work, freelance contracts and NDAs with jurisdiction notes.",
+ "use_when": [
+  "a client is ready for a proposal",
+  "scope needs to be in writing",
+  "an NDA is needed"
+ ],
+ "not_when": [
+  "checking someone else's contract: use contract-review",
+  "answering a formal tender: use rfp-response"
+ ],
+ "inputs": [
+  "parties, scope, price and dates"
+ ],
+ "optional": [
+  "jurisdiction and special terms"
+ ],
+ "outputs": [
+  "complete draft document in Markdown"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "contract-review",
+  "rfp-response"
+ ],
+ "asks": [
+  "Write a proposal for a 12,000 website project.",
+  "I need a simple agreement for a freelance designer in Germany.",
+  "The client said yes on the phone. Put what we agreed into something we can both sign."
+ ],
+ "caveats": [
+  "not legal advice; have counsel check important deals",
+  "suggests pandoc for Word export; optional",
+  "no NDA, SOW or MSA template is included; those are drafted from the clause notes and need a lawyer's check"
+ ],
+ "notes": "Contains full templates, unlike the shorter shawnpang version.",
+ "name": "Contract proposal writer",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "business-growth/skills/contract-and-proposal-writer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c6796e25995d3c27ea1cf00f9fc1592af2eacdde177c9104347ef2043ec8b4e9"
+  }
+ },
+ "files": {
+  "SKILL.md": "8c28019dddefc7a110cd4104dc7719d921166b072bbe67e582c5348fa5286443"
+ }
+}

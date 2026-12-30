@@ -1,0 +1,61 @@
+{
+ "id": "support-articles",
+ "category": "customer-success",
+ "summary": "Writes help centre articles, FAQs and troubleshooting guides that solve a problem fast.",
+ "use_when": [
+  "customers ask the same question",
+  "a feature lacks help text",
+  "existing help pages do not help"
+ ],
+ "not_when": [
+  "internal procedures: use sop-writer"
+ ],
+ "inputs": [
+  "topic and reader"
+ ],
+ "optional": [
+  "common errors and ticket examples"
+ ],
+ "outputs": [
+  "ready article with steps and related links"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "support-operations",
+  "sop-writer"
+ ],
+ "asks": [
+  "Write a help page on connecting our app to a printer.",
+  "Create an FAQ about refunds and delivery.",
+  "Users see \"sync failed\" and panic. Give them something to follow late at night."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent"
+ ],
+ "notes": "Templates by reader intent and searchable wording; only customer-help skill found.",
+ "name": "Support articles",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/support-docs",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "a30eddc0f2e024f928a99d30b0c0042b7c25ef051549a15ea4c08aa147e87e41"
+  }
+ },
+ "files": {
+  "SKILL.md": "08ba40ea36c8254e5385278319cace445ccac47d0355d37e34fa3dc3d288cdb3"
+ }
+}

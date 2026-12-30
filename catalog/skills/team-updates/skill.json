@@ -1,0 +1,69 @@
+{
+ "id": "team-updates",
+ "category": "communication",
+ "summary": "Writes progress updates, newsletters, FAQs and other internal messages in a consistent format.",
+ "use_when": [
+  "a weekly update is due",
+  "an internal newsletter is needed",
+  "answering common staff questions"
+ ],
+ "not_when": [
+  "a sensitive company change: use internal-change-announcement"
+ ],
+ "inputs": [
+  "facts, team and period"
+ ],
+ "optional": [
+  "audience and links"
+ ],
+ "outputs": [
+  "short formatted message"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files"
+ ],
+ "related": [
+  "internal-change-announcement",
+  "meeting-summary"
+ ],
+ "asks": [
+  "Write our weekly team update from these bullet points.",
+  "Draft the monthly staff newsletter.",
+  "My boss wants progress, plans and problems on half a page by noon."
+ ],
+ "caveats": [
+  "suggests Slack, Gmail and Drive connectors; pasted notes work"
+ ],
+ "notes": "Routine formats only, so it does not overlap with change announcements.",
+ "name": "Team updates",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "project-management/skills/team-communications",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "99e9cb57717c31c0bb7be327f5b6cb0b7f21f5faac92b4b8c7390b44d85651c8",
+   "references/3p-updates.md": "087e4363c0f3513728a7e695eeb9ead5c3ecd12a4681b59340691180e65b68fc",
+   "references/company-newsletter.md": "30f81cfbdb03858a006169c72169024089c7c5d3d32611d337782da4f38c86b5",
+   "references/faq-answers.md": "5ecd3356cd6666937f2ebefa753253edfdbdca15e368d07baf398bfcced72484",
+   "references/general-comms.md": "4d3a4bb198a77626bcf018e96b2b45a2dbabed172d4ade0fcd70d23ae8a47a47"
+  }
+ },
+ "files": {
+  "SKILL.md": "67ebd567b76df09c8087922748cd17eaaf68ba3feb9039b48dc939adb5f3c01a",
+  "references/3p-updates.md": "087e4363c0f3513728a7e695eeb9ead5c3ecd12a4681b59340691180e65b68fc",
+  "references/company-newsletter.md": "30f81cfbdb03858a006169c72169024089c7c5d3d32611d337782da4f38c86b5",
+  "references/faq-answers.md": "5ecd3356cd6666937f2ebefa753253edfdbdca15e368d07baf398bfcced72484",
+  "references/general-comms.md": "4d3a4bb198a77626bcf018e96b2b45a2dbabed172d4ade0fcd70d23ae8a47a47"
+ }
+}

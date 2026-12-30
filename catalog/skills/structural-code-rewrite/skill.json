@@ -1,0 +1,82 @@
+{
+ "id": "structural-code-rewrite",
+ "category": "software-engineering",
+ "summary": "Code found or rewritten by its structure across a repo, previewed before it is applied.",
+ "use_when": [
+  "the same call must change in many files",
+  "finding patterns regex cannot match"
+ ],
+ "not_when": [
+  "plain text search",
+  "a handful of manual edits"
+ ],
+ "inputs": [
+  "pattern to find",
+  "language"
+ ],
+ "optional": [
+  "replacement pattern",
+  "folders to skip"
+ ],
+ "outputs": [
+  "match list",
+  "previewed bulk edit"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "tech-debt-backlog",
+  "systematic-debugging"
+ ],
+ "asks": [
+  "Swap every console.log for our logger in 200 files",
+  "Find all empty catch blocks in the repo",
+  "Change this function signature everywhere it is called, not just with find and replace"
+ ],
+ "caveats": [
+  "needs the ast-grep binary",
+  "the Python wrapper and installers are not shipped; use the sg commands directly",
+  "names Hermes tools (terminal, read_file, delegate_task); map to your own agent tools",
+  "Needs ast-grep installed; ask before installing it."
+ ],
+ "notes": "Good pitfalls and recipe references; MIT licence file in the folder.",
+ "name": "Structural code rewrite",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "NousResearch/hermes-agent",
+  "commit": "19c95cd1609cc481c08bfbc1dd07d36a1ab568ce",
+  "path": "optional-skills/software-development/ast-grep",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Yeongyu Kim",
+  "license_file": "licenses/NousResearch_hermes-agent/LICENSE-structural-code-rewrite",
+  "originals": {
+   "SKILL.md": "3da41c6f92396be372250d5cde994642337a281c1c7661d0cd562772c5081082",
+   "references/recipes.md": "759043076319c4812f18d66730815b6b8202944c29a089908e11aa5b52da5b9f",
+   "references/pitfalls.md": "c7624e5aa2346a35fb93d8460bcf414d2cabf13f60c6382f88440af7fc4b0eb8",
+   "references/cli.md": "2efbc5c65289e720142d59817319abb4844accfd9d818b875b9e132ec8ac7825",
+   "references/install.md": "3e5273c6eaec52fca18e4cc6a272f2e8e989b4987fa2467a1965c910236262fd",
+   "references/patterns.md": "b68a20f36672dc415d02930f1c58b66aebcbf476118b917a7a4e2b78ec8bbbd2",
+   "references/yaml-rules.md": "2d6414b75f9a4ac08414d034403099daa6abafd62503fa607cfcba6ebd0fbcd3",
+   "references/sgconfig.md": "c3b246b39f9537a618ec9769c731a3c33549670aa9759fbc8cbd69420c886089"
+  }
+ },
+ "files": {
+  "SKILL.md": "c44e25ee4e0f76ea2d14b3efeb339cb9087783c8e5e43fc0025e482ca6cc76c1",
+  "references/cli.md": "f5674a84a0b2c5da45a89019767ca3b3d991322b31c620515aaf621b2d44a675",
+  "references/install.md": "a587ac84eaf6f27fe6a72d71cbb5a858654eb76a2f10bd8ebdaba6dbe6e8a8a3",
+  "references/patterns.md": "b68a20f36672dc415d02930f1c58b66aebcbf476118b917a7a4e2b78ec8bbbd2",
+  "references/pitfalls.md": "028c163c0c2f5ee4d77cfb8fecd0754a5f3d5c8539524a4c5929345dc55701b8",
+  "references/recipes.md": "2aae809fe9b28db21951d9b73ada712557e2e491a9e357d1aad4bdced4f072f7",
+  "references/sgconfig.md": "c3b246b39f9537a618ec9769c731a3c33549670aa9759fbc8cbd69420c886089",
+  "references/yaml-rules.md": "2d6414b75f9a4ac08414d034403099daa6abafd62503fa607cfcba6ebd0fbcd3"
+ }
+}

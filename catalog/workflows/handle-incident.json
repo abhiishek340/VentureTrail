@@ -1,0 +1,69 @@
+{
+ "id": "handle-incident",
+ "name": "Handle an outage",
+ "summary": "Limit the damage first, then find the cause and write down what to change.",
+ "use_when": [
+  "a live system is down or losing data"
+ ],
+ "not_when": [
+  "the bug is only in development"
+ ],
+ "asks": [
+  "Production is down, help",
+  "Our checkout has an outage right now",
+  "The database is failing and customers cannot log in"
+ ],
+ "inputs": [
+  "what users see and since when",
+  "the last changes"
+ ],
+ "outputs": [
+  "a safe first action",
+  "a timeline",
+  "tasks that prevent a repeat"
+ ],
+ "steps": [
+  {
+   "key": "limit",
+   "role": "devops-engineer",
+   "do": "Prepare the safest action that limits the damage, with the way back",
+   "needs": [],
+   "skill": "outage-command",
+   "gate": true
+  },
+  {
+   "key": "act",
+   "role": "devops-engineer",
+   "do": "Carry out the approved action and watch",
+   "needs": [
+    "limit"
+   ],
+   "effect": "changes the live system"
+  },
+  {
+   "key": "cause",
+   "role": "data-analyst",
+   "do": "Build the timeline and find what made it possible",
+   "needs": [
+    "act"
+   ],
+   "skill": "root-cause-postmortem"
+  },
+  {
+   "key": "tasks",
+   "role": "project-manager",
+   "do": "Turn the lessons into owned tasks",
+   "needs": [
+    "cause"
+   ]
+  },
+  {
+   "key": "learn",
+   "role": "knowledge-curator",
+   "do": "Pick out what is worth remembering",
+   "needs": [
+    "cause"
+   ]
+  }
+ ]
+}

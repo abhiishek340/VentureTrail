@@ -1,0 +1,63 @@
+{
+ "id": "business-name-fit",
+ "category": "founder-intelligence",
+ "summary": "Checks or suggests business names for meaning, pronunciation and tone across languages and markets.",
+ "use_when": [
+  "naming a company or product",
+  "entering a market with another language",
+  "comparing name candidates"
+ ],
+ "not_when": [
+  "a legal trademark opinion is needed: consult counsel"
+ ],
+ "inputs": [
+  "origin, target market and industry"
+ ],
+ "optional": [
+  "candidate names and desired feel"
+ ],
+ "outputs": [
+  "compact table of names with verdicts and checks still to run"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "product-marketing-context"
+ ],
+ "asks": [
+  "Is Kavora an okay name for a law firm in Germany and the UK?",
+  "I need five name ideas for a skincare brand with Korean roots that Americans can pronounce.",
+  "We are expanding to Brazil. Could what we call ourselves sound odd over there?"
+ ],
+ "caveats": [
+  "cannot verify trademarks or domains itself"
+ ],
+ "notes": "Only naming skill found with real cross-language checks and honest confidence limits.",
+ "name": "Business name fit",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "marketing-skill/skills/business-name-fit",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "74377d8be5563a73f37df0b959686b8c32bc4731402fc642a4c4be5aa03ffe8d",
+   "references/naming-research.md": "d266e173afe88f734daf9e18807e46a41301d8af6fd54a424e44d5161f7e6f8f",
+   "references/worked-examples.md": "70d44d3429585bc5503da6095636129a4dd36929e8e85189b715cc5abb025960"
+  }
+ },
+ "files": {
+  "SKILL.md": "272d1d2a03cf6b050c55e3141ccf1049386c89d1a6a9e342b3ae03b844cb790e",
+  "references/naming-research.md": "d266e173afe88f734daf9e18807e46a41301d8af6fd54a424e44d5161f7e6f8f",
+  "references/worked-examples.md": "70d44d3429585bc5503da6095636129a4dd36929e8e85189b715cc5abb025960"
+ }
+}

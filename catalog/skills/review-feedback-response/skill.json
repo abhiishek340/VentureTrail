@@ -1,0 +1,64 @@
+{
+ "id": "review-feedback-response",
+ "category": "software-engineering",
+ "summary": "Reviewer comments checked against the code, then applied or answered with technical reasons.",
+ "use_when": [
+  "a pull request got comments",
+  "a suggestion looks wrong for this codebase",
+  "feedback is partly unclear"
+ ],
+ "not_when": [
+  "you need a review done: use multi-language-code-review"
+ ],
+ "inputs": [
+  "review comments",
+  "the code under review"
+ ],
+ "optional": [
+  "pull request link"
+ ],
+ "outputs": [
+  "applied fixes",
+  "reasoned replies"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "multi-language-code-review",
+  "finish-feature-branch"
+ ],
+ "asks": [
+  "My teammate left six comments on my PR, help me deal with them",
+  "This reviewer wants a rewrite and I think they are wrong",
+  "Go through the notes on this change and tell me which ones deserve action"
+ ],
+ "caveats": [
+  "replying in GitHub threads needs the gh CLI"
+ ],
+ "notes": "Chosen over gh-address-comments, which is a thin wrapper around a fetch script.",
+ "name": "Review feedback response",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "path": "skills/receiving-code-review",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Jesse Vincent",
+  "license_file": "licenses/obra_superpowers/LICENSE",
+  "originals": {
+   "SKILL.md": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438"
+  }
+ },
+ "files": {
+  "SKILL.md": "3fc3d9404c9c2777f6d4299d4a4c2974c9f95d36a4f2bf34c7a912bc22bdc8bd"
+ }
+}

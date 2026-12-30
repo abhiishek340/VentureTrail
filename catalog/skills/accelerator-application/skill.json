@@ -1,0 +1,61 @@
+{
+ "id": "accelerator-application",
+ "category": "fundraising",
+ "summary": "Drafts and sharpens accelerator application answers so they are concrete and brief.",
+ "use_when": [
+  "applying to an accelerator",
+  "answers are long or vague",
+  "preparing for an accelerator interview"
+ ],
+ "not_when": [
+  "pitching funds: use pitch-deck"
+ ],
+ "inputs": [
+  "programme questions and company facts"
+ ],
+ "optional": [
+  "draft answers"
+ ],
+ "outputs": [
+  "edited answers and interview preparation"
+ ],
+ "permissions": [
+  "read_files"
+ ],
+ "related": [
+  "pitch-deck",
+  "founder-forcing-questions"
+ ],
+ "asks": [
+  "Help me answer the Y Combinator application questions.",
+  "Tighten my replies for this startup programme, they are too wordy.",
+  "The form asks what we understand that others do not. I keep writing fluff."
+ ],
+ "caveats": [
+  "reads .agents/startup-context.md; ask the user instead when it is absent",
+  "programme terms and questions may be out of date"
+ ],
+ "notes": "Specific guidance on short, factual answers; no comparable source.",
+ "name": "Accelerator application",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "shawnpang/startup-founder-skills",
+  "commit": "4ad31b43eef3ae3755cc57ec7e435dab4699ab44",
+  "path": "skills/accelerator-application",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Shawn Pang",
+  "license_file": "licenses/shawnpang_startup-founder-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "12f4309f5282cee0532dbf3708b0afe7514b044eec189ae0161940cf01f7a5ae"
+  }
+ },
+ "files": {
+  "SKILL.md": "0cd0bd87c919a58ce012a54fab63b57cd8a6a7e58d160c0c75a0aead408b73a8"
+ }
+}

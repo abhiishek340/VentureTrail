@@ -1,0 +1,81 @@
+{
+ "id": "data-pipeline-engineering",
+ "category": "data-engineering",
+ "summary": "A batch or streaming data pipeline designed, checked and tuned for reliability.",
+ "use_when": [
+  "designing ingestion",
+  "a scheduled job fails or runs late",
+  "choosing batch or streaming"
+ ],
+ "not_when": [
+  "one-off dataset check: use dataset-quality-audit",
+  "single slow query: use sql-query-tuning"
+ ],
+ "inputs": [
+  "sources and destination"
+ ],
+ "optional": [
+  "freshness target",
+  "existing DAGs"
+ ],
+ "outputs": [
+  "pipeline design",
+  "quality checks",
+  "tuning advice"
+ ],
+ "permissions": [
+  "read_files",
+  "write_files",
+  "run_commands"
+ ],
+ "related": [
+  "dataset-quality-audit",
+  "sql-query-tuning",
+  "database-schema-design"
+ ],
+ "asks": [
+  "Get our Postgres data into the warehouse every night",
+  "The Airflow job times out most mornings",
+  "Do we need live events or is hourly loading good enough"
+ ],
+ "caveats": [
+  "the DAG generator script is not shipped; write DAGs by hand"
+ ],
+ "notes": "Deep references on modelling, architecture and data operations.",
+ "name": "Data pipeline engineering",
+ "version": "1.0.0",
+ "hosts": [
+  "claude-code",
+  "codex",
+  "any"
+ ],
+ "origin": "adapted",
+ "source": {
+  "repo": "alirezarezvani/claude-skills",
+  "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+  "path": "engineering-team/skills/senior-data-engineer",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Alireza Rezvani",
+  "license_file": "licenses/alirezarezvani_claude-skills/LICENSE",
+  "originals": {
+   "SKILL.md": "c3301c2291b733da0166d57c52f11afca9491a6e4b9a58e7e11130348ba3196f",
+   "references/data_modeling_patterns.md": "377c8e7012c3ebe4c6057567180cdec23e9da0fc540b68d2b3129b31bc635be0",
+   "references/workflows.md": "03211f89aab48e75a695acc6407013bb796461bd24392776b878bf65239f6ba4",
+   "references/troubleshooting.md": "ecac51622e9d97d1eb93492981b29ed23805121d914905f37453c45c404d1f83",
+   "references/data_pipeline_architecture.md": "a538d2b41e81b62457a5c0da3e06c56713339f497d5dbff65bde9a29575b931b",
+   "references/dataops_best_practices.md": "e2d1db7f761fe873c7af9602cd15ae3493bbfeb0cd5e41bda813dd4e5e154570",
+   "scripts/data_quality_validator.py": "2a1d1bc2c5f13692eeed3b35961338cc8e5ef38a2c4b1e3c062233931175ee4d",
+   "scripts/etl_performance_optimizer.py": "6359b714f17bc1538518f8764daa921f86d09fac297c733f6448771714b5e194"
+  }
+ },
+ "files": {
+  "SKILL.md": "34fa514fa697a68ca32161a2b863d9e7d99c27fbb307ee304a23635727a48a84",
+  "references/data_modeling_patterns.md": "377c8e7012c3ebe4c6057567180cdec23e9da0fc540b68d2b3129b31bc635be0",
+  "references/data_pipeline_architecture.md": "a538d2b41e81b62457a5c0da3e06c56713339f497d5dbff65bde9a29575b931b",
+  "references/dataops_best_practices.md": "a3098970c736c8a95a434d74b65e5dd66d17a2ea607dcc0aef296ab78fb106c0",
+  "references/troubleshooting.md": "ecac51622e9d97d1eb93492981b29ed23805121d914905f37453c45c404d1f83",
+  "references/workflows.md": "d32cd47c997b4a02a9ef4ca86a2b0eea91982445a7ba59e75b14ffd4c9d8e88e",
+  "scripts/data_quality_validator.py": "2a1d1bc2c5f13692eeed3b35961338cc8e5ef38a2c4b1e3c062233931175ee4d",
+  "scripts/etl_performance_optimizer.py": "6359b714f17bc1538518f8764daa921f86d09fac297c733f6448771714b5e194"
+ }
+}
