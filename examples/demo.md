@@ -215,7 +215,7 @@ Computed
 
 ## Correction · One of three orders was a duplicate
 Recomputed result: missed
-Reopen decide: result · value changed from 3 to 2; result · limitation changed from All participants were referrals. Replicate with cold leads. to One order was a duplicate.; result · verdict changed from met to missed
+Reopen decide: result · value changed from 3 to 2; result · limitation changed from “All participants were referrals. Replicate with cold leads.” to “One order was a duplicate.”; result · verdict changed from met to missed
 Reopen spec: decide needs review first
 Reopen verify: spec needs review first
 Reopen launch: verify needs review first

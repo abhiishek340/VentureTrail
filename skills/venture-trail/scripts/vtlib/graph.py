@@ -29,7 +29,8 @@ def brief(item):
     if isinstance(item, list) and item and isinstance(item[0], dict) and "excluded" in item[0]:
         return f"{sum(not r['excluded'] for r in item)} counted of {len(item)} rows"
     text = item if isinstance(item, str) else dumps(item)
-    return text if len(text) <= 80 else text[:79]+"…"
+    text = text if len(text) <= 80 else text[:79]+"…"
+    return f"“{text}”" if isinstance(item, str) and " " in item else text
 
 
 def reads(row, field, **extra):

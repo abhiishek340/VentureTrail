@@ -29,6 +29,11 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(states["b"]["reasons"][0]["text"], "a · n changed from 3 to 2")
         self.assertEqual(states["c"]["reasons"], [dict(kind="upstream", source="b", text="b needs review first")])
 
+    def test_sentences_are_quoted_in_reasons(self):
+        self.a["data"]["note"] = "Three sites"
+        text = graph.evaluate(self.rows)["d"]["reasons"][0]["text"]
+        self.assertEqual(text, "a · note changed from “Two sites” to “Three sites”")
+
     def test_unread_field_reopens_nothing(self):
         self.a["data"]["owner"] = "Lee"
         self.assertNotIn("stale", self.states().values())
