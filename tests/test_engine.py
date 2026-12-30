@@ -60,6 +60,10 @@ class WorkflowTests(unittest.TestCase):
         self.update("market",annual_price=200)
         self.assertEqual(self.stale(),{"pricing","finance","launch","board"})
 
+    def test_a_different_likely_failure_reopens_the_stop_condition(self):
+        self.update("spec",blocker="Reminders reach the wrong library")
+        self.assertEqual(self.stale(),{"launch"})
+
     def test_correcting_back_restores_dependents_without_rework(self):
         self.update("result",value=2)
         self.assertIn("launch",self.stale())
