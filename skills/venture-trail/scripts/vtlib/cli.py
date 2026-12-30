@@ -1,6 +1,7 @@
 """Command line. Reading never creates files. Corrections are previewed first."""
 import argparse
 import json
+import signal
 import sqlite3
 import sys
 import tempfile
@@ -309,13 +310,16 @@ def effect_text(impact):
 
 
 @option("--wording", action="store_true", help="a spelling fix that keeps the meaning, so nothing reopens")
-@option("values", nargs="+", metavar="field=value")
+@option("--unlink", action="append", default=[], metavar="RECORD", help="it no longer rests on this record")
+@option("--link", action="append", default=[], metavar="LINK", help="add evidence, such as supports:SRC-1")
+@option("values", nargs="*", metavar="field=value")
 @option("record")
-@command("correct", "Correct fields of a record. Shows the effect first", writes=True)
+@command("correct", "Correct fields or evidence of a record. Shows the effect first", writes=True)
 def correct(ctx):
     a = ctx.args
     fields_ = parse_values(a.values, ctx.project.get(a.record)["type"])
-    preview_or_apply(ctx, lambda **o: ctx.project.update(a.record, fields_, a.reason, wording=a.wording, **o))
+    preview_or_apply(ctx, lambda **o: ctx.project.update(a.record, fields_, a.reason, wording=a.wording, links=[parse_link(l) for l in a.link],
+                                                       unlink=a.unlink, **o))
 
 
 @option("row", type=int, help="row number, counting from 1")
@@ -538,6 +542,9 @@ def run_server(database, demo, no_open, port):
     if not no_open:
         webbrowser.open(web.address)
     try:
+        for name in ("SIGTERM", "SIGHUP"):  # Closing the terminal should clean up like Control-C does.
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), signal.default_int_handler)
         web.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped.")

@@ -214,6 +214,18 @@ class BrowserCommandTests(CliCase):
         lines = [process.stdout.readline() for _ in range(3)]
         return process, lines[2].strip()
 
+    def test_demo_cleans_up_when_its_terminal_closes(self):
+        import os
+        import signal
+        from unittest import mock
+        for number in (signal.SIGTERM, signal.SIGHUP):
+            with mock.patch.dict(os.environ, TMPDIR=str(self.dir)):
+                process, _ = self.start("demo")
+            self.assertEqual(len(list(self.dir.iterdir())), 1)
+            process.send_signal(number)
+            self.assertEqual(process.wait(5), 0, process.stderr.read())
+            self.assertEqual(list(self.dir.iterdir()), [])
+
     def test_demo_answers_and_cleans_up(self):
         import signal
         import urllib.request

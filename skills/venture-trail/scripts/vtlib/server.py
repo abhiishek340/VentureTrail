@@ -3,6 +3,7 @@ import hmac
 import json
 import secrets
 import sqlite3
+import traceback
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -67,6 +68,9 @@ class Handler(BaseHTTPRequestHandler):
             self.fail(400, f"Missing or unusable input: {error}" if not isinstance(error, ValueError) else str(error))
         except (OSError, sqlite3.Error) as error:
             self.fail(500, f"The project could not be read or saved: {error}")
+        except Exception:  # pylint: disable=broad-exception-caught
+            traceback.print_exc()  # A mistake in this program. Say so instead of dropping the connection.
+            self.fail(500, "VentureTrail ran into a mistake of its own. Nothing was saved. The terminal shows the details.")
 
     def check_caller(self):
         """Stop other sites, and names that merely resolve to this computer."""

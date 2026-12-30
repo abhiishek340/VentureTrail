@@ -80,3 +80,14 @@ class BoundaryTests(ServerCase):
         idle = socket.create_connection(("127.0.0.1", self.server.server_port))
         self.addCleanup(idle.close)
         self.assertEqual(self.ask("/api/state")[0], 200)
+
+
+class MistakeTests(ServerCase):
+    def test_an_unexpected_error_still_gets_an_answer(self):
+        from unittest import mock
+        from vtlib import api
+        with mock.patch.dict(api.READS, state=lambda *a: 1/0), mock.patch("traceback.print_exc"):
+            status, data = self.ask("/api/state")
+        self.assertEqual(status, 500)
+        self.assertIn("mistake of its own", data["error"])
+        self.assertEqual(self.ask("/api/state")[0], 200)
