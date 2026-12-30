@@ -30,9 +30,10 @@ class Journey:
         self.root, self.home, self.say, self.done = Path(root).resolve(), Path(home), say, 0
 
     def vt(self, *args, stdin=None, code=0):
+        """Run one command. `code` is the exit code to expect, or None for any."""
         run = subprocess.run([sys.executable, str(self.root/"vt.py"), *args], cwd=self.home, input=stdin, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, universal_newlines=True, check=False)
-        self.expect(run.returncode == code, f"`vt.py {' '.join(args)}` ended with {run.returncode}: {run.stderr or run.stdout}")
+        self.expect(code is None or run.returncode == code, f"`vt.py {' '.join(args)}` ended with {run.returncode}: {run.stderr or run.stdout}")
         return run.stdout if code != 1 else run.stderr
 
     @staticmethod
