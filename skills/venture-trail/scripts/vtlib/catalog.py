@@ -160,6 +160,8 @@ def _file_problems(entry, folder):
         out.append("SKILL.md has no description")
     if len(head[2].split()) < 60:
         out.append("SKILL.md says too little to follow (under 60 words)")
+    if TODO in text:
+        out.append("SKILL.md is still the draft: replace step 3 with the method")
     present = files(folder)
     if sum((folder/f).stat().st_size for f in present) > MAX_BYTES:
         out.append(f"The folder is larger than {MAX_BYTES//1000} KB")
@@ -337,6 +339,7 @@ def _clear(folder):
 
 # Writing a new one ----------------------------------------------------------------
 
+TODO = "Do the work. Replace this line with the method that makes this skill worth having."
 DRAFT = """---
 name: {id}
 description: {summary} Use when {when}.
@@ -357,7 +360,7 @@ Ask for anything missing from this list, one question at a time:
 
 1. Restate the request in one sentence and confirm the goal.
 2. Collect the inputs. Mark each as observed, reported or assumed.
-3. Do the work. Replace this line with the method that makes this skill worth having.
+3. {todo}
 4. Check the result against the section below before showing it.
 
 ## Check before finishing
@@ -385,5 +388,5 @@ def create(key, category, summary, base="."):
                  permissions=[], related=[], asks=[f"Help me with {name.lower()}", f"I need {name.lower()} done"], caveats=[],
                  hosts=["claude-code", "codex", "any"], origin="local")
     (folder/"skill.json").write_text(json.dumps(entry, indent=1, ensure_ascii=False)+"\n", encoding="utf-8")
-    (folder/"SKILL.md").write_text(DRAFT.format(when=entry["use_when"][0], **entry), encoding="utf-8")
+    (folder/"SKILL.md").write_text(DRAFT.format(todo=TODO, when=entry["use_when"][0], **entry), encoding="utf-8")
     return folder
