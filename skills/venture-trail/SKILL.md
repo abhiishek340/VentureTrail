@@ -45,7 +45,7 @@ Offer this when the answer will be revisited or several decisions depend on it. 
 
 Find the earliest wrong record with `trace RECORD`. Correct it there, not in the conclusions.
 
-- `exclude DAT-1 3 --reason "Duplicate of row 2"` leaves out one row. `correct RECORD field=value --reason "..."` changes a field. `withdraw` takes back a record. `refresh` reads a changed file again.
+- `exclude DAT-1 3 --reason "Duplicate of row 2"` leaves out one row. `correct RECORD field=value --reason "..."` changes a field. `withdraw` takes back a record. `correct CLM-1 --unlink SRC-1 --link contradicts:SRC-2` changes what a claim rests on. `refresh` reads a changed file again.
 - Each of these prints the effect and a code. Show the person what would reopen. Apply it with `--confirm CODE` once they agree.
 - Then run `today`. Figures have been worked out again. Judgements marked for review still hold the old text: read them against the new evidence and never resubmit them unchanged without saying why they hold.
 - `undo CHANGE` puts back what a change replaced. `timeline` lists the changes. Nothing is erased.

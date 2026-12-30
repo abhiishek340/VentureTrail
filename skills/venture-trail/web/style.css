@@ -147,8 +147,8 @@ dialog section > h3 { margin-bottom: 8px; }
 dialog h2:focus { outline: none; }
 [hidden] { display: none !important; }
 dialog .foot { padding: 14px 24px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-.shift { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.shift .change { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.shift { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(60%); gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.shift .change { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .shift s { color: var(--soft); font-weight: 400; }
 .error { background: var(--bad-wash); color: var(--bad); padding: 10px 14px; border-radius: 6px; margin-top: 14px; }
 

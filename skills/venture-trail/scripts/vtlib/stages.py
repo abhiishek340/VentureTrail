@@ -158,7 +158,9 @@ def _result(d, rows, today):
 def _decide(d, rows, today):
     require(d["verdict"] in {"go", "wait", "stop"}, "Use go, wait or stop")
     require(d["revisit"] >= rows["result"]["data"]["observed"], "Review predates observation")
-    require(d["verdict"] != "go" or rows["result"]["computed"]["verdict"] == "met", "Insufficient support for go")
+    found = rows["result"]["computed"]["verdict"]
+    require(d["verdict"] != "go" or found == "met",
+            f"Go needs a result that met its rule, and this one is {found}. Choose wait or stop, or correct the evidence.")
     return {}
 
 
