@@ -213,7 +213,9 @@ function askReason(title, action, value = "") {
 function correct(item) {
   const skip = new Set(["rows", "columns", "inputs", "sha256", "file", "failures", "key"]);
   const kinds = Object.entries(item.fields).filter(([name, kind]) => !skip.has(name) && kind !== "ref" && !kind.startsWith("json"));
+  const sides = Object.fromEntries((item.links || []).map((l) => [l.from, l.role]));
   dialog(`Correct ${item.title}`, h("div", {}, kinds.map(([name, kind]) => fieldFor(name, kind, item.data[name])),
+    JUDGED.includes(item.type) ? evidencePicker(item.record, sides) : null,
     h("label", {class: "check"}, h("input", {type: "checkbox", name: "wording"}), h("span", {}, "This only fixes spelling. The meaning is the same.")),
     input("reason", "Reason", {hint: "It stays with the change"})), "Show the effect", async (data) => {
     const fields = {};
@@ -221,8 +223,13 @@ function correct(item) {
       const value = readField(kind, data.get(name));
       if (JSON.stringify(value) !== JSON.stringify(item.data[name] ?? null)) fields[name] = value;
     }
-    if (!Object.keys(fields).length) throw new Error("No field was changed.");
-    const action = {action: "correct", id: item.record, fields, wording: data.get("wording") === "on", reason: data.get("reason")};
+    const links = [], unlink = [];
+    for (const [name, role] of data) {
+      const from = name.startsWith("link:") && name.slice(5);
+      if (from && role !== (sides[from] || "")) role ? links.push({from, role}) : unlink.push(from);
+    }
+    if (!Object.keys(fields).length && !links.length && !unlink.length) throw new Error("Nothing was changed.");
+    const action = {action: "correct", id: item.record, fields, links, unlink, wording: data.get("wording") === "on", reason: data.get("reason")};
     await call("preview", action);
     return () => confirmChange(action, "Check the effect");
   });
@@ -258,18 +265,23 @@ function countRows(item) {
   });
 }
 
+const JUDGED = ["claim", "assumption", "decision", "risk", "task"];
+
+function evidencePicker(self, sides = {}) {
+  const usable = state.records.filter((r) => r.record !== self && r.state !== "retracted" && (["source", "dataset", "interview", "calculation", "measurement"].includes(r.type) || r.record === "result" || sides[r.record]));
+  return usable.length ? h("fieldset", {class: "field"}, h("legend", {}, "Evidence (optional)"), usable.map((r) => input(`link:${r.record}`, `${r.record} ${r.title}`,
+    {required: false, value: sides[r.record] || "", choices: [["", "Not linked"], ["supports", "Supports this"], ["contradicts", "Argues against it"], ...(sides[r.record] === "uses" ? [["uses", "Used by this"]] : [])]}))) : null;
+}
+
 async function addRecord(type, preset = {}) {
   types ||= await call("types");
   const spec = types.types[type];
   const kinds = Object.entries(spec.fields).filter(([name, kind]) => !["sha256", "file"].includes(name) && !kind.startsWith("json"));
   const needed = kinds.filter(([, kind]) => !kind.endsWith("?")), extra = kinds.filter(([, kind]) => kind.endsWith("?"));
-  const evidence = state.records.filter((r) => ["source", "dataset", "interview", "calculation", "measurement", "result"].includes(r.type) || r.record === "result");
   const refs = {experiment: "experiment", about: "decision"};
   const make = ([name, kind]) => kind === "ref" ? input(name, say(name), {choices: state.records.filter((r) => r.type === refs[name] || (name === "about" && r.record === "decide")).map((r) => [r.record, `${r.record} ${r.title}`])}) : fieldFor(name, kind, preset[name]);
-  const linkable = ["claim", "assumption", "decision", "risk", "task"].includes(type) && evidence.length;
   const box = dialog(`Add ${/^[aeio]/.test(type) ? "an" : "a"} ${type}`, h("div", {}, h("p", {class: "lead"}, spec.purpose), type === "measurement" ? bindField() : null, needed.map(make),
-    linkable ? h("fieldset", {class: "field"}, h("legend", {}, "Evidence (optional)"), evidence.map((r) => input(`link:${r.record}`, `${r.record} ${r.title}`,
-      {required: false, choices: [["", "Not linked"], ["supports", "Supports this"], ["contradicts", "Argues against it"]]}))) : null,
+    JUDGED.includes(type) ? evidencePicker() : null,
     extra.length ? h("details", {class: "field"}, h("summary", {}, "More detail"), extra.map(make)) : null), "Save", async (data) => {
     const values = {}, links = [];
     for (const [name, kind] of kinds) { const v = kind === "ref" ? data.get(name) : readField(kind, data.get(name) ?? ""); if (v !== null) values[name] = v; }
@@ -477,7 +489,7 @@ const views = {
         editable ? h("div", {class: "row gap"}, item.type === "stage" ? button("Record again", () => attempt(() => recordStage(item.record)), item.state === "stale" ? "main" : "") : null,
           item.type === "dataset" ? button("Work out a figure", () => countRows(item), "main") : null, button("Correct", () => correct(item)), item.state === "current" && ["launch", "spec", "decide"].includes(item.record) ? button("Review and approve", () => reviewRecord(item)) : null,
           item.type !== "stage" ? button("Withdraw", () => askReason(`Withdraw ${item.title}?`, {action: "withdraw", id: item.record}), "plain") : null,
-          item.state === "stale" ? button("Still holds", () => attempt(() => stillHolds(item)), "plain") : null) : null),
+          item.state === "stale" ? button(item.reasons.some((r) => r.kind === "retracted") ? "Still holds without it" : "Still holds", () => attempt(() => stillHolds(item)), "plain") : null) : null),
       item.reasons.length ? h("section", {class: "banner"}, h("h2", {}, "Why this needs another look"), list(item.reasons, (r) => h("li", {}, sentence(r.text), r.kind === "upstream" ? [" ", link(r.source, "Open it")] : null))) : null,
       item.warnings.length ? h("section", {class: "banner"}, h("h2", {}, "This text talks to an assistant"), h("p", {}, "It is kept as text and never followed."), list(item.warnings, (w) => h("li", {}, `Line ${w.line}: ${w.text}`))) : null,
       item.standing ? sides(item) : null,
@@ -500,7 +512,8 @@ async function act(item) {
 
 /* Confirms a judgement against the evidence as it stands now, keeping its links. */
 async function stillHolds(item) {
-  const action = {action: "correct", id: item.record, fields: {}, reason: "Checked against the current evidence. It still holds."};
+  const gone = [...new Set(item.reasons.filter((r) => r.kind === "retracted").map((r) => r.source))];
+  const action = {action: "correct", id: item.record, fields: {}, unlink: gone, reason: gone.length ? `Checked. It still holds without ${gone.join(", ")}.` : "Checked against the current evidence. It still holds."};
   return confirmChange(action, "Keep it as it is?");
 }
 

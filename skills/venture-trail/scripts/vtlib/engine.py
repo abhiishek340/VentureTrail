@@ -52,9 +52,12 @@ class Project:
         return self._write(reason, "add", dict(type=type_, data=data, links=list(links)), request, preview,
                            lambda ch: _add(ch, self.ledger.today(), type_, data, links))
 
-    def update(self, record, fields, reason, wording=False, links=None, expect=None, request=None, preview=False,
+    def update(self, record, fields, reason, wording=False, links=None, unlink=(), expect=None, request=None, preview=False,
                token=None):
-        """Change some fields of a record. `wording` marks an edit that keeps the meaning."""
+        """Change some fields of a record, or the evidence it rests on.
+
+        `links` are added, `unlink` names records it no longer rests on. `wording` marks an edit that keeps the meaning.
+        """
         def body(ch):
             row = self.get(record, ch.rows)
             require(row["op"] != "retract", f"{record} was withdrawn. Undo that first.")
@@ -62,8 +65,8 @@ class Project:
                                                         f"{model.PROTECTED.get(row['type'])}.")
             require(row["type"] != "stage" or not set(fields)-set(row["data"]), "Unknown field for this stage")
             data = {k: v for k, v in dict(row["data"], **fields).items() if v is not None}
-            store(ch, self.ledger.today(), record, row["type"], data, links, wording, expect)
-        payload = dict(record=record, fields=fields, wording=wording, links=links)
+            store(ch, self.ledger.today(), record, row["type"], data, relink(row, links or (), unlink), wording, expect)
+        payload = dict(record=record, fields=fields, wording=wording, links=links, unlink=list(unlink))
         return self._write(reason, "wording" if wording else "correct", payload, request, preview, body, token)
 
     def retract(self, record, reason, request=None, preview=False, token=None):
@@ -224,13 +227,31 @@ def _add(ch, today, type_, data, links):
     store(ch, today, f"{prefix}-{number}", type_, {k: v for k, v in data.items() if v is not None}, links)
 
 
+def links_of(row):
+    """The links a person made. The fixed ones between stages have no role."""
+    return [{k: i[k] for k in ("from", "field", "to", "role") if k in i}
+            for i in (row or {}).get("inputs", ()) if "role" in i]
+
+
+def relink(row, add, drop):
+    """The links of a record after adding some and dropping others."""
+    kept = links_of(row)
+    for origin in drop:
+        found = [l for l in kept if l["from"] == origin]
+        require(found, f"{row['record']} has no link to {origin}")
+        require(not any("to" in l or l["role"] == "about" for l in found),
+                f"{row['record']} takes a value from {origin}. Correct {origin}, or withdraw {row['record']} and add it again.")
+        kept = [l for l in kept if l["from"] != origin]
+    changed = {(l.get("from"), l.get("field")) for l in add}  # Naming a record again sets its side.
+    kept = [l for l in kept if "to" in l or not changed & {(l["from"], None), (l["from"], l["field"])}]
+    return kept+list(add)
+
+
 def store(ch, today, record, type_, data, links=None, wording=False, expect=None):
     """Validate one record and append it, unless nothing changed."""
     old = ch.rows.get(record)
     stable = wording_prints(old, data) if wording else kept_prints(old, data)
-    if links is None:
-        links = [{k: i[k] for k in ("from", "field", "to", "role") if k in i}
-                 for i in (old or {}).get("inputs", ()) if i.get("role") != "stage"]
+    links = links_of(old) if links is None else links
     data = dict(data)
     inputs = connect(ch.rows, record, type_, data, links)
     computed = compute(record, type_, data, ch.rows, today, inputs)
@@ -425,7 +446,16 @@ def differences(old, new):
             if a.get(name) != b.get(name):
                 found.append(dict(field=prefix+name, was=graph.brief(a[name]) if name in a else None,
                                   now=graph.brief(b[name]) if name in b else None))
+    was, now = evidence_text(old), evidence_text(new)
+    if old and was != now:
+        found.append(dict(field="evidence", was=was, now=now))
     return found
+
+
+def evidence_text(row):
+    """The evidence linked to a record, with its side, as one line."""
+    sides = {(i["role"], i["from"]) for i in (row or {}).get("inputs", ()) if i.get("role") in ("supports", "contradicts")}
+    return ", ".join(f"{role} {origin}" for role, origin in sorted(sides, key=lambda s: (s[0] != "supports", s[1]))) or None
 
 
 NOUNS = dict(decide="Decision", spec="Build plan", verify="Test run", finance="Finances")

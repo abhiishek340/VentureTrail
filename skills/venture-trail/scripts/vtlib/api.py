@@ -3,7 +3,7 @@ import datetime as dt
 from pathlib import PurePath
 
 from . import evidence, graph, model, portable, release, reports, stages, views
-from .engine import differences, title
+from .engine import differences, links_of, title
 from .values import date, require
 
 
@@ -76,6 +76,7 @@ def record(project, query):
                 standing=views.standing(rows, states, key) if row["type"] in ("claim", "assumption") else None,
                 trace=views.trace(rows, states, key), used_by=used, questions=lines, code=project.content(key, rows),
                 fields=field_kinds(key, row["type"]),
+                links=[l for l in links_of(row) if "to" not in l and l["role"] != "about"],
                 warnings=[dict(line=n, text=t) for n, t in evidence.find_orders(row["data"].get("text") or "")],
                 history=[dict(rev=r["rev"], change=r["change"], at=r["recorded"], op=r["op"],
                               reason=changes[r["change"]]["reason"], actor=changes[r["change"]]["actor"],
@@ -132,7 +133,8 @@ def _act(project, body, **options):
     if a == "include":
         return project.include(body["id"], body["row"], reason, **options)
     if a == "correct":
-        return project.update(body["id"], body["fields"], reason, wording=body.get("wording") is True, **options)
+        return project.update(body["id"], body["fields"], reason, wording=body.get("wording") is True,
+                              links=body.get("links") or [], unlink=body.get("unlink") or [], **options)
     if a == "withdraw":
         return project.retract(body["id"], reason, **options)
     require(a == "undo", "No such action")

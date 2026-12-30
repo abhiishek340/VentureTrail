@@ -112,3 +112,46 @@ class DuplicateOrderTests(unittest.TestCase):
         self.assertEqual(len(self.p.ledger.history("DAT-1")), 2)
         with self.assertRaisesRegex(ValueError, "already excluded"):
             self.p.exclude("DAT-1", 3, "Duplicate of 1002", request="r2")
+
+
+class StageCorrectionTests(unittest.TestCase):
+    def test_a_corrected_stage_keeps_one_link_per_field(self):
+        p = build()
+        self.addCleanup(p.ledger.close)
+        before = [(i["from"], i["field"]) for i in p.get("launch")["inputs"]]
+        p.update("launch", {"channel": "By phone"}, "Easier")
+        self.assertEqual([(i["from"], i["field"]) for i in p.get("launch")["inputs"]], before)
+        p.update("finance", {"cash": 1000}, "Counted")
+        self.assertEqual(len(p.states()["launch"]["reasons"]), 1)
+
+
+class EvidenceLinkTests(unittest.TestCase):
+    def setUp(self):
+        self.p = p = build()
+        self.addCleanup(p.ledger.close)
+        for n in (1, 2):
+            p.add("source", dict(title=f"Call {n}", kind="interview", ref="notes", observed="2026-03-01", quality="firsthand"))
+        p.add("claim", dict(statement="Shops lose time", kind="belief"), [{"from": "SRC-1", "role": "supports"}, {"from": "SRC-2", "role": "supports"}])
+
+    def sides(self):
+        return {(i["from"], i["role"]) for i in self.p.get("CLM-1")["inputs"]}
+
+    def test_a_claim_recovers_after_its_source_is_withdrawn(self):
+        self.p.retract("SRC-1", "Asked to be removed")
+        with self.assertRaisesRegex(ValueError, "SRC-1 was withdrawn"):
+            self.p.update("CLM-1", {}, "Still holds")
+        self.p.update("CLM-1", {}, "Holds without it", unlink=["SRC-1"])
+        self.assertEqual(self.p.states()["CLM-1"]["state"], "current")
+        self.assertEqual(self.sides(), {("SRC-2", "supports")})
+
+    def test_naming_a_record_again_changes_its_side(self):
+        done = self.p.update("CLM-1", {}, "I misread it", links=[{"from": "SRC-2", "role": "contradicts"}])
+        self.assertEqual(done.impact["affected"][0]["fields"],
+                         [dict(field="evidence", was="supports SRC-1, supports SRC-2", now="supports SRC-1, contradicts SRC-2")])
+        self.assertEqual(self.sides(), {("SRC-1", "supports"), ("SRC-2", "contradicts")})
+
+    def test_a_carried_value_cannot_lose_its_origin(self):
+        with self.assertRaisesRegex(ValueError, "takes a value from DAT-1"):
+            self.p.update("CAL-1", {}, "Typed instead", unlink=["DAT-1"])
+        with self.assertRaisesRegex(ValueError, "no link to SRC-9"):
+            self.p.update("CLM-1", {}, "Typo", unlink=["SRC-9"])
