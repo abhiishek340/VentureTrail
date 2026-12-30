@@ -81,7 +81,7 @@ Where [other projects are ahead](docs/research/COMPETITIVE_ANALYSIS.md) is writt
 
 [How it works](docs/Architecture.md) · [Privacy and security](docs/Privacy.md) · [Backup and recovery](docs/Recovery.md) · [What is verified, and what comes next](docs/ROADMAP.md) · [Research](docs/research/REPOSITORY_MATRIX.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)
 
-Check your copy with `python3 tools/verify.py`. It takes about a minute, needs no network, and lists what it did not check.
+Check your copy with `python3 tools/verify.py`. It takes about a minute and a half, needs no network, and lists what it did not check.
 
 ## License
 
