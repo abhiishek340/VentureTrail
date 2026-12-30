@@ -7,6 +7,7 @@ import traceback
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
 from . import api, engine
@@ -125,6 +126,11 @@ class Server(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), Handler)
         self.database, self.base = str(database), base
         self.key = secrets.token_urlsafe(24)
+
+    def server_bind(self):
+        """Skip the name lookup that HTTPServer does here. It can ask a DNS server, and wait for it."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     @property
     def address(self):

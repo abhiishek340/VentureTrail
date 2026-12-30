@@ -40,6 +40,12 @@ class BoundaryTests(ServerCase):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         self.assertTrue(self.server.address.startswith("http://127.0.0.1:"))
 
+    def test_starting_asks_no_name_server(self):
+        from unittest import mock
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("name lookup")), \
+                mock.patch("socket.gethostbyaddr", side_effect=AssertionError("name lookup")):
+            Server(self.dir/"p.db", self.dir).server_close()
+
     def test_data_needs_the_key(self):
         self.assertEqual(self.ask("/api/state")[0], 200)
         for key in (False, "", "guess", self.server.key[:-1], "é"):
