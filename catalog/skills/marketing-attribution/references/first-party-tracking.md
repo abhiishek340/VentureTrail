@@ -132,11 +132,12 @@ events.push({
 });
 
 // Run after the booking's business-critical work; analytics must not fail it.
+const key = POSTHOG_API_KEY;
 try {
   const response = await fetch(`${POSTHOG_HOST}/batch/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ api_key: POSTHOG_API_KEY, batch: events }),
+    body: JSON.stringify({ api_key: key, batch: events }),
     signal: AbortSignal.timeout(3000),
   });
   // fetch resolves for HTTP errors too; a resolved promise isn't acceptance.

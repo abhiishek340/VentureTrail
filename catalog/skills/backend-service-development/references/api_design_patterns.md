@@ -354,18 +354,18 @@ function generateTokens(user: User): { accessToken: string; refreshToken: string
     roles: user.roles,
   };
 
-  const accessToken = jwt.sign(payload, process.env.JWT_SECRET!, {
+  const access = jwt.sign(payload, process.env.JWT_PRIVATE_KEY!, {
     expiresIn: '15m',
     algorithm: 'RS256',
   });
 
   const refreshToken = jwt.sign(
     { userId: user.id, tokenVersion: user.tokenVersion },
-    process.env.JWT_REFRESH_SECRET!,
+    process.env.JWT_REFRESH_PRIVATE_KEY!,
     { expiresIn: '7d', algorithm: 'RS256' }
   );
 
-  return { accessToken, refreshToken };
+  return { accessToken: access, refreshToken };
 }
 
 // Middleware
@@ -377,7 +377,7 @@ const authenticate: RequestHandler = async (req, res, next) => {
 
   try {
     const token = authHeader.slice(7);
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as TokenPayload;
+    const payload = jwt.verify(token, process.env.JWT_PUBLIC_KEY!, { algorithms: ['RS256'] }) as TokenPayload;
     req.user = payload;
     next();
   } catch (err) {
@@ -394,14 +394,14 @@ const authenticate: RequestHandler = async (req, res, next) => {
 ```typescript
 // API key middleware
 const apiKeyAuth: RequestHandler = async (req, res, next) => {
-  const apiKey = req.headers['x-api-key'] as string;
+  const given = req.headers['x-api-key'] as string;
 
-  if (!apiKey) {
+  if (!given) {
     return res.status(401).json({ error: { code: 'API_KEY_REQUIRED' } });
   }
 
   // Hash and lookup (never store plain API keys)
-  const hashedKey = crypto.createHash('sha256').update(apiKey).digest('hex');
+  const hashedKey = crypto.createHash('sha256').update(given).digest('hex');
   const client = await db.apiClients.findByHashedKey(hashedKey);
 
   if (!client || !client.isActive) {

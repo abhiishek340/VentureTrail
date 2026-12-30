@@ -71,7 +71,7 @@
  "files": {
   "SKILL.md": "489b9da641ea2c671fb424c7f43e351032cad25bd5a61b837caebd29184aa90a",
   "references/forcing_questions.md": "84a4ed554e290bd2b0d9b4d976de635e5b47ba75085ef488591aacefa86bd785",
-  "references/frontend_best_practices.md": "b34c269375fbf2666c7580d36350534c4e1197af55b434c8c980938ef6bc17ab",
+  "references/frontend_best_practices.md": "99e076ae47748846690d7621679255355da38949f25ee552525bc80a00353e7e",
   "references/nextjs_optimization_guide.md": "23a17f2fff4fa06272155b55c50312578fa1faa069f266d700dbc46bed929b8b",
   "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
   "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",

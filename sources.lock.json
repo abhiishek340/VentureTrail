@@ -395,10 +395,10 @@
      "path": "engineering-team/skills/senior-backend",
      "shipped": {
       "SKILL.md": "07168305898662d378f2ab979c3d1dd6fde9a19b3e66349ba8e14fa31717de19",
-      "references/api_design_patterns.md": "b474416e963f7538af0d60d28f570e20b5bbb4bf546c1ae5627c2b8c9132d845",
-      "references/backend_security_practices.md": "69750041115c6780a7e4842be1650e5ee5d40c271cca5c50cede60281c3ecd8e",
+      "references/api_design_patterns.md": "e9cf8061b7cdbe3155fab59c9aef6c0dcf0433d7d6d7e3527dba82db745a90c2",
+      "references/backend_security_practices.md": "606825780c54fc87f8829e4d258ec0a96ebcf447006d39a5ea6ba34c27ce9b00",
       "references/composition_map.md": "b4ed186d1634ad534a5fadc67452a51c70a1215a8d3395543d6266213f428c4a",
-      "references/database_optimization_guide.md": "6603c50b79cdfe63f5f9a87ab9753c5b9efb954495bd5aa71ba57828c735d186",
+      "references/database_optimization_guide.md": "657bdb800f76e2bb97bdf0d2f45edffa1362fbe46b8b41bd54dfced2a09959ed",
       "references/forcing_questions.md": "1e3cbefbb164ec7db2e5cf653da2f352e96bdff008813f4d5a499f57d906b174",
       "scripts/backend_decision_engine.py": "79e9607c455ef2eea44cff4c5c38d4fd24b1510fb7c43e7a7d7d4587eed42c43",
       "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
@@ -876,7 +876,7 @@
      "path": "engineering/docker-development/skills/docker-development",
      "shipped": {
       "SKILL.md": "c00aed9b4e3798f40c86f748368cc252b9248430aa1faab1eee9e00a742831f4",
-      "references/dockerfile-best-practices.md": "fd8a719f4c325ed2543b98e91782a644755584d760f16e0f7afac2b89a6fbcd4",
+      "references/dockerfile-best-practices.md": "8d489754007e257c842cc154711e4438dcfe844a3fc4be544a4713e6303057c3",
       "scripts/dockerfile_analyzer.py": "9c9f40c4f29f8c441f45de1c130c1946c72ac71dca69323165548cdc346d9998"
      }
     },
@@ -1387,7 +1387,7 @@
      "shipped": {
       "SKILL.md": "0a95b845cedf87d573345abd868e87334df4c1642d638e756fee6f691dc989d5",
       "references/optimization-playbook.md": "61126e949bad8a53618fc3f6ca149f7b979cacc16d98a36c435b49a4546a0e67",
-      "references/profiling-recipes.md": "ca15101b4771e69680c8968e905cfa7ecd223f6e33b0ce39811b1360a61520e6",
+      "references/profiling-recipes.md": "c754b61748dd97930f45186e7bafb15c9e946c8569563396f6ed00917aa0f783",
       "scripts/performance_profiler.py": "fb189779003b1151d55d598722223619638644f0db56f4418f4bdb3f8d7d857f"
      }
     },
@@ -1459,7 +1459,7 @@
      "path": "engineering-team/playwright-pro/skills/pw-review",
      "shipped": {
       "SKILL.md": "e041e4b45d0aae16d419e2bc74a771777a57f2857a78c98ce75bbe2822434474",
-      "anti-patterns.md": "c0f874d4c097cdf80966e7c95a7130630061f850b1a7e14bc756e8b4cb3c2ca3"
+      "anti-patterns.md": "3502a25ae4572e6be43bac616fc86dd4d0558116e340fb3a2bea12152d64c30e"
      }
     },
     "playwright-test-writing": {
@@ -1547,7 +1547,7 @@
       "SKILL.md": "af5283e1b9bad27a10d370335aa7280a15d88f159331318e4336204224617131",
       "references/agentic_system_design.md": "91d1aae4ffe031f35b88ffca7c011c3187d4b231ee8498658c290e6788da1f3b",
       "references/llm_evaluation_frameworks.md": "b87239c5178c862ed765d2759044a86cb939b8f5bb27c188008d9773c0d94ec6",
-      "references/prompt_engineering_patterns.md": "f1df197a91432953ac631fcfff9fe4978ac2be83cf7e47df31c9bd2babdacd12",
+      "references/prompt_engineering_patterns.md": "57a54189836d468a5b2acbfd684d488175f7266b35930a1c10a27e2aaa892f27",
       "scripts/agent_orchestrator.py": "5db98fffb31dfa384a20981e6ad1a7938607194cfd3b49169e47808805c9cffe",
       "scripts/prompt_optimizer.py": "cbf0beead6af85424ce3f750a12110f56b06b2996713fc7f0d2aaa12b72c6eab",
       "scripts/rag_evaluator.py": "bf4593989f2b805221d421d5f4f3dfe843a90d5bbad997a05e28777469e87089"
@@ -1609,7 +1609,7 @@
      "shipped": {
       "SKILL.md": "489b9da641ea2c671fb424c7f43e351032cad25bd5a61b837caebd29184aa90a",
       "references/forcing_questions.md": "84a4ed554e290bd2b0d9b4d976de635e5b47ba75085ef488591aacefa86bd785",
-      "references/frontend_best_practices.md": "b34c269375fbf2666c7580d36350534c4e1197af55b434c8c980938ef6bc17ab",
+      "references/frontend_best_practices.md": "99e076ae47748846690d7621679255355da38949f25ee552525bc80a00353e7e",
       "references/nextjs_optimization_guide.md": "23a17f2fff4fa06272155b55c50312578fa1faa069f266d700dbc46bed929b8b",
       "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
       "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
@@ -1631,10 +1631,10 @@
      "shipped": {
       "SKILL.md": "9776b06175e3a0c8e67a00e1574dfb9adf8c992d7cf036da1f54c6533a32ed37",
       "references/qa_best_practices.md": "e37c0ad11bbc2aebc3d88094df85680a0a36471782be46a12b739809aef016d1",
-      "references/test_automation_patterns.md": "120b9c36cedd02e157d8af3894b9e88e4e0408a05f4b5689757e7b7c15c82578",
+      "references/test_automation_patterns.md": "d8ae1ffed11598ff8befbde9a411c52a11beee0c721635f0492196ca1904f86d",
       "references/testing_strategies.md": "77e62c88d5ebf6eaf720aa21022c6fc3198a7179674b3f8cd1a03dff277b4d8e",
       "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
-      "scripts/e2e_test_scaffolder.py": "d20b6de521ae73803b062a80d98c582ec6d0f735b69ba52c28d1f22d7910b6b1",
+      "scripts/e2e_test_scaffolder.py": "5d09c9e52feb5878ed851a8c4b145322f79598153ac14482271469cb2929faff",
       "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
      }
     },
@@ -1652,7 +1652,7 @@
       "SKILL.md": "59ebc408fe1c851ef0ccc2cef988e133b06d3468fcf035c677c1ca8cc5e2681b",
       "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
       "references/ci-integration.md": "b583eb8bf409fd0eb90bbf3d6478c9db22765cbd73b67b2cdb8bf033bd0379e2",
-      "references/hotfix-procedures.md": "bd23dd132f2f62e1503b4fc9b614195a950382be5620669d8a34a50f82eaa5c8",
+      "references/hotfix-procedures.md": "e52ccf70cf6a779c33d67e8db931e9f8896507e14c731a206f278ffbbd52423d",
       "references/monorepo-strategy.md": "e644b927cb08f0213c3b75c624417a718ffa39b2a517c0041bb4c3b30149f9db",
       "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
      }
@@ -1667,7 +1667,7 @@
      },
      "path": "engineering/skills/api-design-reviewer",
      "shipped": {
-      "SKILL.md": "9c4594ccae0804fed92425d2237114cdb7305cc79b9ec178f5df8d701703a23b",
+      "SKILL.md": "feee3837d8105e279c18c6675f0d1f577f4f97d97526a492b78687c169831c3c",
       "references/api_antipatterns.md": "60901c132668746265cc74779ad36b9faf8fa3fe11787a68fa6e128a159d38a9",
       "references/rest_design_rules.md": "a69236c8fa395100146c74255f3e43101021b7730acfeb03aa17872d02b05bb2",
       "scripts/api_scorecard.py": "a0df19fcdb7d4c137d75800d05475f47cf4fede77f33ae21bddda97c8efed302",
@@ -2139,7 +2139,7 @@
      "path": "engineering/universal-scraping-architect/skills/universal-scraping-architect",
      "shipped": {
       "SKILL.md": "fdef518faace8ef42c7b9a7f84f7696095f9ad73f3ffca41c3b4fc06fa8450fc",
-      "references/firecrawl-technical-guide.md": "e32060c4233c8ebb25edb1ccc73990d139202ce796ff17272c4fe6e825de0d0e",
+      "references/firecrawl-technical-guide.md": "1aba8f49e3d458f7164ac5b21d577eab1a6689ad538e40553745d1a76309772c",
       "references/local-extraction-patterns.md": "b784d7310a281b64f224530d279a71d841c1a03380a48b5d94c6c54c19b870ac",
       "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
       "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"
@@ -2205,7 +2205,7 @@
       "reference/evaluation.md": "3925af36a401a4bb4fd85cbf87be6750d90f5ebcfc77e34617afa038c360c5e9",
       "reference/mcp_best_practices.md": "80fb4369a349447cf18ecdd7494fe7938b6065377e9f08c077cec411093a3007",
       "reference/node_mcp_server.md": "ee3c95d812e450f6168b734390d0c9ef6f8ebeef041d73a122c972dfbd4d476a",
-      "reference/node_mcp_server_v2.md": "49b2fe48f33910b743ae3a56353fffa5d5f252f531053f24f2da4e5914c0d3aa",
+      "reference/node_mcp_server_v2.md": "24b63485e0e6983beec4c3ec934ef9d4219939cadcaa9f8029f58c3bf9ce5d47",
       "reference/python_mcp_server.md": "2da52f77e675191014ca2e146a4b95aa04d0ca7dd7e2b100322df15ade685e80"
      }
     },
@@ -2310,7 +2310,7 @@
      "path": "skills/project-manager",
      "shipped": {
       "SKILL.md": "7e2a1d8de392e7bd9c211de9748b23ccd050fb9ce3335064bffcb1b757397709",
-      "references/adapters.md": "a350989828efbc74619104e7057627db4480c6f2336d1dbaa03f64984470af82",
+      "references/adapters.md": "9ef9eca63443d183f875e3146562ff5e7fd6d74906fbb4bbda2fc075c14f3b3d",
       "references/boards.md": "c98d00860501fe560ccaa2d494a4e5d2fe5440075ccb3b9b65f625f06d9309dc",
       "references/methodology.md": "4e8bbad72fb0cdaa21583ee0a0b57e337280cfc89b673cec4572932ba3bd12ec"
      }
@@ -2393,7 +2393,7 @@
       "references/awareness-headlines.md": "0f9b2408e402ad03956ff84bf31e5c594371dd3e2974c5390c42af4e3c60ed4d",
       "references/creative-review-page.md": "f8902749ce1a19e542be9ab6cd2a782e34134ad8ca99426c9af33ebae94eabe5",
       "references/creative-roadmap.md": "e80cbfe7a7d30756a2937d1a32b0f2d3c5ca0c99ebf81955e79a797fbae5ed57",
-      "references/generative-tools.md": "4b9de6f12d1dec258711a979431b979902d6d0076173e7a27d70754d8c5c7dca",
+      "references/generative-tools.md": "dd68acadfc8497fcf576165b046f3e511cc0f1610454155c51b60aaa08b67f9d",
       "references/hook-system.md": "2967ecbf32423bbb70ca9587b0af8d257466c852106fe909f6447bbab9a18002",
       "references/imessage-video-ads.md": "99627f4a43f9ee8394be49c95bb865496037cf9901dfcdc1d1b0af9d86396aec",
       "references/meta-creative-formats.md": "ee11beb2692c5e4ba3ad064db4d40c4313e78c0333081b6c68878ead6023ca0d",
@@ -2592,7 +2592,7 @@
      "path": "skills/copywriting",
      "shipped": {
       "SKILL.md": "2f2fbd34695239dc136d67df8c5444e6dd3475792047336f799f2d7648112264",
-      "references/ai-tells.md": "8cb926bc65703ec1a82842464e43d2f24bf408302dc5c8f312145033a34fb84f",
+      "references/ai-tells.md": "1a7532cd357fd2be58ab752ee908d486f378bcc3077b307609681114eba44903",
       "references/copy-frameworks.md": "10ad4659f8fa3ee0edf892425816df86476a467d99bc00eef5e2fe2c0f7f7c65",
       "references/natural-transitions.md": "9bd61b0de5be2c4de4ce130c68236b4f290b12737823827a458bb2b4c8584683"
      }
@@ -2658,7 +2658,7 @@
       "references/attribution-models.md": "503c61bf2f38d54755398fc5b1bb0d190e989c59494b097407652ae65bf474af",
       "references/by-business-type.md": "224a937e09842dbd7a8e00fb67f060cd1ac50f58f9f576be8d015a7c800c9de4",
       "references/demo-attribution.md": "e5d9b9cdb9b8327cdf1ec7c96a5804e953f854844c2447950fb9b731e30d643d",
-      "references/first-party-tracking.md": "e727098f954382f2f435673b0756a638f289cef4f94cacf203369dc8764e1628",
+      "references/first-party-tracking.md": "3304fbedde37424fb316a6cd4a7ed1899ce9fae3618748c0a811eeda204cd49f",
       "references/measurement-paradigms.md": "5efca610abaa3a80a31cd6be5e835e4449d54462c5314e97b055b86413dee5b2",
       "references/pause-test.md": "c285a15adcaa173eff45ea546628c79be4ebfa07b2081407499857f4cc82a536"
      }
@@ -3367,7 +3367,7 @@
      "shipped": {
       "SKILL.md": "b5d7adb3f15ead7e5e572029240c4bd627a229e6278936cedd0c04caa6c6da99",
       "references/golang-general-backend-security.md": "a73c47c34497b120672d48411fe51dc90d426a571801a0b3f649e2ce4ec658b4",
-      "references/javascript-express-web-server-security.md": "427835cbb5be7ba96172ea6ca9af80ddd4419c833e9ebf870996740c80d8406c",
+      "references/javascript-express-web-server-security.md": "80aa7053b84f88b576ea23cd4c5eca7308a1cfa19877ef8d787f2695d7134eb5",
       "references/javascript-general-web-frontend-security.md": "3a7bc7b3f6e7ff043db9dbaa8933894d7a19d987d0607e4ddae5d70184a63d63",
       "references/python-django-web-server-security.md": "4fb69b5d45f10e588d1a8c35cdc5f59e18910f6b46a93e2d342d90f286f8dfd2",
       "references/python-fastapi-web-server-security.md": "7383c7f4fc271190b05e562ada7e825982a2c76b6c79a9f95a1da7687b65a616",

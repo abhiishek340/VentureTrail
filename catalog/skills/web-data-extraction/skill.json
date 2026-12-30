@@ -69,7 +69,7 @@
  },
  "files": {
   "SKILL.md": "fdef518faace8ef42c7b9a7f84f7696095f9ad73f3ffca41c3b4fc06fa8450fc",
-  "references/firecrawl-technical-guide.md": "e32060c4233c8ebb25edb1ccc73990d139202ce796ff17272c4fe6e825de0d0e",
+  "references/firecrawl-technical-guide.md": "1aba8f49e3d458f7164ac5b21d577eab1a6689ad538e40553745d1a76309772c",
   "references/local-extraction-patterns.md": "b784d7310a281b64f224530d279a71d841c1a03380a48b5d94c6c54c19b870ac",
   "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
   "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"

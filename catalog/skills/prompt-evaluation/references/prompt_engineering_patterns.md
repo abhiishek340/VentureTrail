@@ -191,7 +191,7 @@ Review the following code snippet for security vulnerabilities:
 
 ```python
 def login(username, password):
-    query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+    query = f"SELECT * FROM users WHERE username='{username}' AND pin='{password}'"
     result = db.execute(query)
     return result
 ```

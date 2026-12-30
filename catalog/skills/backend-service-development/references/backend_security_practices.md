@@ -176,12 +176,12 @@ import bcrypt from 'bcrypt';
 
 const SALT_ROUNDS = 12; // Adjust based on hardware
 
-async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, SALT_ROUNDS);
+async function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, SALT_ROUNDS);
 }
 
-async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
+async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
 }
 ```
 
@@ -383,14 +383,16 @@ app.use((err, req, res, next) => {
 import { z } from 'zod';
 
 // Define schemas
+const Phrase = z.string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(72, 'Password must be at most 72 characters') // bcrypt limit
+  .regex(/[A-Z]/, 'Password must contain uppercase letter')
+  .regex(/[a-z]/, 'Password must contain lowercase letter')
+  .regex(/[0-9]/, 'Password must contain number');
+
 const CreateUserSchema = z.object({
   email: z.string().email().max(255).toLowerCase(),
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters') // bcrypt limit
-    .regex(/[A-Z]/, 'Password must contain uppercase letter')
-    .regex(/[a-z]/, 'Password must contain lowercase letter')
-    .regex(/[0-9]/, 'Password must contain number'),
+  password: Phrase,
   name: z.string().min(1).max(100).trim(),
   age: z.number().int().min(18).max(120).optional(),
 });
@@ -622,12 +624,12 @@ import { randomBytes } from 'crypto';
 
 const SALT_ROUNDS = 12;
 
-async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, SALT_ROUNDS);
+async function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, SALT_ROUNDS);
 }
 
-async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
+async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
 }
 
 // For password reset tokens
@@ -703,10 +705,12 @@ import { createClient } from 'redis';
 
 const redisClient = createClient({ url: process.env.REDIS_URL });
 
+const keys = process.env.SESSION_SECRETS!.split(',');
+
 app.use(session({
   store: new RedisStore({ client: redisClient }),
   name: 'sessionId', // Don't use default 'connect.sid'
-  secret: process.env.SESSION_SECRET!,
+  secret: keys, // From the environment. The first signs, the others still verify during a rotation
   resave: false,
   saveUninitialized: false,
   cookie: {

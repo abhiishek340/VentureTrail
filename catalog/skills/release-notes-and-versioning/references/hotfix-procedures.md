@@ -426,13 +426,14 @@ curl -s https://api.ourapp.com/health | jq '.'
 
 # Check error rates
 echo "--- Error Rates (last 30min) ---"
+KEY="$DATADOG_API_KEY"
 curl -s "https://api.datadog.com/api/v1/query?query=sum:application.errors{*}" \
-  -H "DD-API-KEY: $DATADOG_API_KEY" | jq '.series[0].pointlist[-1][1]'
+  -H "DD-API-KEY: $KEY" | jq '.series[0].pointlist[-1][1]'
 
 # Check response times
 echo "--- Response Times ---" 
 curl -s "https://api.datadog.com/api/v1/query?query=avg:application.response_time{*}" \
-  -H "DD-API-KEY: $DATADOG_API_KEY" | jq '.series[0].pointlist[-1][1]'
+  -H "DD-API-KEY: $KEY" | jq '.series[0].pointlist[-1][1]'
 
 # Check database connections
 echo "--- Database Status ---"

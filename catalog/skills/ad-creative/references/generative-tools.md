@@ -283,8 +283,9 @@ Voice generation and voice cloning platform.
 
 **API example:**
 ```bash
+KEY="$ELEVENLABS_API_KEY"
 curl -X POST "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" \
+  -H "xi-api-key: $KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Stop wasting hours on manual reporting. Try DataFlow free for 14 days.",

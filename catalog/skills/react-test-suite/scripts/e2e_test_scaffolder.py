@@ -587,7 +587,7 @@ export const test = base.extend<AuthFixtures>({
     // const response = await page.request.post('/api/auth/login', {
     //   data: {
     //     email: process.env.TEST_EMAIL,
-    //     password: process.env.TEST_PASSWORD,
+    //     password: pw,  // from TEST_PASSWORD
     //   },
     // });
     // const { token } = await response.json();

@@ -169,7 +169,7 @@ def _file_problems(entry, folder):
             out.append(f"{name} is a link. Copy the file instead")
         elif path.suffix in (".md", ".py", ".json", ".txt", ".csv"):
             found = find_secrets(path.read_text(encoding="utf-8", errors="replace"))
-            out += [f"{name} seems to contain a {kind}" for kind in found if kind != "password"]
+            out += [f"{name} seems to contain a {kind}" for kind in found]
         if path.suffix == ".py":
             try:
                 compile(path.read_text(encoding="utf-8"), name, "exec")

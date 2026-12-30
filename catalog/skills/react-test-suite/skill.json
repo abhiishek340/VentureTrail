@@ -68,10 +68,10 @@
  "files": {
   "SKILL.md": "9776b06175e3a0c8e67a00e1574dfb9adf8c992d7cf036da1f54c6533a32ed37",
   "references/qa_best_practices.md": "e37c0ad11bbc2aebc3d88094df85680a0a36471782be46a12b739809aef016d1",
-  "references/test_automation_patterns.md": "120b9c36cedd02e157d8af3894b9e88e4e0408a05f4b5689757e7b7c15c82578",
+  "references/test_automation_patterns.md": "d8ae1ffed11598ff8befbde9a411c52a11beee0c721635f0492196ca1904f86d",
   "references/testing_strategies.md": "77e62c88d5ebf6eaf720aa21022c6fc3198a7179674b3f8cd1a03dff277b4d8e",
   "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
-  "scripts/e2e_test_scaffolder.py": "d20b6de521ae73803b062a80d98c582ec6d0f735b69ba52c28d1f22d7910b6b1",
+  "scripts/e2e_test_scaffolder.py": "5d09c9e52feb5878ed851a8c4b145322f79598153ac14482271469cb2929faff",
   "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
  }
 }

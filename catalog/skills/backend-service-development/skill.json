@@ -74,10 +74,10 @@
  },
  "files": {
   "SKILL.md": "07168305898662d378f2ab979c3d1dd6fde9a19b3e66349ba8e14fa31717de19",
-  "references/api_design_patterns.md": "b474416e963f7538af0d60d28f570e20b5bbb4bf546c1ae5627c2b8c9132d845",
-  "references/backend_security_practices.md": "69750041115c6780a7e4842be1650e5ee5d40c271cca5c50cede60281c3ecd8e",
+  "references/api_design_patterns.md": "e9cf8061b7cdbe3155fab59c9aef6c0dcf0433d7d6d7e3527dba82db745a90c2",
+  "references/backend_security_practices.md": "606825780c54fc87f8829e4d258ec0a96ebcf447006d39a5ea6ba34c27ce9b00",
   "references/composition_map.md": "b4ed186d1634ad534a5fadc67452a51c70a1215a8d3395543d6266213f428c4a",
-  "references/database_optimization_guide.md": "6603c50b79cdfe63f5f9a87ab9753c5b9efb954495bd5aa71ba57828c735d186",
+  "references/database_optimization_guide.md": "657bdb800f76e2bb97bdf0d2f45edffa1362fbe46b8b41bd54dfced2a09959ed",
   "references/forcing_questions.md": "1e3cbefbb164ec7db2e5cf653da2f352e96bdff008813f4d5a499f57d906b174",
   "scripts/backend_decision_engine.py": "79e9607c455ef2eea44cff4c5c38d4fd24b1510fb7c43e7a7d7d4587eed42c43",
   "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"

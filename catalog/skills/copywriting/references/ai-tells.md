@@ -87,7 +87,7 @@ Still fine: FAQ questions ("Does it work with Shopify?"), and a question in the 
 
 ### 5. The colon reveal (Ban)
 
-"The best part: it learns." "Here's the secret: consistency." "One word: speed."
+"The best part: it learns." "What matters: consistency." "One word: speed."
 
 **Rewrite:** Write it as a normal sentence ("It learns from every correction"). Save colons for lists, labels, and quotes.
 

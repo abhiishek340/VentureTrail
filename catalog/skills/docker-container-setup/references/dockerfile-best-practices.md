@@ -126,12 +126,12 @@ USER appuser
 ### Secret Management
 ```dockerfile
 # Bad — secret baked into layer
-ENV API_KEY=sk-12345
+ENV API_KEY=<key>
 
 # Good — BuildKit secret mount (never in layer)
 RUN --mount=type=secret,id=api_key \
-    export API_KEY=$(cat /run/secrets/api_key) && \
-    ./configure --api-key=$API_KEY
+    KEY=$(cat /run/secrets/api_key) && \
+    ./configure --api-key=$KEY
 ```
 
 Build with:

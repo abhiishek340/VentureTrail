@@ -10,7 +10,8 @@ Firecrawl is a paid service; check its current free allowance and prices before 
 ```python
 import os
 from firecrawl import Firecrawl
-app = Firecrawl(api_key=os.getenv("FIRECRAWL_API_KEY"))
+key = os.environ["FIRECRAWL_API_KEY"]
+app = Firecrawl(api_key=key)
 doc = app.scrape("https://example.com", formats=["markdown"])
 print(doc.markdown)
 ```

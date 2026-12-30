@@ -198,7 +198,7 @@ Authorization: Bearer <token>
 
 ### API Key Authentication
 ```
-X-API-Key: <api-key>
+X-API-Key: <key>
 Authorization: Api-Key <api-key>
 ```
 

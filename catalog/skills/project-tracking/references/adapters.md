@@ -89,13 +89,14 @@ For Projects v2, the skill needs to discover field IDs once via `gh project fiel
 **Pattern:** Plane has Projects → Modules/Cycles → Issues. The "board" maps to a Plane Project; columns map to Plane "State" values.
 
 ```bash
+KEY="$PLANE_API_KEY"
 # List issues in a state
 curl -X GET "https://api.plane.so/api/v1/workspaces/<workspace>/projects/<project-id>/issues/?state__name=Ready" \
-  -H "X-API-Key: $PLANE_API_KEY"
+  -H "X-API-Key: $KEY"
 
 # Move issue (change state)
 curl -X PATCH "https://api.plane.so/api/v1/workspaces/<workspace>/projects/<project-id>/issues/<issue-id>/" \
-  -H "X-API-Key: $PLANE_API_KEY" \
+  -H "X-API-Key: $KEY" \
   -H "Content-Type: application/json" \
   -d '{"state": "<state-id-for-In Progress>"}'
 ```

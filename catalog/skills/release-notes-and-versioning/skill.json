@@ -67,7 +67,7 @@
   "SKILL.md": "59ebc408fe1c851ef0ccc2cef988e133b06d3468fcf035c677c1ca8cc5e2681b",
   "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
   "references/ci-integration.md": "b583eb8bf409fd0eb90bbf3d6478c9db22765cbd73b67b2cdb8bf033bd0379e2",
-  "references/hotfix-procedures.md": "bd23dd132f2f62e1503b4fc9b614195a950382be5620669d8a34a50f82eaa5c8",
+  "references/hotfix-procedures.md": "e52ccf70cf6a779c33d67e8db931e9f8896507e14c731a206f278ffbbd52423d",
   "references/monorepo-strategy.md": "e644b927cb08f0213c3b75c624417a718ffa39b2a517c0041bb4c3b30149f9db",
   "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
  }

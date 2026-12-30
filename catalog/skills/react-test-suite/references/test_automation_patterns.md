@@ -337,6 +337,7 @@ interface AuthFixtures {
 }
 
 export const test = base.extend<AuthFixtures>({
+  // userPw and adminPw come from process.env.TEST_USER_PW and process.env.TEST_ADMIN_PW
   testUser: async ({}, use) => {
     const user = createUser();
     await use(user);
@@ -347,7 +348,7 @@ export const test = base.extend<AuthFixtures>({
     await page.request.post('/api/auth/login', {
       data: {
         email: testUser.email,
-        password: 'testpassword',
+        password: userPw,
       },
     });
 
@@ -364,7 +365,7 @@ export const test = base.extend<AuthFixtures>({
     await page.request.post('/api/auth/login', {
       data: {
         email: admin.email,
-        password: 'adminpassword',
+        password: adminPw,
       },
     });
 

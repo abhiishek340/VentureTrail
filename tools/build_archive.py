@@ -18,7 +18,7 @@ from vtlib import __version__, evidence  # noqa: E402  pylint: disable=wrong-imp
 PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
          "pyproject.toml", "sources.lock.json", ".github", "benchmarks", "catalog", "docs", "evaluation", "examples", "skills", "tests", "tools"]
 NEVER = {"__pycache__", ".DS_Store", ".git", ".work", ".venturetrail", ".venv", "dist", "installed.json"}
-KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ""}
+KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ""}
 
 
 def contents(root=ROOT):
@@ -34,7 +34,7 @@ def contents(root=ROOT):
             if item.is_symlink():
                 raise SystemExit(f"{name} is a link")
             if item.is_file():
-                if item.suffix not in KINDS:
+                if item.suffix not in KINDS and not item.name.startswith("LICENSE"):
                     raise SystemExit(f"{name} is not a kind of file that is released")
                 found.append(name.as_posix())
     return sorted(found)

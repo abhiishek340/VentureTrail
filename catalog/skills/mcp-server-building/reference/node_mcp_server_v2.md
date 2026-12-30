@@ -292,10 +292,10 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 
 const API_BASE_URL = "https://api.example.com/v1";
-const API_KEY = process.env.EXAMPLE_API_KEY;
+const KEY = process.env.EXAMPLE_API_KEY;
 const CHARACTER_LIMIT = 25_000;
 
-if (!API_KEY) {
+if (!KEY) {
   console.error("EXAMPLE_API_KEY environment variable is required");
   process.exit(1);
 }

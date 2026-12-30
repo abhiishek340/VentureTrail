@@ -417,10 +417,11 @@ export const options = {
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000'
 
 export function setup() {
-  // Get auth token once
+  // Get auth token once, with a password from the environment
+  const pw = __ENV.LOADTEST_PW
   const loginRes = http.post(`${BASE_URL}/api/auth/login`, JSON.stringify({
     email: 'loadtest@example.com',
-    password: 'loadtest123',
+    password: pw,
   }), { headers: { 'Content-Type': 'application/json' } })
   
   return { token: loginRes.json('token') }
