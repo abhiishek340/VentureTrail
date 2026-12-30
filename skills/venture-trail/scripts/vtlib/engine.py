@@ -30,7 +30,7 @@ class Project:
     def states(self, rows=None, today=None):
         rows = self.rows() if rows is None else rows
         today = today or self.ledger.today()
-        return graph.evaluate(rows, lambda row: expiry(row, today)+self.file_reasons(row))
+        return graph.evaluate(rows, lambda row: expiry(row, today)+self.file_reasons(row)+outdated_review(row, rows))
 
     def file_reasons(self, row):
         problem = self.base is not None and evidence.file_problem(row, self.base)
@@ -88,9 +88,10 @@ class Project:
         return self._add("receipt", data, reason=f"Import test report {name}", request=request, preview=preview)
 
     def content(self, record, rows=None):
-        """A short code for the exact content of a record. A review must quote it."""
-        row = self.get(record, rows)
-        return fingerprint(dict(data=row["data"], computed=row["computed"]))[:8]
+        """A short code for a record and everything it rests on. A review must quote it."""
+        rows = self.rows() if rows is None else rows
+        self.get(record, rows)
+        return version(rows, record)
 
     def review(self, target, reviewer, verdict, note, content, request=None):
         """Record a person's review of a record exactly as it stands."""
@@ -191,6 +192,25 @@ def expiry(row, today):
     if end and end < today.isoformat():
         return [dict(kind="expired", source=row["record"], text=f"Expired on {end}. Check it again.")]
     return []
+
+
+def version(rows, record):
+    """A code for a record's content and for every field read on the way down to its evidence.
+
+    Confirming a record against changed evidence keeps its text but gives a new code, so an
+    approval given for the old evidence does not carry over.
+    """
+    row = rows[record]
+    below = graph.upstream(rows, record) | {record}
+    read = sorted((key, i["from"], i["field"], i["print"]) for key in below for i in rows[key].get("inputs", ()))
+    return fingerprint(dict(data=row["data"], computed=row["computed"], read=[list(r) for r in read]))[:8]
+
+
+def outdated_review(row, rows):
+    target = row["data"].get("target") if row["type"] == "approval" else None
+    if target is None or rows[target]["op"] == "retract" or version(rows, target) == row["data"]["content"]:
+        return []
+    return [dict(kind="reviewed", source=target, text=f"This review was for an earlier version of {target} or its evidence")]
 
 
 def keep_body(row):
@@ -379,7 +399,7 @@ def settle(ch, today):
 
 def impact(before, after, today):
     """What a change does to every record: values that moved and states that flipped."""
-    states = [graph.evaluate(rows, lambda row: expiry(row, today)) for rows in (before, after)]
+    states = [graph.evaluate(rows, lambda row, rows=rows: expiry(row, today)+outdated_review(row, rows)) for rows in (before, after)]
     affected, unaffected = [], []
     for key in graph.order(after):
         row, old = after[key], before.get(key)
@@ -466,8 +486,7 @@ def _source(data, rows, today, old):
 
 
 def _approval(data, rows, today, old):
-    row = rows[data["target"]]
-    require(fingerprint(dict(data=row["data"], computed=row["computed"]))[:8] == data["content"],
+    require(version(rows, data["target"]) == data["content"],
             f"{data['target']} changed during the review. Read it again.")
     return {}
 

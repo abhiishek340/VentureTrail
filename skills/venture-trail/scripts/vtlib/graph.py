@@ -105,3 +105,14 @@ def downstream(rows, start):
         if any(link["from"] in hit for link in rows[key].get("inputs", ())):
             hit.add(key)
     return [k for k in order(rows) if k in hit and k != start]
+
+
+def upstream(rows, start):
+    """Everything `start` rests on, directly or not."""
+    found, todo = set(), [start]
+    while todo:
+        for link in rows[todo.pop()].get("inputs", ()):
+            if link["from"] in rows and link["from"] not in found:
+                found.add(link["from"])
+                todo.append(link["from"])
+    return found

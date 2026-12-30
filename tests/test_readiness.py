@@ -53,6 +53,21 @@ class ReadinessTests(unittest.TestCase):
         self.p.update("TSK-1", {"status": "done"}, "Fixed")
         self.assertEqual(self.failing(), {})
 
+    def test_an_approval_does_not_survive_changed_evidence(self):
+        """Confirming the launch against new cash figures keeps its text, so only the evidence differs."""
+        self.p.update("finance", {"cash": 1000}, "Counted again")
+        self.p.update("launch", {}, "It still holds")
+        self.assertEqual(self.p.states()["launch"]["state"], "current")
+        self.assertEqual(self.failing(), {"Someone other than the owner approved this draft": "Earlier reviews were for a different version"})
+        self.assertEqual(self.p.states()["APR-1"]["reasons"][0]["kind"], "reviewed")
+        self.p.review("launch", "Kim", "approved", "Read with the new cash", self.p.content("launch"))
+        self.assertEqual(self.failing(), {})
+
+    def test_an_approval_returns_when_the_change_is_undone(self):
+        change = self.p.update("finance", {"cash": 1000}, "Typo").change
+        self.p.undo(change)
+        self.assertEqual(self.failing(), {})
+
     def test_empty_project_is_not_ready(self):
         self.assertFalse(readiness({}, {}, self.p.ledger.today())["ready"])
         self.assertEqual(sum(not c["ok"] for c in readiness({}, {}, self.p.ledger.today())["checks"]), 5)
