@@ -1,6 +1,8 @@
 """Command line. Reading never creates files. Corrections are previewed first."""
 import argparse
+import difflib
 import json
+import shlex
 import signal
 import sqlite3
 import sys
@@ -9,7 +11,7 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import __version__, engine, evidence, finance, graph, guides, install, keep, memory, model, portable, release, reports, server, stages, story, views
+from . import __version__, engine, evidence, finance, graph, guides, install, keep, memory, model, portable, release, reports, runs, server, stages, story, views
 from .commands import COMMANDS, build, command, option
 from .guides import pretty
 from .store import Ledger
@@ -120,22 +122,30 @@ def new(ctx):
     several = len(ctx.ledger.projects()) > 1
     prefix = f"--project {project['slug']} " if several else ""
     ctx.say(f"Started {project['name']} ({project['slug']}). {stages.PATHS[project['path']]['about']}.\n"
-            f"Next: python3 vt.py {prefix}today", project)
+            f"Next: {program()} {prefix}today", project)
+
+
+def program():
+    """How this program was called, so that a suggested command works when it is copied."""
+    name = Path(sys.argv[0])
+    if name.name == "__main__.py":
+        return "python3 -m venturetrail"
+    return f"python3 {shlex.quote(str(name))}" if name.suffix == ".py" else "vt"
 
 
 @command("projects", "List the projects in this file")
 def projects(ctx):
     found = ctx.ledger.projects()
     ctx.say("\n".join(f"{p['slug'].ljust(24)} {p['path'].ljust(10)} {p['name']}" for p in found) or
-            "No projects yet. Start one with: python3 vt.py new \"My idea\"", found)
+            f"No projects yet. Start one with: {program()} init \"My idea\"", found)
 
 
 @command("today", "Show what needs a decision now")
 def today(ctx):
     project = ctx.ledger.project()
     if not project:
-        ctx.say("Nothing is recorded yet. Start with: python3 vt.py new \"My idea\"\n"
-                "To look around first: python3 demo.py", dict(project=None, items=[], next=None))
+        ctx.say(f"Nothing is recorded yet. Start with: {program()} init \"My idea\"\n"
+                f"To look around first: {program()} demo", dict(project=None, items=[], next=None))
         return
     rows, day = ctx.ledger.rows(), ctx.ledger.today()
     states = ctx.project.states(rows)
@@ -143,9 +153,12 @@ def today(ctx):
     where, advice = stages.suggest(project["path"], rows, states)
     lines = [f"{project['name']} · {day}", ""]
     lines += [f"{n}. {i['title']} ({i['record']})\n   {i['why']}.\n   → {i['action']}" for n, i in enumerate(items, 1)]
-    lines += [] if items else ["Nothing is waiting for a decision."]
+    waiting = runs.attention(ctx.project, rows, states)
+    lines += [f"{n}. {i['title']} ({i['record']})\n   {i['why']}.\n   → {i['action']}" for n, i in enumerate(waiting, len(items)+1)]
+    lines += [] if items or waiting else ["Nothing is waiting for a decision."]
     lines += ["", f"Next step: {where+'. ' if where else ''}{advice}"]
-    ctx.say("\n".join(lines), dict(project=project, items=items, next=dict(record=where, advice=advice)))
+    lines += [f"To write it down: {program()} template {where} > {where}.json, fill it in, then {program()} save {where}.json. Or use the form in the browser: {program()} serve"] if where in stages.STEPS else []
+    ctx.say("\n".join(lines), dict(project=project, items=items, waiting=waiting, next=dict(record=where, advice=advice)))
 
 
 # Evidence and records -----------------------------------------------------------
@@ -471,7 +484,7 @@ def document(ctx):
     require(project, "Nothing is recorded yet")
     since = date(ctx.args.since) if ctx.args.since else date(views.later(day, -7))
     print({"record": lambda: reports.record_report(project, rows, states, day), "plan": lambda: reports.build_plan(rows, states),
-           "weekly": lambda: reports.weekly(ctx.ledger, rows, states, day, since),
+           "weekly": lambda: reports.weekly(ctx.ledger, rows, states, day, since, runs.attention(ctx.project, rows, states)),
            "board": lambda: reports.board(rows, states, day)}[name](), end="")
 
 
@@ -525,6 +538,10 @@ def calc(ctx):
     if not a.file and a.formula in finance.EXAMPLES:
         print(f"{finance.FORMULAS[a.formula]['purpose']}: {finance.FORMULAS[a.formula]['text']}\n\nGive the inputs as a JSON file, or - for standard input. An example:\n{pretty(finance.EXAMPLES[a.formula])}")
         return
+    if a.formula not in finance.FORMULAS:
+        near = difflib.get_close_matches(a.formula, finance.FORMULAS, 1, 0.5)
+        raise ValueError(f"No formula called {a.formula}."+(f" Did you mean {near[0]}?" if near else " `calc` lists them all."))
+    require(not a.file or a.file == "-" or Path(a.file).is_file(), f"No file called {a.file[:60] if a.file else ''}. Put the inputs in a JSON file, or pass them with: echo '{{...}}' | {program()} calc {a.formula} -")
     require(a.file, "Give the inputs as a JSON file, or - for standard input")
     print(pretty(finance.calculate(a.formula, read_json(a.file))))
 
@@ -577,7 +594,7 @@ def demo(ctx):
 def install_skill(ctx):
     done = install.install(ctx.args.to, ctx.args.update)
     print(f"Copied {done['files']} files to {done['home']}\nStart a new session in the assistant so it finds the skill.\n"
-          f"To take it away: python3 vt.py remove --from {ctx.args.to}")
+          f"To take it away: {program()} remove --from {ctx.args.to}")
 
 
 @option("--from", dest="folder", type=Path, required=True, metavar="FOLDER", help="the same folder given to `install`")

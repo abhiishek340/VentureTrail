@@ -4,7 +4,7 @@ import re
 import sqlite3
 
 from .engine import in_force, title
-from .receipts import current_runs
+from .receipts import current_runs, same_revision
 from .values import require
 
 NOT_CUSTOMERS = "AI-generated or simulated material is not evidence from customers."
@@ -234,10 +234,13 @@ def today(rows, states, day):
             item(6, key, f"Expires on {d['expires']}", "Check it again", d["expires"])
         elif kind == "assumption" and d["status"] == "failed" and not used(rows, key):
             item(4, key, "A failed assumption is not linked to any decision", "Link it or explain why it does not matter")
-    if "verify" in live(rows) and states["verify"]["state"] == "current" and rows["verify"]["computed"]["clean"]:
-        failing = [r for r in current_runs(rows, rows["verify"]["data"]["revision"]) if not r["ok"]]
+    checked = "verify" in live(rows) and states["verify"]["state"] == "current" and rows["verify"]["computed"]["clean"]
+    newest = max(live(rows, "receipt").values(), key=lambda r: r["id"], default=None)
+    revisions = ([("verify", rows["verify"]["data"]["revision"])] if checked else [])+([(newest["record"], newest["data"]["revision"])] if newest else [])
+    for key, revision in revisions[:1] if len(revisions) > 1 and same_revision(revisions[0][1], revisions[1][1]) else revisions:
+        failing = [r for r in current_runs(rows, revision) if not r["ok"]]
         if failing:
-            item(1, "verify", "; ".join(f"{r['suite']}: {r['why']}" for r in failing), "Fix it, or settle which report counts")
+            item(1, key, "; ".join(f"{r['suite']}: {r['why']}" for r in failing), "Fix it, or settle which report counts")
     for key, row in live(rows, "goal").items():
         if row["data"]["status"] == "active" and row["data"].get("due") and row["data"]["due"] < iso:
             item(4, key, f"The goal was due on {row['data']['due']}", "Record the result, or set a new date", row["data"]["due"])
@@ -245,6 +248,9 @@ def today(rows, states, day):
         if test["overdue"]:
             item(3, test["record"], f"The test ended on {test['deadline']} with no result", "Record the result, or stop it",
                  test["deadline"])
+    from .memory import conflicts  # pylint: disable=import-outside-toplevel
+    for clash in conflicts(rows, states, day):
+        item(4, clash["values"][0]["record"], f"These cannot both hold: {clash['text']}", "Correct one, or say since when it holds")
     return sorted(items, key=lambda i: (i["rank"], i["due"] or "", i["record"]))
 
 

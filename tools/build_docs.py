@@ -87,7 +87,7 @@ def workflows_page():
 
 
 def usage(name, spec):
-    parts = [name]
+    parts, last = [name], None
     for names, how in spec["options"]:
         flag = names[0].startswith("-")
         takes = how.get("action") in (None, "append")
@@ -96,9 +96,13 @@ def usage(name, spec):
             text = names[0]+(f" {value}" if takes else "")
             parts.append(text if how.get("required") else f"[{text}]")
         else:
+            if "after --" in (how.get("help") or ""):
+                parts.append(None)
+                last = f"-- {value} ..."
+                continue
             many = {"*": f"[{value} ...]", "+": f"{value} ...", "?": f"[{value}]"}.get(how.get("nargs"), value)
             parts.append(many)
-    return " ".join(p for p in parts if isinstance(p, str))
+    return " ".join(p for p in [*parts, last] if isinstance(p, str))
 
 
 def commands_page():

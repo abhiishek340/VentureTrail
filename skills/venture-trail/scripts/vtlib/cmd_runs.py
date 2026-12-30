@@ -61,7 +61,7 @@ def ask(ctx):
         return None
     out = [f"Plan ({'workflow '+plan['source'] if plan['workflow'] else 'put together from skills'}):", plan_text(plan["plan"])]
     if plan["workflow"] and plan["workflow"].get("because"):
-        out.append("Chosen because of: "+", ".join(plan["workflow"]["because"]))
+        out.append("Chosen because of these words: "+", ".join(plan["workflow"]["because"]))
     elif plan["skills"]:
         out += [f"{f['id']} matched {', '.join(f['because'])}" for f in plan["skills"][:3]]
     out += [f"Limits found: {'; '.join(l['text'] for l in plan['limits'])}"] if plan["limits"] else []

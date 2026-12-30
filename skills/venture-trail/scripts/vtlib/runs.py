@@ -431,6 +431,8 @@ def attention(project, rows, states):
         view = board(project, run, rows, states)
         if view["stopped"] or view["state"] == "finished":
             continue
+        if view["ready"]:
+            out.append(dict(record=run, run=run, title=view["goal"], why=f"Ready to be done: {', '.join(view['ready'])}", action=f"run next {run}"))
         for item in view["steps"]:
             if item["state"] == "approve":
                 out.append(dict(record=item["record"], run=run, title=item["do"], why=f"A result of {run} waits for your decision", action=f"Read it, then: run approve {run} {item['key']}"))

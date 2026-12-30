@@ -65,7 +65,7 @@ class ApiTests(ServerCase):
     def test_incomplete_requests(self):
         self.assertIn("Missing or unusable input: 'action'", self.bad("preview", {}))
         self.assertIn("Give a reason", self.bad("preview", dict(action="withdraw", id="brief", reason=" ")))
-        self.assertIn("Missing", self.bad("add", dict(type="claim", data=dict(kind="fact"))))
+        self.assertIn("still needs", self.bad("add", dict(type="claim", data=dict(kind="fact"))))
         status, _ = self.ask("/api/preview", raw="not json", Content_Type="application/json")
         self.assertEqual(status, 400)
         self.assertEqual(self.ask("/api/preview", raw="a=1", Content_Type="application/x-www-form-urlencoded")[0], 415)

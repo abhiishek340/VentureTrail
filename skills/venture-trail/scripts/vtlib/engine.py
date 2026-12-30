@@ -1,4 +1,5 @@
 """Record, correct, preview and undo. The rules behind every write."""
+import datetime as dt
 import re
 
 from . import finance, graph, model, receipts, stages
@@ -83,7 +84,7 @@ class Project:
         require(is_text(revision), "Name the revision that was tested")
         found = receipts.parse(raw, name)
         now = self.ledger.clock()
-        require(not found["ran_at"] or found["ran_at"][:10] <= now.date().isoformat(), f"{name} is dated in the future")
+        require(not found["ran_at"] or found["ran_at"][:10] <= max(now.date(), now.astimezone(dt.timezone.utc).date()).isoformat(), f"{name} is dated in the future")
         for row in self.rows().values():
             require(row["type"] != "receipt" or row["op"] == "retract" or row["data"]["sha256"] != found["sha256"],
                     f"This report is already recorded as {row['record']} for revision {row['data'].get('revision')}. "

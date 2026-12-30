@@ -41,7 +41,7 @@ def readiness(rows, states, day):
         named = len(runs) > 1
         check("Tests passed for this revision", all(r["ok"] for r in runs),
               "; ".join((f"{r['suite']}: " if named else "")+r["why"] for r in runs if not r["ok"] or all(s["ok"] for s in runs)), used)
-        ages = [(day-dt.date.fromisoformat(r["ran_at"][:10])).days if r["ran_at"] else None for r in runs]
+        ages = [max(0, (day-dt.date.fromisoformat(r["ran_at"][:10])).days) if r["ran_at"] else None for r in runs]
         age = None if None in ages else max(ages)
         check("The test report is recent", age is not None and age <= MAX_AGE_DAYS,
               "A report has no time in it" if age is None else f"Tests ran {age} day{'' if age == 1 else 's'} ago (limit {MAX_AGE_DAYS})", used)

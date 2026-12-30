@@ -8,7 +8,7 @@ import shlex
 import sys
 from pathlib import Path
 
-from . import auto, reports
+from . import auto, reports, runs
 from .views import later, live
 from .values import date
 
@@ -45,9 +45,11 @@ def write(project, what):
     if what == "monthly":
         return reports.monthly(ledger, rows, states, day)
     if what == "weekly":
-        return reports.weekly(ledger, rows, states, day, date(later(day, -7)))
+        return reports.weekly(ledger, rows, states, day, date(later(day, -7)), runs.attention(project, rows, states))
     found, _ = auto.compute(project, what, "")
     lines = next((v for v in found.values() if isinstance(v, list)), [])
+    if what == "today":
+        lines = lines+[f"{i['title']} ({i['record']}): {i['why']}. {i['action']}" for i in runs.attention(project, rows, states)]
     return f"# {WORK[what]} · {day}\n\n{found['summary']}\n\n"+"\n".join(f"- {line}" for line in lines)+"\n"
 
 

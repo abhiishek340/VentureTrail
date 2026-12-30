@@ -45,8 +45,9 @@ CREATE TRIGGER changes_no_delete BEFORE DELETE ON changes
 """
 
 
-def utcnow():
-    return dt.datetime.now(dt.timezone.utc)
+def now():
+    """The time here, with its distance from UTC. Days are then the days of the person, not those of London."""
+    return dt.datetime.now(dt.timezone.utc).astimezone()
 
 
 def slugify(name):
@@ -56,7 +57,7 @@ def slugify(name):
 class Ledger:
     """One database file, viewed through one selected project."""
 
-    def __init__(self, path, project=None, clock=utcnow):
+    def __init__(self, path, project=None, clock=now):
         self.path = str(path)
         self.clock = clock
         self.wanted = project
@@ -137,8 +138,9 @@ class Ledger:
     def rows(self, as_of=None):
         """Latest revision of every record, oldest record first.
 
-        With as_of (a date), only revisions recorded by the end of that day in
-        UTC are visible, so later knowledge cannot leak into the view.
+        With as_of (a date), only revisions recorded by the end of that day are
+        visible, by the calendar where they were recorded, so later knowledge
+        cannot leak into the view.
         """
         project = self.project()
         if not project:

@@ -25,10 +25,16 @@ group("integrations", "Read from other places. Nothing is ever written there")
 def init(ctx):
     project = ctx.ledger.create_project(ctx.args.name, ctx.args.path)
     ctx.ledger.wanted = project["slug"]
-    where, advice = stages.suggest(project["path"], {}, {})
-    ctx.say(f"Created {project['name']} in {ctx.args.db}\n\nFirst: {advice} ({where})\nOr say what you want:  ask \"your question or goal\"\nTo see it in the browser:  serve", project)
+    from .cli import program  # pylint: disable=import-outside-toplevel
+    goal, limit, unknown = FIRST[project["path"]]
+    ctx.say(f"Created {project['name']} in {ctx.args.db}\n\nFirst say what you want to reach, what limits you and what you do not know. For example:\n"
+            f"  {program()} onboard --goal \"{goal}\" --limit \"{limit}\" --unknown \"{unknown}\"\n"
+            f"Then ask for what you need:\n  {program()} ask \"your question or goal\"\nTo see it in the browser:\n  {program()} serve", project)
 
 
+FIRST = {"new-idea": ("Three paying customers by June", "Two evenings a week", "What they use today and what it costs them"),
+         "existing": ("Bring support requests down by a third", "No new hire this year", "Which requests come up most"),
+         "question": ("Decide on the new price before March", "Keep current customers on their plan", "How many would leave")}
 QUESTIONS = (("goal", "What do you want to reach, and by when?"), ("constraint", "What limits you (money, time, people)?"), ("fact", "What do you already know from real conversations or numbers?"),
              ("question", "What do you most need to find out?"))
 
@@ -103,7 +109,7 @@ def update(ctx):
 def weekly(ctx):
     rows, states = ctx.now()
     day = ctx.ledger.today()
-    print(reports.weekly(ctx.ledger, rows, states, day, date(ctx.args.since or views.later(day, -7))))
+    print(reports.weekly(ctx.ledger, rows, states, day, date(ctx.args.since or views.later(day, -7)), runs.attention(ctx.project, rows, states)))
 
 
 @command("monthly", "Goals against numbers, decisions, lessons and open questions of the last month")
@@ -198,7 +204,7 @@ def evidence(ctx):
     from .graph import upstream  # pylint: disable=import-outside-toplevel
     below = upstream(rows, ctx.args.record) | {ctx.args.record} if ctx.args.record else set(rows)
     found = [c for c in research.audit(rows, states, ctx.ledger.today()) if c["claim"] in below]
-    ctx.say("\n\n".join(f"{c['statement']} ({c['claim']})\n  {c['verdict']}, from {len(c['origins'])} independent origin(s)"+("" if c["state"] == "current" else ", needs review")
+    ctx.say("\n\n".join(f"{c['statement']} ({c['claim']})\n  {c['verdict']}, from {len(c['origins'])} independent origin(s). For: {', '.join(c['supports']) or 'none'}. Against: {', '.join(c['contradicts']) or 'none'}"+("" if c["state"] == "current" else ", needs review")
                         + "".join(f"\n  - {g}" for g in c["gaps"]) for c in found) or "No claims recorded. Add one with: add claim statement=\"...\" kind=belief", found)
 
 
@@ -254,7 +260,7 @@ def revision():
 @command("evaluate", "Measure this copy: routing, memory and correction checks. Needs the full download", offline=True)
 def evaluate(ctx):
     home = Path(__file__).resolve().parents[4]/"evaluation"
-    require((home/"routing.py").is_file(), "The evaluation files are only in the full download")
+    require((home/"routing.py").is_file(), "An installed copy has no evaluation files. In the folder you cloned, run: python3 vt.py evaluate")
     code = 0
     for name in ("routing.py", "memory.py"):
         code = max(code, subprocess.run([sys.executable, str(home/name)], check=False).returncode)

@@ -44,7 +44,7 @@ class StageCommandTests(CliCase):
 
 class ProjectCommandTests(CliCase):
     def test_first_run_points_somewhere(self):
-        self.assertIn('new "My idea"', self.vt("today"))
+        self.assertIn('init "My idea"', self.vt("today"))
         self.assertIn("No projects yet", self.vt("projects"))
         self.assertEqual(list(self.dir.iterdir()), [])
 

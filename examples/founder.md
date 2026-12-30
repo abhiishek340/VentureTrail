@@ -15,9 +15,12 @@ order,library,paid
 $ vt init 'Gear reminders' --path existing
 Created Gear reminders in .venturetrail/project.db
 
-First: Describe one buyer, the last time the problem occurred, today's workaround, a measurable goal and a limit on time or spend. Separate founder beliefs from observations. (brief)
-Or say what you want:  ask "your question or goal"
-To see it in the browser:  serve
+First say what you want to reach, what limits you and what you do not know. For example:
+  python3 ~/VentureTrail/vt.py onboard --goal "Bring support requests down by a third" --limit "No new hire this year" --unknown "Which requests come up most"
+Then ask for what you need:
+  python3 ~/VentureTrail/vt.py ask "your question or goal"
+To see it in the browser:
+  python3 ~/VentureTrail/vt.py serve
 ```
 
 ```console
@@ -59,11 +62,11 @@ DEC-1 · Do we build it now? · current → stale
     because CAL-1 · value changed from 3 to 2
 Not affected: nothing else
 
-Nothing is saved yet. To apply, repeat the command with --confirm ec0eb4a75ea70dd2
+Nothing is saved yet. To apply, repeat the command with --confirm 7aa1716f51b46f03
 ```
 
 ```console
-$ vt exclude DAT-1 3 --reason 'Birch Bay was billed twice' --confirm ec0eb4a75ea70dd2
+$ vt exclude DAT-1 3 --reason 'Birch Bay was billed twice' --confirm 7aa1716f51b46f03
 Changed DAT-1, CAL-1 in change 5
 Needs review now: CLM-1, DEC-1
 ```
@@ -82,6 +85,7 @@ Gear reminders · 2026-12-30
    → Review this record
 
 Next step: brief. Describe one buyer, the last time the problem occurred, today's workaround, a measurable goal and a limit on time or spend. Separate founder beliefs from observations.
+To write it down: python3 ~/VentureTrail/vt.py template brief > brief.json, fill it in, then python3 ~/VentureTrail/vt.py save brief.json. Or use the form in the browser: python3 ~/VentureTrail/vt.py serve
 ```
 
 ```console

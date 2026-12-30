@@ -72,7 +72,7 @@
 | `compare --criteria "cost=3, speed=1" --option "NAME: cost=4, speed=2"` | Compare options by weighted criteria and see what would change the winner |  |
 | `evidence [RECORD] [--sources]` | How well each claim is supported, how independent its sources are and what is missing |  |
 | `research QUESTION ... [--start]` | Plan research on a question: what is known, what to look for and who checks it | yes |
-| `verify COMMAND ... --report REPORT [--suite SUITE]` | Run your own test command and record its report for the exact revision | yes |
+| `verify --report REPORT [--suite SUITE] -- COMMAND ...` | Run your own test command and record its report for the exact revision | yes |
 | `evaluate` | Measure this copy: routing, memory and correction checks. Needs the full download |  |
 | `mcp [--write]` | Serve this project to an assistant over the Model Context Protocol | yes |
 

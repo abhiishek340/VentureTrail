@@ -88,13 +88,16 @@ class Index:
         self.unknown = math.log(1+total)*.6
 
     def search(self, query, limit=10):
-        """Best matches as dicts with id, score, explained (0 to 1) and because (the words that matched)."""
+        """Best matches as dicts with id, score, explained (0 to 1) and because (the typed words that led to it)."""
         asked = collections.Counter(words(query))
         if not set(asked)-VAGUE:
             return []
-        wanted = {w: 1.0 for w in asked}
+        wanted, typed = {w: 1.0 for w in asked}, {}
+        for plain in reversed(re.findall(r"[^\W_]+", str(query))):
+            typed.update({w: plain for w in words(plain)})
         for word in asked:
             for other in SYNONYMS.get(word, ()):
+                typed.setdefault(other, typed.get(word, word))  # Shown as the word that was typed, which led to this one.
                 wanted[other] = max(wanted.get(other, 0), .4)
         mass = sum(self.rare.get(w, self.unknown) for w in asked)
         found = []
@@ -117,7 +120,7 @@ class Index:
             if score > 0:
                 share, hits = min(1, explained/mass), sum(w not in VAGUE and w in self.core[key] or bool(SYNONYMS.get(w, set()) & self.core[key]) for w in asked)
                 found.append(dict(id=key, score=round(score, 3), explained=round(share, 2), sure=share >= ENOUGH and hits >= min(2, len(asked)),
-                                  because=[w for _, w in sorted(because, reverse=True)[:5]]))
+                                  because=list(dict.fromkeys(typed.get(w, w) for _, w in sorted(because, reverse=True)))[:5]))
         return sorted(found, key=lambda f: (-f["score"], f["id"]))[:limit]
 
 

@@ -6,9 +6,12 @@ Goals, facts that change, cash and a weekly page. Copied from a real run by `too
 $ vt init 'Repair shop' --path existing
 Created Repair shop in .venturetrail/project.db
 
-First: Describe one buyer, the last time the problem occurred, today's workaround, a measurable goal and a limit on time or spend. Separate founder beliefs from observations. (brief)
-Or say what you want:  ask "your question or goal"
-To see it in the browser:  serve
+First say what you want to reach, what limits you and what you do not know. For example:
+  python3 ~/VentureTrail/vt.py onboard --goal "Bring support requests down by a third" --limit "No new hire this year" --unknown "Which requests come up most"
+Then ask for what you need:
+  python3 ~/VentureTrail/vt.py ask "your question or goal"
+To see it in the browser:
+  python3 ~/VentureTrail/vt.py serve
 ```
 
 ```console
@@ -153,9 +156,9 @@ $ vt ask 'write a procedure for answering quotes'
 Plan (put together from skills):
   1. known: Collect what is already recorded about the goal (worked out here)
   2. sop-writer: Writes step-by-step procedures, runbooks and training playbooks with owners and failure steps. (Project Manager, with sop-writer)
-sop-writer matched procedur, writ
-team-knowledge-base matched procedur, answer
-ai-search-optimization matched quot, answer
+sop-writer matched procedure, write
+team-knowledge-base matched procedure, answering
+ai-search-optimization matched quotes, answering
 It would help to know: process description
 You get: procedure with roles, steps and review date
 Several skills match about equally. Choose by what you want to end up with.

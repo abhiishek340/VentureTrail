@@ -118,11 +118,20 @@ def check(type_, data, today):
     require(isinstance(data, dict), "Record data must be an object")
     extra = sorted(set(data)-set(fields))
     require(not extra, f"Unknown field for a {type_}: {', '.join(extra)}")
+    absent = [f"{n} ({told(k)})" for n, k in fields.items() if data.get(n) is None and not k.endswith("?")]
+    require(not absent, f"{'An' if type_[0] in 'aeiou' else 'A'} {type_} still needs: {', '.join(absent)}")
     for name, kind in fields.items():
         if data.get(name) is None:
-            require(kind.endswith("?"), f"Missing {name} for a {type_}")
             continue
         check_field(name, kind.rstrip("?"), data[name], today)
+
+
+def told(kind):
+    """A field kind in words."""
+    if kind in (">=|<=",) or "|" in kind:
+        return " or ".join(kind.split("|"))
+    return dict(past="a day that is not in the future", date="a day such as 2027-01-31", score="1 to 5", count="a whole number", ref="a record such as EXP-1",
+                list="a list, in the terminal with ; between the parts").get(kind, kind)
 
 
 def check_field(name, kind, v, today):

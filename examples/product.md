@@ -14,9 +14,12 @@ P3: We lost nothing this year. I would not pay for this.
 $ vt init 'Lending desk' --path question
 Created Lending desk in .venturetrail/project.db
 
-First: Write the claim your answer depends on (claim)
-Or say what you want:  ask "your question or goal"
-To see it in the browser:  serve
+First say what you want to reach, what limits you and what you do not know. For example:
+  python3 ~/VentureTrail/vt.py onboard --goal "Decide on the new price before March" --limit "Keep current customers on their plan" --unknown "How many would leave"
+Then ask for what you need:
+  python3 ~/VentureTrail/vt.py ask "your question or goal"
+To see it in the browser:
+  python3 ~/VentureTrail/vt.py serve
 ```
 
 ```console
@@ -47,7 +50,7 @@ Recorded CLM-1 in change 5
 ```console
 $ vt evidence
 Coordinators lose hours finding equipment (CLM-1)
-  contested, from 2 independent origin(s)
+  contested, from 2 independent origin(s). For: INT-1, INT-2. Against: INT-3
 ```
 
 ```console
@@ -75,7 +78,7 @@ $ vt ask 'Turn what we heard into a short product requirements document'
 Plan (put together from skills):
   1. known: Collect what is already recorded about the goal (worked out here)
   2. prd-writer: Writes a short product requirements document with problem, users, value, scope and release plan. (Product Manager, with prd-writer)
-prd-writer matched requirement, short, turn, document, product
+prd-writer matched requirements, short, Turn, document, product
 It would help to know: problem or feature idea
 You get: eight-section PRD
 Effort: 1 step(s) of thinking. Nothing has started. To start: add --start

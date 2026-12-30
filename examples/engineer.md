@@ -26,9 +26,12 @@ sys.exit(not right)
 $ vt init Shop --path existing
 Created Shop in .venturetrail/project.db
 
-First: Describe one buyer, the last time the problem occurred, today's workaround, a measurable goal and a limit on time or spend. Separate founder beliefs from observations. (brief)
-Or say what you want:  ask "your question or goal"
-To see it in the browser:  serve
+First say what you want to reach, what limits you and what you do not know. For example:
+  python3 ~/VentureTrail/vt.py onboard --goal "Bring support requests down by a third" --limit "No new hire this year" --unknown "Which requests come up most"
+Then ask for what you need:
+  python3 ~/VentureTrail/vt.py ask "your question or goal"
+To see it in the browser:
+  python3 ~/VentureTrail/vt.py serve
 ```
 
 ```console
@@ -126,7 +129,7 @@ The test fails first, and its report is recorded for the exact commit:
 ```console
 $ vt verify --report report.xml -- python3 test_totals.py
 Recorded RCP-1 in change 5
-0 passed, 1 failed, 0 skipped on 0fe552b81fbf2459edf4e258d20d88a7e8ff7610
+0 passed, 1 failed, 0 skipped on 09ebb02b95f0b96b6fee4738e72435d426eccf83
 ```
 
 `totals.py`:
@@ -139,7 +142,7 @@ def total(prices, refunds):
 ```console
 $ vt verify --report report.xml -- python3 test_totals.py
 Recorded RCP-2 in change 6
-1 passed, 0 failed, 0 skipped on d2fbff048818dfd7c8dffb2baa9c1a4b80e209cc
+1 passed, 0 failed, 0 skipped on 3737914f6bc59abbf1e449010d48a8e37aff3847
 ```
 
 ```console
@@ -216,7 +219,7 @@ $ vt run done RUN-1 fix - <<'END'
  "summary": "Each refund is subtracted once.",
  "tests": {
   "command": "python3 test_totals.py",
-  "revision": "d2fbff048818dfd7c8dffb2baa9c1a4b80e209cc",
+  "revision": "3737914f6bc59abbf1e449010d48a8e37aff3847",
   "passed": 12,
   "failed": 0,
   "skipped": 0,
@@ -239,7 +242,7 @@ $ vt run done RUN-1 fix - <<'END'
  "summary": "Each refund is subtracted once.",
  "tests": {
   "command": "python3 test_totals.py",
-  "revision": "d2fbff048818dfd7c8dffb2baa9c1a4b80e209cc",
+  "revision": "3737914f6bc59abbf1e449010d48a8e37aff3847",
   "passed": 1,
   "failed": 0,
   "skipped": 0,

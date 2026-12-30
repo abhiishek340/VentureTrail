@@ -3,7 +3,7 @@ import datetime as dt
 
 from . import evidence, stages
 from .engine import Project
-from .store import utcnow
+from .store import now
 
 NAME = "Gear reminders (fictional demo)"
 ORDERS = """order,library,plan,paid,date
@@ -29,7 +29,7 @@ REPORT = """<?xml version="1.0"?>
 
 def build(ledger):
     """Fill an empty ledger. Returns the project operations with the normal clock restored."""
-    today = utcnow().date()
+    today = now().date()
     moment = [today]
 
     def day(offset):
@@ -106,5 +106,5 @@ def build(ledger):
           draft="See overdue gear and a draft reminder. Nothing is sent for you.",
           stop_condition="Pause if returned gear shows as overdue", owner="Sam")
     p.review("launch", "Alex", "approved", "Read the draft and the test report", p.content("launch"))
-    ledger.clock = utcnow
+    ledger.clock = now
     return p

@@ -114,8 +114,8 @@ def build_plan(rows, states):
     return "\n\n".join(out)+"\n"
 
 
-def weekly(ledger, rows, states, day, since):
-    """What moved, what is stuck and who acts next, from the change log."""
+def weekly(ledger, rows, states, day, since, waiting=()):
+    """What moved, what is stuck and who acts next, from the change log. `waiting` lists what runs need, see `runs.attention`."""
     changes = [c for c in views.timeline(ledger) if c["at"][:10] >= since.isoformat()]
     out = [f"# Weekly review · {since} to {day}"]
     for heading, kinds in (("Corrected", ("correct", "retract", "undo", "wording")), ("Added or decided", ("add", "stage"))):
@@ -124,7 +124,7 @@ def weekly(ledger, rows, states, day, since):
         out.append(f"## {heading}\n\n"+("\n".join(lines) or "Nothing."))
     todo = views.today(rows, states, day)
     out.append("## Needs a person\n\n"+("\n".join(f"- {cell(i['title'])} ({i['record']}): {cell(i['why'])}. {cell(i['action'])}."
-                                                  for i in todo) or "Nothing."))
+                                                  for i in [*todo, *waiting]) or "Nothing."))
     still = [k for k in views.live(rows) if states[k]["state"] == "stale"]
     out.append("## Waiting on the above\n\n"+(", ".join(k for k in still if k not in {i["record"] for i in todo}) or "Nothing."))
     soon = views.later(day, 7)
