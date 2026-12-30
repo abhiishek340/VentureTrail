@@ -8,7 +8,8 @@ from vtlib.server import WEB
 
 class WebFileTests(unittest.TestCase):
     def setUp(self):
-        self.page, self.code, self.style = ((WEB/n).read_text(encoding="utf-8") for n in ("index.html", "app.js", "style.css"))
+        self.page, first, second, self.style = ((WEB/n).read_text(encoding="utf-8") for n in ("index.html", "app.js", "work.js", "style.css"))
+        self.code = first+second
 
     def test_text_is_never_turned_into_markup_or_code(self):
         for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "DOMParser"):

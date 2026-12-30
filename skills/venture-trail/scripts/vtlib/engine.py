@@ -491,6 +491,8 @@ def title(row):
         return NOUNS.get(row["record"], row["record"].title())
     if row["type"] == "fact" and data.get("attribute"):
         return f"{data['subject']} · {data['attribute']}: {data['value']}"+(f" {data['unit']}" if data.get("unit") else "")
+    if row["type"] == "run":
+        return data["goal"][:160]
     if row["type"] == "share":
         return f"{data.get('record')} is shared with other projects"
     for name in ("title", "statement", "question", "hypothesis", "name", "participant", "lesson", "subject"):

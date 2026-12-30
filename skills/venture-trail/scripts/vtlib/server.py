@@ -3,6 +3,7 @@ import hmac
 import json
 import secrets
 import sqlite3
+import sys
 import traceback
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -15,7 +16,7 @@ from .store import Ledger
 from .values import require
 
 WEB = Path(__file__).resolve().parents[2]/"web"
-FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/work.js": ("work.js", "text/javascript"),
          "/style.css": ("style.css", "text/css"), "/icon.svg": ("icon.svg", "image/svg+xml")}
 MAX_BODY = 3_000_000
 HEADERS = {
@@ -23,6 +24,12 @@ HEADERS = {
                                "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
     "Cross-Origin-Resource-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin"}
+
+
+def program():
+    """How this copy is called in the terminal."""
+    name = Path(sys.argv[0])
+    return "vt" if name.suffix != ".py" else f"python3 {name.name}"
 
 
 class Refused(Exception):
@@ -61,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
                 project = engine.Project(ledger, base=self.server.base)
                 call = api.READS[name](project, query) if method == "GET" else api.WRITES[name](project, body)
             if name == "state":
-                call["demo"] = self.server.demo
+                call.update(demo=self.server.demo, program=program())
             self.send(200, json.dumps(call, ensure_ascii=False, allow_nan=False).encode(), "application/json")
         except Refused as error:
             self.fail(error.status, str(error))

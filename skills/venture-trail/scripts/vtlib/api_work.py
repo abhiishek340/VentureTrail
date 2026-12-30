@@ -18,10 +18,10 @@ def plan(project, query):
     from .cmd_runs import asks_memory  # pylint: disable=import-outside-toplevel
     request, picked = query.get("q", "").strip(), [s for s in query.get("skill", "").split(",") if s]
     require(request, "Say what you want to achieve")
-    if not picked and not query.get("workflow") and asks_memory(request):
+    if not picked and not query.get("workflow") and query.get("work") != "yes" and asks_memory(request):
         found = memory.recall(project, request, memory.shared_records(project.ledger))
         if found["lines"]:
-            return dict(kind="answer", **found)
+            return dict(found, kind="answer")
     skills = catalog.load(base(project))
     made = workflows.compile_plan(request, skills, workflows.load(base(project)), query.get("workflow"), picked)
     names = {f["id"]: skills[f["id"]]["summary"] for f in [*made["skills"], *(made.get("guesses") or ())] if f["id"] in skills}

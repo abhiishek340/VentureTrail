@@ -9,14 +9,16 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
+<script src="/work.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="side">
   <p class="brand">VentureTrail</p>
   <div id="switcher"></div>
+  <div id="tools" class="row" hidden><button type="button" id="search" aria-keyshortcuts="Meta+K Control+K">Go to…</button><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div>
   <nav id="nav" aria-label="Views"></nav>
-  <p class="local">Stored on this computer. Nothing is sent anywhere.</p>
+  <p class="local">Stored on this computer. Nothing is sent unless you ask for it.</p>
 </header>
 <main id="main" tabindex="-1">
   <noscript>This page needs JavaScript. The same work can be done in the terminal with <code>python3 vt.py today</code>.</noscript>

@@ -115,7 +115,7 @@ def search(project, query):
 def document(project, query):
     rows, day, name = project.rows(), project.ledger.today(), query["name"]
     states, chosen = project.states(rows), project.ledger.project()
-    makers = dict(record=lambda: reports.record_report(chosen, rows, states, day), plan=lambda: reports.build_plan(rows, states),
+    makers = dict(monthly=lambda: reports.monthly(project.ledger, rows, states, day), record=lambda: reports.record_report(chosen, rows, states, day), plan=lambda: reports.build_plan(rows, states),
                   weekly=lambda: reports.weekly(project.ledger, rows, states, day, day-dt.timedelta(days=7)),
                   board=lambda: reports.board(rows, states, day))
     require(name in makers, "No such document")

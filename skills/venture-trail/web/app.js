@@ -1,7 +1,15 @@
 "use strict";
 /* All text from the project is inserted as text. Nothing here builds HTML from strings. */
 
-const VIEWS = [["today", "Today"], ["evidence", "Evidence"], ["tests", "Tests"], ["release", "Release"], ["history", "History"], ["share", "Share"]];
+const VIEWS = [
+  ["Now", [["today", "Today"], ["ask", "Ask"], ["work", "Work"], ["goals", "Goals and tasks"]]],
+  ["What you know", [["evidence", "Evidence"], ["support", "Claims"], ["memory", "Memory"], ["tests", "Tests"], ["figures", "Figures"]]],
+  ["What goes out", [["release", "Release"], ["share", "Share"], ["history", "History"]]],
+  ["Tools", [["skills", "Skills"], ["connections", "Connections"]]],
+];
+const PLURALS = {company: "Companies", person: "People"};
+const PARENTS = {record: "evidence", run: "work"};
+const NOT_EVIDENCE = ["stage", "run", "step", "halt", "share", "routine"];
 const WORDS = {current: "Current", stale: "Needs review", ready: "Ready to record", blocked: "Waiting", retracted: "Withdrawn",
   supported: "Supported", reported: "Reported only", contested: "Contested", contradicted: "Contradicted", unsupported: "No evidence"};
 const TONES = {current: "good", supported: "good", stale: "warn", contested: "warn", reported: "warn", contradicted: "bad", met: "good",
@@ -276,7 +284,7 @@ function evidencePicker(self, sides = {}) {
 async function addRecord(type, preset = {}) {
   types ||= await call("types");
   const spec = types.types[type];
-  const kinds = Object.entries(spec.fields).filter(([name, kind]) => !["sha256", "file"].includes(name) && !kind.startsWith("json"));
+  const kinds = Object.entries(spec.fields).filter(([name, kind]) => !["sha256", "file", "same_as", "different_from"].includes(name) && !kind.startsWith("json"));
   const needed = kinds.filter(([, kind]) => !kind.endsWith("?")), extra = kinds.filter(([, kind]) => kind.endsWith("?"));
   const refs = {experiment: "experiment", about: "decision"};
   const make = ([name, kind]) => kind === "ref" ? input(name, say(name), {choices: state.records.filter((r) => r.type === refs[name] || (name === "about" && r.record === "decide")).map((r) => [r.record, `${r.record} ${r.title}`])}) : fieldFor(name, kind, preset[name]);
@@ -380,13 +388,15 @@ function newProject() {
 /* Views */
 const views = {
   today() {
-    const urgent = state.today.filter((i) => i.rank <= 3).length, n = state.today.length;
-    const title = urgent ? `${plural(urgent, "decision")} to look at today` : n ? `${plural(n, "thing")} to check, nothing to decide` : "Nothing needs a decision today";
+    const urgent = state.today.filter((i) => i.rank <= 3).length + state.waiting.length, n = state.today.length;
+    const title = urgent ? `${plural(urgent, "thing")} to decide today` : n ? `${plural(n, "thing")} to check, nothing to decide` : "Nothing needs a decision today";
     const waiting = state.stages.filter((s) => s.state === "stale" && !state.today.some((i) => i.record === s.stage)).length;
     return [
       h("div", {}, h("h1", {}, title), h("p", {class: "lead"}, waiting ? `${plural(waiting, "later step")} will wait until then.` : `${state.project.name}, ${state.day}`)),
-      n ? list(state.today, (i) => h("li", {class: i.rank === 1 ? "first" : ""}, h("h2", {}, link(i.record, i.title)), h("p", {}, sentence(i.why.replaceAll("; ", ". ")) + "."),
+      n ? list(state.today, (i) => h("li", {class: i.rank === 1 ? "first" : null}, h("h2", {}, link(i.record, i.title)), h("p", {}, sentence(i.why.replaceAll("; ", ". ")) + "."),
         h("div", {class: "row"}, button(i.action, () => attempt(() => act(i)), i.rank === 1 ? "main" : ""), i.rank === 1 ? button("Follow the evidence", () => go("record/" + i.record), "plain") : null)), {class: "asks"}) : null,
+      state.waiting.length ? section("Work that waits for you", null, waitingList(state.waiting)) : null,
+      state.records.length ? null : section("Start here", "Two minutes now save asking again later.", h("div", {class: "row"}, button("Write down your goal", onboardBox, "main"), button("Ask for a plan", () => go("ask")), button("Import a file", importFile))),
       (state.next.record && !state.today.some((i) => i.record === state.next.record)) || !n ? section("Next step", null, h("p", {class: "lead"}, state.next.advice), h("div", {class: "row gap"},
         state.next.stage ? button(`Record the ${stageName(state.next.record).toLowerCase()}`, () => attempt(() => recordStage(state.next.record))) :
           state.next.record ? button(`Add a ${state.next.record}`, () => attempt(() => addRecord(state.next.record))) : null)) : null,
@@ -400,10 +410,10 @@ const views = {
   },
 
   evidence() {
-    const kinds = ["claim", "source", "dataset", "interview", "assumption", "competitor", "calculation", "decision", "task", "risk", "outcome"];
+    const kinds = ["claim", "goal", "question", "lesson", "company", "product", "person", "source", "dataset", "interview", "assumption", "competitor", "calculation", "decision", "task", "risk", "outcome"];
     const shown = store.get("kind") || "";
     const results = h("div", {"aria-live": "polite"});
-    const rows = state.records.filter((r) => r.type !== "stage" && (!shown || r.type === shown));
+    const rows = state.records.filter((r) => !NOT_EVIDENCE.includes(r.type) && (!shown || r.type === shown));
     const find = async (event) => {
       event.preventDefault();
       const data = new FormData(event.target);
@@ -413,7 +423,7 @@ const views = {
     };
     const add = h("select", {id: "add", "aria-label": "Add a record", onchange: (e) => { const t = e.target.value; e.target.value = ""; attempt(() => addRecord(t)); }},
       h("option", {value: ""}, "Add a record…"), kinds.filter((k) => !["dataset", "calculation"].includes(k)).map((k) => h("option", {value: k}, say(k))));
-    const filter = h("select", {id: "filter", "aria-label": "Show one kind", onchange: (e) => { store.set("kind", e.target.value); render(); }}, h("option", {value: ""}, "All kinds"), kinds.map((k) => h("option", {value: k, selected: k === shown}, say(k) + "s")));
+    const filter = h("select", {id: "filter", "aria-label": "Show one kind", onchange: (e) => { store.set("kind", e.target.value); render(); }}, h("option", {value: ""}, "All kinds"), kinds.map((k) => h("option", {value: k, selected: k === shown}, PLURALS[k] || say(k) + "s")));
     results.append(records(rows));
     return [
       h("div", {class: "row apart"}, h("h1", {}, "Evidence"), h("div", {class: "row"}, h("div", {}, add), button("Import a file", importFile, "main"))),
@@ -468,7 +478,7 @@ const views = {
 
   share() {
     const out = h("div", {});
-    const names = {record: ["Decision record", "Everything decided, with evidence on both sides"], plan: ["Build plan", "Scope, work, risks and the way back"], weekly: ["Weekly review", "What moved and what is stuck"], board: ["Board update", "Figures that still hold, and what is withheld"]};
+    const names = {monthly: ["Monthly review", "Goals against numbers, decisions, lessons and open questions"], record: ["Decision record", "Everything decided, with evidence on both sides"], plan: ["Build plan", "Scope, work, risks and the way back"], weekly: ["Weekly review", "What moved and what is stuck"], board: ["Board update", "Figures that still hold, and what is withheld"]};
     const open = async (name) => {
       const {text} = await call("document", null, {name});
       out.replaceChildren(section(names[name][0], "A draft. Nothing is sent.", h("pre", {tabindex: "0", "aria-label": names[name][0]}, text), h("div", {class: "row gap"}, button("Copy", async () => { await navigator.clipboard.writeText(text); notice("Copied."); }), button("Save as a file", () => save(`${name}.md`, text, "text/markdown")))));
@@ -486,10 +496,11 @@ const views = {
   async record(id) {
     const item = await call("record", null, {id});
     const d = item.data, live = item.state !== "retracted";
-    const editable = live && !["receipt", "approval"].includes(item.type);
+    const editable = live && !["receipt", "approval", "run", "step", "halt", "share"].includes(item.type), run = item.type === "run" ? item.record : item.data.run;
     return [
       h("div", {}, h("p", {class: "small soft"}, h("a", {href: "#/evidence"}, "Evidence"), " / ", h("span", {class: "code"}, item.record)), h("h1", {}, item.title),
         h("div", {class: "row gap"}, tag(item.state), item.standing ? tag(item.standing.verdict) : null, h("span", {class: "soft small num"}, `Revision ${item.rev}, ${item.recorded.slice(0, 10)}`)),
+        run ? h("div", {class: "row gap"}, button("Open the work", () => go("run/" + run), "main")) : null,
         editable ? h("div", {class: "row gap"}, item.type === "stage" ? button("Record again", () => attempt(() => recordStage(item.record)), item.state === "stale" ? "main" : "") : null,
           item.type === "dataset" ? button("Work out a figure", () => countRows(item), "main") : null, button("Correct", () => correct(item)), item.state === "current" && ["launch", "spec", "decide"].includes(item.record) ? button("Review and approve", () => reviewRecord(item)) : null,
           item.type !== "stage" ? button("Withdraw", () => askReason(`Withdraw ${item.title}?`, {action: "withdraw", id: item.record}), "plain") : null,
@@ -595,9 +606,8 @@ async function attempt(run) {
 }
 
 function frame() {
-  const here = location.hash.split("/")[1];
-  const current = here === "record" ? "evidence" : here;
-  const urgent = state.today ? state.today.filter((i) => i.rank <= 3).length : 0;
+  const here = location.hash.split("/")[1], current = PARENTS[here] || here || "today";
+  const urgent = state.today ? state.today.filter((i) => i.rank <= 3).length + state.waiting.length : 0;
   $("switcher").replaceChildren(state.projects.length ? h("label", {for: "project"}, "Project") : "", state.projects.length ? h("select", {id: "project", "aria-label": "Project", onchange: async (e) => {
     if (e.target.value === "+") { e.target.value = project; newProject(); return; }
     project = e.target.value;
@@ -605,8 +615,19 @@ function frame() {
     await refresh();
     go("today");
   }}, state.projects.map((p) => h("option", {value: p.slug, selected: p.slug === state.project.slug}, p.name)), state.demo ? null : h("option", {value: "+"}, "Start another project…")) : "");
-  $("nav").replaceChildren(...(state.project ? VIEWS.map(([id, name]) => h("a", {href: "#/" + id, "aria-current": id === current ? "page" : null}, name, id === "today" && urgent ? h("span", {class: "count", "aria-label": `${urgent} to decide`}, urgent) : null)) : []));
+  const item = ([id, name]) => h("li", {}, h("a", {href: "#/" + id, "aria-current": id === current ? "page" : null}, name, id === "today" && urgent ? h("span", {class: "count", "aria-label": `${urgent} to decide`}, urgent) : null));
+  $("nav").replaceChildren(...(state.project ? VIEWS.map(([group, items], n) => h("div", {}, h("p", {class: "group", id: `group-${n}`}, group), h("ul", {"aria-labelledby": `group-${n}`}, items.map(item)))) : []));
+  $("tools").hidden = !state.project;
+  menu(false);
 }
+
+/* On a narrow screen the pages are behind a button. */
+function menu(open) {
+  $("nav").classList.toggle("open", open);
+  $("menu").setAttribute("aria-expanded", String(open));
+}
+
+const pageName = (view) => (VIEWS.flatMap(([, items]) => items).find(([id]) => id === view) || ["", "Today"])[1];
 
 let turn = 0;
 async function render(focus) {
@@ -619,12 +640,12 @@ async function render(focus) {
     document.title = "VentureTrail";
   } else {
     try {
-      content = view === "record" ? await views.record(decodeURIComponent(id)) : (views[view] || views.today)();
+      content = await (Object.hasOwn(views, view) ? views[view] : views.today)(id && decodeURIComponent(id));
     } catch (problem) {
       content = [h("h1", {}, "That could not be shown"), empty(problem.message, button("Go to today", () => go("today")))];
     }
-    content = [guide(), ...content];
-    document.title = `${view === "record" ? decodeURIComponent(id) : (VIEWS.find(([v]) => v === view) || VIEWS[0])[1]} · ${state.project.name}`;
+    content = [["", "today", "record", "evidence", "history"].includes(view || "") ? guide() : null, ...content];
+    document.title = `${id ? decodeURIComponent(id) : pageName(view)} · ${state.project.name}`;
   }
   if (mine !== turn) return;
   main.replaceChildren(...content.flat().filter(Boolean));
@@ -640,6 +661,8 @@ async function refresh() {
 
 addEventListener("hashchange", () => { if (location.hash === "#main") return; $("notice").replaceChildren(); if (state) render(true); });
 addEventListener("DOMContentLoaded", async () => {
+  $("menu").addEventListener("click", () => menu(!$("nav").classList.contains("open")));
+  $("search").addEventListener("click", palette);
   try {
     try { await refresh(); } catch (problem) {
       if (!project) throw problem;

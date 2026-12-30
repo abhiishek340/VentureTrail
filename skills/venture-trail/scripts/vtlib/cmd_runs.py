@@ -45,7 +45,7 @@ def ask(ctx):
     if not a.start and not a.workflow and not a.skill and asks_memory(request):
         found = memory.recall(ctx.project, request, memory.shared_records(ctx.ledger))
         if found["lines"]:
-            ctx.say("From what is recorded:\n"+"\n".join(f"- {l}" for l in found["lines"]), dict(kind="answer", **found))
+            ctx.say("From what is recorded:\n"+"\n".join(f"- {l}" for l in found["lines"]), dict(found, kind="answer"))
             return None
     skills = catalog.load()
     plan = workflows.compile_plan(request, skills, workflows.load(), a.workflow, a.skill)

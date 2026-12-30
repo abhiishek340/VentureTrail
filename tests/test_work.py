@@ -197,6 +197,7 @@ class CommandTests(TempCase):
         self.vt("init", "P")
         self.vt("decide", "Which market?", "--option", "Clinics", "--option", "Salons", "--choose", "Clinics", "--because", "They called back", "--gives-up", "Salons", "--worst", "Two lost weeks", "--revisit", "2030-01-01")
         self.assertIn("It still holds", self.vt("explain", "DEC-1"))
+        self.assertIn("They called back", self.vt("ask", "what", "did", "we", "decide"))
         self.assertIn("are intact", self.vt("doctor"))
 
     def test_verify_records_only_a_fresh_report_of_a_known_commit(self):
