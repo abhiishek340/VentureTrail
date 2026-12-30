@@ -231,7 +231,7 @@ def ollama(prompt, model=None, timeout=300, usd=None, stop=None):
 
 
 RUNNERS = dict(claude=claude, codex=codex, anthropic=anthropic, openai=openai, gemini=gemini, ollama=ollama)
-PLACE = dict(claude="Anthropic, through the claude program on this computer", codex="OpenAI, through the codex program on this computer", anthropic="api.anthropic.com",
+PLACE = dict(claude="Anthropic, through the claude program on this computer", codex="OpenAI, through the codex program on this computer, which can also read (not change) your files", anthropic="api.anthropic.com",
              openai="api.openai.com", gemini="generativelanguage.googleapis.com", ollama="Ollama on this computer")
 NEEDS = dict(claude=("program", "claude"), codex=("program", "codex"), anthropic=("key", "ANTHROPIC_API_KEY"), openai=("key", "OPENAI_API_KEY"), gemini=("key", "GEMINI_API_KEY"),
              ollama=("program", "ollama"))
