@@ -54,7 +54,8 @@ class Handler(BaseHTTPRequestHandler):
             if name not in (api.READS if method == "GET" else api.WRITES):
                 raise Refused(404, "Not found")
             body = self.read_body() if method == "POST" else {}
-            with closing(Ledger(self.server.database, query.get("project"))) as ledger:
+            missing = method == "GET" and not Path(self.server.database).exists()  # Looking around creates no file.
+            with closing(Ledger(":memory:" if missing else self.server.database, query.get("project"))) as ledger:
                 project = engine.Project(ledger, base=self.server.base)
                 call = api.READS[name](project, query) if method == "GET" else api.WRITES[name](project, body)
             self.send(200, json.dumps(call, ensure_ascii=False, allow_nan=False).encode(), "application/json")
