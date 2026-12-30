@@ -85,3 +85,63 @@ Copyright (c) 2025 Jesse Vincent · [MIT](skills/venture-trail/licenses/superpow
 - [proof](skills/venture-trail/references/proof.md) from [skills/verification-before-completion/SKILL.md](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion/SKILL.md) · excerpt, lines 22–49
 
 The board guide in Startup Founder Skills credits the earlier board-deck-builder by Alireza Rezvani. The MIT notices for both authors are included. See also the [gAIOS NOTICE](skills/venture-trail/licenses/gaios/NOTICE). No affiliation or endorsement is claimed.
+
+<!-- catalog: written by tools/build_docs.py -->
+
+# Skill catalog
+
+The skills in [catalog/skills](catalog/skills) are adapted from the projects below. Each skill folder names its source and says that it was modified. [Provenance](docs/provenance/CATALOG.md) lists every skill with its source folder and revision.
+
+## Skills from [ARCASSystems/FounderOS](https://github.com/ARCASSystems/FounderOS/tree/42cbd1be825029272593f39e7a3218e433510c7c)
+
+Copyright (c) 2026 ARCAS Systems · [MIT](catalog/licenses/ARCASSystems_FounderOS) · 2 skills
+
+## Skills from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent/tree/19c95cd1609cc481c08bfbc1dd07d36a1ab568ce)
+
+Copyright (c) 2025 Nous Research · [MIT](catalog/licenses/NousResearch_hermes-agent) · 14 skills
+
+## Skills from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61)
+
+Copyright (c) 2025 Alireza Rezvani · [MIT](catalog/licenses/alirezarezvani_claude-skills) · 99 skills
+
+## Skills from [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070)
+
+Copyright 2026 Anthropic, PBC. · [Apache-2.0](catalog/licenses/anthropics_skills) · 3 skills
+
+## Skills from [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/d1ca17e61d017b2c68570e7b5261546efcda88d2)
+
+Copyright (c) 2026 Corey Haines · [MIT](catalog/licenses/coreyhaines31_makerskills) · 9 skills
+
+## Skills from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1b472dc54c011189d234d68e9c234)
+
+Copyright (c) 2025 Corey Haines · [MIT](catalog/licenses/coreyhaines31_marketingskills) · 32 skills
+
+## Skills from [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS/tree/b0f3e2457e94c15e747c1f5bc0167ee46e916c66)
+
+Copyright (c) 2025-2026 Daniel Miessler · [MIT](catalog/licenses/danielmiessler_LifeOS) · 3 skills
+
+## Skills from [garrytan/gbrain](https://github.com/garrytan/gbrain/tree/f7d007c521aa86cbffbed3df13903a362c4b0f39)
+
+Copyright (c) 2026 Garry Tan · [MIT](catalog/licenses/garrytan_gbrain) · 2 skills
+
+## Skills from [garrytan/gstack](https://github.com/garrytan/gstack/tree/63a5acfd39b77327eb29a43a392be78b6c000758)
+
+Copyright (c) 2026 Garry Tan · [MIT](catalog/licenses/garrytan_gstack) · 2 skills
+
+## Skills from [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)
+
+Copyright (c) 2025 Jesse Vincent · [MIT](catalog/licenses/obra_superpowers) · 11 skills
+
+## Skills from [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431)
+
+Copyright its authors · [Apache-2.0](catalog/licenses/openai_skills) · 4 skills
+
+## Skills from [phuryn/pm-skills](https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef)
+
+Copyright (c) 2026 Pawel Huryn · [MIT](catalog/licenses/phuryn_pm-skills) · 32 skills
+
+## Skills from [shawnpang/startup-founder-skills](https://github.com/shawnpang/startup-founder-skills/tree/4ad31b43eef3ae3755cc57ec7e435dab4699ab44)
+
+Copyright (c) 2025 Shawn Pang · [MIT](catalog/licenses/shawnpang_startup-founder-skills) · 21 skills
+
+<!-- end of catalog -->
