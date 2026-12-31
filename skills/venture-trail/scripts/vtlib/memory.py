@@ -263,10 +263,14 @@ def find(rows, states, query, limit=10, types=None, day=None):
             how.setdefault(key, []).append(arm)
     for key in score:  # A nudge, so that a current record precedes an outdated one that matches as well.
         score[key] *= 1 if states[key]["state"] == "current" else .97
-    best = sorted(score, key=lambda k: (-score[k], k))[:limit]
-    text = {k: body for k, _, body in docs}
+    return described(rows, states, sorted(score, key=lambda k: (-score[k], k))[:limit], how, day, query, useful+said)
+
+
+def described(rows, states, best, how, day, query, terms=None):
+    """What a search tells about each record it found."""
+    terms = terms or [t for t in re.findall(r"\w+", query.casefold()) if t not in FILLER]
     return [dict(record=k, type=rows[k]["type"], title=title(rows[k]), state=states[k]["state"], matched=how[k], label=label(rows, states, k, day),
-                 observed=rows[k]["data"].get("observed") or rows[k]["data"].get("since"), snippet=around(text[k], useful+said)) for k in best]
+                 observed=rows[k]["data"].get("observed") or rows[k]["data"].get("since"), snippet=around(views.words_of(rows[k]), terms)) for k in best]
 
 
 FILLER = set("a an and are about as at be but by can did do does for from had has have how i if in into is it its me my of on or our out so than that the their "
@@ -549,6 +553,7 @@ def _clean_step(data, record, own):
 
 def erase_plan(ledger, record):
     """What erasing a record removes, and what it cannot reach. Every revision counts, also of withdrawn records."""
+    from . import meaning  # pylint: disable=import-outside-toplevel
     rows, everything = ledger.rows(), ledger.history()
     history = [r for r in everything if r["record"] == record]
     require(history, f"No record {record!r} in this project")
@@ -568,7 +573,7 @@ def erase_plan(ledger, record):
     later = [k for k in dict.fromkeys(d for s in steps for d in graph.downstream(rows, s)) if k not in steps and k != record]
     return dict(record=record, revisions=len(history), used_by=users, copies=list(copies), mentioned=list(named), steps=list(steps), later=later,
                 code=sha(f"{record}:{everything[-1]['id']}")[:8],
-                beyond=["Backups, exports and copies of this file", "Reports saved as files, such as those in .venturetrail/reports",
+                beyond=[f"The text that was sent to {place} for search by meaning" for place in meaning.sent_to(ledger.path, ledger.project()["id"], record)]+["Backups, exports and copies of this file", "Reports saved as files, such as those in .venturetrail/reports", "Watched items and digests in watch.db and the watch folder",
                         "The original file, if the record was imported", "Text that someone retyped or reworded in another record"])
 
 
@@ -578,6 +583,8 @@ def erase(ledger, record, code):
     require(code == plan["code"], "The project changed after the preview. Look at it again.")
     require(not plan["copies"], f"{', '.join(plan['copies'])} took values from {record}. Erase them first, even if they were withdrawn.")
     db, project = ledger.db, ledger.project()["id"]
+    from . import meaning  # pylint: disable=import-outside-toplevel
+    meaning.forget(ledger.path, project, [record, *plan["steps"]])  # First: it can be made again, so a failure further on loses nothing.
     triggers = [r[0] for r in db.execute("SELECT sql FROM sqlite_master WHERE type='trigger'")]
     db.execute("PRAGMA secure_delete=ON")
     db.execute("BEGIN IMMEDIATE")

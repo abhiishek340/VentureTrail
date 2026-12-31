@@ -254,13 +254,21 @@ def trace(ctx):
     ctx.say(tree(lines), lines)
 
 
+@option("--send", action="store_true", help="agree to send text to a provider that is not on this computer")
+@option("--meaning", nargs="?", const="", metavar="PROVIDER", help="also search by meaning: model2vec, fastembed, ollama or openai. Put it after the words")
 @option("--everywhere", action="store_true", help="also records that other projects in this file have shared")
 @option("--as-of", metavar="DATE", help="only what was recorded by this day")
 @option("words", nargs="+")
 @command("search", "Search all recorded text")
 def search(ctx):
     words = " ".join(ctx.args.words)
-    hits = memory.find(*(ctx.project.past(date(ctx.args.as_of)) if ctx.args.as_of else ctx.now()), words, 20, day=date(ctx.args.as_of) if ctx.args.as_of else ctx.ledger.today())
+    day = date(ctx.args.as_of) if ctx.args.as_of else None
+    if ctx.args.meaning is not None:
+        hits = cmd_memory.by_meaning(ctx, words, ctx.args.meaning, 20, day=day)
+        if hits is None:
+            return
+    else:
+        hits = memory.find(*(ctx.project.past(day) if day else ctx.now()), words, 20, day=day or ctx.ledger.today())
     if ctx.args.everywhere:
         hits += [dict(record=f"{s['project']}/{s['record']}", state=s["state"], title=s["title"], snippet="Shared by another project")
                  for s in memory.match_shared(memory.shared_records(ctx.ledger), words)]

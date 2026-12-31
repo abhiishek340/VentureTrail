@@ -1,0 +1,1080 @@
+{
+ "measured": "2026-12-30",
+ "python": "3.12.16",
+ "machine": "arm64",
+ "models": {
+  "model2vec": "model2vec:minishlab/potion-base-32M",
+  "fastembed": "fastembed:BAAI/bge-small-en-v1.5"
+ },
+ "reading": "Figures are [right first, among five, mean reciprocal rank]. For `nothing there` they are the share that returned nothing. For `contradiction`, among five needs both sides. ms is the median for one question with the vectors already made.",
+ "records": 67,
+ "questions": 65,
+ "ways": {
+  "Plain match": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     0.875,
+     1.0,
+     0.917
+    ],
+    "paraphrase": [
+     0.125,
+     0.25,
+     0.188
+    ],
+    "names and typos": [
+     0.333,
+     0.667,
+     0.5
+    ],
+    "time": [
+     0.0,
+     0.667,
+     0.333
+    ],
+    "contradiction": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.473,
+    0.655,
+    0.561
+   ],
+   "ms": 0.49,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "using the software where there is no internet",
+     "returned": [
+      "Growers with drip lines cut water use by 30 percent in the first season",
+      "Regional grants cover half the price of sensors for small farms"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "customers leaving us",
+     "returned": [
+      "Hire a salesperson now?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "recruiting our first account executive",
+     "returned": [
+      "A grower can place ten probes alone in under an hour",
+      "Growers with drip lines cut water use by 30 percent in the first season"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "faulty devices in the mail",
+     "returned": [
+      "Growers with drip lines cut water use by 30 percent in the first season",
+      "Regional grants cover half the price of sensors for small farms"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Fieldlark",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "freezing temperatures ruin flowers",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "worker churn in the picking season",
+     "returned": [
+      "Growers with drip lines cut water use by 30 percent in the first season",
+      "Drip line growers saw water use fall by only 8 percent in their first season"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "waking up in the night to check the temperature",
+     "returned": [
+      "Beekeepers move their hives at night",
+      "One night of late frost can destroy a third of the blossom"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "bad time of year to teach customers",
+     "returned": [
+      "Hire a salesperson now?",
+      "Do we make our own soil probes?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "days off for the team",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Fieldlark"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "handwritten pesticide logs",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "Feildlark",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "Teresense",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "RL-2",
+     "returned": []
+    },
+    {
+     "family": "time",
+     "question": "what do we pay for a probe now",
+     "returned": [
+      "Do we make our own soil probes?",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "time",
+     "question": "how long will our money last",
+     "returned": [
+      "A probe battery lasts two full growing seasons",
+      "A grower can place ten probes alone in under an hour"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "is there phone reception on fruit farms",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Should the app work without a connection?"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Reach forty paying farms before the summer"
+     ]
+    }
+   ]
+  },
+  "Current": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.062,
+     0.25,
+     0.115
+    ],
+    "names and typos": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "time": [
+     0.0,
+     0.667,
+     0.278
+    ],
+    "contradiction": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "nothing there": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "all": [
+    0.582,
+    0.709,
+    0.627
+   ],
+   "ms": 0.97,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "using the software where there is no internet",
+     "returned": [
+      "Weather feed stopped for nine hours and no frost alerts went out",
+      "Pickers cannot use a touchscreen with wet gloves"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "customers leaving us",
+     "returned": [
+      "Fjordfrukt",
+      "Kestrel Growers"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Which language comes after Norwegian and English?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": [
+      "Test every probe before shipping because one in twenty arrives dead"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "recruiting our first account executive",
+     "returned": [
+      "Show the frost alert first, not the settings screen",
+      "First talk with Alder"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "faulty devices in the mail",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Alder Seed Fund",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "freezing temperatures ruin flowers",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "waking up in the night to check the temperature",
+     "returned": [
+      "Beekeepers move their hives at night",
+      "One night of late frost can destroy a third of the blossom"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "days off for the team",
+     "returned": [
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "how to present the product to a prospect",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "handwritten pesticide logs",
+     "returned": []
+    },
+    {
+     "family": "time",
+     "question": "what do we pay for a probe now",
+     "returned": [
+      "Hire a salesperson now?",
+      "Would an insurer pay for frost alerts?"
+     ]
+    },
+    {
+     "family": "time",
+     "question": "how long will our money last",
+     "returned": [
+      "A probe battery lasts two full growing seasons"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "is there phone reception on fruit farms",
+     "returned": [
+      "Tomas wants a phone call, not an email, when something breaks",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Reach forty paying farms before the summer",
+      "Priyanka Deshmukh"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Hybrid, model2vec": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.25,
+     0.625,
+     0.382
+    ],
+    "names and typos": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "time": [
+     0.667,
+     1.0,
+     0.792
+    ],
+    "contradiction": [
+     0.667,
+     0.833,
+     0.756
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.709,
+    0.873,
+    0.771
+   ],
+   "ms": 4.83,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "customers leaving us",
+     "returned": [
+      "Hire a salesperson now?",
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Which language comes after Norwegian and English?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": [
+      "Test every probe before shipping because one in twenty arrives dead"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "worker churn in the picking season",
+     "returned": [
+      "Drip line growers saw water use fall by only 8 percent in their first season",
+      "Growers with drip lines cut water use by 30 percent in the first season"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "how to present the product to a prospect",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "handwritten pesticide logs",
+     "returned": [
+      "Paper notebook in the tractor"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Priyanka Deshmukh"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "podcast sponsorship rates",
+     "returned": [
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Hybrid, model2vec, links lifted": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.25,
+     0.625,
+     0.382
+    ],
+    "names and typos": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "time": [
+     0.5,
+     1.0,
+     0.708
+    ],
+    "contradiction": [
+     0.667,
+     0.833,
+     0.756
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.691,
+    0.873,
+    0.762
+   ],
+   "ms": 4.11,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "customers leaving us",
+     "returned": [
+      "Hire a salesperson now?",
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Which language comes after Norwegian and English?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": [
+      "Test every probe before shipping because one in twenty arrives dead"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "worker churn in the picking season",
+     "returned": [
+      "Drip line growers saw water use fall by only 8 percent in their first season",
+      "Growers with drip lines cut water use by 30 percent in the first season"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "how to present the product to a prospect",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "handwritten pesticide logs",
+     "returned": [
+      "Paper notebook in the tractor"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Priyanka Deshmukh"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "podcast sponsorship rates",
+     "returned": [
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Meaning only, model2vec": {
+   "families": {
+    "exact words": [
+     0.9,
+     1.0,
+     0.95
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.312,
+     0.438,
+     0.365
+    ],
+    "names and typos": [
+     0.778,
+     0.778,
+     0.778
+    ],
+    "time": [
+     0.333,
+     1.0,
+     0.597
+    ],
+    "contradiction": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.673,
+    0.8,
+    0.726
+   ],
+   "ms": 2.39,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "manufacturing our own sensors",
+     "returned": [
+      "Regional grants cover half the price of sensors for small farms",
+      "Rootline"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "customers leaving us",
+     "returned": [
+      "Hire a salesperson now?",
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Alder Seed Fund",
+      "Fieldlark"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "worker churn in the picking season",
+     "returned": [
+      "Growers buy new tools in winter when the work is slow",
+      "Growers never buy new tools in winter because cash is short"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "bad time of year to teach customers",
+     "returned": [
+      "Hire a salesperson now?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "how to present the product to a prospect",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "handwritten pesticide logs",
+     "returned": [
+      "Paper notebook in the tractor"
+     ]
+    },
+    {
+     "family": "names and typos",
+     "question": "Feildlark",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "Margerite Fontain",
+     "returned": []
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "podcast sponsorship rates",
+     "returned": [
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Hybrid, fastembed": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.625,
+     0.75,
+     0.688
+    ],
+    "names and typos": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "time": [
+     0.833,
+     1.0,
+     0.917
+    ],
+    "contradiction": [
+     0.667,
+     0.667,
+     0.708
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.836,
+    0.891,
+    0.868
+   ],
+   "ms": 18.53,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Hire a salesperson now?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": [
+      "Test every probe before shipping because one in twenty arrives dead"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Alder Seed Fund",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "days off for the team",
+     "returned": [
+      "Reach forty paying farms before the summer",
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "is there phone reception on fruit farms",
+     "returned": [
+      "Tomas wants a phone call, not an email, when something breaks",
+      "Fjordfrukt"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Reach forty paying farms before the summer",
+      "Regional grants cover half the price of sensors for small farms"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "trademark registration in Japan",
+     "returned": [
+      "Label printer manual"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Hybrid, fastembed, links lifted": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.625,
+     0.75,
+     0.688
+    ],
+    "names and typos": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "time": [
+     0.833,
+     1.0,
+     0.917
+    ],
+    "contradiction": [
+     0.667,
+     0.667,
+     0.708
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.836,
+    0.891,
+    0.868
+   ],
+   "ms": 19.32,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Hire a salesperson now?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": [
+      "Test every probe before shipping because one in twenty arrives dead"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Alder Seed Fund",
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "days off for the team",
+     "returned": [
+      "Reach forty paying farms before the summer",
+      "Send invoices on the first of the month or cooperatives pay thirty days late"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "is there phone reception on fruit farms",
+     "returned": [
+      "Tomas wants a phone call, not an email, when something breaks",
+      "Fjordfrukt"
+     ]
+    },
+    {
+     "family": "contradiction",
+     "question": "purchasing season for farm equipment",
+     "returned": [
+      "Reach forty paying farms before the summer",
+      "Regional grants cover half the price of sensors for small farms"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "trademark registration in Japan",
+     "returned": [
+      "Label printer manual"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  },
+  "Meaning only, fastembed": {
+   "families": {
+    "exact words": [
+     0.9,
+     1.0,
+     0.933
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "paraphrase": [
+     0.562,
+     0.75,
+     0.656
+    ],
+    "names and typos": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "time": [
+     0.833,
+     1.0,
+     0.917
+    ],
+    "contradiction": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "nothing there": [
+     0.7,
+     0.7,
+     0.7
+    ]
+   },
+   "all": [
+    0.782,
+    0.873,
+    0.824
+   ],
+   "ms": 14.65,
+   "missed": [
+    {
+     "family": "paraphrase",
+     "question": "word of mouth beats marketing",
+     "returned": [
+      "Marketing may not cost more than 2,000 EUR a month",
+      "Hire a salesperson now?"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "government money for equipment",
+     "returned": []
+    },
+    {
+     "family": "paraphrase",
+     "question": "what the investor needs before putting in money",
+     "returned": [
+      "Alder Seed Fund"
+     ]
+    },
+    {
+     "family": "paraphrase",
+     "question": "days off for the team",
+     "returned": [
+      "Reach forty paying farms before the summer"
+     ]
+    },
+    {
+     "family": "names and typos",
+     "question": "Feildlark",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "Teresense",
+     "returned": []
+    },
+    {
+     "family": "names and typos",
+     "question": "Margerite Fontain",
+     "returned": []
+    },
+    {
+     "family": "nothing there",
+     "question": "employee pension scheme",
+     "returned": [
+      "Our company · months of cash left: 11"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "trademark registration in Japan",
+     "returned": [
+      "Label printer manual"
+     ]
+    },
+    {
+     "family": "nothing there",
+     "question": "dental insurance",
+     "returned": [
+      "Would an insurer pay for frost alerts?"
+     ]
+    }
+   ]
+  }
+ }
+}

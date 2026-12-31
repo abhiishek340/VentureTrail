@@ -1,0 +1,498 @@
+{
+ "measured": "2026-12-30",
+ "python": "3.12.16",
+ "machine": "arm64",
+ "models": {
+  "model2vec": "model2vec:minishlab/potion-base-32M",
+  "fastembed": "fastembed:BAAI/bge-small-en-v1.5"
+ },
+ "reading": "Figures are [right first, among five, mean reciprocal rank]. For `nothing there` they are the share that returned nothing. For `contradiction`, among five needs both sides. ms is the median for one question with the vectors already made.",
+ "records": 22,
+ "questions": 26,
+ "ways": {
+  "Plain match": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     0.8,
+     1.0,
+     0.867
+    ],
+    "other name": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.4,
+     0.8,
+     0.6
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.696,
+    0.826,
+    0.754
+   ],
+   "ms": 0.06,
+   "missed": [
+    {
+     "family": "misspelled",
+     "question": "Anika Lindquist",
+     "returned": []
+    },
+    {
+     "family": "misspelled",
+     "question": "Harbourlite",
+     "returned": []
+    },
+    {
+     "family": "misspelled",
+     "question": "MedPlan",
+     "returned": []
+    },
+    {
+     "family": "other wording",
+     "question": "GDPR hosting location",
+     "returned": []
+    }
+   ]
+  },
+  "Current": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.6,
+     0.8,
+     0.7
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.87,
+    0.913,
+    0.891
+   ],
+   "ms": 0.24,
+   "missed": [
+    {
+     "family": "misspelled",
+     "question": "Harbourlite",
+     "returned": []
+    },
+    {
+     "family": "other wording",
+     "question": "GDPR hosting location",
+     "returned": []
+    }
+   ]
+  },
+  "Hybrid, model2vec": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.957,
+    1.0,
+    0.978
+   ],
+   "ms": 1.67,
+   "missed": []
+  },
+  "Hybrid, model2vec, links lifted": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     0.667,
+     1.0,
+     0.833
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.913,
+    1.0,
+    0.957
+   ],
+   "ms": 1.62,
+   "missed": []
+  },
+  "Meaning only, model2vec": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     0.667,
+     1.0,
+     0.833
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "all": [
+    0.913,
+    1.0,
+    0.957
+   ],
+   "ms": 1.06,
+   "missed": []
+  },
+  "Hybrid, fastembed": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     0.667,
+     0.667,
+     0.667
+    ]
+   },
+   "all": [
+    0.913,
+    0.957,
+    0.935
+   ],
+   "ms": 21.43,
+   "missed": [
+    {
+     "family": "misspelled",
+     "question": "Harbourlite",
+     "returned": []
+    },
+    {
+     "family": "nothing there",
+     "question": "quarterly tax filing",
+     "returned": [
+      "Order printer paper"
+     ]
+    }
+   ]
+  },
+  "Hybrid, fastembed, links lifted": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     0.667,
+     1.0,
+     0.833
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "changed fact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     0.667,
+     0.667,
+     0.667
+    ]
+   },
+   "all": [
+    0.87,
+    0.957,
+    0.913
+   ],
+   "ms": 13.88,
+   "missed": [
+    {
+     "family": "misspelled",
+     "question": "Harbourlite",
+     "returned": []
+    },
+    {
+     "family": "nothing there",
+     "question": "quarterly tax filing",
+     "returned": [
+      "Order printer paper"
+     ]
+    }
+   ]
+  },
+  "Meaning only, fastembed": {
+   "families": {
+    "exact words": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "question": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "other name": [
+     0.333,
+     0.667,
+     0.5
+    ],
+    "renamed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "misspelled": [
+     0.667,
+     0.667,
+     0.667
+    ],
+    "changed fact": [
+     0.0,
+     1.0,
+     0.5
+    ],
+    "other wording": [
+     0.8,
+     1.0,
+     0.9
+    ],
+    "nothing there": [
+     0.667,
+     0.667,
+     0.667
+    ]
+   },
+   "all": [
+    0.739,
+    0.913,
+    0.826
+   ],
+   "ms": 11.39,
+   "missed": [
+    {
+     "family": "other name",
+     "question": "Annie L",
+     "returned": []
+    },
+    {
+     "family": "misspelled",
+     "question": "Harbourlite",
+     "returned": []
+    },
+    {
+     "family": "nothing there",
+     "question": "quarterly tax filing",
+     "returned": [
+      "Order printer paper"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -100,12 +100,16 @@ define("step", "STP", "One step of a run: who did it, what came out and what it 
        problem="text?", usage="json?")
 define("halt", "HLT", "A run that a person stopped.", run="text", reason="text")
 
+# `seen` holds the prints of both wordings that were judged.
+define("relation", "REL", "How two records are connected, or a suggested connection that a person refused.",
+       title="text", one="text", other="text", how="text", status="accepted|refused", since="date?", until="date?", seen="text?")
+
 ENTITIES = ("person", "company", "product")
 
 # Made only by reading a report or by a person reviewing, never typed in or edited.
 PROTECTED = {"receipt": "Import a test report instead", "approval": "Review the record instead",
              "share": "Use share and unshare instead", "run": "Use `ask` or `run start` instead", "step": "Use the run commands instead",
-             "halt": "Use `run stop` instead"}
+             "halt": "Use `run stop` instead", "relation": "Use `memory link` or `memory refuse` instead"}
 
 # Editing these never changes what a dependent record concluded.
 SILENT = {"different_from", "actual", "owner", "title", "note", "priority", "due", "file", "sha256", "suite", "attempt", "by", "problem", "usage", "last"}
