@@ -1,6 +1,6 @@
 # Changes
 
-## 1.3.0 · not released yet
+## 1.3.0 · 30 December 2026
 
 What came with the skills now runs, and VentureTrail can look outside when you ask it to. Files of earlier versions open unchanged. The core still needs only Python, and everything below that needs more is off until you use it.
 
@@ -15,7 +15,7 @@ What came with the skills now runs, and VentureTrail can look outside when you a
 
 Changed: `run auto` does not try again by itself when a model program ends with an error. A limit that is reached lets calls that are under way finish. `ask` shows guesses as guesses.
 
-Known limits: no account was connected for Jira, mail, Slack, Notion, Stripe or Linear, so those are only checked in form. Of the model providers only Claude was used for real. Background work needs macOS or Linux. The fence is made for reviewed code, not for hostile code.
+Known limits: no account was connected for Jira, mail, Slack, Notion, Stripe or Linear, so those are only checked in form. Of the model providers only Claude was used for real. Background work needs macOS or Linux. The fence is made for reviewed code, not for hostile code. The interface was checked in Chromium and in WebKit, the engine of Safari, but not in Firefox, on real phones or with a screen reader.
 
 ## 1.2.0 · 30 December 2026
 

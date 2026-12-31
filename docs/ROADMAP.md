@@ -1,6 +1,6 @@
 # What works, and how it was checked
 
-State at 1.3.0, which is not released yet. *Journey* means `tools/journey.py`, which walks through the product as a new user. *Ten journeys* means `tools/journeys.py`. *Tests* names the file in `tests/`. `python3 tools/verify.py` runs both, here and in a clean copy taken from the release archive.
+State at 1.3.0. *Journey* means `tools/journey.py`, which walks through the product as a new user. *Ten journeys* means `tools/journeys.py`. *Tests* names the file in `tests/`. `python3 tools/verify.py` runs both, here and in a clean copy taken from the release archive.
 
 | What a person can do | Evidence |
 |---|---|

@@ -9,8 +9,8 @@ NODE_PATH=/tmp/vt-browser/node_modules VT_BROWSER="/Applications/Google Chrome.a
 
 | Command | What it does | Result on 30 December 2026 |
 |---|---|---|
-| `layout` | 22 pages at 23 sizes from 320 x 568 to 2560 x 1440, and 6 pages with very long names: nothing sticks out, is cut off or too small, no names touch on the map | No problem. Chromium for 1.3.0, also WebKit for 1.2.0 |
-| `journey` | 52 uses of every page and form, then the theme across two starts | All pass. Chromium for 1.3.0, also WebKit for the 46 of 1.2.0 |
+| `layout` | 22 pages at 23 sizes from 320 x 568 to 2560 x 1440, and 6 pages with very long names: nothing sticks out, is cut off or too small, no names touch on the map | No problem in Chromium or in WebKit |
+| `journey` | 52 uses of every page and form, then the theme across two starts | All pass in Chromium and in WebKit |
 | `access` | axe-core and keyboard, see [Accessibility](accessibility.md) | No problem in Chromium |
 | `pictures DIR` | Saves 66 pictures in an empty folder, of the full page unless it is very long. The next time it compares and reports pages where more than 0.2% of the points differ | Two runs in a row were the same |
 

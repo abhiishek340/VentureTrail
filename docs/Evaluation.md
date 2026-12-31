@@ -123,7 +123,7 @@ Done by hand on 30 December 2026 in Chrome with DevTools. For 1.0.0: the guided 
 
 For 1.1.0, all pages were opened at widths of 375, 768, 1024, 1440 and 1920 pixels without errors in the console, sideways scrolling or controls without a name. A decision was taken from the request to the approval, every formula form was filled in, and a corrected order reopened the right steps. Lighthouse scored 100 for accessibility on the page of a run (mobile) and the memory page (dark).
 
-The interface of 1.2.0 is checked by a script, `tools/browser_check.js`. On 30 December 2026 all 46 uses of the demo passed in Chromium and in WebKit, 18 pages had no layout problem at 23 window sizes, and axe-core and the keyboard checks found nothing in Chromium. For 1.3.0 the script covers 22 pages and 52 uses, all in order in Chromium. [Checking the interface](visual-qa.md) has the details and [Accessibility](accessibility.md) what is still open. Nobody has yet been asked whether they find it clearer than the old one.
+The interface of 1.2.0 is checked by a script, `tools/browser_check.js`. On 30 December 2026 all 46 uses of the demo passed in Chromium and in WebKit, 18 pages had no layout problem at 23 window sizes, and axe-core and the keyboard checks found nothing in Chromium. For 1.3.0 the script covers 22 pages and 52 uses. All uses passed in Chromium and in WebKit. [Checking the interface](visual-qa.md) has the details and [Accessibility](accessibility.md) what is still open. Nobody has yet been asked whether they find it clearer than the old one.
 
 ## Hosts
 
