@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- Page shell and keys after makerskills (https://github.com/coreyhaines31/makerskills, d1ca17e61d017b2c68570e7b5261546efcda88d2, skills/slide-deck/references/export.md),
+     MIT License, Copyright (c) 2026 Corey Haines. Changed for VentureTrail: real text instead of pictures, two themes, notes, printing, screen readers. -->
+<html lang="@LANG@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>@TITLE@</title>
+<style>
+:root { color-scheme: light dark; --page: #fff; --text: #333; --strong: #111; --quiet: #5c5c5c; --line: #d5d5d5; --mark: #1f5fbf; --box: #f3f4f6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --page: #14161a; --text: #d6d8dc; --strong: #fff; --quiet: #a3a8b0; --line: #3a3f47; --mark: #8ab4f8; --box: #22262d; } }
+:root[data-theme=dark] { --page: #14161a; --text: #d6d8dc; --strong: #fff; --quiet: #a3a8b0; --line: #3a3f47; --mark: #8ab4f8; --box: #22262d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--page); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { height: 100%; }
+.slide { --u: min(1vw, 1.7778vh); width: calc(100 * var(--u)); height: calc(56.25 * var(--u)); margin: 0 auto; position: relative; top: calc((100vh - 56.25 * var(--u)) / 2); padding: calc(4.5 * var(--u)) calc(6 * var(--u)); display: flex; flex-direction: column; justify-content: center; overflow: hidden; font-size: calc(2 * var(--u) * var(--fit, 1)); line-height: 1.45; }
+.slide[hidden] { display: none; }
+.eyebrow { margin: 0 0 .6em; font-size: .75em; letter-spacing: .08em; text-transform: uppercase; color: var(--mark); font-weight: 600; }
+h1, h2 { margin: 0 0 .5em; color: var(--strong); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 2.7em; } h2 { font-size: 1.9em; } h3 { margin: .4em 0; font-size: 1.2em; color: var(--strong); }
+p { margin: 0 0 .7em; } ul, ol { margin: 0 0 .7em; padding-left: 1.2em; } li { margin: .3em 0; }
+a { color: var(--mark); } strong { color: var(--strong); }
+blockquote { margin: 0 0 .7em; padding-left: .8em; border-left: .15em solid var(--mark); font-size: 1.25em; color: var(--strong); }
+pre { margin: 0 0 .7em; padding: .8em; background: var(--box); font-size: .8em; overflow: hidden; white-space: pre-wrap; } code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+table { border-collapse: collapse; font-size: .85em; margin: 0 0 .7em; } th, td { padding: .4em .8em; border-bottom: 1px solid var(--line); text-align: left; } th { color: var(--strong); }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3em; }
+img { max-width: 100%; max-height: calc(34 * var(--u)); object-fit: contain; }
+.source { margin: .6em 0 0; font-size: .6em; color: var(--quiet); }
+.notes { display: none; }
+#bar { position: fixed; right: 12px; bottom: 10px; display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--quiet); }
+#bar button { font: inherit; min-width: 32px; min-height: 32px; color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: 4px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+#said { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40%; overflow: auto; padding: 14px 20px 52px; background: var(--box); border-top: 1px solid var(--line); font-size: 18px; line-height: 1.5; white-space: pre-line; }
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  :root, :root[data-theme] { --page: #fff !important; --text: #333 !important; --strong: #111 !important; --quiet: #5c5c5c !important; --line: #d5d5d5 !important; --mark: #1f5fbf !important; --box: #f3f4f6 !important; }
+  html, body, main { height: auto; }
+  .slide, .slide[hidden] { --u: 12.8px; display: flex; top: 0; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  #bar, #said { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+@SLIDES@
+</main>
+<div id="said" hidden></div>
+<div id="bar"><button id="back" aria-label="Previous slide">&#8592;</button><span id="where" role="status" aria-live="polite"></span><button id="next" aria-label="Next slide">&#8594;</button><button id="note" aria-pressed="false">Notes</button><button id="look">Theme</button><button id="print">Print</button></div>
+<script>
+const slides = [...document.querySelectorAll('.slide')], $ = id => document.getElementById(id);
+let at = 0;
+function fit(s) { // Shrinks a full slide a little. What still does not fit is reported by `deck check`.
+  for (let f = 1; f >= 0.6; f -= 0.05) { s.style.setProperty('--fit', f.toFixed(2)); if (s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth + 1) return; }
+}
+function go(n) {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => { s.hidden = i !== at; });
+  fit(slides[at]);
+  $('where').textContent = `${at + 1} / ${slides.length}`;
+  $('said').textContent = slides[at].querySelector('.notes')?.textContent || 'No notes for this slide';
+  history.replaceState(null, '', '#' + (at + 1));
+}
+function notes() { const on = $('said').hidden; $('said').hidden = !on; $('note').setAttribute('aria-pressed', on); }
+function theme() {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  const act = { ArrowRight: () => go(at + 1), ' ': () => go(at + 1), PageDown: () => go(at + 1), ArrowLeft: () => go(at - 1), PageUp: () => go(at - 1), Home: () => go(0), End: () => go(slides.length - 1), n: notes, t: theme }[e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+$('back').onclick = () => go(at - 1); $('next').onclick = () => go(at + 1); $('note').onclick = notes; $('look').onclick = theme; $('print').onclick = () => print();
+addEventListener('resize', () => fit(slides[at]));
+addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1));
+slides.forEach(s => { s.hidden = false; fit(s); });
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

@@ -9,6 +9,11 @@ Copyright (c) 2026 Corey Haines · [MIT](skills/venture-trail/licenses/makerskil
 - [viability](skills/venture-trail/references/viability.md) from [skills/business-brainstorm/references/framework.md](https://github.com/coreyhaines31/makerskills/blob/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/business-brainstorm/references/framework.md) · unchanged
 - [decision](skills/venture-trail/references/decision.md) from [skills/decide/SKILL.md](https://github.com/coreyhaines31/makerskills/blob/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/decide/SKILL.md) · excerpt, lines 97–127
 - [synthesis](skills/venture-trail/references/synthesis.md) from [skills/deep-research/SKILL.md](https://github.com/coreyhaines31/makerskills/blob/d1ca17e61d017b2c68570e7b5261546efcda88d2/skills/deep-research/SKILL.md) · excerpt, lines 37–53
+- Program code: [castmate.py](skills/venture-trail/scripts/vtlib/castmate.py) with its [table](skills/venture-trail/scripts/vtlib/castmate_tools.json) and [test](tests/test_castmate.py), and the helpers in [vtlib/maker](skills/venture-trail/scripts/vtlib/maker). All were changed. [What came over](docs/Makerskills-parity.md) names the source files of each one, and each file says at its top what was changed.
+
+## Lists of tools for tests
+
+[tests/fixtures/mcp/lists.json](tests/fixtures/mcp/lists.json) holds names of tools, their arguments and their marks, no code. Those of GitHub come from pkg/github/__toolsnaps__ in [github/github-mcp-server](https://github.com/github/github-mcp-server/tree/8cdb812) (Copyright (c) 2025 GitHub, MIT). The others were recorded from running servers, which are downloaded by the person who uses them and are not part of this project.
 
 ## [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS/tree/b0f3e2457e94c15e747c1f5bc0167ee46e916c66)
 

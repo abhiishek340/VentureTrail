@@ -13,7 +13,7 @@ Object.assign(views, {
     const item = (i) => {
       const touches = w.touches[i.n] || [];
       return h("li", {class: "card"}, h("div", {class: "row apart"}, h("h3", {}, outside(i.url, i.title)), h("span", {class: "soft num"}, `${i.score} points`)),
-        i.text && i.text !== i.title ? h("p", {class: "detail"}, i.text.length > 260 ? i.text.slice(0, 258) + "…" : i.text) : null, h("p", {class: "soft small"}, `${i.published ? "Published " + shortDay(i.published.slice(0, 10)) + ". " : ""}${i.reasons.join("; ")}`),
+        i.text && i.text !== i.title ? h("p", {class: "detail"}, i.text.length > 260 ? i.text.slice(0, 258) + "…" : i.text) : null, h("p", {class: "soft small"}, `${i.published ? "Published " + shortDay(i.published.slice(0, 10)) + ". " : ""}${say(i.reasons.join("; "))}`),
         touches.length ? h("p", {class: "small"}, "May touch ", touches.map((r, n) => [n ? ", " : "", link(r.record, r.title)])) : null,
         h("div", {class: "row"}, i.record ? h("span", {class: "small"}, "Kept as ", link(i.record)) : button("Keep as a source…", () => keepItem(i, touches), "small", `Keep as a source: ${i.title}`)));
     };
@@ -70,7 +70,7 @@ async function careView() {
   const row = (what, why, ...acts) => h("li", {}, h("div", {class: "what"}, what, why ? h("p", {class: "detail"}, why) : null), h("span", {class: "row"}, acts));
   return section("Worth a look", "Suggestions, worked out from your records. Nothing changes until you decide.", h("ul", {class: "rows"},
     c.clashes.map((x) => row(both(x.records, x.names), `May not both hold: ${x.why.join(", ")}`, tag("Compare", "warn"), button("Both hold", () => say_({accept: false, clash: true, one: x.records[0], other: x.records[1]}, "Noted. It comes back if one of them changes."), "small", `Both hold: ${names(x.names)}`))),
-    c.repeats.map((x) => row(both(x.records, x.names), "They say the same.", button("Make one of them…", () => attempt(() => confirmChange({action: "merge", id: x.records[1], other: x.records[0], reason: "They say the same"}, "Join these two records?")), "small", `Make one of ${names(x.names)}`))),
+    c.repeats.map((x) => row(both(x.records, x.names), "They say the same.", button("Make one of them…", () => attempt(() => confirmChange({action: "merge", id: x.records[1], other: x.records[0], reason: "They say the same"}, "Join these two records?", `${x.records[1]} is withdrawn, and its evidence goes to ${x.records[0]}, “${x.names[0]}”. You can undo this in the history.`)), "small", `Make one of ${names(x.names)}`))),
     c.expired.map((x) => row(link(x.record, x.title), `Nobody checked it again after ${shortDay(x.expires)}.`, button("It ended then…", () => attempt(() => confirmChange({action: "close", id: x.record, reason: "It was not true any longer"}, "End this fact?")), "small", `It ended then: ${x.title}`), button("Still true…", () => attempt(async () => correct(await call("record", null, {id: x.record}))), "small", `Still true: ${x.title}`))),
     c.ties.map((x) => row(both([x.one, x.other], x.names), `${x.why}.`, button("Connect", () => say_({accept: true, one: x.one, other: x.other, how: x.how}, "Connected."), "small", `Connect ${names(x.names)}`), button("Not related", () => say_({accept: false, one: x.one, other: x.other}, "Noted."), "small", `Not related: ${names(x.names)}`)))));
 }

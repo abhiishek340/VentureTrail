@@ -1,0 +1,531 @@
+{
+ "source": {
+  "repository": "https://github.com/coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Corey Haines"
+ },
+ "checked": "2026-12-30",
+ "note": "LIVE_VERIFIED means the main path ran against the real service or program on the day named. FIXTURE_TESTED means made-up data only.",
+ "skills": [
+  {
+   "skill": "business-brainstorm",
+   "upstream": "Scores an idea on nine questions and gives a verdict by fixed rules, with an archive",
+   "venturetrail": "`idea` applies the questions and verdict rules; the skill business-brainstorm guides the talk",
+   "missing_before": "The rules existed only as text",
+   "reused": [
+    "skills/business-brainstorm/SKILL.md",
+    "skills/business-brainstorm/references/framework.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/thinking.py"
+   ],
+   "tests": [
+    "test_maker_design.ThinkingTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "The marks are your own judgement. No archive of ideas: keep the result with `decide` or `add`",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "castmate",
+   "upstream": "Hands one task to several model programs",
+   "venturetrail": "`castmate list, test, run, keep`: the same text to several model programs at once, read-only",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/castmate/scripts/castmate.py",
+    "skills/castmate/scripts/test_castmate.py",
+    "skills/castmate/references/tools.json",
+    "skills/castmate/references/gemini-readonly-policy.toml",
+    "skills/castmate/references/amp-readonly-settings.json"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/castmate.py",
+    "skills/venture-trail/scripts/vtlib/castmate_tools.json",
+    "tests/test_castmate.py"
+   ],
+   "tests": [
+    "test_castmate"
+   ],
+   "needs": "At least one model program, signed in. macOS or Linux",
+   "verification": "2026-12-30: the adapted upstream tests passed. `castmate test haiku` asked the real Claude program once. Every other program was a stand-in.",
+   "limitations": "No mode in which the programs may write. Gemini, Codex and the others were not called. Some programs can read your disk",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "ci-audit",
+   "upstream": "Measures GitHub Actions minutes, waiting, setup and failures, counts schedules, and lists fixes",
+   "venturetrail": "`ci audit`, `ci steps`, `ci repos`, and `ci check`, which checks workflow files without the network",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/ci-audit/scripts/ci_audit.py",
+    "skills/ci-audit/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/ci.py",
+    "skills/venture-trail/scripts/vtlib/maker/yaml_lite.py"
+   ],
+   "tests": [
+    "test_maker_ci"
+   ],
+   "needs": "ci audit, steps and repos need the gh program, signed in. ci check needs nothing",
+   "verification": "2026-12-30: `ci audit cli/cli --runs 6 --days 3` read api.github.com with GET only. `ci check` ran on the 18 workflow files of cli/cli and on this repository. 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "`ci steps` and `ci repos` were not run live. `ci repos` sees public repositories only. Workflow files that use YAML anchors or lists over several lines are reported as not read. The minutes are counted by the usual rules, not taken from a bill",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "company-brain",
+   "upstream": "A shared vault with schema, trust marks, checks and roll-out",
+   "venturetrail": "`notes export`, `notes import`, `notes check` with trust, review queue and one-author checks; the skill team-knowledge-base guides the roll-out",
+   "missing_before": "Exchange with a folder of notes",
+   "reused": [
+    "skills/company-brain/SKILL.md",
+    "skills/company-brain/references/schema.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/notes.py"
+   ],
+   "tests": [
+    "test_maker_notes"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "No automatic collection from chat or mail, no access rights for each person. Not opened in Obsidian itself",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "company-cfo",
+   "upstream": "Month-end cash from transactions, categories, usual mistakes, forecast with scenarios, weekly pulse",
+   "venturetrail": "`cash close` and `cash forecast`; `calc runway` and other formulas existed",
+   "missing_before": "Month ends from bank exports, categories, mistakes, scenarios, lowest point against a floor",
+   "reused": [
+    "skills/company-cfo/references/eom-cash-methodology.md",
+    "skills/company-cfo/references/traps.md",
+    "skills/company-cfo/references/categorization.md",
+    "skills/company-cfo/references/scenario-projector.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/cash.py"
+   ],
+   "tests": [
+    "test_maker_money.CloseTests",
+    "test_maker_money.ForecastTests",
+    "test_maker_money.CommandTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Works from CSV exports only, never from a bank. Not tried on a real bank's export. Payroll and card tools are not compared. No chart. WATCH starts 20% above the floor, which is a choice made here",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "decide",
+   "upstream": "Picks questions, compares options and archives the decision with a date to look again",
+   "venturetrail": "`decide`, `compare` and `explain` record options, reasons, evidence and a date; the skill decision-brief guides the talk",
+   "missing_before": "Nothing of weight, so nothing was added",
+   "reused": [],
+   "new_files": [],
+   "tests": [],
+   "needs": "Nothing beyond Python",
+   "verification": "Read only. Existing code was not run again by this part of the work",
+   "limitations": "The choice of questions stays with the skill text",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "skill": "deep-research",
+   "upstream": "Many sources, cross-checks and a cited report",
+   "venturetrail": "`research`, `verify`, `compare` and `watch`; the skill deep-research guides the work",
+   "missing_before": "Not examined further here",
+   "reused": [],
+   "new_files": [],
+   "tests": [],
+   "needs": "An assistant or a person who searches",
+   "verification": "Read only. Existing code was not run again by this part of the work",
+   "limitations": "No search engine is built in here",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "skill": "dispute-evidence",
+   "upstream": "Prepares an app to keep evidence for payment disputes, and an admin export",
+   "venturetrail": "`dispute build` checks a folder of evidence by reason and writes a packet with a timeline in UTC",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/dispute-evidence/SKILL.md",
+    "skills/dispute-evidence/references/checklist.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/dispute.py"
+   ],
+   "tests": [
+    "test_maker_posts.PacketTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Does not change your app: the audit of sign-in, consent and webhook code stays guidance. The checklists for each reason and the size limit were written from general knowledge of Stripe, so check them against its page. Never submits",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "domain",
+   "upstream": "Checks names, makes variants, looks at the trademark and shops",
+   "venturetrail": "`domain check` and `domain ideas`",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/domain/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/domain.py"
+   ],
+   "tests": [
+    "test_maker_domain"
+   ],
+   "needs": "Network for `domain check`",
+   "verification": "2026-12-30: asked data.iana.org and the registries of .com and .io about example.com and nic.io (both registered) and one made-up name (appears free). 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "\"Appears free\" is never certain. No prices, no trademark search, no purchase. Endings without RDAP give unknown",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "ingest",
+   "upstream": "Takes decisions, tasks, requests, questions and facts out of calls and messages and routes them",
+   "venturetrail": "`ingest` lists candidates with their words, line and speaker; `import` files the text",
+   "missing_before": "The extraction",
+   "reused": [
+    "skills/ingest/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/ingest.py"
+   ],
+   "tests": [
+    "test_maker_reading.IngestTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Fixed English wording only, so it misses what is said indirectly. Accuracy on real calls was not measured. Files no issues and writes no replies",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "jab-hook",
+   "upstream": "Plans and drafts posts with a rhythm between giving and asking, and pushes drafts to Typefully",
+   "venturetrail": "`posts add, list, check, plan, posted, drop`",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/jab-hook/SKILL.md",
+    "skills/jab-hook/references/content-types.md",
+    "skills/jab-hook/references/voice.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/posts.py"
+   ],
+   "tests": [
+    "test_maker_posts.QueueTests",
+    "test_maker_posts.CommandTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "No Typefully and no publishing. Length on X is worked out by its published rules, not checked against X. Does not write the text",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "loopify",
+   "upstream": "Designs repeated work with a stop rule and sets it going",
+   "venturetrail": "`loop plan` and `loop check` for the design. To run it: `run auto --background` with limits, `watch schedule`, and `routine`",
+   "missing_before": "The design check",
+   "reused": [
+    "skills/loopify/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/loops.py"
+   ],
+   "tests": [
+    "test_maker_design.LoopTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "A plan from `loop` is not started by itself. You start the run or install the schedule",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "maker-council",
+   "upstream": "Several points of view on one question",
+   "venturetrail": "`council ask, show, views`: several models or sides answer alone, then answer each other, then a summary that must keep the disputes",
+   "missing_before": "First answers kept apart, answers without names, disputes that cannot be left out",
+   "reused": [],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/council.py",
+    "tests/test_council.py"
+   ],
+   "tests": [
+    "test_council"
+   ],
+   "needs": "A model program or key",
+   "verification": "2026-12-30: one council with Claude on made-up content: 5 calls, 21,532 tokens, $0.008.",
+   "limitations": "The sides are ways of looking and no real people, on purpose. When one model takes every place, they share its mistakes, and the report says so",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "paste",
+   "upstream": "Cleans text, stops secrets and formats for each place",
+   "venturetrail": "`paste check` and `paste for`; the guard at import existed",
+   "missing_before": "Formats for each place, more kinds of secrets, private data, cleaning of terminal text",
+   "reused": [
+    "skills/paste/references/secret-patterns.md",
+    "skills/paste/references/destinations.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/paste.py",
+    "skills/venture-trail/scripts/vtlib/maker/markup.py"
+   ],
+   "tests": [
+    "test_maker_paste"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Prints only: pipe it to pbcopy yourself. Finds known patterns, so a clean result is no proof. Not pasted into the real Slack, GitHub or mail programs",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "personal-cfo",
+   "upstream": "Formulas for a home, rent, refinancing, large purchases, savings and stress cases",
+   "venturetrail": "`money home, loan, refinance, saving, purchase`",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/personal-cfo/references/calculators.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/money.py"
+   ],
+   "tests": [
+    "test_maker_money.LoanTests",
+    "test_maker_money.HomeTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the upstream example (680,000 at 6.5% for 30 years) gives the same 4,298. 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Arithmetic, not advice. No tax law: rates count only if you give them. Selling costs are not counted. Upstream's archive and profile are not copied",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "product-manager",
+   "upstream": "Leads a product from idea to release with gates, and sweeps the interface",
+   "venturetrail": "`ready` is the release gate, `page check` finds provable faults of a page; skills for product work guide the rest",
+   "missing_before": "The page check",
+   "reused": [
+    "skills/product-manager/references/ui-quality.md",
+    "skills/product-manager/references/ui-sweep.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/page.py"
+   ],
+   "tests": [
+    "test_maker_design.PageTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Reads the text of one page. Contrast, looks, speed and pages drawn by scripts need a browser",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "project-manager",
+   "upstream": "A board for each business with limits and weekly review, through several services",
+   "venturetrail": "`board` sorts tasks and warns of overload; tasks, `today` and `weekly` existed",
+   "missing_before": "Sorting by weight and date, limits",
+   "reused": [
+    "skills/project-manager/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/thinking.py"
+   ],
+   "tests": [
+    "test_maker_design.BoardTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "One project at a time. No connection to Linear, Notion or Plane here",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "radar",
+   "upstream": "Watches sources and writes digests",
+   "venturetrail": "`watch add, run, digest, promote, suggest, verify, freshness, doctor, schedule`",
+   "missing_before": "Everything",
+   "reused": [],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/fetchers.py",
+    "skills/venture-trail/scripts/vtlib/watch.py",
+    "skills/venture-trail/scripts/vtlib/cmd_watch.py",
+    "skills/venture-trail/scripts/vtlib/api_live.py",
+    "tests/test_watch.py"
+   ],
+   "tests": [
+    "test_watch",
+    "test_api_live"
+   ],
+   "needs": "Network. Search needs a key for Brave or Tavily",
+   "verification": "2026-12-30: Hacker News, GitHub releases, a blog feed, arXiv, Bluesky and a page were read from the real services.",
+   "limitations": "The method was followed, no code was taken. No X, LinkedIn or Reddit. YouTube, Mastodon, prices and search ran against a local server only. The schedule is shown, never installed",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "read-book",
+   "upstream": "Reads a book by chapter and writes notes, a summary or quotes",
+   "venturetrail": "`book list, chapter, quote, keep`; the skill book-notes guides the notes",
+   "missing_before": "Everything but the text",
+   "reused": [
+    "skills/read-book/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/books.py"
+   ],
+   "tests": [
+    "test_maker_reading.BookTests",
+    "test_maker_reading.KeepTests"
+   ],
+   "needs": "pdftotext for PDF files only",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "PDF was not tried, because pdftotext is not part of the tests. Only made-up EPUB files were read. Protected books and scans are refused. Notes and summaries need an assistant",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "second-brain",
+   "upstream": "A vault with raw material, a wiki, links, checks and outputs",
+   "venturetrail": "`notes export`, `notes import`, `notes check`; memory and evidence existed",
+   "missing_before": "Exchange with a folder of notes, link checks",
+   "reused": [
+    "skills/second-brain/SKILL.md",
+    "skills/second-brain/references/schema.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/notes.py"
+   ],
+   "tests": [
+    "test_maker_notes"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "Links added by hand are not brought back as evidence links. Not opened in Obsidian itself. Writing wiki pages from raw material needs an assistant",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "skillify",
+   "upstream": "Makes, adapts, updates and tests skills",
+   "venturetrail": "`skills propose, similar, licence, score`; create, validate and test existed",
+   "missing_before": "Finding repeated work, a draft from a run, licence check, score",
+   "reused": [
+    "skills/skillify/SKILL.md",
+    "skills/skillify/references/adapt-license-check.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/skillwork.py"
+   ],
+   "tests": [
+    "test_maker_design.LicenceTests",
+    "test_maker_design.SkillTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: `skills score` ran over all skills of the catalog without a failure. 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "The score judges wording, not whether a skill helps. Upstream's test-rubric.md is under CC BY 4.0 and was not copied",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "slide-deck",
+   "upstream": "Writes a deck as React code and exports pictures, PDF or a web address",
+   "venturetrail": "`deck check` and `deck build`, with `--pdf`",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/slide-deck/references/export.md",
+    "skills/slide-deck/references/narrative-and-voice.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/deck.py",
+    "skills/venture-trail/scripts/vtlib/maker/deck.html",
+    "skills/venture-trail/scripts/vtlib/maker/markup.py"
+   ],
+   "tests": [
+    "test_maker_deck"
+   ],
+   "needs": "Chrome, Chromium or Edge for the PDF only",
+   "verification": "2026-12-30: a made-up deck of 4 slides became a PDF of 4 pages with the installed Google Chrome; one PDF page and one slide were looked at. 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "The dark theme, keys and notes were not tried by hand. No PowerPoint in or out, no upload. Full slides are judged by counting, so look at the result",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "social-fetch",
+   "upstream": "Reads posts from many networks, partly with logins, scrapers or paid services",
+   "venturetrail": "`post read` and `post keep` for Bluesky, Mastodon and Hacker News",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/social-fetch/references/strategies.md",
+    "skills/social-fetch/references/output-schema.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/openpost.py"
+   ],
+   "tests": [
+    "test_maker_reading.PostTests"
+   ],
+   "needs": "Network",
+   "verification": "2026-12-30: only against a local stand-in server. The real sites were not asked.",
+   "limitations": "X, LinkedIn, Instagram, TikTok, Threads and Reddit are left out on purpose: they need an account, a scraper or a paid service. If a site changes its answers this breaks with a plain message",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "toolify",
+   "upstream": "Connects an outside service: keys, client, webhooks, checks",
+   "venturetrail": "`connect presets, add, test, tools, accept, allow, call`: outside services through MCP, with 19 presets",
+   "missing_before": "Everything that calls another service",
+   "reused": [],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/mcp_client.py",
+    "skills/venture-trail/scripts/vtlib/connect.py",
+    "skills/venture-trail/scripts/vtlib/cmd_connect.py",
+    "skills/venture-trail/scripts/vtlib/integrations.json",
+    "tests/test_connect.py"
+   ],
+   "tests": [
+    "test_connect"
+   ],
+   "needs": "An account and key for most services",
+   "verification": "2026-12-30: browser, files, an Obsidian folder and the time were used for real. Jira, Confluence and Google servers started and listed their tools without an account.",
+   "limitations": "Does not write a client into your own app; that stays with the skill third-party-integration. No account was connected",
+   "status": "LIVE_VERIFIED"
+  },
+  {
+   "skill": "unstuck",
+   "upstream": "Names the kind of wall and leads through ways of thinking to one to three chosen ideas",
+   "venturetrail": "`unstuck`, also with `--ideas` to check the list",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/unstuck/SKILL.md",
+    "skills/unstuck/references/techniques.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/thinking.py"
+   ],
+   "tests": [
+    "test_maker_design.ThinkingTests"
+   ],
+   "needs": "Nothing beyond Python",
+   "verification": "2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "The kind of wall is guessed from English words, and can be set by hand. Having the ideas is up to you",
+   "status": "FIXTURE_TESTED"
+  },
+  {
+   "skill": "watch-video",
+   "upstream": "Transcript, pictures and analysis of a video",
+   "venturetrail": "`media transcript, moments, frames, keep`",
+   "missing_before": "Everything",
+   "reused": [
+    "skills/watch-video/SKILL.md"
+   ],
+   "new_files": [
+    "skills/venture-trail/scripts/vtlib/maker/media.py"
+   ],
+   "tests": [
+    "test_maker_reading.CaptionTests",
+    "test_maker_reading.KeepTests"
+   ],
+   "needs": "yt-dlp for web addresses, ffmpeg for pictures. Caption files need nothing",
+   "verification": "2026-12-30: pictures were taken with the real ffmpeg from a video made for the test. yt-dlp is not installed, so web addresses ran against a stand-in program only. 2026-12-30: the named tests were run on made-up data and passed.",
+   "limitations": "No speech recognition: bring a .vtt or .srt file. Reading a real web address was never tried",
+   "status": "FIXTURE_TESTED"
+  }
+ ]
+}

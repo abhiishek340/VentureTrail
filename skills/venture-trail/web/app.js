@@ -234,7 +234,7 @@ function impactView(impact) {
   const restored = impact.affected.filter((a) => a.before === "stale" && a.after === "current");
   const kept = impact.unaffected.filter((u) => u.state !== "retracted");
   return [
-    h("section", {}, h("h3", {}, "What changes"), h("ul", {}, shiftRows(impact))),
+    shiftRows(impact).length ? h("section", {}, h("h3", {}, "What changes"), h("ul", {}, shiftRows(impact))) : null,
     reopened.length ? h("section", {}, h("h3", {}, `Needs another look (${reopened.length})`), list(reopened, (a) =>
       h("li", {class: "stale"}, h("strong", {}, a.title), h("p", {class: "detail"}, sentence(a.reasons.map((r) => r.text).join(". ")))), {class: "trail"})) : null,
     restored.length ? h("section", {}, h("h3", {}, `Stands again (${restored.length})`), list(restored, (a) =>
@@ -243,11 +243,11 @@ function impactView(impact) {
   ];
 }
 
-async function confirmChange(action, title) {
+async function confirmChange(action, title, effect) {
   const preview = await call("preview", action);
   if (!preview.changes) { notice("That would change nothing."); return; }
   const request = crypto.randomUUID();
-  dialog(title, h("div", {}, h("p", {class: "lead"}, `Reason: ${action.reason}`), impactView(preview.impact)), "Apply this change", async () => {
+  dialog(title, h("div", {}, h("p", {class: "lead"}, `Reason: ${action.reason}`), effect ? h("p", {}, effect) : null, impactView(preview.impact)), "Apply this change", async () => {
     const done = await call("apply", {...action, token: preview.token, request});
     return async () => {
       await refresh();

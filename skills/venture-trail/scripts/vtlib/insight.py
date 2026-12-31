@@ -107,7 +107,7 @@ def differences(a, b):
     one, other = amounts(a), amounts(b)
     for unit in one:
         if unit in other and one[unit]-other[unit] and other[unit]-one[unit]:
-            out.append(dict(kind="number", text=f"{_list(one[unit])} against {_list(other[unit])}"+(f" ({UNITS.get(unit, unit)})" if unit else "")))
+            out.append(dict(kind="number", text=f"{_list(one[unit])} against {_list(other[unit])}"+(f" ({UNITS.get(unit) or _word(a, unit)})" if unit else "")))
     first, second = days_in(a), days_in(b)
     if first and second and all(apart(x, y) for x in first for y in second):
         out.append(dict(kind="date", text="They name different dates"))
@@ -120,6 +120,11 @@ def differences(a, b):
             out.append(dict(kind="opposite", text=f"{x} against {y}"))
             break
     return out
+
+
+def _word(text, unit):
+    """The word as it was written, for the shortened form that is compared."""
+    return next((w for w in re.findall(r"[^\W\d_]+", spoken(text)) if stem(w) == unit), unit)
 
 
 def _list(values):

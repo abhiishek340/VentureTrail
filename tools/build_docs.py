@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"skills/venture-trail/scripts"))
-from vtlib import catalog, cli, commands, finance, roles, workflows  # noqa: E402  pylint: disable=wrong-import-position
+from vtlib import catalog, cli, commands, finance, roles, tooling, workflows  # noqa: E402  pylint: disable=wrong-import-position
 
 # Work of others inside the skills, as the source projects credit it. All of it is under the MIT license unless it says otherwise.
 WITHIN = (("feasibility-spike, ui-mockup-variants", "Get Shit Done, © 2025 Lex Christopherson, github.com/gsd-build/get-shit-done"),
@@ -135,6 +135,20 @@ def provenance_page():
     return "\n\n".join(out)+"\n"
 
 
+def parity_page():
+    """What makerskills can do and what answers to it here, from the list that the tests check."""
+    listed = json.loads((ROOT/"evaluation/makerskills_parity.json").read_text(encoding="utf-8"))
+    said = tooling.STATUS
+    out = ["# What came over from makerskills", NOTE, f"{len(listed['skills'])} skills of [coreyhaines31/makerskills](https://github.com/coreyhaines31/makerskills/tree/{listed['source']['commit']}), "
+           f"compared on {listed['checked']}. Most of them are instructions for an assistant. Here the parts that can be worked out exactly are programs with tests. Commands are run as `python3 vt.py COMMAND`.",
+           "This is a comparison of what is there, not of how good the results are. Both were not tried side by side with the same people or tasks.",
+           table(["Skill", "There", "Here", "Checked", "Limits"], [[r["skill"], r["upstream"], r["venturetrail"], f"{r['status']}. {r['verification']}", r["limitations"]] for r in listed["skills"]]),
+           "## What the words mean", table(["Status", "Meaning"], [[k, v] for k, v in said.items()]),
+           "## Files", "Where a file holds code or tables from there, the notice stands at its top.",
+           table(["Skill", "Taken over from", "Files here", "Needs"], [[r["skill"], ", ".join(r["reused"] or ()) or "nothing", ", ".join(f.rsplit("vtlib/", 1)[-1] for f in r["new_files"]) or "none", r["needs"]] for r in listed["skills"]])]
+    return "\n\n".join(out)+"\n"
+
+
 def notices():
     out = [START, "# Skill catalog", "The skills in [catalog/skills](catalog/skills) are adapted from the projects below. Each skill folder names its source and says that it "
            "was modified. [Provenance](docs/provenance/CATALOG.md) lists every skill with its source folder and revision."]
@@ -150,7 +164,7 @@ def pages():
     third = (ROOT/"THIRD_PARTY.md").read_text(encoding="utf-8")
     before, _, rest = third.partition(START)
     after = rest.partition(END)[2]
-    return {"docs/Skills.md": skills_page(), "docs/Workflows.md": workflows_page(), "docs/Commands.md": commands_page(),
+    return {"docs/Skills.md": skills_page(), "docs/Workflows.md": workflows_page(), "docs/Commands.md": commands_page(), "docs/Makerskills-parity.md": parity_page(),
             "docs/provenance/CATALOG.md": provenance_page(), "THIRD_PARTY.md": before.rstrip()+"\n\n"+notices()+(after or "\n")}
 
 
