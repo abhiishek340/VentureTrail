@@ -48,9 +48,10 @@ class FenceTests(TempCase):
 
     def test_the_browser_cannot_name_files(self):
         secret = self.dir/"secret.txt"
-        secret.write_text("private", encoding="utf-8")
+        secret.write_text("for my eyes", encoding="utf-8")
         got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(secret)], outside=False)
-        self.assertNotIn("private", got["output"]+got["trouble"])
+        self.assertIn("PermissionError", got["trouble"])
+        self.assertNotIn("for my eyes", got["output"]+got["trouble"])
 
     def test_writes_only_in_its_folder(self):
         mine = self.dir/"mine.txt"
