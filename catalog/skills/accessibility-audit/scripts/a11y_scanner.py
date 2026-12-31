@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """WCAG 2.2 Accessibility Scanner for Frontend Codebases.
 
 Scans HTML, JSX, TSX, Vue, Svelte, and CSS files for accessibility
@@ -53,14 +54,19 @@ VALID_ARIA_ATTRS = {
     "aria-rowspan", "aria-selected", "aria-setsize", "aria-sort",
     "aria-valuemax", "aria-valuemin", "aria-valuenow", "aria-valuetext",
     "aria-braillelabel", "aria-brailleroledescription", "aria-description",
+    "aria-colindextext", "aria-rowindextext",
 }
 
-BAD_LINK_TEXT = re.compile(
-    r">\s*(click here|here|read more|more|link|this)\s*<", re.IGNORECASE
-)
+BAD_LINK_TEXT = re.compile(r"click here|here|read more|more|link|this", re.IGNORECASE)
 
-TAG_RE = re.compile(r"<(\w[\w-]*)\b([^>]*)(/?)>", re.DOTALL)
-ATTR_RE = re.compile(r"""([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))""")
+# A braced JSX or Svelte value, with other braces inside it up to six deep
+BRACED = r"\{[^{}]*\}"
+for _ in range(6):
+    BRACED = r"\{(?:[^{}]|" + BRACED + r")*\}"
+INSIDE_TAG = r"((?:\"[^\"]*\"|'[^']*'|" + BRACED + r"|[^<>\"'{}])*)"
+TAG_RE = re.compile(r"<(\w[\w-]*)\b(?=" + INSIDE_TAG + ">)")  # looks ahead, so tags inside a braced value are found too
+LINK_RE = re.compile(r"<a\b" + INSIDE_TAG + r">((?:(?!<a\b).)*?)</a\s*>", re.IGNORECASE | re.DOTALL)
+ATTR_RE = re.compile(r"([@\w:.|()\[\]-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|(" + BRACED + r")|([^\s>]+))")
 ATTR_BOOL_RE = re.compile(r"\b([\w:.-]+)(?=\s|/?>|$)")
 INLINE_COLOR_RE = re.compile(
     r'style\s*=\s*["\'][^"\']*\bcolor\s*:', re.IGNORECASE
@@ -68,15 +74,29 @@ INLINE_COLOR_RE = re.compile(
 ARIA_ATTR_RE = re.compile(r"\baria-[\w-]+")
 
 
+def _name(raw: str) -> str:
+    """One spelling for names that HTML, React, Vue, Svelte and Angular write differently."""
+    name = re.sub(r"^\((.+)\)$", r"on\1", raw.lower())
+    name = re.sub(r"^\[(?:attr\.)?(.+)\]$", r"\1", name)
+    name = re.sub(r"^(?:v-bind:|:)", "", name)
+    name = re.sub(r"^(?:v-on:|on:|@)", "on", name)
+    return re.split(r"[.|]", name)[0]
+
+
 def _attrs(attr_str: str) -> dict:
-    """Parse HTML/JSX attribute string into a dict."""
+    """Parse HTML/JSX attribute string into a dict with lower-case names."""
     result = {}
     for m in ATTR_RE.finditer(attr_str):
-        result[m.group(1)] = m.group(2) or m.group(3) or m.group(4) or ""
+        value = m.group(2) or m.group(3) or m.group(5) or ""
+        if m.group(4):
+            value = m.group(4)[1:-1].strip()
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'`":
+                value = value[1:-1]
+        result[_name(m.group(1))] = value
     # boolean attrs
     cleaned = ATTR_RE.sub("", attr_str)
     for m in ATTR_BOOL_RE.finditer(cleaned):
-        name = m.group(1)
+        name = _name(m.group(1))
         if name not in result and not name.startswith("/"):
             result[name] = True
     return result
@@ -105,8 +125,8 @@ def check_img_empty_alt_informative(tag, attrs, fp, ln, snip):
     if tag == "img" and attrs.get("alt") == "" and attrs.get("src", ""):
         src = attrs.get("src", "")
         if not any(kw in src.lower() for kw in ("spacer", "border", "decorat", "bg")):
-            return _find("img-alt-empty-informative", "images", "serious",
-                          "<img> has empty alt but may be informative",
+            return _find("img-alt-empty-informative", "images", "minor",
+                          "<img> has empty alt. Right for decoration, wrong if it shows information",
                           fp, ln, snip, "1.1.1 Non-text Content",
                           "If image conveys information, add descriptive alt text.")
 
@@ -161,9 +181,11 @@ def check_fieldset_legend(lines, fp):
     radio_lines = []
     has_fieldset = any("fieldset" in l.lower() for l in lines)
     for ln, line in enumerate(lines, 1):
-        if re.search(r'type\s*=\s*["\'](?:radio|checkbox)["\']', line, re.I):
+        for _ in re.finditer(r'type\s*=\s*["\'](?:radio|checkbox)["\']', line, re.I):
             radio_lines.append((ln, line))
-    if radio_lines and not has_fieldset:
+        if re.search(r'role\s*=\s*["\'](?:radio)?group["\']', line, re.I):
+            has_fieldset = True
+    if len(radio_lines) > 1 and not has_fieldset:
         ln, line = radio_lines[0]
         findings.append(_find("form-missing-fieldset", "forms", "serious",
                               "Radio/checkbox group without <fieldset>/<legend>",
@@ -173,6 +195,11 @@ def check_fieldset_legend(lines, fp):
 
 
 # ---------- Headings --------------------------------------------------------
+
+def _whole_page(lines):
+    """Whether this is a page and not a component or a stylesheet."""
+    return any(re.search(r"<(?:html|body)\b", line, re.I) for line in lines)
+
 
 def check_headings(lines, fp):
     findings = []
@@ -184,7 +211,7 @@ def check_headings(lines, fp):
         return findings
     # Missing h1
     levels_seen = {h[0] for h in heading_levels}
-    if 1 not in levels_seen and any(l <= 3 for l in levels_seen):
+    if _whole_page(lines) and 1 not in levels_seen and any(l <= 3 for l in levels_seen):
         findings.append(_find("heading-missing-h1", "headings", "serious",
                               "Page has headings but no <h1>",
                               fp, heading_levels[0][1], _snippet(heading_levels[0][2]),
@@ -215,6 +242,8 @@ def check_headings(lines, fp):
 
 def check_landmarks(lines, fp):
     findings = []
+    if not _whole_page(lines):
+        return findings
     content = "\n".join(lines)
     # Missing main landmark
     if not re.search(r'<main\b|role\s*=\s*["\']main["\']', content, re.I):
@@ -251,7 +280,7 @@ def check_click_no_keyboard(tag, attrs, fp, ln, snip):
     has_click = "onClick" in attrs or "onclick" in attrs or "@click" in attrs or "on:click" in attrs
     has_key = any(k for k in attrs if "keydown" in k.lower() or "keyup" in k.lower() or "keypress" in k.lower())
     if tag in ("div", "span", "td", "li", "p", "section") and has_click and not has_key:
-        if attrs.get("role") not in ("button", "link", "tab", "menuitem"):
+        if attrs.get("role") not in ("presentation", "none") and attrs.get("aria-hidden") != "true":
             return _find("keyboard-click-no-key", "keyboard", "critical",
                           f"<{tag}> has click handler but no keyboard handler",
                           fp, ln, snip, "2.1.1 Keyboard",
@@ -279,7 +308,7 @@ def check_invalid_aria(tag, attrs, fp, ln, snip):
     return findings
 
 def check_aria_hidden_focusable(tag, attrs, fp, ln, snip):
-    if attrs.get("aria-hidden") in ("true", True):
+    if attrs.get("aria-hidden") in ("true", True) and attrs.get("tabindex") != "-1":
         focusable_tags = {"a", "button", "input", "select", "textarea"}
         if tag in focusable_tags or (isinstance(attrs.get("tabindex", ""), str) and
                                      attrs.get("tabindex", "-1") != "-1"):
@@ -288,25 +317,11 @@ def check_aria_hidden_focusable(tag, attrs, fp, ln, snip):
                           fp, ln, snip, "4.1.2 Name, Role, Value",
                           "Remove aria-hidden or make element non-focusable (tabindex=\"-1\").")
 
-def check_aria_live_missing(lines, fp):
-    """Alert/status roles or live regions without aria-live."""
-    findings = []
-    for ln, line in enumerate(lines, 1):
-        if re.search(r'role\s*=\s*["\'](?:alert|status)["\']', line, re.I):
-            if "aria-live" not in line:
-                findings.append(_find("aria-live-missing", "aria", "serious",
-                                      "role=alert/status without explicit aria-live",
-                                      fp, ln, _snippet(line),
-                                      "4.1.3 Status Messages",
-                                      "Add aria-live=\"assertive\" (alert) or aria-live=\"polite\" (status)."))
-    return findings
-
-
 # ---------- Color/Contrast --------------------------------------------------
 
 def check_inline_color(tag, attrs, fp, ln, snip):
     style = attrs.get("style", "")
-    if isinstance(style, str) and re.search(r"\bcolor\s*:", style, re.I):
+    if isinstance(style, str) and re.search(r"(?<![-\w])color\s*:", style, re.I):
         if not re.search(r"background", style, re.I):
             return _find("color-inline-no-bg", "color", "moderate",
                           "Inline color set without background — contrast may be insufficient",
@@ -319,8 +334,8 @@ def check_text_over_image(lines, fp):
     for ln, line in enumerate(lines, 1):
         if re.search(r"background-image\s*:", line, re.I):
             if not re.search(r"(overlay|rgba|linear-gradient)", line, re.I):
-                findings.append(_find("color-text-over-image", "color", "serious",
-                                      "Background image without contrast overlay for text",
+                findings.append(_find("color-text-over-image", "color", "minor",
+                                      "Background image. If text lies over it, check that it stays readable",
                                       fp, ln, _snippet(line),
                                       "1.4.3 Contrast (Minimum)",
                                       "Add a semi-transparent overlay or ensure text contrast."))
@@ -335,16 +350,20 @@ def check_empty_link(tag, attrs, fp, ln, snip):
 
 def check_empty_links_line(lines, fp):
     findings = []
-    for ln, line in enumerate(lines, 1):
-        # <a ...></a> or <a ...> </a>
-        if re.search(r"<a\b[^>]*>\s*</a>", line, re.I):
-            if "aria-label" not in line and "aria-labelledby" not in line:
+    content = "".join(lines)
+    for m in LINK_RE.finditer(content):
+        attrs = _attrs(m.group(1))
+        if attrs.get("aria-label") or attrs.get("aria-labelledby") or attrs.get("title"):
+            continue
+        ln = content.count("\n", 0, m.start()) + 1
+        line = lines[ln - 1]
+        if not m.group(2).strip():
+            if "href" in attrs or "onclick" in attrs:
                 findings.append(_find("link-empty", "links", "critical",
                                       "Empty link — no text or accessible name",
                                       fp, ln, _snippet(line), "2.4.4 Link Purpose",
                                       "Add link text or aria-label."))
-        # Bad link text
-        if BAD_LINK_TEXT.search(line):
+        elif BAD_LINK_TEXT.fullmatch(" ".join(re.sub(r"<[^>]*>", " ", m.group(2)).split())):
             findings.append(_find("link-bad-text", "links", "serious",
                                   "Link uses vague text like 'click here'",
                                   fp, ln, _snippet(line), "2.4.4 Link Purpose",
@@ -364,37 +383,25 @@ def check_same_page_link(tag, attrs, fp, ln, snip):
 
 def check_table_headers(lines, fp):
     findings = []
-    in_table = False
-    table_start = 0
-    has_th = False
-    has_caption = False
-    has_aria_label = False
-    for ln, line in enumerate(lines, 1):
-        if re.search(r"<table\b", line, re.I):
-            in_table = True
-            table_start = ln
-            has_th = False
-            has_caption = False
-            has_aria_label = "aria-label" in line
-        if in_table:
-            if "<th" in line.lower():
-                has_th = True
-            if "<caption" in line.lower():
-                has_caption = True
-            if re.search(r"</table>", line, re.I):
-                if not has_th:
-                    findings.append(_find("table-no-headers", "tables", "serious",
-                                          "<table> has no <th> header cells",
-                                          fp, table_start, _snippet(lines[table_start - 1]),
-                                          "1.3.1 Info and Relationships",
-                                          "Add <th> elements to identify column/row headers."))
-                if not has_caption and not has_aria_label:
-                    findings.append(_find("table-no-caption", "tables", "moderate",
-                                          "<table> missing <caption> or aria-label",
-                                          fp, table_start, _snippet(lines[table_start - 1]),
-                                          "1.3.1 Info and Relationships",
-                                          "Add <caption> or aria-label to describe the table."))
-                in_table = False
+    content = "".join(lines)
+    for m in re.finditer(r"<table\b.*?</table\s*>", content, re.I | re.S):
+        block = m.group(0)
+        opening = block[:block.find(">")]
+        if re.search(r'role\s*=\s*["\'](?:presentation|none)["\']', opening, re.I):
+            continue
+        ln = content.count("\n", 0, m.start()) + 1
+        if not re.search(r"<th[\s>]", block, re.I):
+            findings.append(_find("table-no-headers", "tables", "serious",
+                                  "<table> has no <th> header cells",
+                                  fp, ln, _snippet(lines[ln - 1]),
+                                  "1.3.1 Info and Relationships",
+                                  "Add <th> elements to identify column/row headers."))
+        if not re.search(r"<caption\b", block, re.I) and "aria-label" not in opening:
+            findings.append(_find("table-no-caption", "tables", "moderate",
+                                  "<table> missing <caption> or aria-label",
+                                  fp, ln, _snippet(lines[ln - 1]),
+                                  "1.3.1 Info and Relationships",
+                                  "Add <caption> or aria-label to describe the table."))
     return findings
 
 
@@ -406,45 +413,25 @@ def check_media_captions(tag, attrs, fp, ln, snip):
 
 def check_media_captions_block(lines, fp):
     findings = []
-    in_video = False
-    video_start = 0
-    has_track = False
-    has_controls = False
-    has_autoplay = False
-    for ln, line in enumerate(lines, 1):
-        if re.search(r"<video\b", line, re.I):
-            in_video = True
-            video_start = ln
-            has_track = False
-            has_controls = "controls" in line.lower()
-            has_autoplay = "autoplay" in line.lower()
-        if in_video:
-            if re.search(r'<track\b[^>]*kind\s*=\s*["\']captions["\']', line, re.I):
-                has_track = True
-            if "controls" in line.lower():
-                has_controls = True
-            if re.search(r"</video>", line, re.I) or (re.search(r"<video\b", line, re.I) and "/>" in line):
-                if not has_track:
-                    findings.append(_find("media-no-captions", "media", "critical",
-                                          "<video> missing captions track",
-                                          fp, video_start, _snippet(lines[video_start - 1]),
-                                          "1.2.2 Captions (Prerecorded)",
-                                          "Add <track kind=\"captions\" src=\"...\" srclang=\"en\">."))
-                if has_autoplay and not has_controls:
-                    findings.append(_find("media-autoplay-no-controls", "media", "serious",
-                                          "<video> has autoplay without controls",
-                                          fp, video_start, _snippet(lines[video_start - 1]),
-                                          "1.4.2 Audio Control",
-                                          "Add the controls attribute so users can pause/stop."))
-                in_video = False
-    # Single-line video tags
-    for ln, line in enumerate(lines, 1):
-        if re.search(r"<audio\b", line, re.I):
-            if "autoplay" in line.lower() and "controls" not in line.lower():
-                findings.append(_find("media-audio-autoplay", "media", "serious",
-                                      "<audio> has autoplay without controls",
-                                      fp, ln, _snippet(line), "1.4.2 Audio Control",
-                                      "Add the controls attribute to <audio>."))
+    content = "".join(lines)
+    for m in TAG_RE.finditer(content):
+        tag, attrs = m.group(1), _attrs(m.group(2))
+        if tag not in ("video", "audio") or "muted" in attrs:
+            continue  # without sound there is nothing to caption or to silence
+        ln = content.count("\n", 0, m.start()) + 1
+        end = m.end() if m.group(2).rstrip().endswith("/") else content.find("</video", m.end())
+        inside = content[m.end():end if end >= 0 else len(content)]
+        if tag == "video" and not re.search(r'<track\b[^>]*kind\s*=\s*\{?["\']captions["\']', inside, re.I):
+            findings.append(_find("media-no-captions", "media", "critical",
+                                  "<video> missing captions track",
+                                  fp, ln, _snippet(lines[ln - 1]),
+                                  "1.2.2 Captions (Prerecorded)",
+                                  "Add <track kind=\"captions\" src=\"...\" srclang=\"en\">."))
+        if "autoplay" in attrs and "controls" not in attrs:
+            findings.append(_find(f"media-{'autoplay-no-controls' if tag == 'video' else 'audio-autoplay'}", "media", "serious",
+                                  f"<{tag}> has autoplay without controls",
+                                  fp, ln, _snippet(lines[ln - 1]), "1.4.2 Audio Control",
+                                  "Add the controls attribute so users can pause/stop."))
     return findings
 
 
@@ -468,6 +455,9 @@ TAG_LEVEL_CHECKS = [
     check_same_page_link,
 ]
 
+LABEL_CHECKS = (check_input_missing_label, check_input_no_aria_label)
+NAME_CHECKS = LABEL_CHECKS + (check_img_missing_alt,)
+
 TAG_LEVEL_MULTI_CHECKS = [
     check_invalid_aria,
 ]
@@ -482,28 +472,38 @@ def scan_file(filepath: str) -> List[Finding]:
     except (OSError, IOError):
         return findings
 
+    # Comments do not count. Their line breaks stay, so that line numbers fit
+    content = re.sub(r"<!--.*?-->|\{/\*.*?\*/\}", lambda m: "\n" * m.group(0).count("\n"), "".join(lines), flags=re.S)
+    lines = [line + "\n" for line in content.split("\n")]
+    has_components = not filepath.lower().endswith((".html", ".htm"))
+    lowered, ln, seen = content.lower(), 1, 0
+
     # Tag-level checks
-    for ln, line in enumerate(lines, 1):
-        for m in TAG_RE.finditer(line):
-            tag = m.group(1).lower()
-            attr_str = m.group(2)
-            attrs = _attrs(attr_str)
-            snip = _snippet(line)
-            for check in TAG_LEVEL_CHECKS:
-                result = check(tag, attrs, filepath, ln, snip)
-                if result:
-                    findings.append(result)
-            for check in TAG_LEVEL_MULTI_CHECKS:
-                results = check(tag, attrs, filepath, ln, snip)
-                if results:
-                    findings.extend(results)
+    for m in TAG_RE.finditer(content):
+        ln, seen = ln + content.count("\n", seen, m.start()), m.start()
+        if has_components and m.group(1)[0].isupper():
+            continue  # a component such as <Input>, whose own file shows what it does
+        tag = m.group(1).lower()
+        attrs = _attrs(m.group(2))
+        snip = _snippet(lines[ln - 1])
+        in_label = tag in ("input", "select", "textarea") and lowered.rfind("<label", 0, seen) > lowered.rfind("</label", 0, seen)
+        passed_on = "{..." in m.group(2)
+        for check in TAG_LEVEL_CHECKS:
+            if check in NAME_CHECKS and passed_on or check in LABEL_CHECKS and in_label:
+                continue  # named by the label around it, or by attributes that are not visible here
+            result = check(tag, attrs, filepath, ln, snip)
+            if result:
+                findings.append(result)
+        for check in TAG_LEVEL_MULTI_CHECKS:
+            results = check(tag, attrs, filepath, ln, snip)
+            if results:
+                findings.extend(results)
 
     # File-level / multi-line checks
     findings.extend(check_orphan_label(lines, filepath))
     findings.extend(check_fieldset_legend(lines, filepath))
     findings.extend(check_headings(lines, filepath))
     findings.extend(check_landmarks(lines, filepath))
-    findings.extend(check_aria_live_missing(lines, filepath))
     findings.extend(check_text_over_image(lines, filepath))
     findings.extend(check_empty_links_line(lines, filepath))
     findings.extend(check_table_headers(lines, filepath))
@@ -545,7 +545,7 @@ def format_human(findings: List[Finding], files_scanned: int) -> str:
     """Format findings as human-readable text report."""
     if not findings:
         return (f"Scanned {files_scanned} file(s) -- no accessibility issues found.\n"
-                "All checks passed.")
+                "These automatic checks find only part of WCAG. Test with a keyboard and a screen reader too.")
 
     lines = []
     lines.append(f"WCAG 2.2 Accessibility Scan Results")
@@ -662,6 +662,9 @@ def main():
     # Filter by severity if requested
     if args.severity:
         allowed = {s.strip().lower() for s in args.severity.split(",")}
+        if not allowed <= set(SEVERITY_ORDER):
+            print(f"Error: --severity takes {', '.join(SEVERITY_ORDER)}, not {args.severity}", file=sys.stderr)
+            sys.exit(1)
         all_findings = [f for f in all_findings if f.severity in allowed]
 
     # Output

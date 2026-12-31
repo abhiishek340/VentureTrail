@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """comms_calendar_builder.py
 
 Build a 7-touchpoint sequencing calendar for an internal change event.
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, asdict, field
 from datetime import date, datetime, timedelta
@@ -32,6 +34,7 @@ KNOWN_CHANNELS = {
     "town_hall", "intranet",
 }
 SYNCHRONOUS_CHANNELS = {"allhands", "town_hall"}
+LAYOFF = re.compile(r"\b(?:layoffs?|laid off|lay(?:ing)? off|reductions? in force|rifs?|let go|redundanc\w+|eliminat\w+ (?:[\w,]+ ){0,4}(?:roles?|jobs?|positions?|posts|staff|headcount))\b", re.IGNORECASE)
 
 
 @dataclass
@@ -71,7 +74,7 @@ def _compute_iso(eff: str, offset_days: int) -> str:
     try:
         d = datetime.fromisoformat(eff).date()
     except ValueError:
-        return ""
+        raise SystemExit(f"change_event.effective_date must be a date such as 2026-06-15; got '{eff}'")
     return (d + timedelta(days=offset_days)).isoformat()
 
 
@@ -160,7 +163,7 @@ def build_calendar(raw: dict) -> CalendarReport:
         )
     # Layoff inference: name contains layoff/RIF keyword
     name_l = name.lower()
-    layoff_event = any(kw in name_l for kw in ["layoff", "rif", "reduction in force", "redundanc"])
+    layoff_event = bool(LAYOFF.search(name_l))
     if layoff_event:
         if all(t.channel == "slack" for t in touchpoints):
             warnings.append(
@@ -186,11 +189,11 @@ def build_calendar(raw: dict) -> CalendarReport:
             "ADKAR Reinforcement stage is unstaffed."
         )
     # Working-days feasibility
-    needed_days = 14 + 3  # T-3 to T+14
+    needed_days = 14  # T-3 to T+14 are 18 calendar days, at most 14 of them working days
     if working_days < needed_days:
         warnings.append(
             f"WARN: working_days_available={working_days} is less than the "
-            f"{needed_days}-day span needed (T-3 through T+14). Compress at risk."
+            f"{needed_days} working days the plan can need (T-3 through T+14). Compress at risk."
         )
     # Audience-size sanity for channels
     if audience_size > 500 and "allhands" not in channels and "town_hall" not in channels:

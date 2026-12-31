@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Retrospective Analyzer
 
@@ -118,7 +119,9 @@ class ActionItem:
     
     def _normalize_status(self, status: str) -> str:
         """Normalize status to standard categories."""
-        status_lower = status.lower().strip()
+        status_lower = status.lower().strip().replace("_", " ").replace("-", " ")
+        if status_lower.startswith(("not ", "un", "incomplete")) and status_lower != "not needed":
+            return "not_started"
         
         for category, statuses in COMPLETION_STATUS_MAPPING.items():
             if any(s in status_lower for s in statuses):
@@ -147,7 +150,7 @@ class ActionItem:
         
         try:
             due_date = datetime.strptime(self.due_date, "%Y-%m-%d")
-            return datetime.now() > due_date and not self.is_completed
+            return datetime.now().date() > due_date.date() and self.normalized_status not in ("completed", "cancelled")
         except ValueError:
             return False
 
@@ -161,6 +164,7 @@ class RetrospectiveData:
         self.facilitator: str = data.get("facilitator", "")
         self.attendees: List[str] = data.get("attendees", [])
         self.duration_minutes: int = data.get("duration_minutes", 0)
+        self.team_size: int = data.get("team_size") or 5  # 5 when it is not given
         
         # Retrospective categories
         self.went_well: List[str] = data.get("went_well", [])
@@ -180,7 +184,7 @@ class RetrospectiveData:
         """Calculate retrospective session metrics."""
         self.total_items = len(self.went_well) + len(self.to_improve)
         self.action_items_count = len(self.action_items)
-        self.attendance_rate = len(self.attendees) / max(1, 5)  # Assume team of 5
+        self.attendance_rate = min(1.0, len(self.attendees) / max(1, self.team_size))
         
         # Sentiment analysis
         self.sentiment_scores = self._analyze_sentiment()
@@ -449,8 +453,8 @@ def _calculate_trend(values: List[float]) -> Dict[str, Any]:
     
     # Calculate correlation coefficient for trend strength
     try:
-        correlation = statistics.correlation(x_values, values) if n > 2 else 0.0
-    except statistics.StatisticsError:
+        correlation = numerator / (denominator * sum((y - y_mean) ** 2 for y in values)) ** 0.5 if n > 2 else 0.0
+    except ZeroDivisionError:
         correlation = 0.0
     
     # Determine trend direction
@@ -512,14 +516,10 @@ def _calculate_team_maturity(retros: List[RetrospectiveData]) -> Dict[str, Any]:
         maturity_indicators["theme_consistency"] = 70
     
     # Follow-through (estimated from action item patterns)
-    # This is simplified - in reality would track actual completion
-    recent_retros = retros[-3:] if len(retros) >= 3 else retros
-    avg_recent_actions = sum(len(r.action_items) for r in recent_retros) / len(recent_retros)
+    action_items = [item for r in retros for item in r.action_items]
     
-    if avg_recent_actions <= 3:  # Fewer action items might indicate better follow-through
-        maturity_indicators["follow_through"] = 80
-    else:
-        maturity_indicators["follow_through"] = 60
+    if action_items:
+        maturity_indicators["follow_through"] = 100 * sum(item.is_completed for item in action_items) / len(action_items)
     
     # Calculate overall maturity score
     overall_score = sum(maturity_indicators.values()) / len(maturity_indicators)
@@ -722,7 +722,8 @@ def analyze_retrospectives(data: Dict[str, Any]) -> RetroAnalysisResult:
     try:
         # Parse retrospective data
         retro_records = data.get("retrospectives", [])
-        retros = [RetrospectiveData(record) for record in retro_records]
+        team_size = (data.get("team_info") or {}).get("size")
+        retros = [RetrospectiveData({"team_size": team_size, **record}) for record in retro_records]
         
         if not retros:
             raise ValueError("No retrospective data found")
@@ -738,7 +739,7 @@ def analyze_retrospectives(data: Dict[str, Any]) -> RetroAnalysisResult:
                 "last": retros[-1].date if retros else "",
                 "span_sprints": retros[-1].sprint_number - retros[0].sprint_number + 1 if retros else 0
             },
-            "average_duration": statistics.mean([r.duration_minutes for r in retros if r.duration_minutes > 0]),
+            "average_duration": statistics.mean([r.duration_minutes for r in retros if r.duration_minutes > 0] or [0]),
             "average_attendance": statistics.mean([r.attendance_rate for r in retros]),
         }
         
@@ -897,7 +898,7 @@ def main() -> int:
             output = format_text_output(result)
             print(output)
         
-        return 0
+        return 1 if "error" in result.summary else 0
         
     except FileNotFoundError:
         print(f"Error: File '{args.data_file}' not found", file=sys.stderr)

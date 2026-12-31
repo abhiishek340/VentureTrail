@@ -1,0 +1,437 @@
+{
+ "memory_architecture_picker.py": {
+  "title": "Choose a memory design",
+  "about": "Compares four ways to give an agent memory with your priorities and names the cost of the best fit.",
+  "needs": "A JSON file with priorities (low, medium, high) and hard limits",
+  "problems": [
+   "The scores of the four designs are the author's judgement, not measurements. Treat the result as a reason to talk, not as proof.",
+   "A priority that is missing or misspelled in its name counts as medium without a warning.",
+   "The answer 'no design fits' (exit code 4) cannot happen, because no limit ever rules out the two search-based designs."
+  ],
+  "cases": [
+   {
+    "why": "Building must be cheap, everything else is unimportant (0.15), and the history does not fit the window. Flat search: 0.26x0.85 + 0.15x(0.28x0.8 + 0.24x0.55 + 0.12x0.85 + 0.1x0.75) = 0.221 + 0.07995 = 0.30095. Next is structured: 0.065 + 0.15x(0.252+0.204+0.084+0.08) = 0.158. The gap is above 0.06, so it is a clear pick.",
+    "args": [
+     "--constraints",
+     "needs.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "needs.json": {
+      "name": "notes helper",
+      "query_latency_sensitivity": "low",
+      "build_budget_pressure": "high",
+      "recall_need": "low",
+      "volume_growth": "low",
+      "mutability_need": "low",
+      "hard_constraints": {
+       "context_window_tokens": 100000,
+       "expected_history_tokens": 900000
+      }
+     }
+    },
+    "gives": {
+     "verdict": "RECOMMENDED",
+     "recommendation.family": "flat_rag",
+     "ranked[1].family": "structured_rag",
+     "ranked[1].score": 0.158,
+     "ranked.#": 3,
+     "disqualified[].family": [
+      "long_context"
+     ]
+    }
+   },
+   {
+    "why": "Only fast answers matter. Structured 0.252 + 0.15x(0.065+0.204+0.084+0.08) = 0.31695, flat 0.224 + 0.15x(0.221+0.132+0.102+0.075) = 0.3035. They are 0.0135 apart, less than 0.06, so it must refuse to pick.",
+    "args": [
+     "--constraints",
+     "needs.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "needs.json": {
+      "query_latency_sensitivity": "high",
+      "build_budget_pressure": "low",
+      "recall_need": "low",
+      "volume_growth": "low",
+      "mutability_need": "low"
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "AMBIGUOUS",
+     "recommendation": null,
+     "ranked[0].family": "structured_rag",
+     "ranked[1].family": "flat_rag",
+     "ranked[1].score": 0.3035
+    }
+   },
+   {
+    "why": "'huge' is not a level, so it must be refused.",
+    "args": [
+     "--constraints",
+     "needs.json"
+    ],
+    "files": {
+     "needs.json": {
+      "recall_need": "huge"
+     }
+    },
+    "exit": 3,
+    "says": [
+     "'recall_need' must be one of"
+    ]
+   }
+  ]
+ },
+ "memory_cost_profiler.py": {
+  "title": "Cost of an agent's memory",
+  "about": "Splits the daily cost of an agent's memory into writing and reading, and gives the cost per correct answer.",
+  "needs": "A JSON file with records and questions per day, tokens for each, prices and measured accuracy",
+  "problems": [
+   "Prices left out are filled with 3, 15 and 0.02 dollars per million tokens without a warning. These are example prices. Enter your own.",
+   "Storage, servers and caching discounts are not counted.",
+   "The limits of 10 questions per record and half of the cost are rules of thumb."
+  ],
+  "cases": [
+   {
+    "why": "Writing: 100 records x 1000 tokens = 0.1M x $2 = 0.20, plus 100x100 = 0.01M x $10 = 0.10, together 0.30. Reading: 2000x1000 = 2M x $2 = 4, plus 2000x200 = 0.4M x $10 = 4, together 8. Total 8.30, per question 0.00415, per correct answer 0.00415/0.83 = 0.005. 2000/100 = 20 questions per record. Writing is 3.6%, so reading dominates and nothing is wrong.",
+    "args": [
+     "--spec",
+     "load.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "load.json": {
+      "construction": {
+       "records_per_day": 100,
+       "prompt_tokens_per_record": 1000,
+       "output_tokens_per_record": 100
+      },
+      "query": {
+       "queries_per_day": 2000,
+       "prompt_tokens_per_query": 1000,
+       "output_tokens_per_query": 200
+      },
+      "pricing_usd_per_mtok": {
+       "prompt": 2,
+       "output": 10,
+       "embedding": 0
+      },
+      "accuracy": 0.83
+     }
+    },
+    "gives": {
+     "verdict": "QUERY-DOMINANT",
+     "daily_cost_usd.construction": 0.3,
+     "daily_cost_usd.query": 8,
+     "daily_cost_usd.total": 8.3,
+     "quality_and_cost.cost_per_query_usd": 0.00415,
+     "quality_and_cost.cost_per_correct_answer_usd": 0.005,
+     "amortization.queries_per_constructed_record": 20,
+     "findings": []
+    }
+   },
+   {
+    "why": "Same tokens and prices for a write and a question, with 300 writes and 100 questions. Writing is 300/400 = 75% of the cost and each record serves 100/300 = 0.33 questions. Both problems must be found, and no other.",
+    "args": [
+     "--spec",
+     "load.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "load.json": {
+      "construction": {
+       "records_per_day": 300,
+       "prompt_tokens_per_record": 1000,
+       "output_tokens_per_record": 0
+      },
+      "query": {
+       "queries_per_day": 100,
+       "prompt_tokens_per_query": 1000,
+       "output_tokens_per_query": 0
+      },
+      "pricing_usd_per_mtok": {
+       "prompt": 1,
+       "output": 1,
+       "embedding": 1
+      },
+      "accuracy": 0.5
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "daily_cost_usd.construction_share": 0.75,
+     "amortization.queries_per_constructed_record": 0.33,
+     "findings[].code": [
+      "WRITE_PATH_DOMINANT",
+      "UNDER_AMORTIZED"
+     ]
+    }
+   },
+   {
+    "why": "Without questions there is no cost per answer, so it must be refused and not shown as 0.",
+    "args": [
+     "--spec",
+     "load.json"
+    ],
+    "files": {
+     "load.json": {
+      "construction": {
+       "records_per_day": 1,
+       "prompt_tokens_per_record": 1,
+       "output_tokens_per_record": 1
+      },
+      "query": {
+       "queries_per_day": 0,
+       "prompt_tokens_per_query": 1,
+       "output_tokens_per_query": 1
+      },
+      "accuracy": 0.5
+     }
+    },
+    "exit": 3,
+    "says": [
+     "must be above 0"
+    ]
+   }
+  ]
+ },
+ "memory_density_auditor.py": {
+  "title": "What is in a memory store",
+  "about": "Sorts memory notes into facts, instructions, logs and plain text, and finds copies and old entries.",
+  "needs": "A folder of text notes, or a JSONL file with a text field",
+  "problems": [
+   "It sorts by English words such as 'is' or 'always'. Notes in other languages mostly end up as plain text, and mistakes are common.",
+   "In a file with headings the text above the first heading is not counted, and very short notes are left out.",
+   "Age comes from the newest date written as 2025-01-31 in a note, also when that date is about something else.",
+   "Tokens are guessed as four characters each. Copies are compared among the first 2000 longer notes."
+  ],
+  "cases": [
+   {
+    "why": "Planted: one instruction, one chat log, one fact and one longer fact twice. Lengths 50, 48, 51, 136, 136 characters give 12+12+12+34+34 = 104 tokens, and 4 useful notes per 104 tokens. 2 of 5 notes (40%) are copies of each other and 1 can go. Logs are 1 of 5, below the limit.",
+    "args": [
+     "--jsonl",
+     "notes.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "notes.jsonl": "{\"text\": \"The billing service is owned by the payments team.\"}\n{\"text\": \"Always run the backup before you change a table.\"}\n{\"text\": \"User: the job failed again\\nAssistant: looking at it\"}\n{\"text\": \"The invoice service is written in Python and it runs on port 8080 in the main region where the team owns the database and the backup job\"}\n{\"text\": \"The invoice service is written in Python and it runs on port 8080 in the main region where the team owns the database and the backup job\"}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "totals.records": 5,
+     "totals.fact": 3,
+     "totals.skill": 1,
+     "totals.log": 1,
+     "totals.prose": 0,
+     "totals.estimated_tokens": 104,
+     "density.knowledge_records_per_1k_tokens": 38.462,
+     "duplicates.records_with_a_duplicate": 2,
+     "duplicates.redundant_copies": 1,
+     "duplicates.pairs[0].similarity": 1,
+     "findings[].code": [
+      "DUPLICATE_BLOATED"
+     ],
+     "verdict": "DUPLICATE-BLOATED"
+    }
+   },
+   {
+    "why": "Two sections, one with a date in 2019 and one with a date far ahead. Only the first is old. The # line inside the code block is not a heading, so there are 2 records and not 3.",
+    "args": [
+     "--dir",
+     "memory",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "memory/a.md": "# Database\n\nThe database is version 9, checked 2019-05-01.\n\n# Certificate\n\nThe certificate is valid until 2999-01-01.\n\n```\n# renew it with this tool\n```\n"
+    },
+    "exit": 2,
+    "gives": {
+     "totals.records": 2,
+     "stale_records[].title": [
+      "Database"
+     ],
+     "findings[].code": [
+      "STALE_RECORDS"
+     ],
+     "verdict": "NEEDS-MAINTENANCE"
+    }
+   },
+   {
+    "why": "A folder without notes must be refused, not called healthy.",
+    "args": [
+     "--dir",
+     "memory"
+    ],
+    "files": {
+     "memory/a.csv": "x"
+    },
+    "exit": 3,
+    "says": [
+     "no records found"
+    ]
+   }
+  ]
+ },
+ "forgetting_policy_linter.py": {
+  "title": "Does the memory forget",
+  "about": "Checks a memory plan for eight controls, above all a rule for deleting and a rule for contradictions.",
+  "needs": "A JSON file that describes the memory plan",
+  "problems": [
+   "It checks what the plan says, not what the system does.",
+   "Any deletion limit above 0 passes, also one of 100 years or one next to the rule 'never'.",
+   "The text \"false\" in quotes counts as yes. Use true and false without quotes."
+  ],
+  "cases": [
+   {
+    "why": "All eight controls are in the plan, so it passes 8 of 8.",
+    "args": [
+     "--policy",
+     "plan.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "name": "notes store",
+      "forgetting": {
+       "rule": "ttl",
+       "ttl_days": 90
+      },
+      "dedup_on_write": true,
+      "consolidation": {
+       "enabled": true,
+       "cadence": "weekly"
+      },
+      "contradiction_policy": "surface",
+      "scope": {
+       "read": [
+        "team"
+       ],
+       "write": [
+        "writer"
+       ]
+      },
+      "audit_trail": {
+       "timestamp": true,
+       "source_attribution": true
+      },
+      "rollback": {
+       "supported": true
+      },
+      "growth_monitoring": {
+       "tracks_slope": true
+      }
+     }
+    },
+    "gives": {
+     "verdict": "PASS",
+     "passed": 8,
+     "total": 8
+    }
+   },
+   {
+    "why": "Two controls removed on purpose, copies on write and growth. Neither blocks, so 6 of 8 pass and the plan is conditional.",
+    "args": [
+     "--policy",
+     "plan.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "name": "notes store",
+      "forgetting": {
+       "rule": "ttl",
+       "ttl_days": 90
+      },
+      "dedup_on_write": false,
+      "consolidation": {
+       "enabled": true,
+       "cadence": "weekly"
+      },
+      "contradiction_policy": "surface",
+      "scope": {
+       "read": [
+        "team"
+       ],
+       "write": [
+        "writer"
+       ]
+      },
+      "audit_trail": {
+       "timestamp": true,
+       "source_attribution": true
+      },
+      "rollback": {
+       "supported": true
+      },
+      "growth_monitoring": {}
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "CONDITIONAL",
+     "passed": 6,
+     "checks[1].status": "WARN",
+     "checks[7].status": "WARN"
+    }
+   },
+   {
+    "why": "The rule is named but has no number of days, and the newest entry silently wins. Both are blocking, all other six pass.",
+    "args": [
+     "--policy",
+     "plan.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "name": "notes store",
+      "forgetting": {
+       "rule": "ttl"
+      },
+      "dedup_on_write": true,
+      "consolidation": {
+       "enabled": true,
+       "cadence": "weekly"
+      },
+      "contradiction_policy": "newest_wins",
+      "scope": {
+       "read": [
+        "team"
+       ],
+       "write": [
+        "writer"
+       ]
+      },
+      "audit_trail": {
+       "timestamp": true,
+       "source_attribution": true
+      },
+      "rollback": {
+       "supported": true
+      },
+      "growth_monitoring": {
+       "tracks_slope": true
+      }
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "FAIL",
+     "passed": 6,
+     "checks[0].status": "FAIL",
+     "checks[3].status": "FAIL"
+    }
+   }
+  ]
+ }
+}

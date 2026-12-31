@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Compute blast radius and risk score for a chaos experiment.
 
 Inputs: traffic share affected, user population, duration, baseline availability,
@@ -14,8 +15,12 @@ import sys
 def calculate(traffic_share, user_pop, duration_min, baseline_avail, impacted_avail, monthly_budget_min):
     if not 0 <= traffic_share <= 1:
         raise ValueError("traffic-share must be between 0 and 1")
-    if not 0 < impacted_avail <= 1:
-        raise ValueError("impacted-availability must be between 0 (exclusive) and 1")
+    if not 0 <= impacted_avail <= 1:
+        raise ValueError("impacted-availability must be between 0 and 1")
+    if monthly_budget_min <= 0:
+        raise ValueError("monthly-budget-min must be greater than 0")
+    if user_pop < 0 or duration_min < 0:
+        raise ValueError("user-pop and duration-min must not be negative")
     if not 0 < baseline_avail <= 1:
         raise ValueError("baseline-availability must be between 0 (exclusive) and 1")
     affected_users = int(user_pop * traffic_share)

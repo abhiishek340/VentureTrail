@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """context_md_linter.py — Validate a CONTEXT.md against the CONTEXT-FORMAT.md structure.
 
 Stdlib-only. Walks a CONTEXT.md and applies the format rules from Matt Pocock's
@@ -96,7 +97,7 @@ def extract_terms(language_section: str) -> List[Tuple[str, str, str]]:
     # Match `**Term**:` followed by the next non-empty line as definition,
     # and optionally an `_Avoid_:` line within the next 3 lines.
     pattern = re.compile(
-        r"\*\*([^*]+?)\*\*\s*:\s*\n([^\n]+)\n?(?:([^\n]*_Avoid_[^\n]*)\n?)?",
+        r"\*\*([^*]+?)\*\*\s*:\s*\n([^\n]+)\n?(?:(?:(?!\*\*)[^\n]+\n){0,3}?([^\n]*_Avoid_[^\n]*)\n?)?",
         re.MULTILINE,
     )
     for match in pattern.finditer(language_section):
@@ -137,7 +138,7 @@ def lint(text: str) -> Dict[str, Any]:
         sentence_count = len(re.findall(r"[.!?](?:\s|$)", desc))
         if not desc:
             add("description-present", "FAIL", "No description sentence between the H1 and the first ## section.")
-        elif sentence_count > 3:
+        elif sentence_count > 2:
             add(
                 "description-length",
                 "WARN",
@@ -163,6 +164,9 @@ def lint(text: str) -> Dict[str, Any]:
         )
     else:
         add("language-terms", "PASS", f"Detected {len(terms)} term(s) in Language section.")
+        started = len(re.findall(r"^\*\*[^*]+\*\*", sections["language"], re.MULTILINE))
+        if started > len(terms):
+            add("language-terms-form", "WARN", f"{started - len(terms)} more line(s) start with a bold term but are not in the form '**Term**:' with the definition on the next line, so they were not checked.")
         for term, definition, avoid in terms:
             # Rule 5: definition exists
             if not definition or definition.startswith("_Avoid_") or definition.startswith("**"):

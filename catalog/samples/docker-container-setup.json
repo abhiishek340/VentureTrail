@@ -1,0 +1,93 @@
+{
+ "dockerfile_analyzer.py": {
+  "title": "Dockerfile check",
+  "about": "Finds common mistakes in a Dockerfile that make images large, unsafe or hard to repeat.",
+  "needs": "A Dockerfile",
+  "problems": [
+   "It reads the text and builds nothing. It does not look for known security holes in packages.",
+   "Image sizes are rough guesses of the author and grow old. Measure with `docker images`.",
+   "The score is a sum of the author's penalties. It compares versions of one file, no more.",
+   "Secrets are found by the name of the variable only. A password in a RUN line or in another name is missed.",
+   "Commands inside a here-document (RUN <<EOF) are not understood.",
+   "It ends with 0 also when it finds problems, so it cannot stop a build by itself.",
+   "Layers are counted over all stages, also those not in the final image."
+  ],
+  "cases": [
+   {
+    "why": "A clean two-stage file: pinned images, a user, a health check over two lines. Layers: 2 FROM, 2 RUN, 3 COPY = 7. No finding, so 100.",
+    "args": [
+     "Dockerfile",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "Dockerfile": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY src ./src\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nCOPY --from=build /app/dist ./dist\nUSER node\nHEALTHCHECK --interval=30s \\\n  CMD wget -q -O /dev/null http://localhost:8080/health\nCMD [\"node\", \"dist/server.js\"]\n"
+    },
+    "gives": {
+     "score": 100,
+     "findings.#": 0,
+     "layers.total_layers": 7,
+     "layers.stages": 2,
+     "base_image.tag": "22-alpine",
+     "base_image.estimated_size_mb": 130
+    }
+   },
+   {
+    "why": "Seven planted mistakes: a token as build argument, root as user (25 each), no tag (15), packages not cleaned over two lines, everything copied, no health check (5 each), a plain-text start command (2). 100 - 82 = 18.",
+    "args": [
+     "Dockerfile",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "Dockerfile": "FROM python AS app\nARG BUILD_TOKEN\nRUN apt-get update && \\\n    apt-get install -y curl\nCOPY . /app\nUSER root\nCMD python app.py\n"
+    },
+    "gives": {
+     "findings[].id": [
+      "AP007",
+      "AP009",
+      "AP002",
+      "AP003",
+      "AP008",
+      "AP014",
+      "AP015"
+     ],
+     "score": 18
+    }
+   },
+   {
+    "why": "Correct lines that a simple search flags: cleaning on a later line, a download that is removed, options in another place, a registry with a port, a stage and scratch without a tag. No finding. The size of an unknown image is not known.",
+    "args": [
+     "Dockerfile",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "Dockerfile": "FROM --platform=linux/amd64 registry.example:5000/team/base:1.4 AS base\nRUN apt-get update && \\\n    apt-get install -y --no-install-recommends curl && \\\n    rm -rf /var/lib/apt/lists/*\nRUN curl -o /tmp/a.tgz https://example.com/a.tgz && tar -xf /tmp/a.tgz && rm /tmp/a.tgz\nRUN pip install -r requirements.txt --no-cache-dir\nFROM scratch AS files\nCOPY notes.txt /notes.txt\nCMD [\"true\"]\nFROM base\nUSER 1000\nHEALTHCHECK CMD [\"true\"]\nCMD [\"serve\"]\n"
+    },
+    "gives": {
+     "findings.#": 0,
+     "base_image.image": "registry.example:5000/team/base",
+     "base_image.tag": "1.4",
+     "base_image.estimated_size_mb": null
+    }
+   },
+   {
+    "why": "An empty file is an error, not 100 points.",
+    "args": [
+     "Dockerfile"
+    ],
+    "files": {
+     "Dockerfile": ""
+    },
+    "exit": 1,
+    "says": [
+     "no FROM instruction"
+    ],
+    "never": [
+     "100/100"
+    ]
+   }
+  ]
+ }
+}

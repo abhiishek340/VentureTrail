@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Forecast Builder
 
@@ -175,7 +176,7 @@ class ForecastBuilder:
 
             for period in range(1, self.forecast_periods + 1):
                 current_units = current_units * (1 + unit_growth / 12)
-                if period % 12 == 0:
+                if period > 1 and (period - 1) % 12 == 0:
                     current_price = current_price * (1 + price_growth)
 
                 period_revenue = current_units * current_price
@@ -328,6 +329,10 @@ class ForecastBuilder:
         """Build and compare multiple scenarios."""
         if scenarios is None:
             scenarios = ["base", "bull", "bear"]
+        missing = [s for s in scenarios if s != "base" and s not in self.scenarios_config]
+        if missing:
+            print(f"Note: left out, not described under 'scenarios': {', '.join(missing)}", file=sys.stderr)
+            scenarios = [s for s in scenarios if s not in missing]
 
         scenario_results: Dict[str, Any] = {}
 

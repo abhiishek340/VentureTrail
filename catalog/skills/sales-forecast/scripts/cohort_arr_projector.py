@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """cohort_arr_projector.py — per-cohort NRR / GRR projection over horizon with leaky-cohort callout.
 
 Input: JSON with cohorts (each with acquisition_quarter, starting_arr, per-quarter gross_retention
@@ -145,8 +146,14 @@ def project(ctx: dict[str, Any]) -> ProjectionResult:
     cons_nrr, cons_grr, cons_arr = consolidate(projected, horizon_q)
     leaky = [c.cohort_id for c in projected if c.leaky]
 
+    guessed = [
+        f"{c.get('cohort_id', '?')} Q+{q}" for c in cohorts_in for q in range(1, horizon_q + 1)
+        if c.get(f"gross_retention_pct_q{q}") is None or c.get(f"expansion_arr_pct_q{q}") is None
+    ]
+
     assumptions = {
         "projection_horizon_quarters": horizon_q,
+        "default_rates_used_for": ", ".join(guessed) or "none",
         "leak_threshold_pp": LEAK_THRESHOLD_PP,
         "leak_rule": (
             f"Cohort flagged leaky if mean NRR is ≥ {LEAK_THRESHOLD_PP} pp below "
@@ -177,7 +184,7 @@ def render_markdown(r: ProjectionResult) -> str:
     if r.leaky_cohorts:
         L.append("## Leaky-cohort callout")
         L.append("")
-        L.append("> The consolidated NRR can stay flat while a recent cohort is leaking. Surfacing the leak now is 2-3 quarters cheaper than discovering it in the topline. (Campbell / Skok cohort decomposition.)")
+        L.append("> The consolidated NRR can stay flat while a recent cohort is leaking. Look at this cohort by itself.")
         L.append("")
         for c in r.cohorts:
             if c.leaky:

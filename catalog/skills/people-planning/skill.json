@@ -68,7 +68,7 @@
   "references/comp_frameworks.md": "1c925bf80c7d676607b0615b14e90e771e763dabd21d32988f58531ceba6e952",
   "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
   "references/people_strategy.md": "c5b2c33cca63fc4b814ce1e5edb67945d2a437a24b6a45dd4673b1ce4dd6f005",
-  "scripts/comp_benchmarker.py": "e748abe77e79d70d7f3e57ceda3deeddbbc3a36c546dba1a11cf506ebe3aac85",
-  "scripts/hiring_plan_modeler.py": "79a1e7f2b5059a5c3af2d0b7b614b7d2d614673a48fda6ebb8e78533088b1d86"
+  "scripts/comp_benchmarker.py": "698413db1d178e191970edaf9df645c9099820c3c5b7059973421dac09f030f8",
+  "scripts/hiring_plan_modeler.py": "42659aeb5aa2afca7114c0a4d832d6b235b7f46783d8e31468af505b2d82167d"
  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 SaaS Metrics Calculator — zero external dependencies (stdlib only).
 
@@ -63,11 +64,11 @@ def calculate(
 
     # ── LTV ───────────────────────────────────────────────────────────────────
     arpa = r.get("ARPA")
-    churn_dec = r.get("Churn_Pct", 0) / 100
+    churn_dec = churned / customers if churned and customers else 0
     if arpa and churn_dec > 0:
         r["LTV"] = round((arpa / churn_dec) * gross_margin, 2)
     else:
-        missing.append("LTV — need ARPA and churn rate")
+        missing.append("LTV — no churn recorded, so lifetime value is unknown" if arpa and churned == 0 else "LTV — need ARPA and churn rate")
 
     # ── LTV:CAC ───────────────────────────────────────────────────────────────
     if r.get("LTV") and r.get("CAC") and r["CAC"] > 0:
@@ -76,7 +77,7 @@ def calculate(
         missing.append("LTV:CAC — need both LTV and CAC")
 
     # ── Payback ───────────────────────────────────────────────────────────────
-    if r.get("CAC") and arpa and arpa > 0:
+    if r.get("CAC") and arpa and arpa * gross_margin > 0:
         r["Payback_Months"] = round(r["CAC"] / (arpa * gross_margin), 1)
     else:
         missing.append("Payback Period — need CAC and ARPA")
@@ -87,10 +88,10 @@ def calculate(
         r["NRR_Pct"] = round(nrr, 2)
     elif r.get("Churn_Pct"):
         r["NRR_Est_Pct"] = round((1 - r["Churn_Pct"] / 100) * 100, 2)
-        missing.append("NRR (accurate) — using churn-only estimate; provide expansion MRR for full NRR")
+        missing.append("NRR — only customer retention is shown (NRR_Est_Pct); give expansion, churned and contraction MRR for NRR")
 
     # ── Rule of 40 ────────────────────────────────────────────────────────────
-    if r.get("MoM_Growth_Pct") and profit_margin is not None:
+    if r.get("MoM_Growth_Pct") is not None and profit_margin is not None:
         r["Rule_of_40"] = round(r["MoM_Growth_Pct"] * 12 + profit_margin, 1)
 
     r["_missing"] = missing
@@ -110,7 +111,7 @@ def report(r):
         ("LTV_CAC",        "LTV:CAC Ratio",                  ":1"),
         ("Payback_Months", "CAC Payback Period",             " months"),
         ("NRR_Pct",        "NRR (Net Revenue Retention)",    "%"),
-        ("NRR_Est_Pct",    "NRR Estimate (churn-only)",      "%"),
+        ("NRR_Est_Pct",    "Customer retention (not NRR)",   "%"),
         ("Rule_of_40",     "Rule of 40 Score",               ""),
     ]
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Alert Optimizer - Analyze and optimize alert configurations
 
@@ -16,6 +17,7 @@ Usage:
 """
 
 import json
+from html import escape
 import argparse
 import sys
 import re
@@ -215,7 +217,7 @@ class AlertOptimizer:
         
         # Check for missing essential categories
         missing_categories = set(self.COVERAGE_CATEGORIES) - covered_categories
-        coverage_analysis['missing_categories'] = list(missing_categories)
+        coverage_analysis['missing_categories'] = sorted(missing_categories)
         
         # Check for missing golden signals
         covered_signals = set()
@@ -226,7 +228,7 @@ class AlertOptimizer:
                 covered_signals.add(signal)
         
         missing_signals = set(self.GOLDEN_SIGNALS) - covered_signals
-        coverage_analysis['missing_golden_signals'] = list(missing_signals)
+        coverage_analysis['missing_golden_signals'] = sorted(missing_signals)
         
         # Analyze service-specific coverage if service list provided
         if services:
@@ -255,8 +257,8 @@ class AlertOptimizer:
         rule_lower = rule.lower()
         name_lower = alert_name.lower()
         
-        if any(keyword in rule_lower or keyword in name_lower 
-               for keyword in ['up', 'down', 'available', 'reachable']):
+        if re.search(r'(?<![a-z])up(?![a-z])', rule_lower) or any(keyword in rule_lower or keyword in name_lower 
+               for keyword in ['down', 'available', 'reachable']):
             return 'availability'
         
         if any(keyword in rule_lower or keyword in name_lower 
@@ -264,7 +266,7 @@ class AlertOptimizer:
             return 'latency'
         
         if any(keyword in rule_lower or keyword in name_lower 
-               for keyword in ['error', 'fail', '5xx', '4xx']):
+               for keyword in ['error', 'fail', '5xx', '4xx', '5..', '4..']):
             return 'error_rate'
         
         if any(keyword in rule_lower or keyword in name_lower 
@@ -288,14 +290,14 @@ class AlertOptimizer:
         if any(keyword in rule_lower for keyword in ['latency', 'response_time', 'duration']):
             return 'latency'
         
-        if any(keyword in rule_lower for keyword in ['rate', 'rps', 'qps', 'throughput']):
-            return 'traffic'
-        
-        if any(keyword in rule_lower for keyword in ['error', 'fail', '5xx']):
+        if any(keyword in rule_lower for keyword in ['error', 'fail', '5xx', '5..']):
             return 'errors'
         
         if any(keyword in rule_lower for keyword in ['cpu', 'memory', 'disk', 'utilization']):
             return 'saturation'
+        
+        if any(keyword in rule_lower for keyword in ['rate', 'rps', 'qps', 'throughput']):
+            return 'traffic'
         
         return None
 
@@ -322,8 +324,8 @@ class AlertOptimizer:
                 coverage_gap = {
                     'service': service_name,
                     'alert_count': len(service_alerts),
-                    'covered_signals': list(covered_signals),
-                    'missing_signals': list(missing_signals),
+                    'covered_signals': sorted(covered_signals),
+                    'missing_signals': sorted(missing_signals),
                     'criticality': service.get('criticality', 'medium'),
                     'recommendations': []
                 }
@@ -388,7 +390,8 @@ class AlertOptimizer:
                 duplicates.append(duplicate_group)
         
         # Find semantic duplicates (similar but not identical)
-        semantic_duplicates = self._find_semantic_duplicates(alerts)
+        semantic_duplicates = [group for group in self._find_semantic_duplicates(alerts)
+                               if len({self._generate_alert_signature(alerts[a['index']]) for a in group['alerts']}) > 1]
         duplicates.extend(semantic_duplicates)
         
         return duplicates
@@ -448,7 +451,7 @@ class AlertOptimizer:
         expr = alert.get('expr', alert.get('condition', ''))
         
         # Common metric patterns
-        if 'up' in expr.lower():
+        if re.search(r'(?<![a-z])up(?![a-z])', expr.lower()):
             return 'availability'
         elif any(keyword in expr.lower() for keyword in ['latency', 'duration', 'response_time']):
             return 'latency'
@@ -527,15 +530,14 @@ class AlertOptimizer:
                 analysis['recommendations'].append('Consider parameterizing thresholds')
             
             # Check for percentage-based thresholds that might be too strict
-            percentage_match = re.search(r'([><=])\s*0?\.\d+', expr)
+            percentage_match = re.search(r'>=?\s*(0?\.\d+)', expr)
             if percentage_match:
-                operator = percentage_match.group(1)
-                if operator in ['>', '>='] and 'error' in expr.lower():
+                if float(percentage_match.group(1)) < 0.01 and 'error' in expr.lower():
                     analysis['threshold_issues'].append('Very low error rate threshold')
                     analysis['recommendations'].append('Consider increasing error rate threshold based on SLO')
             
             # Check for missing hysteresis
-            if '>' in expr and 'for:' not in str(alert):
+            if '>' in expr and not alert.get('for'):
                 analysis['threshold_issues'].append('No hysteresis (for clause)')
                 analysis['recommendations'].append('Add "for" clause to prevent alert flapping')
             
@@ -544,7 +546,7 @@ class AlertOptimizer:
                 threshold_value = self._extract_threshold_from_expression(expr)
                 if threshold_value and threshold_value.replace('.', '').isdigit():
                     threshold_num = float(threshold_value)
-                    if threshold_num < 0.7:  # Less than 70%
+                    if threshold_num < 0.7 and '>' in expr:  # Less than 70%
                         analysis['threshold_issues'].append('Low resource utilization threshold')
                         analysis['recommendations'].append('Consider increasing threshold to reduce noise')
             
@@ -650,7 +652,7 @@ class AlertOptimizer:
             # Adjust based on alert type
             if 'error_rate' in expr.lower():
                 estimate *= 1.5  # Error rate alerts tend to be more frequent
-            elif 'availability' in expr.lower() or 'up' in expr.lower():
+            elif 'availability' in expr.lower() or re.search(r'(?<![a-z])up(?![a-z])', expr.lower()):
                 estimate *= 0.5  # Availability alerts should be rare
             
             total_estimated += estimate
@@ -822,6 +824,8 @@ class AlertOptimizer:
 
     def analyze_configuration(self, alert_config: Dict[str, Any]) -> Dict[str, Any]:
         """Perform comprehensive analysis of alert configuration."""
+        if 'alerts' not in alert_config and 'rules' not in alert_config:
+            raise ValueError("The file needs a list named 'alerts' or 'rules'. Prometheus files with 'groups' must be flattened first")
         alerts = alert_config.get('alerts', alert_config.get('rules', []))
         services = alert_config.get('services', [])
         
@@ -928,7 +932,7 @@ class AlertOptimizer:
     
     <div class="section info">
         <h2>Noisy Alerts ({len(analysis_results['noisy_alerts'])})</h2>
-        {''.join(f'<div><strong>{alert["alert_name"]}</strong> (Score: {alert["noise_score"]})<ul>{"".join(f"<li>{reason}</li>" for reason in alert["reasons"])}</ul></div>' 
+        {''.join(f'<div><strong>{escape(str(alert["alert_name"]))}</strong> (Score: {alert["noise_score"]})<ul>{"".join(f"<li>{reason}</li>" for reason in alert["reasons"])}</ul></div>' 
                 for alert in analysis_results['noisy_alerts'][:5])}
     </div>
     

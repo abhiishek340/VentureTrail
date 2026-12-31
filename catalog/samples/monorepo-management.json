@@ -1,0 +1,156 @@
+{
+ "monorepo_analyzer.py": {
+  "title": "Packages in one repository",
+  "about": "Lists the packages of a JavaScript monorepo and which of them use each other.",
+  "needs": "Folder of the repository",
+  "problems": [
+   "Only packages with a package.json that the workspace settings name. An Nx project without them shows none.",
+   "Two packages with the same name count as one. Circles in the dependencies are not pointed out.",
+   "It reads the simple forms of pnpm-workspace.yaml, not all of YAML."
+  ],
+  "cases": [
+   {
+    "why": "Planted: apps/web, libs/ui/buttons two levels deep, one excluded package and one inside node_modules. Two are ours, and web uses buttons. react is not ours.",
+    "args": [
+     "repo",
+     "--json"
+    ],
+    "files": {
+     "repo/pnpm-workspace.yaml": "packages:\n  - \"apps/*\"   # programs\n  - libs/**\n  - \"!libs/old/**\"\ncatalog:\n  react: 19.0.0\n",
+     "repo/turbo.json": {},
+     "repo/package.json": {
+      "name": "root"
+     },
+     "repo/apps/web/package.json": {
+      "name": "web",
+      "dependencies": {
+       "@demo/buttons": "workspace:*",
+       "react": "19.0.0"
+      }
+     },
+     "repo/libs/ui/buttons/package.json": {
+      "name": "@demo/buttons",
+      "devDependencies": {
+       "react": "19.0.0"
+      }
+     },
+     "repo/libs/old/legacy/package.json": {
+      "name": "legacy"
+     },
+     "repo/libs/ui/node_modules/react/package.json": {
+      "name": "react"
+     },
+     "repo/tools/script/package.json": {
+      "name": "script"
+     }
+    },
+    "gives": {
+     "detected_types": [
+      "Turborepo",
+      "pnpm-workspaces"
+     ],
+     "workspace_patterns": [
+      "apps/*",
+      "libs/**",
+      "!libs/old/**"
+     ],
+     "workspace_paths": [
+      "apps/web",
+      "libs/ui/buttons"
+     ],
+     "package_count": 2,
+     "dependency_graph": {
+      "web": [
+       "@demo/buttons"
+      ],
+      "@demo/buttons": []
+     }
+    }
+   },
+   {
+    "why": "The list in square brackets is the same list.",
+    "args": [
+     "repo",
+     "--json"
+    ],
+    "files": {
+     "repo/pnpm-workspace.yaml": "packages: ['apps/*', \"libs/*\"]\n",
+     "repo/apps/web/package.json": {
+      "name": "web"
+     },
+     "repo/libs/log/package.json": {
+      "name": "log"
+     }
+    },
+    "gives": {
+     "workspace_paths": [
+      "apps/web",
+      "libs/log"
+     ]
+    }
+   },
+   {
+    "why": "Workspaces in package.json, used by npm, Yarn and Bun. packages/* is one level only, so the deeper package is not one of them.",
+    "args": [
+     "repo",
+     "--json"
+    ],
+    "files": {
+     "repo/package.json": {
+      "workspaces": {
+       "packages": [
+        "packages/*"
+       ]
+      }
+     },
+     "repo/packages/a/package.json": {
+      "name": "a",
+      "peerDependencies": {
+       "b": "*"
+      }
+     },
+     "repo/packages/b/package.json": {
+      "name": "b",
+      "dependencies": {
+       "a": "*"
+      }
+     },
+     "repo/packages/b/example/package.json": {
+      "name": "example"
+     }
+    },
+    "gives": {
+     "detected_types": [
+      "package.json workspaces"
+     ],
+     "workspace_paths": [
+      "packages/a",
+      "packages/b"
+     ],
+     "dependency_graph": {
+      "a": [
+       "b"
+      ],
+      "b": [
+       "a"
+      ]
+     }
+    }
+   },
+   {
+    "why": "A package.json with a missing bracket must be named, not taken for empty.",
+    "args": [
+     "repo",
+     "--json"
+    ],
+    "files": {
+     "repo/package.json": "{\"workspaces\": [\"packages/*\"]"
+    },
+    "exit": 1,
+    "says": [
+     "package.json is not valid JSON"
+    ]
+   }
+  ]
+ }
+}

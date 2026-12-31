@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Scenario War Room — Multi-Variable Cascade Modeler
 Models cascading effects of compound adversity across business domains.
 Stdlib only. Run with: python scenario_modeler.py
 """
 
+import argparse
 import json
 import sys
 from dataclasses import dataclass, field
@@ -103,13 +105,13 @@ def calculate_impact(
                 cascade_multiplier *= cascade.severity_multiplier
 
     # Apply cascade
-    effective_arr_loss = arr_at_risk * cascade_multiplier
+    effective_arr_loss = min(arr_at_risk * cascade_multiplier, scenario.current_arr_usd)
     effective_arr = scenario.current_arr_usd - effective_arr_loss
     effective_runway = max(0, new_runway - (cascade_multiplier - 1.0) * 2)
 
-    # New burn multiple
+    # Yearly burn for each unit of yearly revenue. This is not the burn multiple, which divides by new revenue.
     new_monthly_burn = scenario.monthly_burn_usd * cascade_multiplier
-    burn_multiple = (new_monthly_burn * 12) / max(effective_arr, 1)
+    burn_to_arr = round(new_monthly_burn * 12 / effective_arr, 1) if effective_arr > 0 else None
 
     # Affected domains
     affected = set(d for v in active_vars for d in v.affected_domains)
@@ -117,14 +119,14 @@ def calculate_impact(
     return {
         "severity": severity.value,
         "active_variables": [v.name for v in active_vars],
-        "arr_at_risk_usd": int(effective_arr_loss),
-        "arr_at_risk_pct": round(effective_arr_loss / scenario.current_arr_usd * 100, 1),
-        "projected_arr_usd": int(effective_arr),
+        "arr_at_risk_usd": round(effective_arr_loss),
+        "arr_at_risk_pct": round(effective_arr_loss / scenario.current_arr_usd * 100, 1) if scenario.current_arr_usd else 0.0,
+        "projected_arr_usd": round(effective_arr),
         "runway_months": round(effective_runway, 1),
         "runway_change": round(effective_runway - scenario.current_runway_months, 1),
         "cascade_multiplier": round(cascade_multiplier, 2),
-        "new_burn_multiple": round(burn_multiple, 1),
-        "affected_domains": [d.value for d in affected],
+        "yearly_burn_to_arr": burn_to_arr,
+        "affected_domains": [d.value for d in Domain if d in affected],
         "existential_risk": effective_runway < 6.0,
         "board_escalation_required": effective_runway < 9.0,
     }
@@ -224,7 +226,7 @@ def print_report(scenario: Scenario) -> None:
     # Variables
     print(f"\n⚡ SCENARIO VARIABLES ({len(scenario.variables)})")
     for i, var in enumerate(scenario.variables, 1):
-        prob_pct = int(var.probability * 100)
+        prob_pct = round(var.probability * 100)
         print(f"\n  Variable {i}: {var.name}")
         print(f"    {var.description}")
         print(f"    Probability: {prob_pct}%  |  Timeline: {var.timeline_days} days")
@@ -236,7 +238,7 @@ def print_report(scenario: Scenario) -> None:
     combined_prob = 1.0
     for var in scenario.variables:
         combined_prob *= var.probability
-    print(f"\n  Combined probability (all hit): {combined_prob * 100:.1f}%")
+    print(f"\n  Combined probability (all hit, if independent): {combined_prob * 100:.1f}%")
 
     # Severity Levels
     print(f"\n{'=' * 70}")
@@ -259,7 +261,7 @@ def print_report(scenario: Scenario) -> None:
         print(f"   Projected ARR: {format_currency(impact['projected_arr_usd'])}")
         print(f"   Runway: {impact['runway_months']} months "
               f"({impact['runway_change']:+.1f} months)")
-        print(f"   Burn multiple: {impact['new_burn_multiple']}x")
+        print(f"   Yearly burn / ARR: {impact['yearly_burn_to_arr']}x" if impact['yearly_burn_to_arr'] is not None else "   Yearly burn / ARR: no revenue left")
         if impact['cascade_multiplier'] > 1.0:
             print(f"   Cascade amplifier: {impact['cascade_multiplier']}x "
                   f"(domains interact)")
@@ -301,7 +303,7 @@ def print_report(scenario: Scenario) -> None:
             print(f"     Cost: {format_currency(hedge.cost_usd)}/year  |  "
                   f"Owner: {hedge.owner}  |  Deadline: {hedge.deadline_days} days")
             print(f"     Impact: {hedge.impact_description}")
-            print(f"     Risk reduction: {int(hedge.reduces_probability * 100)}%")
+            print(f"     Risk reduction: {round(hedge.reduces_probability * 100)}%")
 
     print(f"\n{'=' * 70}\n")
 
@@ -348,7 +350,7 @@ def build_sample_scenario() -> Scenario:
         CascadeEffect(
             trigger_domain=Domain.REVENUE,
             caused_domain=Domain.FINANCIAL,
-            mechanism="ARR loss increases burn multiple; runway compresses",
+            mechanism="ARR loss raises burn compared with revenue; runway compresses",
             severity_multiplier=1.3,
         ),
         CascadeEffect(
@@ -411,6 +413,18 @@ def build_sample_scenario() -> Scenario:
     )
 
 
+def _number(question: str, default: str, most: float = float("inf")) -> float:
+    """Ask for a number. An empty answer means the default."""
+    text = input(question).strip().replace(",", "").strip("$% ") or default
+    try:
+        value = float(text)
+    except ValueError:
+        raise SystemExit(f"{text!r} is not a number") from None
+    if not 0 <= value <= most or value == float("inf"):
+        raise SystemExit(f"{text} must be between 0 and {most:g}" if most < float("inf") else f"{text} must be 0 or more")
+    return value
+
+
 def interactive_mode() -> Scenario:
     """Simple CLI for building a custom scenario."""
     print("\n🔴 SCENARIO WAR ROOM — Custom Scenario Builder")
@@ -419,9 +433,9 @@ def interactive_mode() -> Scenario:
 
     name = input("Scenario name: ").strip() or "Custom Scenario"
 
-    current_arr = int(input("Current ARR ($): ").strip() or "2000000")
-    current_runway = int(input("Current runway (months): ").strip() or "14")
-    monthly_burn = int(current_arr / current_runway) if current_runway > 0 else 140000
+    current_arr = int(_number("Current ARR ($): ", "2000000"))
+    current_runway = int(_number("Current runway (months): ", "14"))
+    monthly_burn = int(_number("Monthly burn ($): ", "140000"))
 
     variables = []
     for i in range(1, 4):
@@ -431,10 +445,10 @@ def interactive_mode() -> Scenario:
             break
 
         desc = input("  Description: ").strip() or var_name
-        prob = float(input("  Probability (0-100%): ").strip() or "20") / 100
-        arr_impact = float(input("  ARR impact (%): ").strip() or "10")
-        runway_impact = float(input("  Runway impact (months): ").strip() or "2")
-        timeline = int(input("  Timeline (days): ").strip() or "90")
+        prob = _number("  Probability (0-100%): ", "20", 100) / 100
+        arr_impact = _number("  ARR impact (%): ", "10", 100)
+        runway_impact = _number("  Runway impact (months): ", "2")
+        timeline = int(_number("  Timeline (days): ", "90"))
 
         variables.append(Variable(
             name=var_name,
@@ -447,8 +461,7 @@ def interactive_mode() -> Scenario:
         ))
 
     if not variables:
-        print("No variables defined. Using sample scenario.")
-        return build_sample_scenario()
+        raise SystemExit("Name at least one setback. Without --interactive you see a made-up example")
 
     return Scenario(
         name=name,
@@ -462,24 +475,34 @@ def interactive_mode() -> Scenario:
 
 
 def main():
-    print("\n🔴 SCENARIO WAR ROOM")
-    print("Multi-variable cascade modeler for startup adversity planning\n")
+    parser = argparse.ArgumentParser(description="Work out what one, two or all of up to three setbacks do to yearly revenue and runway. Without --interactive it shows a made-up company.")
+    parser.add_argument("-i", "--interactive", action="store_true", help="answer questions about your own company")
+    parser.add_argument("--json", action="store_true", help="print JSON instead of a report")
+    args = parser.parse_args()
 
-    if "--interactive" in sys.argv or "-i" in sys.argv:
-        scenario = interactive_mode()
+    if args.interactive:
+        shown = sys.stdout
+        sys.stdout = sys.stderr if args.json else shown  # Questions must not mix with the JSON.
+        try:
+            scenario = interactive_mode()
+        finally:
+            sys.stdout = shown
     else:
-        print("Running sample scenario: Customer Churn + Fundraise Miss + Eng Attrition")
-        print("(Use --interactive or -i for custom scenario)\n")
         scenario = build_sample_scenario()
 
-    print_report(scenario)
-
-    if "--json" in sys.argv:
-        results = {}
+    if args.json:
+        results = {"scenario": scenario.name, "made_up_example": not args.interactive}
         for severity in Severity:
-            impact = calculate_impact(scenario, severity)
-            results[severity.value] = impact
+            results[severity.value] = calculate_impact(scenario, severity)
         print(json.dumps(results, indent=2))
+        return
+
+    print("\n🔴 SCENARIO WAR ROOM")
+    print("Multi-variable cascade modeler for startup adversity planning\n")
+    if not args.interactive:
+        print("Running sample scenario: Customer Churn + Fundraise Miss + Eng Attrition")
+        print("This company is made up. Use --interactive or -i for your own scenario\n")
+    print_report(scenario)
 
 
 if __name__ == "__main__":

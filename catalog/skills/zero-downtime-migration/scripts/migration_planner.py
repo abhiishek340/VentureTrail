@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Migration Planner - Generate comprehensive migration plans with risk assessment
 
@@ -256,7 +257,7 @@ class MigrationPlanner:
         phase_duration = total_duration // len(phase_names)
         
         for i, phase_name in enumerate(phase_names):
-            phase = self._create_phase(phase_name, phase_duration, complexity, i, phase_names)
+            phase = self._create_phase(phase_name, phase_duration + (i < total_duration % len(phase_names)), complexity, i, phase_names)
             phases.append(phase)
         
         return phases
@@ -613,12 +614,21 @@ def main():
                 print(f"Error: Missing required field '{field}' in specification", file=sys.stderr)
                 return 1
         
+        planner = MigrationPlanner()
+        types = [t.value for t in MigrationType]
+        if spec["type"] not in types:
+            print(f"Error: Unknown type '{spec['type']}'. Use one of: {', '.join(types)}", file=sys.stderr)
+            return 1
+        patterns = list(planner.migration_patterns.get(spec["type"], {}))
+        if spec.get("pattern") and spec["pattern"] not in patterns:
+            print(f"Error: Unknown pattern '{spec['pattern']}'. Use one of: {', '.join(patterns) or 'none'}, or leave it out", file=sys.stderr)
+            return 1
+        
         if args.validate:
             print("Migration specification is valid")
             return 0
         
         # Generate migration plan
-        planner = MigrationPlanner()
         plan = planner.generate_plan(spec)
         
         # Output results
@@ -633,7 +643,7 @@ def main():
         
         if args.format in ["text", "both"]:
             human_plan = planner.generate_human_readable_plan(plan)
-            text_output = args.output.replace('.json', '.txt') if args.output else None
+            text_output = args.output and (args.output.replace('.json', '.txt') if args.output.endswith('.json') or args.format == 'text' else args.output + '.txt')
             if text_output:
                 with open(text_output, 'w') as f:
                     f.write(human_plan)

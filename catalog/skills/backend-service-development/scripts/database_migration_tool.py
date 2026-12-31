@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Database Migration Tool
 
@@ -53,6 +54,11 @@ class Table:
     primary_key: List[str] = field(default_factory=list)
     foreign_keys: List[Dict] = field(default_factory=list)
 
+    def indexed(self) -> Set[str]:
+        """Columns a search can use an index for: only the first one of each index."""
+        return ({i.columns[0].split()[0] for i in self.indexes if not i.partial}
+                | set(self.primary_key[:1]) | {c.name for c in self.columns.values() if c.unique})
+
 
 @dataclass
 class Issue:
@@ -81,9 +87,10 @@ class SQLParser:
 
     COLUMN_PATTERN = re.compile(
         r'["`]?(\w+)["`]?\s+'  # Column name
-        r'(\w+(?:\s*\([^)]+\))?)'  # Data type
-        r'([^,]*)',  # Constraints
-        re.IGNORECASE
+        r'((?:DOUBLE\s+PRECISION|CHARACTER\s+VARYING|\w+)(?:\s*\([^)]+\))?'
+        r'(?:\s+WITH(?:OUT)?\s+TIME\s+ZONE)?(?:\s*\[\])?)'  # Data type
+        r'(.*)',  # Constraints
+        re.IGNORECASE | re.DOTALL
     )
 
     FK_PATTERN = re.compile(
@@ -95,6 +102,8 @@ class SQLParser:
     def parse(self, sql: str) -> Dict[str, Table]:
         """Parse SQL and return table definitions."""
         tables = {}
+        # Comments may hold semicolons, brackets or old columns
+        sql = re.sub(r"('(?:[^']|'')*')|--[^\n]*|/\*.*?\*/", lambda m: m.group(1) or ' ', sql, flags=re.DOTALL)
 
         # Parse CREATE TABLE statements
         for match in self.CREATE_TABLE_PATTERN.finditer(sql):
@@ -137,6 +146,9 @@ class SQLParser:
             # Skip empty parts
             if not part:
                 continue
+            if re.match(r'(CONSTRAINT\s+\S+\s+)?(UNIQUE|CHECK|EXCLUDE|LIKE)\b', part, re.IGNORECASE):
+                print(f"Note: left out in {table_name}: {' '.join(part.split())}", file=sys.stderr)
+                continue
 
             # Check for PRIMARY KEY constraint
             if part.upper().startswith('PRIMARY KEY'):
@@ -178,25 +190,29 @@ class SQLParser:
                 if col_match:
                     col_name = col_match.group(1)
                     col_type = col_match.group(2)
-                    constraints = col_match.group(3).upper() if col_match.group(3) else ''
+                    raw = col_match.group(3) or ''
+                    constraints = ' '.join(re.sub(r"'(?:[^']|'')*'", "''", raw).upper().split())
+                    if 'CHECK' in constraints:
+                        print(f"Note: CHECK of {table_name}.{col_name} is left out", file=sys.stderr)
 
                     column = Column(
                         name=col_name,
-                        data_type=col_type.upper(),
-                        nullable='NOT NULL' not in constraints,
+                        data_type=' '.join(col_type.upper().split()),
+                        nullable='NOT NULL' not in constraints and 'PRIMARY KEY' not in constraints,
                         primary_key='PRIMARY KEY' in constraints,
                         unique='UNIQUE' in constraints,
                     )
 
                     # Extract default value
-                    default_match = re.search(r'DEFAULT\s+(\S+)', constraints, re.IGNORECASE)
+                    default_match = re.search(
+                        r"DEFAULT\s+('(?:[^']|'')*'(?:::\w+)?|\w+\s*\([^)]*\)|\([^)]*\)|\S+)", raw, re.IGNORECASE)
                     if default_match:
                         column.default = default_match.group(1)
 
                     # Extract references
                     ref_match = re.search(
                         r'REFERENCES\s+["`]?(\w+)["`]?\s*\(["`]?(\w+)["`]?\)',
-                        constraints,
+                        raw,
                         re.IGNORECASE
                     )
                     if ref_match:
@@ -219,9 +235,14 @@ class SQLParser:
         parts = []
         current = []
         depth = 0
+        quoted = False
 
         for char in s:
-            if char == '(':
+            if char == "'":
+                quoted = not quoted
+            if quoted:
+                pass
+            elif char == '(':
                 depth += 1
             elif char == ')':
                 depth -= 1
@@ -312,12 +333,7 @@ class SchemaAnalyzer:
 
     def _check_foreign_key_indexes(self, table: Table):
         """Check that foreign key columns have indexes."""
-        indexed_columns = set()
-        for index in table.indexes:
-            indexed_columns.update(index.columns)
-
-        # Primary key columns are implicitly indexed
-        indexed_columns.update(table.primary_key)
+        indexed_columns = table.indexed()
 
         for fk in table.foreign_keys:
             fk_col = fk['column']
@@ -347,14 +363,11 @@ class SchemaAnalyzer:
 
     def _check_common_filter_columns(self, table: Table):
         """Check for indexes on commonly filtered columns."""
-        indexed_columns = set()
-        for index in table.indexes:
-            indexed_columns.update(index.columns)
-        indexed_columns.update(table.primary_key)
+        indexed_columns = table.indexed()
 
         for col_name in table.columns:
             col_lower = col_name.lower()
-            if any(pattern in col_lower for pattern in self.FILTER_COLUMN_PATTERNS):
+            if any(pattern in col_lower.split('_') for pattern in self.FILTER_COLUMN_PATTERNS):
                 if col_name not in indexed_columns:
                     self.issues.append(Issue(
                         severity='info',
@@ -442,30 +455,51 @@ class MigrationGenerator:
         up_statements = []
         down_statements = []
 
-        # Find new tables
+        # New tables, in the order of the file
         for table_name, table in self.new_tables.items():
             if table_name not in self.old_tables:
-                up_statements.append(self._generate_create_table(table))
+                up_statements.append(self._create_with_indexes(table))
                 down_statements.append(f"DROP TABLE IF EXISTS {table_name};")
 
-        # Find removed tables
-        for table_name, table in self.old_tables.items():
+        # Modified tables
+        for table_name, new_table in self.new_tables.items():
+            if table_name in self.old_tables:
+                up, down = self._compare_tables(self.old_tables[table_name], new_table)
+                up_statements.extend(up)
+                down_statements.extend(down)
+
+        # Removed tables, last one first, because later tables point to earlier ones
+        for table_name, table in reversed(list(self.old_tables.items())):
             if table_name not in self.new_tables:
                 up_statements.append(f"DROP TABLE IF EXISTS {table_name};")
-                down_statements.append(self._generate_create_table(table))
-
-        # Find modified tables
-        for table_name in set(self.old_tables.keys()) & set(self.new_tables.keys()):
-            old_table = self.old_tables[table_name]
-            new_table = self.new_tables[table_name]
-            up, down = self._compare_tables(old_table, new_table)
-            up_statements.extend(up)
-            down_statements.extend(down)
+                down_statements.append(self._create_with_indexes(table))
 
         up_sql = '\n\n'.join(up_statements) if up_statements else '-- No changes'
-        down_sql = '\n\n'.join(down_statements) if down_statements else '-- No changes'
+        # The way back undoes the last step first
+        down_sql = '\n\n'.join(reversed(down_statements)) if down_statements else '-- No changes'
 
         return up_sql, down_sql
+
+    def _create_index(self, idx: Index) -> str:
+        where = f" WHERE {idx.partial}" if idx.partial else ""
+        return f"CREATE {'UNIQUE ' if idx.unique else ''}INDEX {idx.name} ON {idx.table}({', '.join(idx.columns)}){where};"
+
+    def _create_with_indexes(self, table: Table) -> str:
+        return '\n'.join([self._generate_create_table(table)] + [self._create_index(i) for i in table.indexes])
+
+    def _add_column(self, table: Table, col: Column) -> str:
+        sql = f"ALTER TABLE {table.name} ADD COLUMN {col.name} {col.data_type}"
+        if not col.nullable:
+            sql += " NOT NULL"
+        if col.default:
+            sql += f" DEFAULT {col.default}"
+        if col.unique:
+            sql += " UNIQUE"
+        if col.references:
+            sql += f" REFERENCES {col.references}"
+        if not col.nullable and not col.default:
+            sql = "-- Fails if the table has rows: NOT NULL without DEFAULT\n" + sql
+        return sql + ";"
 
     def _generate_create_table(self, table: Table) -> str:
         """Generate CREATE TABLE statement."""
@@ -478,7 +512,7 @@ class MigrationGenerator:
                 col_def += " NOT NULL"
             if col.default:
                 col_def += f" DEFAULT {col.default}"
-            if col.primary_key and len(table.primary_key) == 1:
+            if table.primary_key == [col_name]:
                 col_def += " PRIMARY KEY"
             if col.unique:
                 col_def += " UNIQUE"
@@ -508,47 +542,50 @@ class MigrationGenerator:
         # New columns
         for col_name, col in new.columns.items():
             if col_name not in old.columns:
-                up.append(f"ALTER TABLE {new.name} ADD COLUMN {col_name} {col.data_type}"
-                         + (" NOT NULL" if not col.nullable else "")
-                         + (f" DEFAULT {col.default}" if col.default else "") + ";")
+                up.append(self._add_column(new, col))
                 down.append(f"ALTER TABLE {new.name} DROP COLUMN IF EXISTS {col_name};")
 
         # Removed columns
         for col_name, col in old.columns.items():
             if col_name not in new.columns:
                 up.append(f"ALTER TABLE {old.name} DROP COLUMN IF EXISTS {col_name};")
-                down.append(f"ALTER TABLE {old.name} ADD COLUMN {col_name} {col.data_type}"
-                           + (" NOT NULL" if not col.nullable else "")
-                           + (f" DEFAULT {col.default}" if col.default else "") + ";")
+                down.append(self._add_column(old, col))
 
-        # Modified columns (type changes)
-        for col_name in set(old.columns.keys()) & set(new.columns.keys()):
+        # Modified columns
+        for col_name, new_col in new.columns.items():
+            if col_name not in old.columns:
+                continue
             old_col = old.columns[col_name]
-            new_col = new.columns[col_name]
+            alter = f"ALTER TABLE {new.name} ALTER COLUMN {col_name}"
 
             if old_col.data_type != new_col.data_type:
-                up.append(f"ALTER TABLE {new.name} ALTER COLUMN {col_name} TYPE {new_col.data_type};")
-                down.append(f"ALTER TABLE {old.name} ALTER COLUMN {col_name} TYPE {old_col.data_type};")
+                up.append(f"{alter} TYPE {new_col.data_type};")
+                down.append(f"{alter} TYPE {old_col.data_type};")
+            if old_col.default != new_col.default:
+                for steps, default in ((up, new_col.default), (down, old_col.default)):
+                    steps.append(f"{alter} SET DEFAULT {default};" if default else f"{alter} DROP DEFAULT;")
+            if old_col.nullable != new_col.nullable:
+                for steps, nullable in ((up, new_col.nullable), (down, old_col.nullable)):
+                    steps.append(f"{alter} {'DROP' if nullable else 'SET'} NOT NULL;")
+            if old_col.unique != new_col.unique:
+                up.append(f"-- Write this yourself: UNIQUE of {new.name}.{col_name} changed")
+                down.append(f"-- Write this yourself: UNIQUE of {new.name}.{col_name} changed")
 
-        # New indexes
-        old_index_names = {idx.name for idx in old.indexes}
-        for idx in new.indexes:
-            if idx.name not in old_index_names:
-                unique = "UNIQUE " if idx.unique else ""
-                cols = ', '.join(idx.columns)
-                where = f" WHERE {idx.partial}" if idx.partial else ""
-                up.append(f"CREATE {unique}INDEX CONCURRENTLY {idx.name} ON {idx.table}({cols}){where};")
-                down.append(f"DROP INDEX IF EXISTS {idx.name};")
+        shared = set(old.columns) & set(new.columns)
+        links = [[fk for fk in t.foreign_keys if fk['column'] in shared] for t in (old, new)]
+        if old.primary_key != new.primary_key or any(fk not in links[1] for fk in links[0]) or any(fk not in links[0] for fk in links[1]):
+            up.append(f"-- Write this yourself: primary or foreign keys of {new.name} changed")
+            down.append(f"-- Write this yourself: primary or foreign keys of {new.name} changed")
 
-        # Removed indexes
-        new_index_names = {idx.name for idx in new.indexes}
+        # Indexes. Same name with another content: drop and create again
         for idx in old.indexes:
-            if idx.name not in new_index_names:
-                unique = "UNIQUE " if idx.unique else ""
-                cols = ', '.join(idx.columns)
-                where = f" WHERE {idx.partial}" if idx.partial else ""
+            if idx not in new.indexes:
                 up.append(f"DROP INDEX IF EXISTS {idx.name};")
-                down.append(f"CREATE {unique}INDEX {idx.name} ON {idx.table}({cols}){where};")
+                down.append(self._create_index(idx))
+        for idx in new.indexes:
+            if idx not in old.indexes:
+                up.append(self._create_index(idx))
+                down.append(f"DROP INDEX IF EXISTS {idx.name};")
 
         return up, down
 
@@ -575,6 +612,8 @@ class DatabaseMigrationTool:
 
         schema_sql = self.schema_path.read_text()
         tables = self.parser.parse(schema_sql)
+        if not tables:
+            raise ValueError(f"No CREATE TABLE found in {self.schema_path}")
 
         if self.verbose:
             print(f"Parsed {len(tables)} tables")
@@ -646,6 +685,8 @@ class DatabaseMigrationTool:
 
         new_sql = self.compare_path.read_text()
         new_tables = self.parser.parse(new_sql)
+        if not new_tables:
+            raise ValueError(f"No CREATE TABLE found in {self.compare_path}")
 
         generator = MigrationGenerator(old_tables, new_tables)
         up_sql, down_sql = generator.generate()
@@ -688,8 +729,8 @@ class DatabaseMigrationTool:
 
         return {
             'status': 'success',
-            'added_tables': list(added_tables),
-            'removed_tables': list(removed_tables),
+            'added_tables': sorted(added_tables),
+            'removed_tables': sorted(removed_tables),
             'up_sql': up_sql,
             'down_sql': down_sql,
         }
@@ -700,10 +741,7 @@ class DatabaseMigrationTool:
 
         for table_name, table in tables.items():
             # Get existing indexed columns
-            indexed = set()
-            for idx in table.indexes:
-                indexed.update(idx.columns)
-            indexed.update(table.primary_key)
+            indexed = table.indexed()
 
             # Suggest indexes for foreign keys
             for fk in table.foreign_keys:
@@ -711,9 +749,10 @@ class DatabaseMigrationTool:
                     suggestions.append({
                         'table': table_name,
                         'column': fk['column'],
-                        'reason': 'Foreign key',
+                        'reason': 'Foreign key',  # not again below
                         'sql': f"CREATE INDEX idx_{table_name}_{fk['column']} ON {table_name}({fk['column']});"
                     })
+                    indexed.add(fk['column'])
 
             # Suggest indexes for common patterns
             for col_name in table.columns:
@@ -844,7 +883,11 @@ Examples:
             verbose=args.verbose,
         )
 
+        out = sys.stdout
+        if args.json:
+            sys.stdout = sys.stderr  # keep the result clean
         results = tool.run(mode=mode)
+        sys.stdout = out
 
         if args.json:
             print(json.dumps(results, indent=2))

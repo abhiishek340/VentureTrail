@@ -73,8 +73,8 @@
   "references/announcement_anti_patterns.md": "965bf284ebda2463cdb25f09fd39ed5d10fc9505e457d4d0ecf39cf0775d661e",
   "references/change_management_canon.md": "1f3a013660f8c98a63618a46115ef06df83283189cc5e04c87ef0884702e5394",
   "references/internal_comms_canon.md": "a706914b4c59bfde72a7ab1b6e79fec3f6ddc1c37a38ef2137761794c8f574ac",
-  "scripts/change_announcement_builder.py": "d24164ae413126973fdb055a94a21fe98231c7e89a2f4524baf839f4759fe99e",
-  "scripts/comms_calendar_builder.py": "fce4f9408ed9dc083f8ca7293c227cbbcb2f1505ab522bf7147cdfc2872da4ad",
-  "scripts/comms_template_filler.py": "f462824636133a2d01cc99eaa50a8968ce70b5ac3695773d1d79fb6d32147a1b"
+  "scripts/change_announcement_builder.py": "57aaf9559580ce90c6a458843b5a88167b65ebb6d2c212db747912b836be29a2",
+  "scripts/comms_calendar_builder.py": "8c783712c668ec831ccde5791635596d850758ee821644ce8a66d214c8b89004",
+  "scripts/comms_template_filler.py": "2aaf681d2459ce19e8b29894da5d7672b6968a7a9aabba311a645f5728603510"
  }
 }

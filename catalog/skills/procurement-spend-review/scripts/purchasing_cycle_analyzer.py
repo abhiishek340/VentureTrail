@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 purchasing_cycle_analyzer.py — Per-category cycle-time scorecard with bottleneck flagging.
 
@@ -55,12 +56,12 @@ class PORecord:
             po_issued_date=cls._parse(d.get("po_issued_date")),
             goods_received_date=cls._parse(d.get("goods_received_date")),
             payment_date=cls._parse(d.get("payment_date")),
-            approver_hops=int(d.get("approver_hops", 0)),
+            approver_hops=int(d.get("approver_hops", -1)),
         )
 
 
 def _days(a: date | None, b: date | None) -> int | None:
-    if a is None or b is None:
+    if a is None or b is None or b < a:  # Dates in the wrong order are a typing mistake, not a fast purchase.
         return None
     return (b - a).days
 
@@ -71,6 +72,7 @@ def _days(a: date | None, b: date | None) -> int | None:
 class CategoryStats:
     category: str
     n: int
+    unusable: int
     request_to_po_median: float | None
     request_to_po_p90: float | None
     po_to_pay_median: float | None
@@ -107,6 +109,7 @@ def per_category_stats(records: list[PORecord]) -> dict[str, CategoryStats]:
         result[cat] = CategoryStats(
             category=cat,
             n=len(recs),
+            unusable=len(recs) - len(r2po),
             request_to_po_median=_median(r2po),
             request_to_po_p90=(_p90(r2po) if r2po else None),
             po_to_pay_median=_median(po2pay),
@@ -133,11 +136,14 @@ def render_markdown(stats: dict[str, CategoryStats]) -> str:
     lines: list[str] = []
     lines.append("# Purchasing Cycle-Time Scorecard\n")
     lines.append(f"- **Categories analyzed:** {len(stats)}")
+    unusable = sum(s.unusable for s in stats.values())
+    if unusable:
+        lines.append(f"- **Left out of Req→PO:** {unusable} of {sum(s.n for s in stats.values())} records, because a date is missing, unreadable or in the wrong order")
     if baseline > 0:
         lines.append(f"- **Cross-category median (Request → PO):** {baseline:.1f} days")
         lines.append(f"- **Bottleneck threshold (2× median):** {threshold:.1f} days\n")
     else:
-        lines.append("- (Insufficient data for cross-category baseline)\n")
+        lines.append("- (No cross-category baseline: too few usable dates, or most categories take 0 days)\n")
 
     lines.append("## Per-category cycle times\n")
     lines.append("| Category | N | Req→PO median | Req→PO P90 | PO→Pay median | PO→Pay P90 | Hops | Bottleneck? |")
@@ -183,8 +189,7 @@ def render_markdown(stats: dict[str, CategoryStats]) -> str:
             )
         lines.append("")
         lines.append(
-            "Improving any non-bottleneck category does not change overall throughput. "
-            "Focus on the constraint first — typical fixes per stage:"
+            "Start with these categories, they are far slower than the others. Typical fixes per stage:"
         )
         lines.append("")
         lines.append("- **Long Request→Approval:** approval routing, parallel review, raise auto-approve threshold for low-risk categories.")
@@ -192,7 +197,10 @@ def render_markdown(stats: dict[str, CategoryStats]) -> str:
         lines.append("- **High approver hops:** collapse routing tiers; one approver per $-band, not three.")
         lines.append("- **Long PO→Pay:** AP cycle (3-way match, batch runs); negotiate net-terms only after measuring.")
     else:
-        lines.append("No category exceeds the 2× bottleneck threshold. The process is uniformly fast (or uniformly slow — check the baseline).\n")
+        if threshold is None or sum(s.request_to_po_median is not None for s in stats.values()) < 3:
+            lines.append("No verdict. The comparison needs at least 3 categories with usable dates and a median above 0 days.\n")
+        else:
+            lines.append("No category exceeds the 2× bottleneck threshold. All take a similar time, which may still be slow.\n")
 
     return "\n".join(lines)
 

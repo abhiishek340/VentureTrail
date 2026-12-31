@@ -1,0 +1,168 @@
+{
+ "license_checker.py": {
+  "title": "License check",
+  "about": "Shows the licenses of the packages a project uses and which of them do not fit the project's own license.",
+  "needs": "Project folder with package.json, or a list of packages",
+  "problems": [
+   "No legal advice. The table of what fits together is simplified",
+   "Without --inventory only the direct packages in package.json are read, and their licenses only if node_modules is there",
+   "The points are set by hand and measure nothing exact",
+   "Only 15 licenses are known, others are shown as unknown. 'Or later' is treated like 'only'",
+   "The project's own license is read only from its license file",
+   "Code 1 means both an error and, with --policy strict, fewer than 80 points"
+  ],
+  "cases": [
+   {
+    "why": "Project under MIT. UNLICENSED means all rights reserved. AND needs both, so GPL counts. OR leaves the choice, so MIT. 'Permit License' contains the letters m-i-t but is not MIT. Not fitting: b, c, d, f, i. Unknown: f, i.",
+    "args": [
+     "proj",
+     "--inventory",
+     "i.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "proj/LICENSE": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software",
+     "i.json": {
+      "dependencies": [
+       {
+        "name": "a",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "MIT"
+       },
+       {
+        "name": "b",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "UNLICENSED"
+       },
+       {
+        "name": "c",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "AGPL-3.0-only"
+       },
+       {
+        "name": "d",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "MIT AND GPL-3.0-only"
+       },
+       {
+        "name": "e",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "(MIT OR GPL-2.0-only)"
+       },
+       {
+        "name": "f",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "SEE LICENSE IN terms.txt"
+       },
+       {
+        "name": "g",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "LGPL-3.0-only"
+       },
+       {
+        "name": "h",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "BSD-2-Clause"
+       },
+       {
+        "name": "i",
+        "version": "1.0.0",
+        "ecosystem": "npm",
+        "direct": true,
+        "license": "Permit License"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "project_license": "MIT",
+     "dependencies[].license_detected.name": [
+      "MIT License",
+      "Proprietary License",
+      "GNU Affero General Public License 3.0",
+      "GNU General Public License 3.0",
+      "MIT License",
+      "Unknown License",
+      "GNU Lesser General Public License 3.0",
+      "BSD 2-Clause License",
+      "Unknown License"
+     ],
+     "conflicts[].dependency2": [
+      "b",
+      "c",
+      "d",
+      "f",
+      "i"
+     ],
+     "conflicts[].license2": [
+      "PROPRIETARY",
+      "AGPL-3.0",
+      "GPL-3.0",
+      "UNKNOWN",
+      "UNKNOWN"
+     ],
+     "license_summary.unknown_licenses": 2,
+     "dependencies[3].license_detected.compatibility.commercial": true
+    }
+   },
+   {
+    "why": "Licenses known only from their texts: BSD with two conditions, and the MPL, whose text names the GPL further down.",
+    "args": [
+     "proj",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "proj/package.json": {
+      "dependencies": {
+       "two": "1",
+       "moz": "1",
+       "les": "1"
+      }
+     },
+     "proj/node_modules/two/LICENSE": "Redistribution and use are permitted. 1. Redistributions of source code must retain the notice. 2. Redistributions in binary form must reproduce it.",
+     "proj/node_modules/moz/LICENSE": "Mozilla Public License Version 2.0\n\nSecondary License means the GNU General Public License, Version 2.0",
+     "proj/node_modules/les/LICENSE": "GNU LESSER GENERAL PUBLIC LICENSE\n Version 3, 29 June 2007\n This adds to version 3 of the GNU General Public License"
+    },
+    "gives": {
+     "dependencies[].license_detected.spdx_id": [
+      "BSD-2-Clause",
+      "MPL-2.0",
+      "LGPL-3.0"
+     ],
+     "project_license": null
+    }
+   },
+   {
+    "why": "A folder that does not exist must not get 100 points.",
+    "args": [
+     "nowhere"
+    ],
+    "exit": 1,
+    "says": [
+     "nothing was checked"
+    ],
+    "never": [
+     "100"
+    ]
+   }
+  ]
+ }
+}

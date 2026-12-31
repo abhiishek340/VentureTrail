@@ -64,10 +64,10 @@
   }
  },
  "files": {
-  "SKILL.md": "b43e31a7bf5aac41046f9e0f456b0eb80db8242ea7f8d0f5ed843d146eae2d8e",
+  "SKILL.md": "cfaa748f4da7f702bbdd59811ec904090dac1d660faf8204ecdf8217c1193306",
   "references/module-patterns.md": "d75ccd64948b6fa9d74deb6b23eef3ca3a83939eb39502cca30ef0ac476af67f",
   "references/patterns-catalog.md": "c26cc5a8c2bca0cd92403aae2f39439443e7d739fbbb194ca6e6b5ae2a219397",
   "references/state-management.md": "837ecf5c34bf0344d7b99acade9b1df167d63adcab22dd965d0c562f0b4d35b3",
-  "scripts/tf_module_analyzer.py": "b191076b4b1566bbcb0601b230a467a9d56c32aa707b9055e674224a44b94847"
+  "scripts/tf_module_analyzer.py": "e10d506b4607f03b0e8e5d76c3f3a74594d525c7a1013adb095827f5b9ea1ae3"
  }
 }

@@ -1,0 +1,353 @@
+{
+ "health_score_calculator.py": {
+  "title": "Customer health score",
+  "about": "Gives each customer a score from 0 to 100 for usage, contact, support and relationship, with green, yellow or red.",
+  "needs": "A JSON file with customers, see assets/sample_customer_data.json",
+  "problems": [
+   "Weights, goals and limits were made up by the authors and have no source. Compare them with customers you really lost before you rely on them.",
+   "Missing numbers still get a score. No support data counts as perfect. The result names what was missing, so read that line first.",
+   "nps_score is the 0 to 10 answer of a customer, not a company's NPS from -100 to 100.",
+   "A segment it does not know is treated as mid-market."
+  ],
+  "cases": [
+   {
+    "why": "Bakery: each usage and engagement number is half of its mid-market goal, so 50 and 50. Support: 3 of 15 tickets 80, other two 50: 28 + 17.5 + 15 = 60.5. Relationship 35 + 30 + 60x0.35 = 86. Total 15 + 12.5 + 12.1 + 21.5 = 61.1, yellow. Garage gives only usage: 10 other numbers and a known segment are missing and must be named, although the total is 30 + 13.6 + 20 + 6.875 = 70.5 and green.",
+    "args": [
+     "customers.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "customers.json": {
+      "customers": [
+       {
+        "customer_id": "c1",
+        "name": "Bakery",
+        "segment": "mid-market",
+        "arr": 10000,
+        "usage": {
+         "login_frequency": 40,
+         "feature_adoption": 35,
+         "dau_mau_ratio": 0.2
+        },
+        "engagement": {
+         "support_ticket_volume": 4,
+         "meeting_attendance": 42.5,
+         "nps_score": 4,
+         "csat_score": 2.0
+        },
+        "support": {
+         "open_tickets": 3,
+         "escalation_rate": 0.15,
+         "avg_resolution_hours": 48
+        },
+        "relationship": {
+         "executive_sponsor_engagement": 75,
+         "multi_threading_depth": 3,
+         "renewal_sentiment": "neutral"
+        },
+        "previous_period": {
+         "usage_score": 60,
+         "engagement_score": 50,
+         "support_score": 50,
+         "overall_score": 61
+        }
+       },
+       {
+        "customer_id": "c2",
+        "name": "Garage",
+        "segment": "startup",
+        "arr": 5000,
+        "usage": {
+         "login_frequency": 80,
+         "feature_adoption": 70,
+         "dau_mau_ratio": 0.4
+        }
+       }
+      ]
+     }
+    },
+    "gives": {
+     "customers[0].dimensions[].score": [
+      50,
+      50,
+      60.5,
+      86
+     ],
+     "customers[0].overall_score": 61.1,
+     "customers[0].classification": "yellow",
+     "customers[0].missing_metrics": [],
+     "customers[0].trends": {
+      "usage": "declining",
+      "engagement": "stable",
+      "support": "improving",
+      "relationship": "no_data",
+      "overall": "stable"
+     },
+     "customers[1].overall_score": 70.5,
+     "customers[1].classification": "green",
+     "customers[1].missing_metrics.#": 11
+    }
+   },
+   {
+    "why": "The built-in sample must use names that the tool reads: nothing is missing. The first customer is near all goals, the second far below.",
+    "args": [
+     "--sample",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "customers[].missing_metrics": [
+      [],
+      []
+     ],
+     "customers[].classification": [
+      "green",
+      "red"
+     ]
+    }
+   },
+   {
+    "why": "A file without customers must be refused.",
+    "args": [
+     "customers.json"
+    ],
+    "files": {
+     "customers.json": {
+      "clients": []
+     }
+    },
+    "exit": 1,
+    "says": [
+     "No customer records"
+    ]
+   }
+  ]
+ },
+ "churn_risk_analyzer.py": {
+  "title": "Customers who may leave",
+  "about": "Puts warning signs of each customer together into a risk level and suggests what to do.",
+  "needs": "A JSON file with customers, see assets/sample_customer_data.json",
+  "problems": [
+   "The number is a sum of points, not a chance. A risk of 60 does not mean that 60 of 100 such customers leave.",
+   "The weights have no source. Compare them with customers you really lost.",
+   "Missing data counts as no risk. A customer you know nothing about looks safe.",
+   "A contract that has already ended counts as due today and raises the risk by half. A date it cannot read is ignored without a word."
+  ],
+  "cases": [
+   {
+    "why": "Bakery: usage and engagement at their worst give 30 + 25, support 3x0.2 = 0.6, two rivals named 24x0.15 = 3.6: 59.2, which is medium (40 up to 60). Garage: 30 + 65x0.25 + 9x0.2 + 12x0.15 + 30x0.1 = 52.85, times 1.5 as the contract is over: 79.3, which is high (60 up to 80). Florist without data: 9x0.2 = 1.8, low.",
+    "args": [
+     "customers.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "customers.json": {
+      "customers": [
+       {
+        "customer_id": "Bakery",
+        "name": "Bakery",
+        "segment": "smb",
+        "arr": 10000,
+        "usage_decline": {
+         "login_trend": -34,
+         "feature_adoption_change": -25,
+         "dau_mau_change": -0.2
+        },
+        "engagement_drop": {
+         "meeting_cancellations": 4,
+         "response_time_days": 8,
+         "nps_change": -5
+        },
+        "support_issues": {
+         "satisfaction_trend": "improving"
+        },
+        "relationship_signals": {
+         "competitor_mentions": 2
+        }
+       },
+       {
+        "customer_id": "Garage",
+        "name": "Garage",
+        "segment": "smb",
+        "arr": 20000,
+        "contract_end_date": "2020-01-01",
+        "usage_decline": {
+         "login_trend": -34,
+         "feature_adoption_change": -25,
+         "dau_mau_change": -0.2
+        },
+        "engagement_drop": {
+         "meeting_cancellations": 4,
+         "response_time_days": 1,
+         "nps_change": -5
+        },
+        "relationship_signals": {
+         "competitor_mentions": 1
+        },
+        "commercial_factors": {
+         "contract_type": "month-to-month"
+        }
+       },
+       {
+        "customer_id": "Florist",
+        "name": "Florist",
+        "segment": "smb",
+        "arr": 5000
+       }
+      ]
+     }
+    },
+    "gives": {
+     "customers[].name": [
+      "Garage",
+      "Bakery",
+      "Florist"
+     ],
+     "customers[].risk_score": [
+      79.3,
+      59.2,
+      1.8
+     ],
+     "customers[].risk_tier": [
+      "high",
+      "medium",
+      "low"
+     ],
+     "customers[0].urgency_multiplier": 1.5,
+     "summary.high_count": 1,
+     "summary.medium_count": 1,
+     "summary.total_arr_at_risk": 20000
+    }
+   },
+   {
+    "why": "Text that is not JSON.",
+    "args": [
+     "customers.json"
+    ],
+    "files": {
+     "customers.json": "name,arr\n"
+    },
+    "exit": 1,
+    "says": [
+     "Invalid JSON"
+    ]
+   }
+  ]
+ },
+ "expansion_opportunity_scorer.py": {
+  "title": "Customers who could buy more",
+  "about": "Lists possible extra sales for each customer: more seats, a higher plan, more modules, more departments.",
+  "needs": "A JSON file with customers, see assets/sample_customer_data.json",
+  "problems": [
+   "The amounts come from made-up shares, for example a professional plan at 1.8 times the starter price. Use your own price list for a real number.",
+   "The amounts overlap. A higher plan may already hold the module or the seats, so the total is too high.",
+   "Plans must be named starter, professional, enterprise or enterprise_plus."
+  ],
+  "cases": [
+   {
+    "why": "Plan: 90000/1.8 = 50000 as starter, next plan enterprise 3.0 = 150000, so +60000, although the dearer plan is listed first. Seats: 95% used, 20% more = 18000. Analytics 15% = 13500. Finance: 45000 for each department x 0.8 = 36000; Sales is there already. Total 127500. Priority: 60000/2000 x 2 = 60, seats 9x3 = 27, department 18.",
+    "args": [
+     "customers.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "customers.json": {
+      "customers": [
+       {
+        "customer_id": "c1",
+        "name": "Bakery",
+        "segment": "mid-market",
+        "arr": 90000,
+        "contract": {
+         "licensed_seats": 100,
+         "active_seats": 95,
+         "plan_tier": "professional",
+         "available_tiers": [
+          "enterprise_plus",
+          "enterprise"
+         ]
+        },
+        "product_usage": {
+         "core_platform": {
+          "adopted": true,
+          "usage_pct": 80
+         },
+         "analytics_module": {
+          "adopted": false
+         }
+        },
+        "departments": {
+         "current": [
+          "Sales",
+          "Support"
+         ],
+         "potential": [
+          "Sales",
+          "Finance"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "gives": {
+     "summary.total_estimated_revenue": 127500,
+     "customers[0].opportunities[].category": [
+      "tier_upgrade",
+      "seat_expansion",
+      "module_cross_sell",
+      "department_expansion"
+     ],
+     "customers[0].opportunities[].estimated_revenue": [
+      60000,
+      18000,
+      13500,
+      36000
+     ],
+     "customers[0].opportunities[0].target_tier": "enterprise",
+     "customers[0].opportunities[0].priority_score": 60,
+     "customers[0].opportunities[1].priority_score": 27,
+     "customers[0].opportunities[3].priority_score": 18
+    }
+   },
+   {
+    "why": "A plan called gold has no known price, so there must be no amount for an upgrade but a reason. Half of the seats are free, so no seats either.",
+    "args": [
+     "customers.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "customers.json": {
+      "customers": [
+       {
+        "customer_id": "c1",
+        "name": "Bakery",
+        "segment": "smb",
+        "arr": 90000,
+        "contract": {
+         "licensed_seats": 100,
+         "active_seats": 50,
+         "plan_tier": "gold",
+         "available_tiers": [
+          "enterprise"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "gives": {
+     "summary.total_opportunities": 0,
+     "summary.total_estimated_revenue": 0
+    },
+    "says": [
+     "No upgrade estimate"
+    ]
+   }
+  ]
+ }
+}

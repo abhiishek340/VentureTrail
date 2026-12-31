@@ -1,0 +1,196 @@
+{
+ "rollout_planner.py": {
+  "title": "Rollout plan",
+  "about": "Makes a dated plan that opens a feature to more and more users.",
+  "needs": "Number of users, target share, days, way of growing",
+  "problems": [
+   "In the cohort plan the five groups are equal fifths of the target, not the real size of your groups",
+   "Abort rule and check are the same fixed text for each phase",
+   "Weekends and holidays are not avoided"
+  ],
+  "cases": [
+   {
+    "why": "200000 users, 14 days from 2 March 2026 in rings 1, 5, 25, 50, 100%. Users by hand 2000, 10000, 50000, 100000, 200000. Days 0, 14/4=3, 28/4=7, 42/4=10, 14, so 2, 5, 9, 12 and 16 March.",
+    "args": [
+     "--population",
+     "200000",
+     "--duration-days",
+     "14",
+     "--start-date",
+     "2026-03-02",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "[].percent": [
+      1,
+      5,
+      25,
+      50,
+      100
+     ],
+     "[].users": [
+      2000,
+      10000,
+      50000,
+      100000,
+      200000
+     ],
+     "[].date": [
+      "2026-03-02",
+      "2026-03-05",
+      "2026-03-09",
+      "2026-03-12",
+      "2026-03-16"
+     ]
+    }
+   },
+   {
+    "why": "20% in 4 equal daily steps of 5 points for 1000 users: 50, 100, 150, 200.",
+    "args": [
+     "--population",
+     "1000",
+     "--target-percent",
+     "20",
+     "--duration-days",
+     "4",
+     "--strategy",
+     "linear",
+     "--start-date",
+     "2026-03-30",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "[].percent": [
+      5,
+      10,
+      15,
+      20
+     ],
+     "[].users": [
+      50,
+      100,
+      150,
+      200
+     ],
+     "[].date": [
+      "2026-03-30",
+      "2026-03-31",
+      "2026-04-01",
+      "2026-04-02"
+     ]
+    }
+   },
+   {
+    "why": "Zero days is not a rollout.",
+    "args": [
+     "--population",
+     "1000",
+     "--duration-days",
+     "0"
+    ],
+    "exit": 2,
+    "says": [
+     "--duration-days must be at least"
+    ]
+   }
+  ]
+ },
+ "kill_switch_audit.py": {
+  "title": "Kill switch check",
+  "about": "Compares the feature flags in the code with a written list and shows which are missing or incomplete.",
+  "needs": "Code folder and a Markdown list with one heading per flag",
+  "problems": [
+   "Finds only flags whose name stands in quotes in a known call, such as isEnabled(\"x\"). Names in constants or own helper functions are missed, so 0 flags found is no proof",
+   "A field needs its own line such as 'Owner: team'",
+   "It checks that a kill switch is written down, not that it works"
+  ],
+  "cases": [
+   {
+    "why": "Three flags in the code: checkout-v2 is complete, dark_mode has no kill switch line, new_search is not in the list. old-banner is only in the list.",
+    "args": [
+     "--repo",
+     "app",
+     "--flag-doc",
+     "flags.md",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "app/pay.js": "if (isEnabled('checkout-v2')) { pay() }\nconst dark = getFlag(\"dark_mode\");\n",
+     "app/find.py": "if flags.is_enabled('new_search'):\n    find()\n",
+     "flags.md": "# Flags\n\n## `checkout-v2`\n- Owner: payments\n- Type: release\n- Kill switch: set to off in the admin page\n- Dashboard: orders board\n\n## dark_mode\n- **Owner:** web\n- **Type:** release, prototype\n- **Dashboard:** web board\n\n## old-banner\n- Owner: web\n"
+    },
+    "exit": 1,
+    "gives": {
+     "code_flags": [
+      "checkout-v2",
+      "dark_mode",
+      "new_search"
+     ],
+     "undocumented": [
+      "new_search"
+     ],
+     "incomplete": [
+      {
+       "flag": "dark_mode",
+       "missing": [
+        "kill switch"
+       ]
+      }
+     ],
+     "orphaned_in_doc": [
+      "old-banner"
+     ]
+    }
+   },
+   {
+    "why": "The word prototype is no type and an empty owner is no owner, so both must be missing.",
+    "args": [
+     "--repo",
+     "app",
+     "--flag-doc",
+     "flags.md",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "app/a.js": "isEnabled('beta')",
+     "flags.md": "## beta\nA prototype.\nOwner:\nKill switch: config\nDashboard: board\n"
+    },
+    "exit": 1,
+    "gives": {
+     "incomplete": [
+      {
+       "flag": "beta",
+       "missing": [
+        "owner",
+        "type"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "why": "The folder does not exist, so it must not pass.",
+    "args": [
+     "--repo",
+     "nowhere",
+     "--flag-doc",
+     "flags.md"
+    ],
+    "files": {
+     "flags.md": "## beta\n"
+    },
+    "exit": 2,
+    "says": [
+     "repo not found"
+    ],
+    "never": [
+     "PASS"
+    ]
+   }
+  ]
+ }
+}

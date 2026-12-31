@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 License Checker - Dependency license compliance and conflict analysis tool.
 
@@ -79,7 +80,6 @@ class LicenseChecker:
     def __init__(self):
         self.license_database = self._build_license_database()
         self.compatibility_matrix = self._build_compatibility_matrix()
-        self.license_patterns = self._build_license_patterns()
     
     def _build_license_database(self) -> Dict[str, LicenseInfo]:
         """Build comprehensive license database with risk classifications."""
@@ -157,6 +157,16 @@ class LicenseChecker:
                 }
             ),
             
+            **{spdx: LicenseInfo(
+                name=name, spdx_id=spdx, license_type=LicenseType.PERMISSIVE, risk_level=RiskLevel.LOW,
+                description='Gives up nearly all rights', restrictions=[], obligations=[],
+                compatibility={
+                    'commercial': True, 'modification': True, 'distribution': True,
+                    'private_use': True, 'patent_grant': False
+                }
+            ) for spdx, name in (('Unlicense', 'The Unlicense'), ('CC0-1.0', 'Creative Commons Zero 1.0'),
+                                 ('0BSD', 'BSD Zero Clause License'))},
+            
             # Weak Copyleft Licenses (Medium Risk)
             'MPL-2.0': LicenseInfo(
                 name='Mozilla Public License 2.0',
@@ -214,7 +224,7 @@ class LicenseChecker:
                              'Include license text', 'Use same license'],
                 obligations=['Full source disclosure', 'License compatibility'],
                 compatibility={
-                    'commercial': False, 'modification': True, 'distribution': True,
+                    'commercial': True, 'modification': True, 'distribution': True,
                     'private_use': True, 'patent_grant': False
                 }
             ),
@@ -229,7 +239,7 @@ class LicenseChecker:
                              'Include license text', 'Use same license', 'Anti-tivoization'],
                 obligations=['Full source disclosure', 'Patent grant', 'License compatibility'],
                 compatibility={
-                    'commercial': False, 'modification': True, 'distribution': True,
+                    'commercial': True, 'modification': True, 'distribution': True,
                     'private_use': True, 'patent_grant': True
                 }
             ),
@@ -244,7 +254,7 @@ class LicenseChecker:
                              'Include license text', 'Use same license', 'Network use triggers copyleft'],
                 obligations=['Full source disclosure', 'Network service source disclosure'],
                 compatibility={
-                    'commercial': False, 'modification': True, 'distribution': True,
+                    'commercial': True, 'modification': True, 'distribution': True,
                     'private_use': True, 'patent_grant': True
                 }
             ),
@@ -291,58 +301,24 @@ class LicenseChecker:
             },
             'Apache-2.0': {
                 'MIT': True, 'Apache-2.0': True, 'BSD-3-Clause': True, 'BSD-2-Clause': True,
-                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': False, 'LGPL-3.0': True,
+                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': True, 'LGPL-3.0': True,
                 'GPL-2.0': False, 'GPL-3.0': True, 'AGPL-3.0': True, 'PROPRIETARY': False
             },
             'GPL-2.0': {
                 'MIT': True, 'Apache-2.0': False, 'BSD-3-Clause': True, 'BSD-2-Clause': True,
-                'ISC': True, 'MPL-2.0': False, 'LGPL-2.1': True, 'LGPL-3.0': False,
+                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': True, 'LGPL-3.0': False,
                 'GPL-2.0': True, 'GPL-3.0': False, 'AGPL-3.0': False, 'PROPRIETARY': False
             },
             'GPL-3.0': {
                 'MIT': True, 'Apache-2.0': True, 'BSD-3-Clause': True, 'BSD-2-Clause': True,
-                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': False, 'LGPL-3.0': True,
+                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': True, 'LGPL-3.0': True,
                 'GPL-2.0': False, 'GPL-3.0': True, 'AGPL-3.0': True, 'PROPRIETARY': False
             },
             'AGPL-3.0': {
                 'MIT': True, 'Apache-2.0': True, 'BSD-3-Clause': True, 'BSD-2-Clause': True,
-                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': False, 'LGPL-3.0': True,
+                'ISC': True, 'MPL-2.0': True, 'LGPL-2.1': True, 'LGPL-3.0': True,
                 'GPL-2.0': False, 'GPL-3.0': True, 'AGPL-3.0': True, 'PROPRIETARY': False
             }
-        }
-    
-    def _build_license_patterns(self) -> Dict[str, List[str]]:
-        """Build license detection patterns for text analysis."""
-        return {
-            'MIT': [
-                r'MIT License',
-                r'Permission is hereby granted, free of charge',
-                r'THE SOFTWARE IS PROVIDED "AS IS"'
-            ],
-            'Apache-2.0': [
-                r'Apache License, Version 2\.0',
-                r'Licensed under the Apache License',
-                r'http://www\.apache\.org/licenses/LICENSE-2\.0'
-            ],
-            'GPL-2.0': [
-                r'GNU GENERAL PUBLIC LICENSE\s+Version 2',
-                r'This program is free software.*GPL.*version 2',
-                r'http://www\.gnu\.org/licenses/gpl-2\.0'
-            ],
-            'GPL-3.0': [
-                r'GNU GENERAL PUBLIC LICENSE\s+Version 3',
-                r'This program is free software.*GPL.*version 3',
-                r'http://www\.gnu\.org/licenses/gpl-3\.0'
-            ],
-            'BSD-3-Clause': [
-                r'BSD 3-Clause License',
-                r'Redistributions of source code must retain',
-                r'Neither the name.*may be used to endorse'
-            ],
-            'BSD-2-Clause': [
-                r'BSD 2-Clause License',
-                r'Redistributions of source code must retain.*Redistributions in binary form'
-            ]
         }
     
     def analyze_project(self, project_path: str, dependency_inventory: Optional[str] = None) -> Dict[str, Any]:
@@ -366,6 +342,9 @@ class LicenseChecker:
             dependencies = self._load_dependency_inventory(dependency_inventory)
         else:
             dependencies = self._scan_project_dependencies(project_path)
+        
+        if not dependencies:
+            raise ValueError("No dependencies found, so nothing was checked. Only package.json is read. Use --inventory for others")
         
         # Analyze each dependency's license
         for dep in dependencies:
@@ -424,38 +403,41 @@ class LicenseChecker:
     
     def _detect_license_from_text(self, text: str) -> Optional[str]:
         """Detect license type from text content."""
-        text_upper = text.upper()
-        
-        for license_id, patterns in self.license_patterns.items():
-            for pattern in patterns:
-                if re.search(pattern, text, re.IGNORECASE):
-                    return license_id
-        
-        # Common license text patterns
-        if 'MIT' in text_upper and 'PERMISSION IS HEREBY GRANTED' in text_upper:
-            return 'MIT'
-        elif 'APACHE LICENSE' in text_upper and 'VERSION 2.0' in text_upper:
-            return 'Apache-2.0'
-        elif 'GPL' in text_upper and 'VERSION 2' in text_upper:
-            return 'GPL-2.0'
-        elif 'GPL' in text_upper and 'VERSION 3' in text_upper:
-            return 'GPL-3.0'
-        
-        return None
+        flat = ' '.join(text.upper().split())
+        found = []
+        for title, versions in (
+                ('GNU AFFERO GENERAL PUBLIC LICENSE', {'3': 'AGPL-3.0'}),
+                ('GNU LESSER GENERAL PUBLIC LICENSE', {'2.1': 'LGPL-2.1', '3': 'LGPL-3.0'}),
+                ('GNU GENERAL PUBLIC LICENSE', {'2': 'GPL-2.0', '3': 'GPL-3.0'}),
+                ('MOZILLA PUBLIC LICENSE', {'2': 'MPL-2.0'}),
+                ('APACHE LICENSE', {'2': 'Apache-2.0'})):
+            at = flat.find(title)
+            if at >= 0:
+                version = re.search(r'(?:VERSION |V\.? ?)(\d(?:\.\d)?)', flat[at:at + 250])
+                found.append((at, versions.get(version.group(1).replace('.0', '')) if version else None))
+        for license_id, words in (
+                ('MIT', 'MIT LICENSE'),
+                ('MIT', 'PERMISSION IS HEREBY GRANTED, FREE OF CHARGE, TO ANY PERSON OBTAINING A COPY'),
+                ('ISC', 'ISC LICENSE'),
+                ('BSD', 'REDISTRIBUTIONS OF SOURCE CODE MUST RETAIN')):
+            at = flat.find(words)
+            if at >= 0:
+                if license_id == 'BSD':
+                    license_id = (None if 'ALL ADVERTISING MATERIALS' in flat else
+                                  'BSD-3-Clause' if 'ENDORSE OR PROMOTE' in flat else 'BSD-2-Clause')
+                found.append((at, license_id))
+        # The first title counts: the GPL, LGPL and MPL texts name each other further down
+        return min(found, key=lambda f: f[0])[1] if found else None
     
     def _load_dependency_inventory(self, inventory_path: str) -> List[Dict[str, Any]]:
         """Load dependencies from JSON inventory file."""
-        try:
-            with open(inventory_path, 'r') as f:
-                data = json.load(f)
-            
-            if 'dependencies' in data:
-                return data['dependencies']
-            else:
-                return data if isinstance(data, list) else []
-        except Exception as e:
-            print(f"Error loading dependency inventory: {e}")
-            return []
+        with open(inventory_path, 'r') as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            data = data.get('dependencies')
+        if not isinstance(data, list):
+            raise ValueError(f"No list of dependencies in {inventory_path}")
+        return data
     
     def _scan_project_dependencies(self, project_path: Path) -> List[Dict[str, Any]]:
         """Basic dependency scanning - in practice, would integrate with dep_scanner.py."""
@@ -477,8 +459,8 @@ class LicenseChecker:
                                 'ecosystem': 'npm',
                                 'direct': True
                             })
-            except Exception as e:
-                print(f"Error parsing package.json: {e}")
+            except (OSError, ValueError, AttributeError) as e:
+                raise ValueError(f"package.json could not be read: {e}")
         
         return dependencies
     
@@ -521,46 +503,74 @@ class LicenseChecker:
     
     def _resolve_license_info(self, license_string: str) -> Optional[LicenseInfo]:
         """Resolve license string to LicenseInfo object."""
-        if not license_string:
+        if isinstance(license_string, dict):
+            license_string = license_string.get('type')
+        if isinstance(license_string, list):
+            license_string = ' OR '.join(str(i.get('type') if isinstance(i, dict) else i) for i in license_string)
+        if not isinstance(license_string, str) or not license_string.strip():
+            return None
+        text = license_string.strip()
+        known = self._license_by_name(text)
+        if known:
+            return known
+        
+        # SPDX expression: AND needs all of them (the strictest counts), OR leaves the choice
+        order = [RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH, RiskLevel.CRITICAL]
+        unknown = self.license_database['UNKNOWN']
+        rank = lambda info: (order.index(info.risk_level), info is unknown)
+        tokens = [t.strip() for t in re.split(r'([()]|\bAND\b|\bOR\b)', text) if t.strip()]
+        if len(tokens) < 2:
             return None
         
-        license_string = license_string.strip()
+        def either(pos):
+            left, pos = both(pos)
+            while pos < len(tokens) and tokens[pos] == 'OR':
+                right, pos = both(pos + 1)
+                left = min(left, right, key=rank)
+            return left, pos
         
-        # Direct SPDX ID match
-        if license_string in self.license_database:
-            return self.license_database[license_string]
+        def both(pos):
+            left, pos = single(pos)
+            while pos < len(tokens) and tokens[pos] == 'AND':
+                right, pos = single(pos + 1)
+                left = max(left, right, key=rank)
+            return left, pos
         
-        # Common variations and mappings
-        license_mappings = {
-            'mit': 'MIT',
-            'apache': 'Apache-2.0',
-            'apache-2.0': 'Apache-2.0',
-            'apache 2.0': 'Apache-2.0',
-            'bsd': 'BSD-3-Clause',
-            'bsd-3-clause': 'BSD-3-Clause',
-            'bsd-2-clause': 'BSD-2-Clause',
-            'gpl-2.0': 'GPL-2.0',
-            'gpl-3.0': 'GPL-3.0',
-            'lgpl-2.1': 'LGPL-2.1',
-            'lgpl-3.0': 'LGPL-3.0',
-            'mpl-2.0': 'MPL-2.0',
-            'isc': 'ISC',
-            'unlicense': 'MIT',  # Treat as permissive
-            'public domain': 'MIT',  # Treat as permissive
-            'proprietary': 'PROPRIETARY',
-            'commercial': 'PROPRIETARY'
-        }
+        def single(pos):
+            if pos >= len(tokens) or tokens[pos] in (')', 'AND', 'OR'):
+                raise ValueError
+            if tokens[pos] == '(':
+                inner, pos = either(pos + 1)
+                if pos >= len(tokens) or tokens[pos] != ')':
+                    raise ValueError
+                return inner, pos + 1
+            return self._license_by_name(tokens[pos]) or unknown, pos + 1
         
-        license_lower = license_string.lower()
-        for pattern, mapped_license in license_mappings.items():
-            if pattern in license_lower:
-                return self.license_database.get(mapped_license)
-        
-        return None
+        try:
+            info, pos = either(0)
+        except ValueError:
+            return None
+        return info if pos == len(tokens) else None
+    
+    def _license_by_name(self, name: str) -> Optional[LicenseInfo]:
+        """Find one license by its exact SPDX id or a common way to write it."""
+        key = re.sub(r'\s+with\s+.*$', '', name.strip().lower())
+        key = re.sub(r'(-only|-or-later|\+)$', '', key)
+        names = {k.lower(): k for k in self.license_database if k != 'UNKNOWN'}
+        names.update({
+            'mit license': 'MIT', 'the mit license': 'MIT', 'expat': 'MIT', 'isc license': 'ISC',
+            'apache': 'Apache-2.0', 'apache2': 'Apache-2.0', 'apache 2': 'Apache-2.0', 'apache 2.0': 'Apache-2.0',
+            'apache license 2.0': 'Apache-2.0', 'apache license, version 2.0': 'Apache-2.0',
+            'bsd': 'BSD-3-Clause', 'bsd license': 'BSD-3-Clause', 'bsd 3-clause': 'BSD-3-Clause', 'new bsd': 'BSD-3-Clause',
+            'bsd 2-clause': 'BSD-2-Clause', 'simplified bsd': 'BSD-2-Clause',
+            'gplv2': 'GPL-2.0', 'gplv3': 'GPL-3.0', 'agplv3': 'AGPL-3.0', 'lgplv3': 'LGPL-3.0', 'mpl 2.0': 'MPL-2.0',
+            'unlicensed': 'PROPRIETARY', 'commercial': 'PROPRIETARY'
+        })
+        return self.license_database.get(names.get(key))
     
     def _scan_package_directory(self, package_path: Path) -> Optional[LicenseInfo]:
         """Scan package directory for license information."""
-        license_files = ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'COPYING', 'README.md', 'package.json']
+        license_files = ['package.json', 'LICENSE', 'LICENSE.txt', 'LICENSE.md', 'COPYING', 'README.md']
         
         for license_file in license_files:
             file_path = package_path / license_file
@@ -575,9 +585,10 @@ class LicenseChecker:
                         try:
                             data = json.loads(content)
                             license_field = data.get('license')
-                            if license_field:
-                                return self._resolve_license_info(license_field)
-                        except:
+                            license_info = self._resolve_license_info(license_field or data.get('licenses'))
+                            if license_info:
+                                return license_info
+                        except (ValueError, AttributeError):
                             continue
                     else:
                         # Analyze text content
@@ -648,11 +659,14 @@ class LicenseChecker:
         
         # Check compatibility with project license
         for dep in dependencies:
-            dep_license_id = dep.license_detected.spdx_id or 'UNKNOWN'
+            dep_license_id = dep.license_detected.spdx_id or (
+                'PROPRIETARY' if dep.license_detected.license_type == LicenseType.PROPRIETARY else 'UNKNOWN')
             
             # Check compatibility matrix
-            if project_license in self.compatibility_matrix:
-                compatibility = self.compatibility_matrix[project_license].get(dep_license_id, False)
+            row = 'MIT' if project_license_info.license_type == LicenseType.PERMISSIVE and project_license != 'Apache-2.0' else project_license
+            if row in self.compatibility_matrix:
+                compatibility = self.compatibility_matrix[row].get(
+                    dep_license_id, dep.license_detected.license_type == LicenseType.PERMISSIVE)
                 
                 if not compatibility:
                     severity = self._determine_conflict_severity(project_license_info, dep.license_detected)
@@ -671,7 +685,8 @@ class LicenseChecker:
         # Check for GPL contamination in permissive projects
         if project_license_info.license_type == LicenseType.PERMISSIVE:
             for dep in dependencies:
-                if dep.license_detected.license_type == LicenseType.COPYLEFT_STRONG:
+                if (dep.license_detected.license_type == LicenseType.COPYLEFT_STRONG
+                        and not any(c.dependency2 == dep.name for c in conflicts)):
                     conflicts.append(LicenseConflict(
                         dependency1='Project',
                         license1=project_license,
@@ -681,7 +696,7 @@ class LicenseChecker:
                         severity=RiskLevel.CRITICAL,
                         description=f'GPL dependency {dep.name} may contaminate permissive project',
                         resolution_options=['Remove GPL dependency', 'Change project license to GPL', 
-                                          'Use dynamic linking', 'Find alternative dependency']
+                                          'Find alternative dependency']
                     ))
         
         return conflicts
@@ -705,7 +720,7 @@ class LicenseChecker:
         if 'GPL' in dep_license:
             resolutions.extend([
                 'Find alternative non-GPL dependency',
-                'Use dynamic linking if possible',
+                'Use dynamic linking if possible (helps with LGPL only)',
                 'Consider changing project license to GPL-compatible',
                 'Remove the dependency if not essential'
             ])
@@ -830,6 +845,9 @@ class LicenseChecker:
     def _generate_compliance_recommendations(self, analysis_results: Dict[str, Any]) -> List[str]:
         """Generate actionable compliance recommendations."""
         recommendations = []
+        
+        if analysis_results.get('project_license') in ('MPL-2.0', 'LGPL-2.1', 'LGPL-3.0'):
+            recommendations.append("There is no table for the license of this project, so conflicts were not checked")
         
         # Address critical issues first
         critical_conflicts = [c for c in analysis_results['conflicts'] 
@@ -985,7 +1003,7 @@ Examples:
             sys.exit(1)
         
         if args.warn_conflicts and results['conflicts']:
-            print("\nWARNING: License conflicts detected!")
+            print("\nWARNING: License conflicts detected!", file=sys.stderr)
             sys.exit(2)
     
     except Exception as e:

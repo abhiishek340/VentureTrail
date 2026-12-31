@@ -1,0 +1,482 @@
+{
+ "velocity_analyzer.py": {
+  "title": "Sprint velocity",
+  "about": "Shows how many points a team finishes per sprint, whether that changes, and what the next six sprints may bring.",
+  "needs": "A JSON file with past sprints",
+  "problems": [
+   "The forecast assumes that future sprints look like the past ones and vary in a normal way. With fewer than about six sprints it looks more certain than it is.",
+   "The trend 'confidence' is only how straight the line is, not a probability.",
+   "An unusual sprint can only be flagged from six sprints on, an extreme one from eleven on.",
+   "The limits for trend and stability are rules of thumb."
+  ],
+  "cases": [
+   {
+    "why": "20, 22, 24, 26 points, 25 planned each. By hand: mean 92/4 = 23; slope 10/5 = 2, so 2/23 = 8.6957% per sprint, above the 8% limit; spread sqrt(20/3) = 2.5819889, or 11.226% of the mean; six sprints 6*23 = 138; reached 92/100 of the plan, three sprints below it and one above.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": [
+       {
+        "sprint_number": 1,
+        "sprint_name": "Sprint 1",
+        "planned_points": 25,
+        "completed_points": 20
+       },
+       {
+        "sprint_number": 2,
+        "sprint_name": "Sprint 2",
+        "planned_points": 25,
+        "completed_points": 22
+       },
+       {
+        "sprint_number": 3,
+        "sprint_name": "Sprint 3",
+        "planned_points": 25,
+        "completed_points": 24
+       },
+       {
+        "sprint_number": 4,
+        "sprint_name": "Sprint 4",
+        "planned_points": 25,
+        "completed_points": 26
+       }
+      ]
+     }
+    },
+    "gives": {
+     "summary.velocity_stats.mean": 23,
+     "summary.velocity_stats.total_points": 92,
+     "trend_analysis.trend": "improvement",
+     "trend_analysis.slope": 2.0,
+     "trend_analysis.relative_slope": 0.08695652173913043,
+     "trend_analysis.confidence": 1.0,
+     "summary.volatility.standard_deviation": 2.581988897471611,
+     "summary.volatility.volatility": "low",
+     "forecasting.expected_total": 138,
+     "summary.commitment_analysis.average_commitment_ratio": 0.92,
+     "summary.commitment_analysis.sprints_below_plan": 3,
+     "summary.commitment_analysis.sprints_above_plan": 1
+    }
+   },
+   {
+    "why": "Forecast for the same data. The total of six sprints has mean 138 and spread 2.582*sqrt(6) = 6.325. Reached in half of the futures: 138. Reached in 70%: 138 - 0.5244*6.325 = 134.7, shown as 135.",
+    "args": [
+     "d.json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": [
+       {
+        "sprint_number": 1,
+        "sprint_name": "Sprint 1",
+        "planned_points": 25,
+        "completed_points": 20
+       },
+       {
+        "sprint_number": 2,
+        "sprint_name": "Sprint 2",
+        "planned_points": 25,
+        "completed_points": 22
+       },
+       {
+        "sprint_number": 3,
+        "sprint_name": "Sprint 3",
+        "planned_points": 25,
+        "completed_points": 24
+       },
+       {
+        "sprint_number": 4,
+        "sprint_name": "Sprint 4",
+        "planned_points": 25,
+        "completed_points": 26
+       }
+      ]
+     }
+    },
+    "says": [
+     "50%: 138 points",
+     "70%: 135 points"
+    ],
+    "never": [
+     "Confidence Intervals"
+    ]
+   },
+   {
+    "why": "44, 40, 36 falls by 4 of 40 = 10% per sprint. That is a decline (limit 8%), not a strong one (limit 15%).",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": [
+       {
+        "sprint_number": 1,
+        "sprint_name": "Sprint 1",
+        "planned_points": 44,
+        "completed_points": 44
+       },
+       {
+        "sprint_number": 2,
+        "sprint_name": "Sprint 2",
+        "planned_points": 44,
+        "completed_points": 40
+       },
+       {
+        "sprint_number": 3,
+        "sprint_name": "Sprint 3",
+        "planned_points": 44,
+        "completed_points": 36
+       }
+      ]
+     }
+    },
+    "gives": {
+     "trend_analysis.relative_slope": -0.1,
+     "trend_analysis.trend": "decline"
+    }
+   },
+   {
+    "why": "Always 30 done with 24 planned: 125% of the plan, no spread, so every forecast is 6*30 = 180. The advice is to plan more, not less.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": [
+       {
+        "sprint_number": 1,
+        "sprint_name": "Sprint 1",
+        "planned_points": 24,
+        "completed_points": 30
+       },
+       {
+        "sprint_number": 2,
+        "sprint_name": "Sprint 2",
+        "planned_points": 24,
+        "completed_points": 30
+       },
+       {
+        "sprint_number": 3,
+        "sprint_name": "Sprint 3",
+        "planned_points": 24,
+        "completed_points": 30
+       }
+      ]
+     }
+    },
+    "gives": {
+     "trend_analysis.trend": "stable",
+     "forecasting.forecasted_totals.50%": 180,
+     "forecasting.forecasted_totals.95%": 180
+    },
+    "says": [
+     "could plan more"
+    ]
+   },
+   {
+    "why": "Without any data it must fail, not end as a success.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": []
+     }
+    },
+    "exit": 1,
+    "says": [
+     "No "
+    ]
+   }
+  ]
+ },
+ "sprint_health_scorer.py": {
+  "title": "Sprint health score",
+  "about": "Turns planning, scope, blockers, meetings and finished stories of past sprints into one score out of 100.",
+  "needs": "A JSON file with past sprints",
+  "problems": [
+   "The weights and limits are the author's choice, not measured against real outcomes. Use the parts as talking points, not the total as a judgement.",
+   "Missing data gives a middle score of 50 for that part, and no recorded blockers gives 100.",
+   "Blockers without a number of days are counted but do not lower the score.",
+   "It is about the team as a whole. Do not use it to rate people."
+  ],
+  "cases": [
+   {
+    "why": "Two equal sprints. By hand: 18 of 20 done = 90% -> 87.5, plus 10 for being steady = 97.5; scope 2/20 = 10% -> 70+0.05*200 = 80; one blocker took 2 days, one is still open -> 80-10 = 70; attendance 90% without an engagement score -> 87.5; 3 of 4 stories -> 80+(0.10/0.15)*15 = 90; same speed -> 95. Total 97.5*.25+80*.20+70*.15+87.5*.15+90*.15+95*.10 = 87.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": [
+       {
+        "sprint_number": 1,
+        "planned_points": 20,
+        "completed_points": 18,
+        "added_points": 2,
+        "removed_points": 0,
+        "stories": [
+         {
+          "id": "a",
+          "points": 3,
+          "status": "done"
+         },
+         {
+          "id": "b",
+          "points": 5,
+          "status": "Done"
+         },
+         {
+          "id": "c",
+          "points": 5,
+          "status": "closed"
+         },
+         {
+          "id": "d",
+          "points": 5,
+          "status": "in progress"
+         }
+        ],
+        "blockers": [
+         {
+          "id": "b1",
+          "resolution_days": 2
+         },
+         {
+          "id": "b2",
+          "resolution_days": null
+         }
+        ],
+        "ceremonies": {
+         "planning": {
+          "attendance_rate": 0.9
+         }
+        }
+       },
+       {
+        "sprint_number": 2,
+        "planned_points": 20,
+        "completed_points": 18,
+        "added_points": 2,
+        "removed_points": 0,
+        "stories": [
+         {
+          "id": "a",
+          "points": 3,
+          "status": "done"
+         },
+         {
+          "id": "b",
+          "points": 5,
+          "status": "Done"
+         },
+         {
+          "id": "c",
+          "points": 5,
+          "status": "closed"
+         },
+         {
+          "id": "d",
+          "points": 5,
+          "status": "in progress"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "gives": {
+     "overall_score": 87.0,
+     "health_grade": "excellent",
+     "dimension_scores.commitment_reliability.score": 97.5,
+     "dimension_scores.scope_stability.score": 80.0,
+     "dimension_scores.blocker_resolution.score": 70.0,
+     "dimension_scores.blocker_resolution.total_blockers": 2,
+     "dimension_scores.blocker_resolution.resolved_blockers": 1,
+     "dimension_scores.ceremony_engagement.score": 87.5,
+     "dimension_scores.story_completion_distribution.score": 90.0,
+     "dimension_scores.velocity_predictability.score": 95
+    }
+   },
+   {
+    "why": "Without any data it must fail, not end as a success.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "sprints": []
+     }
+    },
+    "exit": 1,
+    "says": [
+     "No "
+    ]
+   }
+  ]
+ },
+ "retrospective_analyzer.py": {
+  "title": "Retrospective review",
+  "about": "Shows which agreed actions from team retrospectives were done and which topics keep coming back.",
+  "needs": "A JSON file with past retrospectives",
+  "problems": [
+   "Topics and mood are found by simple word matching. Praise and complaints about a topic count the same, so a 'persistent issue' may be something that goes well.",
+   "The maturity and improvement scores are invented rules of thumb, not a measurement of a team.",
+   "Overdue items depend on today's date. The team size is taken as 5 when the data does not give it.",
+   "The figures per owner compare people. Leave them out when you share the result."
+  ],
+  "cases": [
+   {
+    "why": "Three retrospectives of a team of 8 with 8, 6 and 4 people = 75% on average; 60 and 90 minutes = 75, the missing time is left out. Five actions, two done = 40%, after 1 and 0 sprints = 0.5. 'not completed' and 'not_started' are open, not done or running. One open item was due in 2024 = 20% overdue; the cancelled one does not count. The same complaint about a bug comes up three times.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "team_info": {
+       "size": 8
+      },
+      "retrospectives": [
+       {
+        "sprint_number": 1,
+        "date": "2024-01-07",
+        "attendees": [
+         "p0",
+         "p1",
+         "p2",
+         "p3",
+         "p4",
+         "p5",
+         "p6",
+         "p7"
+        ],
+        "duration_minutes": 60,
+        "went_well": [
+         "Everyone helped"
+        ],
+        "to_improve": [
+         "A bug came back"
+        ],
+        "action_items": [
+         {
+          "id": "1",
+          "status": "done",
+          "completed_sprint": 2
+         },
+         {
+          "id": "2",
+          "status": "not completed"
+         }
+        ]
+       },
+       {
+        "sprint_number": 2,
+        "date": "2024-01-14",
+        "attendees": [
+         "p0",
+         "p1",
+         "p2",
+         "p3",
+         "p4",
+         "p5"
+        ],
+        "duration_minutes": 90,
+        "went_well": [
+         "Everyone helped"
+        ],
+        "to_improve": [
+         "A bug came back"
+        ],
+        "action_items": [
+         {
+          "id": "3",
+          "status": "not_started",
+          "due_date": "2024-01-31"
+         },
+         {
+          "id": "4",
+          "status": "cancelled",
+          "due_date": "2024-01-31"
+         }
+        ]
+       },
+       {
+        "sprint_number": 3,
+        "date": "2024-01-21",
+        "attendees": [
+         "p0",
+         "p1",
+         "p2",
+         "p3"
+        ],
+        "duration_minutes": 0,
+        "went_well": [
+         "Everyone helped"
+        ],
+        "to_improve": [
+         "A bug came back"
+        ],
+        "action_items": [
+         {
+          "id": "5",
+          "status": "completed",
+          "completed_sprint": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "gives": {
+     "summary.average_attendance": 0.75,
+     "summary.average_duration": 75,
+     "action_item_analysis.total_action_items": 5,
+     "action_item_analysis.completion_rate": 0.4,
+     "action_item_analysis.average_completion_time": 0.5,
+     "action_item_analysis.status_distribution.completed": 2,
+     "action_item_analysis.status_distribution.not_started": 2,
+     "action_item_analysis.status_distribution.cancelled": 1,
+     "action_item_analysis.overdue_items": 1,
+     "action_item_analysis.overdue_rate": 0.2,
+     "theme_analysis.persistent_issues[].theme": [
+      "technical"
+     ],
+     "improvement_trends.team_maturity_score.indicators.follow_through": 40.0
+    }
+   },
+   {
+    "why": "Without any data it must fail, not end as a success.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "retrospectives": []
+     }
+    },
+    "exit": 1,
+    "says": [
+     "No retrospective data"
+    ]
+   }
+  ]
+ }
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 ship_gate_scanner.py — Pre-production audit CLI
 Part of the ship-gate skill: https://github.com/rx4u/ship-gate
@@ -147,6 +148,9 @@ def walk_files(root: str, exts: Optional[set] = None, dirs: Optional[set] = None
                 yield fpath, os.path.relpath(fpath, root)
 
 
+KEY_SHAPE = re.compile(r"(sk-|sk_live_|AIza|ghp_|glpat-|AKIA)[a-zA-Z0-9_-]{8,}|(?<=['\"])[a-zA-Z0-9_\-]{16,}(?=['\"])")
+
+
 def grep_files(
     root: str,
     pattern: str,
@@ -189,7 +193,7 @@ def grep_files(
                         results.append(Finding(
                             file=relpath,
                             line=lineno,
-                            snippet=line.rstrip()[:120],
+                            snippet=KEY_SHAPE.sub("[hidden]", line.rstrip())[:120],
                         ))
                         if len(results) >= max_findings:
                             return results
@@ -504,7 +508,7 @@ def check_sec13(root, stack):
 def check_sec14(root, stack):
     c = CHECKS["SEC-14"]
     url_findings = grep_files(root,
-        r"(password|token|secret|key|ssn|credit.card)=",
+        r"((password|token|secret|ssn|credit.card)=|key=(?!\{))",
         exts=ALL_CODE_EXTS)
     log_findings = grep_files(root,
         r"console\.(log|info|debug)\s*\(\s*(req|request)\s*\)",
@@ -608,10 +612,10 @@ def check_db07(root, stack):
     c = CHECKS["DB-07"]
     if not stack.has_supabase:
         return Result(c, Status.SKIP, "Not a Supabase project")
-    sql_findings = grep_files(root, r"CREATE TABLE", exts=SQL_EXTS)
+    sql_findings = grep_files(root, r"CREATE TABLE", exts=SQL_EXTS, flags=re.IGNORECASE, max_findings=100000)
     if not sql_findings:
         return Result(c, Status.SKIP, "No CREATE TABLE statements found in migrations")
-    rls_findings = grep_files(root, r"ENABLE ROW LEVEL SECURITY", exts=SQL_EXTS)
+    rls_findings = grep_files(root, r"ENABLE ROW LEVEL SECURITY", exts=SQL_EXTS, flags=re.IGNORECASE, max_findings=100000)
     if not rls_findings:
         return Result(c, Status.FAIL,
                       f"{len(sql_findings)} table(s) found but no RLS policies detected",
@@ -694,7 +698,7 @@ def check_code01(root, stack):
 def check_code03(root, stack):
     c = CHECKS["CODE-03"]
     findings = grep_files(root,
-        r"catch\s*\([^)]*\)\s*\{\s*\}",
+        r"catch\s*(\([^)]*\))?\s*\{\s*\}",
         exts=ALL_CODE_EXTS)
     if findings:
         return Result(c, Status.FAIL, f"{len(findings)} empty catch block(s)", findings)
@@ -704,7 +708,7 @@ def check_code03(root, stack):
 def check_code07(root, stack):
     c = CHECKS["CODE-07"]
     findings = grep_files(root,
-        r"(TODO|FIXME|HACK|XXX).{0,20}(auth|security|permission|validation|sanitiz)",
+        r"(TODO|FIXME|HACK|XXX).{0,20}(auth(?!ors?\b)|security|permission|validation|sanitiz)",
         exts=ALL_CODE_EXTS, flags=re.IGNORECASE)
     if findings:
         return Result(c, Status.FAIL, f"{len(findings)} deferred security TODO(s)", findings)
@@ -752,7 +756,7 @@ def check_code11(root, stack):
 
 def check_code12(root, stack):
     c = CHECKS["CODE-12"]
-    lockfiles = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb",
+    lockfiles = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock", "npm-shrinkwrap.json", "uv.lock", "pdm.lock",
                  "Pipfile.lock", "poetry.lock", "Gemfile.lock", "go.sum", "Cargo.lock"]
     for lf in lockfiles:
         if os.path.isfile(os.path.join(root, lf)):
@@ -848,7 +852,7 @@ def check_dep01(root, stack):
         return Result(c, Status.SKIP, "Not a Node.js project")
     findings = grep_files(root,
         r'"[^"]+"\s*:\s*"(git://|git\+|github:|https://github\.com|file:)',
-        exts={".json"})
+        exts={".json"}, exclude_patterns=[r'"(url|homepage|repository|bugs)"\s*:'])
     findings = [f for f in findings if "package.json" in f.file and "node_modules" not in f.file]
     if findings:
         return Result(c, Status.FAIL, "Git/URL-based dependency found in package.json", findings)
@@ -1167,6 +1171,10 @@ def main():
     if args.no_color or not sys.stdout.isatty():
         USE_COLOR = False
 
+    if args.category and args.category.upper() not in CATEGORY_CHECKS:
+        print(f"Error: unknown category '{args.category}'. Use one of: {', '.join(CATEGORY_ORDER)}", file=sys.stderr)
+        sys.exit(1)
+
     root = os.path.abspath(args.path)
     if not os.path.isdir(root):
         print(f"Error: '{root}' is not a directory", file=sys.stderr)
@@ -1216,7 +1224,7 @@ def main():
             print(f"  [{i}/{len(categories)}] {cat}: {label}, {n_pass} PASS, {dim(str(n_skip) + ' SKIP')}")
 
     # Manual checks
-    manual_results = run_manual_checks(stack, not args.no_interactive, args.category)
+    manual_results = run_manual_checks(stack, not args.no_interactive and not args.json, args.category)
     all_results.extend(manual_results)
 
     scan_time = time.time() - start

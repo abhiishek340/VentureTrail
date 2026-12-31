@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """How many support agents each interval needs, for live and async channels.
 
 Live channels (phone, chat): Erlang C. Given arrivals per hour, average handle
@@ -93,10 +94,10 @@ def plan(rows, mode, sl, t_s, shrink, max_occ, conc, backlog, drain_h, default_a
             if drain and idx == drain_rows - 1 and drain_h % 1:
                 drain *= drain_h % 1
             work = r["arrivals"] * eff_aht / 3600.0 + drain
-            n = math.ceil(work / max_occ) if work else 0
+            n = math.ceil(round(work / max_occ, 9)) if work else 0
             item = {"interval": r["interval"], "arrivals_per_h": r["arrivals"], "work_hours_per_h": round(work, 2),
                     "on_line": n, "occupancy": round(work / n, 3) if n else 0.0}
-        item["scheduled"] = math.ceil(n / (1 - shrink)) if n else 0
+        item["scheduled"] = math.ceil(round(n / (1 - shrink), 9)) if n else 0
         if r.get("staffed") is not None:
             item["staffed"] = r["staffed"]
             item["gap"] = r["staffed"] - item["scheduled"]

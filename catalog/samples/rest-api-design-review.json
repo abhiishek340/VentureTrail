@@ -1,0 +1,887 @@
+{
+ "breaking_change_detector.py": {
+  "title": "API change check",
+  "about": "Compares two versions of an API description and lists the changes that can break existing clients.",
+  "needs": "Two OpenAPI 3 files in JSON",
+  "problems": [
+   "Reads the description only. A change in behavior that is not written there is not found.",
+   "OpenAPI 3 in JSON only. YAML and Swagger 2 files must be converted first, and references to other files are not followed.",
+   "A renamed path parameter, such as /users/{id} to /users/{userId}, is reported as a removed endpoint although clients see no difference.",
+   "Every removed answer code counts as breaking, also an error code.",
+   "Changes to enum values, limits, formats, references and combined schemas are listed for a check by hand, not judged. The --exit-on-breaking gate also stops for them."
+  ],
+  "cases": [
+   {
+    "why": "Six planted differences. Breaking: GET /labels removed, response field weight number to string, response field state may now be missing, request field phone now required = 4. Harmless: GET /depots added, response field weight is now always there = 2.",
+    "args": [
+     "old.json",
+     "new.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "old.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "required": [
+               "id",
+               "state"
+              ],
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "state": {
+                "type": "string"
+               },
+               "weight": {
+                "type": "number"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "post": {
+         "requestBody": {
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "required": [
+              "address"
+             ],
+             "properties": {
+              "address": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         },
+         "responses": {
+          "201": {
+           "description": "Made"
+          }
+         }
+        }
+       },
+       "/labels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     },
+     "new.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "required": [
+               "id",
+               "weight"
+              ],
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "state": {
+                "type": "string"
+               },
+               "weight": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "post": {
+         "requestBody": {
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "required": [
+              "address",
+              "phone"
+             ],
+             "properties": {
+              "address": {
+               "type": "string"
+              },
+              "phone": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         },
+         "responses": {
+          "201": {
+           "description": "Made"
+          }
+         }
+        }
+       },
+       "/depots": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "gives": {
+     "summary.total_changes": 6,
+     "summary.breaking_changes": 4,
+     "summary.potentially_breaking_changes": 0,
+     "summary.non_breaking_changes": 1,
+     "summary.enhancements": 1,
+     "hasBreakingChanges": true
+    },
+    "says": [
+     "Endpoint removed: GET /labels",
+     "Schema type changed from 'number' to 'string'",
+     "Property 'state' is no longer always present in response 200",
+     "Property 'phone' is now required in request body",
+     "New endpoint added: GET /depots",
+     "Property 'weight' is now always present"
+    ]
+   },
+   {
+    "why": "Changes hidden behind shared parts: the shared path-level parameter depot becomes required, login becomes needed for the whole API (both breaking), and the shared state loses the value lost (to be checked). Nothing else.",
+    "args": [
+     "old.json",
+     "new.json",
+     "--format",
+     "json",
+     "--exit-on-breaking"
+    ],
+    "exit": 1,
+    "files": {
+     "old.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "parameters": [
+         {
+          "$ref": "#/components/parameters/Depot"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      },
+      "security": [],
+      "components": {
+       "parameters": {
+        "Depot": {
+         "name": "depot",
+         "in": "query",
+         "schema": {
+          "type": "string"
+         }
+        }
+       },
+       "schemas": {
+        "State": {
+         "type": "string",
+         "enum": [
+          "sent",
+          "lost"
+         ]
+        }
+       }
+      }
+     },
+     "new.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "parameters": [
+         {
+          "$ref": "#/components/parameters/Depot"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      },
+      "security": [
+       {
+        "login": []
+       }
+      ],
+      "components": {
+       "parameters": {
+        "Depot": {
+         "name": "depot",
+         "in": "query",
+         "schema": {
+          "type": "string"
+         },
+         "required": true
+        }
+       },
+       "schemas": {
+        "State": {
+         "type": "string",
+         "enum": [
+          "sent"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "gives": {
+     "summary.total_changes": 3,
+     "summary.breaking_changes": 2,
+     "summary.potentially_breaking_changes": 1
+    },
+    "says": [
+     "Parameter 'depot' is now required",
+     "Security requirements added",
+     "'enum' changed for schema 'State'"
+    ]
+   },
+   {
+    "why": "The same file twice has no change, so the gate passes with 0.",
+    "args": [
+     "old.json",
+     "new.json",
+     "--format",
+     "json",
+     "--exit-on-breaking"
+    ],
+    "files": {
+     "old.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "required": [
+               "id",
+               "state"
+              ],
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "state": {
+                "type": "string"
+               },
+               "weight": {
+                "type": "number"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "post": {
+         "requestBody": {
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "required": [
+              "address"
+             ],
+             "properties": {
+              "address": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         },
+         "responses": {
+          "201": {
+           "description": "Made"
+          }
+         }
+        }
+       },
+       "/labels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     },
+     "new.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/parcels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "required": [
+               "id",
+               "state"
+              ],
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "state": {
+                "type": "string"
+               },
+               "weight": {
+                "type": "number"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "post": {
+         "requestBody": {
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "required": [
+              "address"
+             ],
+             "properties": {
+              "address": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         },
+         "responses": {
+          "201": {
+           "description": "Made"
+          }
+         }
+        }
+       },
+       "/labels": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "gives": {
+     "summary.total_changes": 0,
+     "hasBreakingChanges": false,
+     "changes": []
+    }
+   },
+   {
+    "why": "One added endpoint is not breaking, and by semantic versioning an addition is a minor version, not a patch.",
+    "args": [
+     "old.json",
+     "new.json"
+    ],
+    "files": {
+     "old.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/a": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     },
+     "new.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/a": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       },
+       "/b": {
+        "get": {
+         "responses": {
+          "200": {
+           "description": "OK"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "says": [
+     "MINOR VERSION BUMP: something was added",
+     "New endpoint added: GET /b"
+    ],
+    "never": [
+     "PATCH VERSION",
+     "BREAKING CHANGES:\n"
+    ]
+   },
+   {
+    "why": "A Swagger 2 file keeps its schemas elsewhere. It must be refused, not called compatible.",
+    "args": [
+     "old.json",
+     "new.json"
+    ],
+    "exit": 1,
+    "files": {
+     "old.json": {
+      "swagger": "2.0",
+      "paths": {
+       "/a": {}
+      }
+     },
+     "new.json": {
+      "swagger": "2.0",
+      "paths": {
+       "/a": {}
+      }
+     }
+    },
+    "says": [
+     "is not an OpenAPI 3 file"
+    ],
+    "never": [
+     "PATCH VERSION"
+    ]
+   }
+  ]
+ },
+ "api_scorecard.py": {
+  "title": "API design score",
+  "about": "Scores an API description from 0 to 100 for consistency, documentation, security, ease of use and performance.",
+  "needs": "One OpenAPI 3 file in JSON",
+  "problems": [
+   "The points and weights are the original author's rules of thumb, not a standard. Use the grade to compare versions of one API, not as proof of quality.",
+   "The security and performance parts look only at what the description says. They test nothing on the running service.",
+   "It gives general advice per area and does not name the endpoint that lost the points.",
+   "Some rules cost points without a fault: no field selection, no bulk endpoints, fewer than three shared answer codes, or no links in answers. Any field with key or token in its name counts as sensitive.",
+   "OpenAPI 3 in JSON only."
+  ],
+  "cases": [
+   {
+    "why": "By hand. Consistency: six checks 100, status codes 1 shared of 3 expected = 33.33, mean 90.48. Documentation: (40+100+0+100+100+0)/6 = 56.67. Security: (55 + 50 because one of two operations switches login off + 100 + 85 + 80)/5 = 74. Usability: (30+100+100+75+93.33)/5 = 79.67. Performance: (0+100+70+0+0)/5 = 34. Total 0.3*90.476+0.2*56.667+0.2*74+0.15*79.667+0.15*34 = 70.33, a C.",
+    "args": [
+     "api.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "api.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/v1/users": {
+        "get": {
+         "operationId": "listUsers",
+         "summary": "List users",
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/User"
+             }
+            }
+           }
+          },
+          "400": {
+           "$ref": "#/components/responses/Bad"
+          }
+         },
+         "security": [],
+         "parameters": [
+          {
+           "name": "limit",
+           "in": "query",
+           "description": "How many",
+           "schema": {
+            "type": "integer"
+           }
+          }
+         ]
+        }
+       },
+       "/v1/users/{id}": {
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "User",
+          "schema": {
+           "type": "string"
+          }
+         }
+        ],
+        "get": {
+         "operationId": "getUser",
+         "summary": "One user",
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/User"
+             }
+            }
+           }
+          },
+          "404": {
+           "$ref": "#/components/responses/Bad"
+          }
+         }
+        }
+       }
+      },
+      "servers": [
+       {
+        "url": "https://api.example.test"
+       }
+      ],
+      "security": [
+       {
+        "bearer": []
+       }
+      ],
+      "components": {
+       "securitySchemes": {
+        "bearer": {
+         "type": "http",
+         "scheme": "bearer"
+        }
+       },
+       "responses": {
+        "Bad": {
+         "description": "Refused",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/Error"
+           }
+          }
+         }
+        }
+       },
+       "schemas": {
+        "User": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "email": {
+           "type": "string"
+          }
+         }
+        },
+        "Error": {
+         "type": "object",
+         "properties": {
+          "code": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "gives": {
+     "overall.score": 70.33,
+     "overall.grade": "C",
+     "overall.totalEndpoints": 2,
+     "categories.consistency.score": 90.48,
+     "categories.documentation.score": 56.67,
+     "categories.security.score": 74,
+     "categories.usability.score": 79.67,
+     "categories.performance.score": 34
+    }
+   },
+   {
+    "why": "The same API is a C, so a gate at B must fail with 1.",
+    "args": [
+     "api.json",
+     "--min-grade",
+     "B"
+    ],
+    "exit": 1,
+    "files": {
+     "api.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {
+       "/v1/users": {
+        "get": {
+         "operationId": "listUsers",
+         "summary": "List users",
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/User"
+             }
+            }
+           }
+          },
+          "400": {
+           "$ref": "#/components/responses/Bad"
+          }
+         },
+         "security": [],
+         "parameters": [
+          {
+           "name": "limit",
+           "in": "query",
+           "description": "How many",
+           "schema": {
+            "type": "integer"
+           }
+          }
+         ]
+        }
+       },
+       "/v1/users/{id}": {
+        "parameters": [
+         {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "User",
+          "schema": {
+           "type": "string"
+          }
+         }
+        ],
+        "get": {
+         "operationId": "getUser",
+         "summary": "One user",
+         "responses": {
+          "200": {
+           "description": "OK",
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/User"
+             }
+            }
+           }
+          },
+          "404": {
+           "$ref": "#/components/responses/Bad"
+          }
+         }
+        }
+       }
+      },
+      "servers": [
+       {
+        "url": "https://api.example.test"
+       }
+      ],
+      "security": [
+       {
+        "bearer": []
+       }
+      ],
+      "components": {
+       "securitySchemes": {
+        "bearer": {
+         "type": "http",
+         "scheme": "bearer"
+        }
+       },
+       "responses": {
+        "Bad": {
+         "description": "Refused",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/Error"
+           }
+          }
+         }
+        }
+       },
+       "schemas": {
+        "User": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "email": {
+           "type": "string"
+          }
+         }
+        },
+        "Error": {
+         "type": "object",
+         "properties": {
+          "code": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "says": [
+     "OVERALL GRADE: C (70.3/100.0)",
+     "Grade C is below minimum required grade B"
+    ]
+   },
+   {
+    "why": "A file without paths has nothing to score and must be refused.",
+    "args": [
+     "api.json"
+    ],
+    "exit": 1,
+    "files": {
+     "api.json": {
+      "openapi": "3.0.3",
+      "info": {
+       "title": "Parcel desk",
+       "version": "1.0.0"
+      },
+      "paths": {}
+     }
+    },
+    "says": [
+     "has no paths"
+    ],
+    "never": [
+     "OVERALL GRADE"
+    ]
+   }
+  ]
+ }
+}

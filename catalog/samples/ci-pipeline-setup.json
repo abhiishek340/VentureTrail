@@ -1,0 +1,213 @@
+{
+ "stack_detector.py": {
+  "title": "Project tools",
+  "about": "Finds the languages of a project and the commands to check, test and build it.",
+  "needs": "Project folder",
+  "problems": [
+   "Knows Node, Python, Go, Terraform and Docker only, and looks only at the top folder",
+   "For Python it assumes ruff and pytest without checking that the project uses them"
+  ],
+  "cases": [
+   {
+    "why": "A project with package.json (lint and test, no build), a pnpm lock file and go.mod: Node with pnpm, and Go. No Python.",
+    "args": [
+     "--repo",
+     "app",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "shop",
+      "scripts": {
+       "lint": "eslint .",
+       "test": "vitest run"
+      }
+     },
+     "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+     "app/go.mod": "module shop\n\ngo 1.23\n"
+    },
+    "gives": {
+     "languages": [
+      "go",
+      "node"
+     ],
+     "package_managers": [
+      "pnpm"
+     ],
+     "lint_commands": [
+      "go vet ./...",
+      "pnpm run lint"
+     ],
+     "test_commands": [
+      "go test ./...",
+      "pnpm test"
+     ],
+     "build_commands": [
+      "go build ./..."
+     ],
+     "signals.pyproject": false
+    }
+   },
+   {
+    "why": "The folder does not exist.",
+    "args": [
+     "--repo",
+     "nowhere"
+    ],
+    "exit": 2,
+    "says": [
+     "Invalid repo path"
+    ]
+   }
+  ]
+ },
+ "pipeline_generator.py": {
+  "title": "Pipeline file",
+  "about": "Writes a first GitHub or GitLab pipeline that installs, checks and tests a project.",
+  "needs": "Project folder or the report of Project tools",
+  "problems": [
+   "The file was not run on GitHub or GitLab. Try it on a branch",
+   "Branches main and develop, Node 24, Python 3.12 and the action versions are fixed. Check them",
+   "Terraform and Docker alone: terraform init, access and hadolint are missing, so the job fails until you add them",
+   "GitHub with pnpm needs the packageManager field in package.json",
+   "Commands that have no job are listed as a comment at the end"
+  ],
+  "cases": [
+   {
+    "why": "Node with yarn, Python with only pyproject.toml, and Go. So yarn commands and cache, pip install . and the Go version from go.mod. Nothing with npm or requirements.txt.",
+    "args": [
+     "--repo",
+     "app",
+     "--platform",
+     "github"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "shop",
+      "scripts": {
+       "lint": "eslint .",
+       "test": "jest"
+      }
+     },
+     "app/yarn.lock": "# yarn lockfile v1\n",
+     "app/pyproject.toml": "[project]\nname = \"shop\"\nversion = \"1.0\"\n",
+     "app/go.mod": "module shop\n\ngo 1.23\n"
+    },
+    "says": [
+     "cache: 'yarn'",
+     "- run: yarn install --frozen-lockfile\n      - run: yarn run lint\n      - run: yarn test\n",
+     "- run: python3 -m pip install . pytest",
+     "go-version-file: go.mod",
+     "- run: go test ./..."
+    ],
+    "never": [
+     "npm",
+     "requirements.txt",
+     "Not in this pipeline"
+    ]
+   },
+   {
+    "why": "Node together with Terraform: the Node job must run only the npm commands, and the two Terraform commands must be listed as missing. The npm lock file gives a cache.",
+    "args": [
+     "--input",
+     "r.json",
+     "--platform",
+     "github",
+     "--output",
+     "ci.yml",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "r.json": {
+      "languages": [
+       "node",
+       "terraform"
+      ],
+      "signals": {
+       "npm_lock": true
+      },
+      "lint_commands": [
+       "npm run lint",
+       "terraform -chdir=. fmt -check -recursive"
+      ],
+      "test_commands": [
+       "npm test"
+      ],
+      "build_commands": [
+       "terraform -chdir=. plan -input=false"
+      ]
+     }
+    },
+    "reads": "ci.yml",
+    "says": [
+     "- run: npm ci\n      - run: npm run lint\n      - run: npm test\n",
+     "# Not in this pipeline",
+     "#   terraform -chdir=. fmt -check -recursive\n#   terraform -chdir=. plan -input=false\n"
+    ],
+    "never": [
+     "run: terraform"
+    ]
+   },
+   {
+    "why": "GitLab has no cache in this file, so the summary must not claim one.",
+    "args": [
+     "--input",
+     "r.json",
+     "--platform",
+     "gitlab",
+     "--output",
+     "ci.yml",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "r.json": {
+      "languages": [
+       "node",
+       "terraform"
+      ],
+      "signals": {
+       "npm_lock": true
+      },
+      "lint_commands": [
+       "npm run lint",
+       "terraform -chdir=. fmt -check -recursive"
+      ],
+      "test_commands": [
+       "npm test"
+      ],
+      "build_commands": [
+       "terraform -chdir=. plan -input=false"
+      ]
+     }
+    },
+    "gives": {
+     "platform": "gitlab",
+     "uses_cache": false,
+     "languages": [
+      "node",
+      "terraform"
+     ]
+    }
+   },
+   {
+    "why": "An empty project gets no pipeline.",
+    "args": [
+     "--repo",
+     "app",
+     "--platform",
+     "github"
+    ],
+    "files": {
+     "app/readme.txt": "hello"
+    },
+    "exit": 2,
+    "says": [
+     "No known language found"
+    ]
+   }
+  ]
+ }
+}

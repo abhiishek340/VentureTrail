@@ -1,0 +1,436 @@
+{
+ "architecture_diagram_generator.py": {
+  "title": "Diagram from code",
+  "about": "Draws the folders of a project and which of them import each other, as Mermaid, PlantUML or plain text.",
+  "needs": "The folder of a project",
+  "problems": [
+   "It looks at the top-level folders of the path you name. If all code is in one folder such as src, name that folder.",
+   "Arrows come from import lines read by simple patterns. Imports of Rust and short names set up in build settings are not followed.",
+   "Files directly in the project folder are not drawn, and files other than Python, JavaScript, TypeScript, Vue, Go, Rust and Java are not counted.",
+   "Layers are guessed from folder names. Folders with other names end up under `other`.",
+   "The deployment drawing is a standard picture of browser, application and database. Only Docker or Kubernetes is read from the files, so correct it by hand."
+  ],
+  "cases": [
+   {
+    "why": "Planted imports: api uses billing, billing uses models, nothing else. The package rapidjson holds the letters api and must not become an arrow. The installed package inside billing does not count, so billing has one file. A package.json without React files means Node only, and revenue.py is not Vue.",
+    "args": [
+     "shop",
+     "--json"
+    ],
+    "files": {
+     "shop/package.json": {
+      "name": "shop",
+      "dependencies": {
+       "pg": "^8.0.0",
+       "express": "^4.0.0"
+      }
+     },
+     "shop/api/server.ts": "import { price } from \"../billing/price\";\nimport rapidjson from \"rapidjson\";\n",
+     "shop/billing/price.ts": "import { row } from '../models/row';\nexport const price = row;\n",
+     "shop/billing/node_modules/helper/index.js": "module.exports = 1;\n",
+     "shop/models/row.ts": "export const row = 1;\n",
+     "shop/requirements/revenue.py": "total = 1\n"
+    },
+    "gives": {
+     "relationships": [
+      [
+       "api",
+       "billing",
+       "uses"
+      ],
+      [
+       "billing",
+       "models",
+       "uses"
+      ]
+     ],
+     "components.billing.files": 1,
+     "components.requirements.type": "unknown",
+     "components.models.type": "data",
+     "technologies": [
+      "node"
+     ],
+     "external_deps": [
+      "express",
+      "pg"
+     ]
+    }
+   },
+   {
+    "why": "The same project as Mermaid: four folders, the two arrows and the two packages.",
+    "args": [
+     "shop"
+    ],
+    "files": {
+     "shop/package.json": {
+      "name": "shop",
+      "dependencies": {
+       "pg": "^8.0.0",
+       "express": "^4.0.0"
+      }
+     },
+     "shop/api/server.ts": "import { price } from \"../billing/price\";\nimport rapidjson from \"rapidjson\";\n",
+     "shop/billing/price.ts": "import { row } from '../models/row';\nexport const price = row;\n",
+     "shop/billing/node_modules/helper/index.js": "module.exports = 1;\n",
+     "shop/models/row.ts": "export const row = 1;\n",
+     "shop/requirements/revenue.py": "total = 1\n"
+    },
+    "says": [
+     "graph TD",
+     "billing[\"billing<br/>1 files\"]",
+     "api --> billing",
+     "billing --> models",
+     "ext_pg((\"pg\"))"
+    ],
+    "never": [
+     "api --> models",
+     "models -->",
+     "requirements -->",
+     "more"
+    ]
+   },
+   {
+    "why": "By layer: api is in the API layer, models in the data layer. The arrows must be the real imports, not made up between neighbouring layers.",
+    "args": [
+     "shop",
+     "--type",
+     "layer"
+    ],
+    "files": {
+     "shop/package.json": {
+      "name": "shop",
+      "dependencies": {
+       "pg": "^8.0.0",
+       "express": "^4.0.0"
+      }
+     },
+     "shop/api/server.ts": "import { price } from \"../billing/price\";\nimport rapidjson from \"rapidjson\";\n",
+     "shop/billing/price.ts": "import { row } from '../models/row';\nexport const price = row;\n",
+     "shop/billing/node_modules/helper/index.js": "module.exports = 1;\n",
+     "shop/models/row.ts": "export const row = 1;\n",
+     "shop/requirements/revenue.py": "total = 1\n"
+    },
+    "says": [
+     "subgraph Api Layer",
+     "subgraph Data Layer",
+     "api --> billing"
+    ],
+    "never": [
+     "-.->",
+     "Presentation"
+    ]
+   },
+   {
+    "why": "A Dockerfile is the only sign of how it runs. The database is not known and must be marked as assumed.",
+    "args": [
+     "shop",
+     "--type",
+     "deployment"
+    ],
+    "files": {
+     "shop/package.json": {
+      "name": "shop",
+      "dependencies": {
+       "pg": "^8.0.0",
+       "express": "^4.0.0"
+      }
+     },
+     "shop/api/server.ts": "import { price } from \"../billing/price\";\nimport rapidjson from \"rapidjson\";\n",
+     "shop/billing/price.ts": "import { row } from '../models/row';\nexport const price = row;\n",
+     "shop/billing/node_modules/helper/index.js": "module.exports = 1;\n",
+     "shop/models/row.ts": "export const row = 1;\n",
+     "shop/requirements/revenue.py": "total = 1\n",
+     "shop/Dockerfile": "FROM scratch\n"
+    },
+    "says": [
+     "Docker Container",
+     "Database (assumed)"
+    ],
+    "never": [
+     "Kubernetes",
+     "Cache"
+    ]
+   },
+   {
+    "why": "A folder that is not there.",
+    "args": [
+     "nowhere"
+    ],
+    "exit": 1,
+    "says": [
+     "does not exist"
+    ]
+   }
+  ]
+ },
+ "dependency_analyzer.py": {
+  "title": "Dependency check",
+  "about": "Lists the packages a project asks for and finds folders that import each other in a circle.",
+  "needs": "The folder of a project",
+  "problems": [
+   "It looks at the top-level folders of the path you name. If all code is in one folder such as src, name that folder.",
+   "Reads one project file only, the first of package.json, requirements.txt, pyproject.toml, go.mod and Cargo.toml.",
+   "Only packages written in that file are listed, not the ones they need in turn, optional groups or own tables such as [dependencies.serde]. It does not look for old or unsafe versions.",
+   "Circles are found between folders, not between files, and when circles overlap not each one is listed. Rust imports are not followed.",
+   "The coupling score is the share of possible connections between folders that exist, plus 10 for each circle. With two or three folders it is high without meaning anything."
+  ],
+  "cases": [
+   {
+    "why": "Planted: auth and user import each other, billing imports user. That is one circle and 3 of the 3*2 = 6 possible connections: 50, plus 10 for the circle is 60. Two packages, one for development. Advice for the circle and for moment.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/package.json": {
+      "dependencies": {
+       "express": "^4.0.0",
+       "moment": "^2.0.0"
+      },
+      "devDependencies": {
+       "vitest": "^1.0.0"
+      }
+     },
+     "shop/auth/login.ts": "import { user } from '../user/user';\n",
+     "shop/user/user.ts": "import { login } from '../auth/login';\n",
+     "shop/billing/pay.ts": "import { user } from \"../user/user\";\nimport express from \"express\";\n"
+    },
+    "gives": {
+     "circular_dependencies": [
+      [
+       "auth",
+       "user",
+       "auth"
+      ]
+     ],
+     "summary.coupling_score": 60,
+     "summary.direct_dependencies": 2,
+     "summary.dev_dependencies": 1,
+     "summary.internal_modules": 3,
+     "recommendations.#": 2,
+     "dependencies.direct.express": "4.0.0"
+    }
+   },
+   {
+    "why": "The same circle as a check for automatic runs, which must fail.",
+    "args": [
+     "shop",
+     "--check",
+     "circular"
+    ],
+    "files": {
+     "shop/package.json": {
+      "dependencies": {
+       "express": "^4.0.0",
+       "moment": "^2.0.0"
+      },
+      "devDependencies": {
+       "vitest": "^1.0.0"
+      }
+     },
+     "shop/auth/login.ts": "import { user } from '../user/user';\n",
+     "shop/user/user.ts": "import { login } from '../auth/login';\n",
+     "shop/billing/pay.ts": "import { user } from \"../user/user\";\nimport express from \"express\";\n"
+    },
+    "exit": 1,
+    "says": [
+     "auth -> user -> auth"
+    ],
+    "never": [
+     "billing"
+    ]
+   },
+   {
+    "why": "The standard [project] table, over several lines, with a ] inside a name. Two packages. The folder app imports apple, not the other way round: 1 of 2 connections is 50, no circle.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/pyproject.toml": "[project]\nname = \"shop\"\ndependencies = [\n  \"uvicorn[standard]==0.30\",  # server\n  \"httpx >=0.27\",\n]\n\n[tool.other]\nkey = \"value\"\n",
+     "shop/app/main.py": "from apple.core import run\n",
+     "shop/apple/core.py": "import json\n\n\ndef run():\n    return json.dumps(1)\n"
+    },
+    "gives": {
+     "package_manager": "pyproject",
+     "dependencies.direct": {
+      "uvicorn": "0.30",
+      "httpx": ">=0.27"
+     },
+     "circular_dependencies": [],
+     "summary.coupling_score": 50
+    }
+   },
+   {
+    "why": "Names with a dot, extras, a range and a comment, each read as pip does.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/requirements.txt": "# server\nzope.interface==5.4  # pinned\nuvicorn[standard]==0.30\nrequests>=2,<3\nflask\n"
+    },
+    "gives": {
+     "dependencies.direct": {
+      "zope.interface": "5.4",
+      "uvicorn": "0.30",
+      "requests": ">=2,<3",
+      "flask": "any"
+     },
+     "summary.coupling_score": 0
+    }
+   },
+   {
+    "why": "Go: one direct package, one marked as indirect. The second import of the block leads to the project's own folder price: 1 of 2 connections is 50.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/go.mod": "module example.com/shop\n\ngo 1.22\n\nrequire (\n\texample.org/router v1.2.0\n\texample.org/text v0.3.0 // indirect\n)\n",
+     "shop/cart/cart.go": "package cart\n\nimport (\n\t\"fmt\"\n\t\"example.com/shop/price\"\n)\n",
+     "shop/price/price.go": "package price\n\nimport \"fmt\"\n"
+    },
+    "gives": {
+     "dependencies.direct": {
+      "example.org/router": "v1.2.0"
+     },
+     "summary.coupling_score": 50,
+     "summary.circular_dependencies": 0
+    }
+   },
+   {
+    "why": "Poetry: a version inside a table has to be read, and python itself is not a package.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/pyproject.toml": "[tool.poetry.dependencies]\npython = \"^3.11\"\ndjango = {version = \"4.2\", extras = [\"argon2\"]}\n\n[tool.poetry.group.dev.dependencies]\npytest = \"^8.0\"\n"
+    },
+    "gives": {
+     "package_manager": "poetry",
+     "dependencies.direct": {
+      "django": "4.2"
+     },
+     "dependencies.dev": {
+      "pytest": "^8.0"
+     }
+    }
+   }
+  ]
+ },
+ "project_architect.py": {
+  "title": "Structure check",
+  "about": "Guesses the structure of a project from folder names and lists imports that cross layers, long files and long classes.",
+  "needs": "The folder of a project",
+  "problems": [
+   "It looks at the top-level folders of the path you name. If all code is in one folder such as src, name that folder.",
+   "The pattern is a guess from folder and file names. The confidence is a share of matching names, not a probability.",
+   "The allowed directions between layers are one common rule, for example no direct import from controllers to repositories. Your project may have good reasons for another. A folder named config counts as infrastructure.",
+   "Layer checks cover Python, JavaScript and TypeScript. Mixed tasks inside a file and long functions are not looked for.",
+   "Limits of 500 lines a file, 300 a class and 30 imports are rules of thumb. Outside Python the end of a class is found by counting braces."
+  ],
+  "cases": [
+   {
+    "why": "Planted: a controller imports a repository, and a model imports a service. The other three imports go the allowed way, so two crossings. Names: four folders at 2 points and four words at 1 are 12 of 20 possible, 60%. MVC gets models and controllers, 6, because reviews is not a view.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/controllers/orders.ts": "import { place } from '../services/orders';\nimport { rows } from '../repositories/orders';\n",
+     "shop/services/orders.ts": "import { rows } from '../repositories/orders';\n",
+     "shop/repositories/orders.ts": "import { Order } from '../models/order';\n",
+     "shop/models/order.ts": "import { place } from '../services/orders';\n",
+     "shop/reviews/text.ts": "export const text = 1;\n"
+    },
+    "gives": {
+     "summary.pattern": "layered",
+     "summary.confidence": 60,
+     "architecture.pattern_scores.mvc": 6,
+     "architecture.layer_assignments.reviews": "unknown",
+     "summary.layer_violations": 2,
+     "layer_violations[].file": [
+      "controllers/orders.ts",
+      "models/order.ts"
+     ],
+     "layer_violations[].target_layer": [
+      "infrastructure",
+      "application"
+     ],
+     "summary.code_issues": 0
+    }
+   },
+   {
+    "why": "The same check without the two crossings must pass.",
+    "args": [
+     "shop",
+     "--check",
+     "layers"
+    ],
+    "files": {
+     "shop/services/orders.ts": "import { rows } from '../repositories/orders';\n",
+     "shop/repositories/orders.ts": "import { Order } from '../models/order';\n",
+     "shop/reviews/text.ts": "export const text = 1;\n",
+     "shop/controllers/orders.ts": "import { place } from '../services/orders';\n"
+    },
+    "says": [
+     "No layer violations found"
+    ]
+   },
+   {
+    "why": "Big has 1+309 = 310 lines, over 300, and is not the last class. Small has 2, the 150 lines after it are not part of it. The second file has exactly 500 lines and 16 imports, both within the limits. Lines: 310+2+150 = 462 and 500, together 962, 481 on average. One folder without a known name: no pattern.",
+    "args": [
+     "shop",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "shop/stuff/big.py": "class Big:\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\n    x = 1\nclass Small:\n    y = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\n",
+     "shop/stuff/many.py": "import os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nimport os\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\nz = 1\n"
+    },
+    "gives": {
+     "summary.code_issues": 1,
+     "code_quality.metrics.god_classes": [
+      {
+       "file": "stuff/big.py",
+       "class": "Big",
+       "lines": 310
+      }
+     ],
+     "code_quality.metrics.total_lines": 962,
+     "code_quality.metrics.avg_file_lines": 481,
+     "code_quality.metrics.large_files": [],
+     "code_quality.metrics.high_import_files": [],
+     "summary.pattern": "unstructured"
+    }
+   },
+   {
+    "why": "A Java class of 1+305+1 = 307 lines, followed by a short one. Only the first is over 300, and a finding must end the check with 1.",
+    "args": [
+     "shop",
+     "--check",
+     "code"
+    ],
+    "exit": 1,
+    "files": {
+     "shop/stuff/Stock.java": "public class Stock {\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n  int x;\n}\nclass Shelf {\n}\n"
+    },
+    "says": [
+     "Found 1 code issue",
+     "Class 'Stock' has ~307 lines"
+    ],
+    "never": [
+     "Shelf"
+    ]
+   }
+  ]
+ }
+}

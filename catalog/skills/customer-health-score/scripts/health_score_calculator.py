@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Customer Health Score Calculator
 
@@ -79,6 +80,14 @@ SEGMENT_BENCHMARKS: Dict[str, Dict[str, Any]] = {
         "exec_sponsor_target": 60,
         "multi_threading_target": 2,
     },
+}
+
+# The metrics each dimension is made of
+METRICS: Dict[str, List[str]] = {
+    "usage": ["login_frequency", "feature_adoption", "dau_mau_ratio"],
+    "engagement": ["support_ticket_volume", "meeting_attendance", "nps_score", "csat_score"],
+    "support": ["open_tickets", "escalation_rate", "avg_resolution_hours"],
+    "relationship": ["executive_sponsor_engagement", "multi_threading_depth", "renewal_sentiment"],
 }
 
 RENEWAL_SENTIMENT_SCORES: Dict[str, float] = {
@@ -290,6 +299,11 @@ def calculate_health_score(customer: Dict[str, Any]) -> Dict[str, Any]:
     overall_prev = prev.get("overall_score")
     trends["overall"] = trend_direction(overall, overall_prev)
 
+    # Metrics that were not given still got a score, so they are named
+    missing = [f"{dim}.{metric}" for dim, metrics in METRICS.items() for metric in metrics if metric not in customer.get(dim, {})]
+    if segment not in SEGMENT_BENCHMARKS:
+        missing.append("segment (mid-market was assumed)")
+
     # Combine recommendations
     all_recs = usage_recs + engagement_recs + support_recs + relationship_recs
 
@@ -307,6 +321,7 @@ def calculate_health_score(customer: Dict[str, Any]) -> Dict[str, Any]:
             "relationship": {"score": relationship_score, "weight": "25%", "classification": classify(relationship_score, segment)},
         },
         "trends": trends,
+        "missing_metrics": missing,
         "recommendations": all_recs,
     }
 
@@ -350,6 +365,8 @@ def format_text(results: List[Dict[str, Any]]) -> str:
         lines.append(f"Customer: {r['name']} ({r['customer_id']})")
         lines.append(f"Segment:  {r['segment'].title()}  |  ARR: ${r['arr']:,.0f}")
         lines.append(f"Overall Score: {r['overall_score']}/100  [{label}]")
+        if r["missing_metrics"]:
+            lines.append(f"Not given, so scored with a default: {', '.join(r['missing_metrics'])}")
         lines.append("")
 
         lines.append("  Dimension Scores:")
@@ -405,20 +422,20 @@ SAMPLE_DATA = {
             "name": "Acme Corp",
             "segment": "enterprise",
             "arr": 240000,
-            "usage": {"dau_mau_ratio": 0.55, "license_utilization": 0.82},
-            "engagement": {"qbr_attendance": 1.0, "champion_engaged": True},
-            "support": {"open_tickets": 2, "csat": 4.6},
-            "relationship": {"nps": 9, "exec_sponsor": True},
+            "usage": {"login_frequency": 82, "feature_adoption": 70, "dau_mau_ratio": 0.55},
+            "engagement": {"support_ticket_volume": 1, "meeting_attendance": 100, "nps_score": 9, "csat_score": 4.6},
+            "support": {"open_tickets": 2, "escalation_rate": 0.05, "avg_resolution_hours": 18},
+            "relationship": {"executive_sponsor_engagement": 90, "multi_threading_depth": 4, "renewal_sentiment": "positive"},
         },
         {
             "customer_id": "C-002",
             "name": "Globex Ltd",
             "segment": "smb",
             "arr": 18000,
-            "usage": {"dau_mau_ratio": 0.12, "license_utilization": 0.35},
-            "engagement": {"qbr_attendance": 0.0, "champion_engaged": False},
-            "support": {"open_tickets": 7, "csat": 3.1},
-            "relationship": {"nps": 4, "exec_sponsor": False},
+            "usage": {"login_frequency": 35, "feature_adoption": 20, "dau_mau_ratio": 0.12},
+            "engagement": {"support_ticket_volume": 8, "meeting_attendance": 0, "nps_score": 4, "csat_score": 3.1},
+            "support": {"open_tickets": 7, "escalation_rate": 0.3, "avg_resolution_hours": 90},
+            "relationship": {"executive_sponsor_engagement": 0, "multi_threading_depth": 1, "renewal_sentiment": "negative"},
         },
     ]
 }

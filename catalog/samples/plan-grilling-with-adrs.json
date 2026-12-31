@@ -1,0 +1,179 @@
+{
+ "adr_scanner.py": {
+  "title": "Decision records check",
+  "about": "Checks names, numbers and status of the decision records in a folder.",
+  "needs": "The folder with files such as 0001-title.md",
+  "problems": [
+   "It checks the form, not whether a decision is good",
+   "A status is only read from the block at the top, not from a Status heading"
+  ],
+  "cases": [
+   {
+    "why": "Two good files and an index, which is no record. Each file passes name, title and text (6), one status, and the numbering: 8.",
+    "args": [
+     "adr",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "adr/README.md": "Index\n",
+     "adr/0001-use-sqlite.md": "# Use SQLite\n\nWe keep one file on disk because one person uses it and backups stay simple.\n",
+     "adr/0002-no-accounts.md": "---\nstatus: \"accepted\"\n---\n\n# No accounts\n\nThe tool runs on one computer, so we leave out accounts and passwords for now.\n"
+    },
+    "gives": {
+     "verdict": "PASS",
+     "adr_count": 2,
+     "counts.PASS": 8
+    }
+   },
+   {
+    "why": "Planted: number 0002 is missing (warning) and 0003 points to 0009, which does not exist (failure). Name, title and text of both files pass: 6.",
+    "args": [
+     "adr",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "adr/0001-use-sqlite.md": "# Use SQLite\n\nWe keep one file on disk because one person uses it and backups stay simple.\n",
+     "adr/0003-no-accounts.md": "---\nstatus: superseded by ADR-0009\n---\n\n# No accounts\n\nThe tool runs on one computer, so we leave out accounts and passwords for now.\n"
+    },
+    "exit": 1,
+    "gives": {
+     "verdict": "FAIL",
+     "counts.WARN": 1,
+     "counts.FAIL": 1,
+     "counts.PASS": 6
+    },
+    "says": [
+     "Number gap(s) in sequence: 0002",
+     "ADR-0009"
+    ]
+   }
+  ]
+ },
+ "context_md_linter.py": {
+  "title": "Glossary form check",
+  "about": "Checks whether a project glossary (CONTEXT.md) has the expected form.",
+  "needs": "A CONTEXT.md file",
+  "problems": [
+   "It checks the form only, not whether a definition is right",
+   "The form is one author's convention"
+  ],
+  "cases": [
+   {
+    "why": "All parts are there, and one definition runs over two lines. Title, description, section, terms, relationships and dialogue: 6 passes.",
+    "args": [
+     "CONTEXT.md",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "CONTEXT.md": "# Ordering\n\nTakes orders from customers.\n\n## Language\n\n**Order**:\nA confirmed request from a customer\nfor one or more products.\n_Avoid_: Purchase\n\n## Relationships\n\n- one\n\n## Example dialogue\n\n> hi\n"
+    },
+    "gives": {
+     "verdict": "PASS",
+     "counts.PASS": 6
+    }
+   },
+   {
+    "why": "Planted: Order lacks words to avoid, Customer has its definition on the same line, and there are no relationships. Three warnings.",
+    "args": [
+     "CONTEXT.md",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "CONTEXT.md": "# Ordering\n\nTakes orders from customers.\n\n## Language\n\n**Order**:\nA confirmed request.\n\n**Customer**: Someone who orders.\n\n## Example dialogue\n\n> hi\n"
+    },
+    "gives": {
+     "verdict": "WARN",
+     "counts.WARN": 3,
+     "counts.FAIL": 0
+    },
+    "says": [
+     "'**Order**' has no '_Avoid_:'",
+     "1 more line(s)",
+     "No '## Relationships'"
+    ]
+   },
+   {
+    "why": "Without the Language section the check fails.",
+    "args": [
+     "CONTEXT.md",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "CONTEXT.md": "# Ordering\n\nTakes orders.\n"
+    },
+    "exit": 1,
+    "gives": {
+     "verdict": "FAIL",
+     "counts.FAIL": 1
+    }
+   }
+  ]
+ },
+ "glossary_code_consistency.py": {
+  "title": "Glossary against code",
+  "about": "Shows glossary terms the code never uses, and frequent names the glossary lacks.",
+  "needs": "A CONTEXT.md file and the code folder",
+  "problems": [
+   "It compares words. A term that the code calls by another name looks unused",
+   "Ordinary capitalised words in comments can appear as missing terms"
+  ],
+  "cases": [
+   {
+    "why": "Order is only used inside names: OrderService, cancel_order, order_id = 3. Customer once, in the plural. Discount only in a test, so it is unused. Voucher appears three times and is not in the glossary.",
+    "args": [
+     "--context",
+     "CONTEXT.md",
+     "--code",
+     "build",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "CONTEXT.md": "# Shop\n\n## Language\n\n**Order**:\nA request.\n\n**Customer**:\nSomeone who buys.\n\n**Discount**:\nA lower price.\n",
+     "build/shop.py": "class OrderService:\n    def cancel_order(self, order_id):\n        pass\n\ndef find_customers():\n    pass\n\nclass Voucher:\n    pass\n\na = Voucher()\nb = Voucher()\n",
+     "build/test_shop.py": "discount = 1\n"
+    },
+    "gives": {
+     "files_scanned": 1,
+     "files_tests_skipped": 1,
+     "term_usage.Order": 3,
+     "term_usage.Customer": 1,
+     "dead_glossary_terms": [
+      "Discount"
+     ],
+     "code_only_proper_nouns": [
+      [
+       "Voucher",
+       3
+      ]
+     ]
+    }
+   },
+   {
+    "why": "No code found must be an error, not a list of unused terms.",
+    "args": [
+     "--context",
+     "CONTEXT.md",
+     "--code",
+     "src"
+    ],
+    "files": {
+     "CONTEXT.md": "**Order**:\nA request.\n",
+     "src/readme.txt": "none"
+    },
+    "exit": 2,
+    "says": [
+     "no source files found"
+    ],
+    "never": [
+     "DEAD"
+    ]
+   }
+  ]
+ }
+}

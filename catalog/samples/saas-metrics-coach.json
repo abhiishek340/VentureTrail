@@ -1,0 +1,227 @@
+{
+ "metrics_calculator.py": {
+  "title": "Subscription metrics",
+  "about": "Works out revenue per customer, churn, acquisition cost, lifetime value, payback and retention from one month's numbers.",
+  "needs": "Monthly revenue, customers, churned and new customers, sales and marketing spend, gross margin",
+  "problems": [
+   "Churn is divided by the customer count you give. Use the count at the start of the month, not today's.",
+   "The Rule of 40 score uses monthly growth times 12 without compounding, so it is lower than one based on yearly growth.",
+   "Revenue retention is right only when expansion, churned and contraction revenue are all given. A missing one counts as zero.",
+   "Gives the same acquisition cost, payback and lifetime value as VentureTrail's `calc unit_economics` when variable cost is price times (1 - gross margin), and the same revenue retention as `calc mrr_bridge`.",
+   "Lifetime value assumes that churn stays the same forever.",
+   "A gross margin of 1 or less is read as a share: 0.7 is 70%, and 1 is 100%."
+  ],
+  "cases": [
+   {
+    "why": "48000/160 = 300 per customer; churn 4/160 = 2.5%; acquisition 18000/20 = 900; lifetime 300 x 0.7 / 0.025 = 8400; 8400/900 = 9.33; payback 900/210 = 4.3 months; growth 3000/45000 = 6.67%; retention (45000+2250-1800-450)/45000 = 100%; Rule of 40 is 6.67 x 12 - 20 = 60.0.",
+    "args": [
+     "--mrr",
+     "48000",
+     "--mrr-last",
+     "45000",
+     "--customers",
+     "160",
+     "--churned",
+     "4",
+     "--new-customers",
+     "20",
+     "--sm-spend",
+     "18000",
+     "--gross-margin",
+     "70",
+     "--expansion-mrr",
+     "2250",
+     "--churned-mrr",
+     "1800",
+     "--contraction-mrr",
+     "450",
+     "--profit-margin",
+     "-20",
+     "--json"
+    ],
+    "gives": {
+     "ARR": 576000,
+     "ARPA": 300,
+     "Churn_Pct": 2.5,
+     "CAC": 900,
+     "LTV": 8400,
+     "LTV_CAC": 9.33,
+     "Payback_Months": 4.3,
+     "MoM_Growth_Pct": 6.67,
+     "NRR_Pct": 100,
+     "Rule_of_40": 60.0
+    }
+   },
+   {
+    "why": "Small churn must not be rounded before use: 1 of 300 leaves, so 100 x 0.8 x 300 = 24000. With churn rounded to 0.33% it would be 24242. Growth of exactly zero still gives a Rule of 40 score, 0 + 15.",
+    "args": [
+     "--mrr",
+     "30000",
+     "--mrr-last",
+     "30000",
+     "--customers",
+     "300",
+     "--churned",
+     "1",
+     "--gross-margin",
+     "80",
+     "--profit-margin",
+     "15",
+     "--json"
+    ],
+    "gives": {
+     "LTV": 24000,
+     "Rule_of_40": 15
+    }
+   },
+   {
+    "why": "Nobody left, so lifetime value has no value and must not be shown as a number. A gross margin of 0 gives no payback, and no crash.",
+    "args": [
+     "--mrr",
+     "5000",
+     "--customers",
+     "50",
+     "--churned",
+     "0",
+     "--new-customers",
+     "5",
+     "--sm-spend",
+     "1000",
+     "--gross-margin",
+     "0"
+    ],
+    "says": [
+     "no churn recorded",
+     "$200.00"
+    ],
+    "never": [
+     "Customer Lifetime Value",
+     "CAC Payback Period"
+    ]
+   }
+  ]
+ },
+ "quick_ratio_calculator.py": {
+  "title": "Growth against losses",
+  "about": "Divides new and expansion revenue by churned and lost revenue of the same month.",
+  "needs": "New, expansion, churned and contraction monthly revenue",
+  "problems": [
+   "The limits 1, 2 and 4 are common rules of thumb, not proof of health.",
+   "Give losses as positive numbers."
+  ],
+  "cases": [
+   {
+    "why": "(4500 + 1500) / (1500 + 500) = 3. New revenue is 4500/6000 = 75% of the gain, churn 1500/2000 = 75% of the loss. 3 is between 2 and 4.",
+    "args": [
+     "--new-mrr",
+     "4500",
+     "--expansion",
+     "1500",
+     "--churned",
+     "1500",
+     "--contraction",
+     "500",
+     "--json"
+    ],
+    "gives": {
+     "quick_ratio": 3,
+     "status": "HEALTHY",
+     "breakdown.new_mrr_pct": 75,
+     "breakdown.churned_mrr_pct": 75,
+     "components.lost_mrr": 2000
+    }
+   },
+   {
+    "why": "Nothing gained and nothing lost is not a crisis: there is no ratio.",
+    "args": [
+     "--new-mrr",
+     "0",
+     "--churned",
+     "0",
+     "--json"
+    ],
+    "gives": {
+     "status": "NO CHANGE"
+    }
+   },
+   {
+    "why": "A loss typed with a minus sign is refused.",
+    "args": [
+     "--new-mrr",
+     "4500",
+     "--churned",
+     "-1500"
+    ],
+    "exit": 2,
+    "says": [
+     "positive number"
+    ]
+   }
+  ]
+ },
+ "unit_economics_simulator.py": {
+  "title": "Revenue projection",
+  "about": "Projects monthly recurring revenue forward with a fixed growth and churn rate, less delivery and marketing cost.",
+  "needs": "Monthly revenue, growth and churn per month in percent, acquisition cost, margins",
+  "problems": [
+   "The acquisition cost is asked for but not used. Growth is not tied to the marketing money spent.",
+   "Growth means new revenue before churn. The tool subtracts churn itself.",
+   "Month 1 is the starting revenue, so 12 months hold only 11 steps of growth.",
+   "\"net_profit\" in the JSON is gross profit less sales and marketing. Development, administration and tax are missing. Names ending in _12m cover the months you chose.",
+   "Percentages of 1 or less for margin and spend are read as shares: 1 means 100%."
+  ],
+  "cases": [
+   {
+    "why": "Net growth 10 - 5 = 5% a month: 10000, 10500, 11025. Sum 31525. Gross profit 80% = 25220, marketing 50% = 15762.50, difference 9457.50. Growth over the span 10.25%.",
+    "args": [
+     "--mrr",
+     "10000",
+     "--growth",
+     "10",
+     "--churn",
+     "5",
+     "--cac",
+     "500",
+     "--gross-margin",
+     "80",
+     "--sm-spend",
+     "50",
+     "--months",
+     "3",
+     "--json"
+    ],
+    "gives": {
+     "projections[].mrr": [
+      10000,
+      10500,
+      11025
+     ],
+     "projections.#": 3,
+     "summary.total_revenue_12m": 31525,
+     "summary.total_gross_profit_12m": 25220,
+     "summary.total_sm_spend_12m": 15762.5,
+     "summary.total_net_profit_12m": 9457.5,
+     "summary.mrr_growth_pct": 10.25,
+     "summary.ending_arr": 132300
+    }
+   },
+   {
+    "why": "Without starting revenue there is nothing to grow.",
+    "args": [
+     "--mrr",
+     "0",
+     "--growth",
+     "10",
+     "--churn",
+     "5",
+     "--cac",
+     "500"
+    ],
+    "exit": 2,
+    "says": [
+     "--mrr must be above 0"
+    ]
+   }
+  ]
+ }
+}

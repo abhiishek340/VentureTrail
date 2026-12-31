@@ -71,7 +71,7 @@
   }
  },
  "files": {
-  "SKILL.md": "51a659cb77b9bdde301c161181bfb5946104d595d3a2b701c5cb22488f97ca8a",
+  "SKILL.md": "1524e52f676f760a6ee2b86604b1c8a7eacbbc7e54488bb0070c6390a3d687c5",
   "assets/forgetting_policy_template.md": "f1e2c4f5611ace2d1d16d232e3ff289d72a9389dba0b10ce00235492dfead8d2",
   "assets/memory_design_spec.example.json": "931e1a867d5c771c9cf1722835180e1ad21c3e8b00d9b161da5687f1c57c0924",
   "assets/memory_engineer_worksheet.md": "ff652fb1a5f5773dda7c7a97d94021ca6794a184a0b6ba0b0e7a71d6a6cf58df",
@@ -81,7 +81,7 @@
   "references/what_to_keep.md": "f5f32f71cb27c612b636428033202951b5dea25b542fe0949794d8391bf4eb6a",
   "scripts/forgetting_policy_linter.py": "ecacbdbd651150cc55ec94a89198d8c19d60cf9085e935750a781298eede5694",
   "scripts/memory_architecture_picker.py": "2754b3c90567bd3153a9bfe0cf6eb94f5300ad5173a4862bdd61908e29c921b3",
-  "scripts/memory_cost_profiler.py": "dc206e0376f522f2b71a78c650680dbcd36c8089f2641d6a360121b3dd29575c",
+  "scripts/memory_cost_profiler.py": "81af55171cc7fca5ed5496f0982511c19e018335ce7a28f49ea81ec7c1ebcbc5",
   "scripts/memory_density_auditor.py": "26655b0ec0ebbf975f9d8e2000a2ad48e1e6a7d54c5b816445e0b5c812eb8f69"
  }
 }

@@ -394,10 +394,10 @@ python scripts/pir_generator.py --incident assets/sample_incident_pir_data.json 
 echo "API rate limits causing customer API calls to fail" | python scripts/incident_classifier.py --format text
 
 # Build timeline from multiple sources
-python scripts/timeline_reconstructor.py --input assets/simple_timeline_events.json --detect-phases --gap-analysis
+python scripts/timeline_reconstructor.py --input assets/simple_timeline_events.json
 
 # Generate comprehensive PIR
-python scripts/pir_generator.py --incident assets/sample_incident_pir_data.json --rca-method fishbone --action-items
+python scripts/pir_generator.py --incident assets/sample_incident_pir_data.json --rca-method fishbone
 ```
 
 ## Best Practices

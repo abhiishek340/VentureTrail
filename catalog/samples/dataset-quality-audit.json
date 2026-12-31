@@ -1,0 +1,337 @@
+{
+ "data_profiler.py": {
+  "title": "Table overview",
+  "about": "Describes each column of a CSV file and gives a rough quality score from 0 to 100.",
+  "needs": "A CSV file",
+  "problems": [
+   "The score is a rule of thumb with weights that have no source. It mostly reflects missing values, repeated rows and columns with one single value.",
+   "It does not check whether values make sense, such as a negative age, nor how fresh the data is.",
+   "A column whose values are all different, such as names, lowers the score although that may be right.",
+   "Cells beyond the last column name are ignored."
+  ],
+  "cases": [
+   {
+    "why": "Four rows, the third repeats the second. Missing: 1 of 4 amounts, so completeness 100 - 25/3 = 91.67. One of three columns never changes: 66.67. Uniqueness 3/4 = 75. Score (27.5 + 16.67 + 20 + 11.25)/0.9 = 83.8. Amounts 10, 20, 20: average 16.6667, spread sqrt(66.667/2) = 5.7735.",
+    "args": [
+     "--file",
+     "orders.csv",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "orders.csv": "id,plan,amount\n1,pro,10\n2,pro,20\n2,pro,20\n3,pro,\n"
+    },
+    "gives": {
+     "dqs.score": 83.8,
+     "dqs.duplicate_rows": 1,
+     "dqs.dimensions": {
+      "completeness": 91.7,
+      "consistency": 66.7,
+      "validity": 100,
+      "uniqueness": 75
+     },
+     "dqs.not_measured": [
+      "timeliness"
+     ],
+     "columns[2].mean": 16.6667,
+     "columns[2].std": 5.7735,
+     "columns[2].null_count": 1,
+     "columns[].is_constant": [
+      false,
+      true,
+      false
+     ]
+    }
+   },
+   {
+    "why": "A file as Excel saves it, with an invisible mark at the start, and a second row that ends early. One score is left, so there is an average but no spread.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--columns",
+     "id,score",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "﻿id,score\n1,5\n2\n"
+    },
+    "gives": {
+     "columns[0].column": "id",
+     "columns[1].null_count": 1,
+     "columns[1].mean": 5,
+     "columns[1].std": null
+    }
+   },
+   {
+    "why": "One word among three numbers must be reported and the average still be there: (2 + 4 + 6)/3 = 4.",
+    "args": [
+     "--file",
+     "t.csv"
+    ],
+    "files": {
+     "t.csv": "n\n2\n4\n6\ntwo\n"
+    },
+    "says": [
+     "Mean: 4.0",
+     "1 values are not numbers",
+     "Not measured: timeliness"
+    ],
+    "never": [
+     "Production-ready"
+    ]
+   },
+   {
+    "why": "A column that is not there.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--columns",
+     "price"
+    ],
+    "files": {
+     "t.csv": "n\n2\n"
+    },
+    "exit": 1,
+    "says": [
+     "columns not found: price"
+    ]
+   }
+  ]
+ },
+ "missing_value_analyzer.py": {
+  "title": "Missing values",
+  "about": "Counts the gaps in each column of a CSV file, shows where they fall together and suggests how to handle them.",
+  "needs": "A CSV file",
+  "problems": [
+   "Why values are missing is only a guess from the places of the gaps. It does not compare them with values in other columns.",
+   "Below 10 rows it gives no guess.",
+   "The advice follows fixed limits of 1, 10 and 30 percent. Whether filling in is right depends on what you use the data for."
+  ],
+  "cases": [
+   {
+    "why": "12 rows with 4 gaps each, 33.33%. email: rows 1, 4, 7, 10, evenly spread. phone and fax: the same last four rows, so they go together. note: the first four rows in one block. id has no gap.",
+    "args": [
+     "--file",
+     "people.csv",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "people.csv": "id,email,phone,fax,note\n0,,555,556,null\n1,a@example.com,555,556,null\n2,a@example.com,555,556,null\n3,,555,556,null\n4,a@example.com,555,556,ok\n5,a@example.com,555,556,ok\n6,,555,556,ok\n7,a@example.com,555,556,ok\n8,a@example.com,,N/A,ok\n9,,,N/A,ok\n10,a@example.com,,N/A,ok\n11,a@example.com,,N/A,ok\n"
+    },
+    "gives": {
+     "columns[].null_count": [
+      0,
+      4,
+      4,
+      4,
+      4
+     ],
+     "columns[1].null_pct": 33.33,
+     "columns[1].mechanism": "MCAR (possible) — nulls look scattered; values in other columns were not compared",
+     "columns[2].mechanism": "MAR (possible) — co-occurs with nulls in: fax"
+    },
+    "says": [
+     "MNAR (possible)"
+    ],
+    "never": [
+     "(likely)"
+    ]
+   },
+   {
+    "why": "As text: id is complete and must not be in the list, phone and fax are both empty in 4 rows.",
+    "args": [
+     "--file",
+     "people.csv"
+    ],
+    "files": {
+     "people.csv": "id,email,phone,fax,note\n0,,555,556,null\n1,a@example.com,555,556,null\n2,a@example.com,555,556,null\n3,,555,556,null\n4,a@example.com,555,556,ok\n5,a@example.com,555,556,ok\n6,,555,556,ok\n7,a@example.com,555,556,ok\n8,a@example.com,,N/A,ok\n9,,,N/A,ok\n10,a@example.com,,N/A,ok\n11,a@example.com,,N/A,ok\n"
+    },
+    "says": [
+     "Fully complete columns: 1/5",
+     "phone + fax  →  4 rows"
+    ],
+    "never": [
+     "🟢 id"
+    ]
+   },
+   {
+    "why": "No column has 40% gaps, so with that limit the list is empty, also as JSON.",
+    "args": [
+     "--file",
+     "people.csv",
+     "--threshold",
+     "0.4",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "people.csv": "id,email,phone,fax,note\n0,,555,556,null\n1,a@example.com,555,556,null\n2,a@example.com,555,556,null\n3,,555,556,null\n4,a@example.com,555,556,ok\n5,a@example.com,555,556,ok\n6,,555,556,ok\n7,a@example.com,555,556,ok\n8,a@example.com,,N/A,ok\n9,,,N/A,ok\n10,a@example.com,,N/A,ok\n11,a@example.com,,N/A,ok\n"
+    },
+    "gives": {
+     "total_rows": 12,
+     "columns.#": 0
+    }
+   },
+   {
+    "why": "A file without gaps.",
+    "args": [
+     "--file",
+     "t.csv"
+    ],
+    "files": {
+     "t.csv": "a,b\n1,2\n3,4\n"
+    },
+    "says": [
+     "No columns exceed"
+    ]
+   },
+   {
+    "why": "A row that ends early has a gap in b: 1 of 2.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "a,b\n1,2\n3\n"
+    },
+    "gives": {
+     "columns[].null_count": [
+      0,
+      1
+     ],
+     "columns[1].null_pct": 50
+    }
+   }
+  ]
+ },
+ "outlier_detector.py": {
+  "title": "Unusual numbers",
+  "about": "Finds values in number columns of a CSV file that lie far from the rest.",
+  "needs": "A CSV file",
+  "problems": [
+   "With --method zscore and the usual limit of 3, a column of 10 or fewer values can never show anything, since one extreme value widens the spread itself. Use iqr or mzscore there.",
+   "Words in a number column are left out. Compare total_numeric with the number of rows.",
+   "Unusual does not mean wrong. Look at each value before you remove it."
+  ],
+  "cases": [
+   {
+    "why": "Sorted prices 10 11 11 12 12 13 13 14 17: quarter points 11 and 13, distance 2, limits 11 - 3 = 8 and 13 + 3 = 16. Only 17 lies outside, 1 of 9 = 11.11%. Sizes are words and skipped.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--columns",
+     "price,size",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "price,size,same\n10,S,5\n12,S,5\n11,S,5\n13,S,5\n12,S,5\n14,S,5\n11,S,5\n13,S,5\n17,S,9\n"
+    },
+    "gives": {
+     "[0].lower_bound": 8,
+     "[0].upper_bound": 16,
+     "[0].outlier_count": 1,
+     "[0].outlier_values": [
+      17
+     ],
+     "[0].outlier_pct": 11.11,
+     "[1].column": "size"
+    },
+    "says": [
+     "fewer than 4 numeric values"
+    ]
+   },
+   {
+    "why": "With 3 times the distance the limits are 5 and 19, so 17 is fine.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--columns",
+     "price",
+     "--threshold",
+     "3.0",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "price,size,same\n10,S,5\n12,S,5\n11,S,5\n13,S,5\n12,S,5\n14,S,5\n11,S,5\n13,S,5\n17,S,9\n"
+    },
+    "gives": {
+     "[0].lower_bound": 5,
+     "[0].upper_bound": 19,
+     "[0].outlier_count": 0
+    }
+   },
+   {
+    "why": "Middle value 3, middle distance 1. 100 gives 0.6745 x 97 = 65.4, above 3.5. 1 gives 1.35.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--method",
+     "mzscore",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "ms\n1\n2\n3\n4\n100\n"
+    },
+    "gives": {
+     "[0].median": 3,
+     "[0].mad": 1,
+     "[0].outlier_values": [
+      100
+     ],
+     "[0].outlier_pct": 20
+    }
+   },
+   {
+    "why": "Eight times 5 and one 9: this method cannot judge the column and must not call it clean.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--columns",
+     "same",
+     "--method",
+     "mzscore"
+    ],
+    "files": {
+     "t.csv": "price,size,same\n10,S,5\n12,S,5\n11,S,5\n13,S,5\n12,S,5\n14,S,5\n11,S,5\n13,S,5\n17,S,9\n"
+    },
+    "says": [
+     "Skipped: 1",
+     "Clean:   0"
+    ],
+    "never": [
+     "Clean columns"
+    ]
+   },
+   {
+    "why": "0 0 0 4: average 1, spread sqrt(12/3) = 2, so 4 lies 1.5 away. Above a limit of 1.4.",
+    "args": [
+     "--file",
+     "t.csv",
+     "--method",
+     "zscore",
+     "--threshold",
+     "1.4",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "t.csv": "n\n0\n0\n0\n4\n"
+    },
+    "gives": {
+     "[0].mean": 1,
+     "[0].std": 2,
+     "[0].outlier_values": [
+      4
+     ]
+    }
+   }
+  ]
+ }
+}

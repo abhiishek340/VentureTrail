@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Reconcile a bank statement (or any sub-ledger) to the general ledger, and prove it.
 
 A reconciliation is not "the balances agree". It is a proof: the difference
@@ -42,7 +43,8 @@ Deterministic, stdlib only, no network.
 
 Exit codes:
     0  RECONCILED with no open items needing action
-    2  RECONCILED_WITH_ITEMS (entries to book, items to escalate, or review pending)
+    2  RECONCILED_WITH_ITEMS (entries to book, items to escalate, or review pending),
+       or MATCHING_ONLY (no balances given, so nothing is proved)
     3  invalid input
     4  UNRECONCILED (unexplained difference), or BLOCKED (stale items, an opening
        difference carried in from the prior period, or preparer = reviewer)
@@ -57,6 +59,8 @@ import re
 import sys
 
 OPENING = re.compile(r"\b(opening|beginning|starting)\s+balance\b|\bbalance\s+(forward|b/?f)\b|\bbrought\s+forward\b", re.I)
+
+AMOUNT = re.compile(r"-?[$€£]?-?(\d+|\d{1,3}(,\d{2,3})*,\d{3})?(\.\d*)?")
 
 SAMPLE_GL = """date,amount,ref,description
 2026-10-03,12500.00,INV-1001,Customer receipt Acme
@@ -83,9 +87,12 @@ def _fail(message):
 
 
 def parse_amount(raw):
-    s = str(raw).strip().replace(",", "").replace("$", "").replace("€", "")
+    s = str(raw).strip()
     neg = s.startswith("(") and s.endswith(")")
     s = s.strip("()")
+    if not s or not AMOUNT.fullmatch(s):
+        _fail(f"not an amount, or not written like 1,234.56: {raw!r}")
+    s = re.sub("[,$€£]", "", s)
     try:
         v = round(float(s), 2)
     except ValueError:
@@ -100,6 +107,8 @@ def read_rows(text, label):
         _fail(f"{label}: CSV needs at least date and amount columns")
     rows = []
     for n, r in enumerate(reader, 2):
+        if None in r:
+            _fail(f"{label} line {n}: more values than columns. Put amounts and texts that contain a comma in quotes")
         r = {k.strip().lower(): (v or "").strip() for k, v in r.items() if k}
         try:
             d = dt.date.fromisoformat(r["date"])
@@ -131,7 +140,8 @@ def match(gl, src, window):
     for g in list(gl_open):
         if not g["ref"]:
             continue
-        hit = next((s for s in src_open if s["ref"] and norm_ref(s["ref"]) == norm_ref(g["ref"]) and s["amount"] == g["amount"]), None)
+        same = [s for s in src_open if s["ref"] and norm_ref(s["ref"]) == norm_ref(g["ref"]) and s["amount"] == g["amount"]]
+        hit = min(same, key=lambda s: abs((s["date"] - g["date"]).days), default=None)
         if hit:
             pairs.append((g, hit, "ref+amount"))
             gl_open.remove(g)
@@ -230,6 +240,9 @@ def reconcile(gl, src, gl_balance, src_balance, as_of, window, tolerance, escala
         if it["side"] == "transposition":
             findings.append(("R3", "WARN", f"probable transposition on {it['date']} ({it['description'] or it['ref'] or 'item'}): "
                                            f"{it['action']}; correcting entry {it['amount']:,.2f}"))
+    later = [r for r in gl + src if r["date"] > as_of]
+    if later:
+        findings.append(("R6", "WARN", f"{len(later)} row(s) are dated after {as_of.isoformat()}; they belong to the next period unless the balances include them"))
     if not preparer:
         findings.append(("R4", "WARN", "no preparer recorded"))
     if not reviewer:
@@ -240,6 +253,8 @@ def reconcile(gl, src, gl_balance, src_balance, as_of, window, tolerance, escala
     sev = [f[1] for f in findings]
     if "BLOCKER" in sev:
         verdict, code = "UNRECONCILED" if any(f[0] == "R1" and f[1] == "BLOCKER" for f in findings) else "BLOCKED", 4
+    elif proof is None:
+        verdict, code = "MATCHING_ONLY", 2
     elif sev:
         verdict, code = "RECONCILED_WITH_ITEMS", 2
     else:

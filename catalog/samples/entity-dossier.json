@@ -1,0 +1,544 @@
+{
+ "citation_tracker.py": {
+  "title": "Research log",
+  "about": "Keeps count of searches and sources for and against your belief, and weighs them into a verdict.",
+  "needs": "An action, and a session file such as s.json",
+  "problems": [
+   "Here it can only write to its working folder. Name the session as a file that ends in .json and use --keep FOLDER to get the new state. Session names without .json do not work.",
+   "The verdict only weighs sources: 3 for first-hand, 2 for second-hand, 1 for the rest. The weights are a rule of thumb and you judge each source yourself.",
+   "With fewer than three sources for or against, the verdict is always INCONCLUSIVE."
+  ],
+  "cases": [
+   {
+    "why": "Five forum posts for (5x1 = 5) and two official filings against (2x3 = 6). The filings weigh more, so the belief is disproven, as the text of the skill says. 3 of 10 searches looked for the opposite: 30%.",
+    "args": [
+     "--action",
+     "status",
+     "--session",
+     "s.json"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [
+       {
+        "url": "https://example.com/0",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/1",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/2",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/3",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/4",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/5",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/6",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       }
+      ],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 7,
+       "disconfirming_searches": 3,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 7,
+       "cited_primary": 2,
+       "cited_secondary": 0,
+       "cited_tertiary": 5,
+       "cited_supporting": 5,
+       "cited_disconfirming": 2,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "says": [
+     "**DISPROVEN**",
+     "30%  ✓",
+     "Sources cited: 7 (2 primary / 0 secondary / 5 tertiary)"
+    ],
+    "never": [
+     "SUPPORTED"
+    ]
+   },
+   {
+    "why": "Adds a third source, first-hand and against, to two second-hand ones for: 2x2 = 4 against 3, more for than against but less than twice.",
+    "args": [
+     "--action",
+     "record_cited",
+     "--session",
+     "s.json",
+     "--url",
+     "https://example.com/filing",
+     "--tier",
+     "primary",
+     "--classification",
+     "disconfirming"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [
+       {
+        "url": "https://example.com/0",
+        "tier": "secondary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/1",
+        "tier": "secondary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       }
+      ],
+      "counts": {
+       "searches": 2,
+       "supporting_searches": 1,
+       "disconfirming_searches": 1,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 2,
+       "cited_primary": 0,
+       "cited_secondary": 2,
+       "cited_tertiary": 0,
+       "cited_supporting": 2,
+       "cited_disconfirming": 0,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "says": [
+     "**PARTIALLY SUPPORTED**"
+    ]
+   },
+   {
+    "why": "A new session is written to the named file, with nothing counted yet.",
+    "args": [
+     "--action",
+     "start",
+     "--session",
+     "s.json",
+     "--subject",
+     "Example Bakery",
+     "--hypothesis",
+     "It is growing"
+    ],
+    "reads": "s.json",
+    "gives": {
+     "subject": "Example Bakery",
+     "hypothesis": "It is growing",
+     "counts.searches": 0,
+     "cited": [],
+     "ended_at": null
+    }
+   },
+   {
+    "why": "One more search against: 3 become 4, and 10 become 11 in the file.",
+    "args": [
+     "--action",
+     "record_search",
+     "--session",
+     "s.json",
+     "--query",
+     "bakery closes shop",
+     "--classification",
+     "disconfirming"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [
+       {
+        "url": "https://example.com/0",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/1",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/2",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/3",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/4",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/5",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/6",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       }
+      ],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 7,
+       "disconfirming_searches": 3,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 7,
+       "cited_primary": 2,
+       "cited_secondary": 0,
+       "cited_tertiary": 5,
+       "cited_supporting": 5,
+       "cited_disconfirming": 2,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "reads": "s.json",
+    "gives": {
+     "counts.searches": 11,
+     "counts.disconfirming_searches": 4,
+     "searches[0].query": "bakery closes shop"
+    }
+   },
+   {
+    "why": "A search without its words must be refused.",
+    "args": [
+     "--action",
+     "record_search",
+     "--session",
+     "s.json",
+     "--classification",
+     "supporting"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [
+       {
+        "url": "https://example.com/0",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/1",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/2",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/3",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/4",
+        "tier": "tertiary",
+        "classification": "supporting",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/5",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       },
+       {
+        "url": "https://example.com/6",
+        "tier": "primary",
+        "classification": "disconfirming",
+        "title": null,
+        "at": "2026-03-02T09:00:00+00:00"
+       }
+      ],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 7,
+       "disconfirming_searches": 3,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 7,
+       "cited_primary": 2,
+       "cited_secondary": 0,
+       "cited_tertiary": 5,
+       "cited_supporting": 5,
+       "cited_disconfirming": 2,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "exit": 2,
+    "says": [
+     "also needs --query"
+    ]
+   }
+  ]
+ },
+ "disconfirming_evidence_balance.py": {
+  "title": "Did you look for the opposite",
+  "about": "Checks that at least 30% of your searches tried to prove your belief wrong, and suggests more of them.",
+  "needs": "The session file of the research log",
+  "problems": [
+   "It counts searches as you labelled them. It cannot tell whether a search was a fair test.",
+   "The 30% is a rule of this skill, not a standard.",
+   "Suggested searches are made by swapping one word. Rewrite them before use."
+  ],
+  "cases": [
+   {
+    "why": "2 of 10 is 20%. With 1 more it is 3/11 = 27%, with 2 more 4/12 = 33%. So 2 are needed.",
+    "args": [
+     "--session",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 8,
+       "disconfirming_searches": 2,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 0,
+       "cited_primary": 0,
+       "cited_secondary": 0,
+       "cited_tertiary": 0,
+       "cited_supporting": 0,
+       "cited_disconfirming": 0,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "gives": {
+     "verdict": "WARN",
+     "ratio": 0.2,
+     "disconfirming_needed_to_reach_floor": 2,
+     "suggested_disconfirming_queries": [
+      "example bakery is contracting in spain",
+      "example bakery is exiting in spain"
+     ]
+    }
+   },
+   {
+    "why": "1 of 10 is too little. 3/12 = 25%, 4/13 = 31%, so 3 are needed.",
+    "args": [
+     "--session",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 9,
+       "disconfirming_searches": 1,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 0,
+       "cited_primary": 0,
+       "cited_secondary": 0,
+       "cited_tertiary": 0,
+       "cited_supporting": 0,
+       "cited_disconfirming": 0,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "verdict": "FAIL",
+     "disconfirming_needed_to_reach_floor": 3
+    }
+   },
+   {
+    "why": "3 of 10 is exactly 30% and enough.",
+    "args": [
+     "--session",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "session": "s.json",
+      "subject": "Example Bakery",
+      "hypothesis": "Example Bakery is expanding in Spain",
+      "hypothesis_is_implicit_fallback": false,
+      "purpose": "meeting",
+      "started_at": "2026-03-02T09:00:00+00:00",
+      "ended_at": null,
+      "searches": [],
+      "received_log": [],
+      "cited": [],
+      "counts": {
+       "searches": 10,
+       "supporting_searches": 7,
+       "disconfirming_searches": 3,
+       "inconclusive_searches": 0,
+       "received_total": 0,
+       "cited_total": 0,
+       "cited_primary": 0,
+       "cited_secondary": 0,
+       "cited_tertiary": 0,
+       "cited_supporting": 0,
+       "cited_disconfirming": 0,
+       "cited_inconclusive": 0
+      },
+      "byok_mcps_used": []
+     }
+    },
+    "gives": {
+     "verdict": "PASS",
+     "disconfirming_needed_to_reach_floor": 0,
+     "remediation_needed": false
+    },
+    "never": [
+     "Decision-grade"
+    ]
+   },
+   {
+    "why": "A session that is not there.",
+    "args": [
+     "--session",
+     "other.json"
+    ],
+    "exit": 2,
+    "says": [
+     "session not found"
+    ]
+   }
+  ]
+ }
+}

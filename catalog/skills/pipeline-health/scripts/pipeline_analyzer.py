@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Pipeline Analyzer - Analyzes sales pipeline health for SaaS revenue teams.
 
 Calculates pipeline coverage ratios, stage conversion rates, sales velocity,
@@ -26,6 +27,27 @@ def safe_divide(numerator: float, denominator: float, default: float = 0.0) -> f
 def parse_date(date_str: str) -> date:
     """Parse a date string in YYYY-MM-DD format."""
     return datetime.strptime(date_str, "%Y-%m-%d").date()
+
+
+def stage_name(name: str) -> str:
+    """Spell the closing stages one way: closed_won and Closed-Won become Closed Won."""
+    plain = " ".join(str(name).replace("_", " ").replace("-", " ").split()).lower()
+    return {"closed won": "Closed Won", "closed lost": "Closed Lost"}.get(plain, name)
+
+
+def problems_in(data: dict) -> list:
+    """What makes the input unusable, in plain words."""
+    wrong = []
+    if not isinstance(data["quota"], (int, float)) or data["quota"] <= 0:
+        wrong.append("quota must be a number above zero")
+    known = {stage_name(s) for s in data["stages"]} | {"Closed Won", "Closed Lost"}
+    for i, deal in enumerate(data["deals"], 1):
+        missing = [k for k in ("id", "name", "stage", "value", "age_days") if k not in deal]
+        if missing:
+            wrong.append(f"deal {i} has no {', '.join(missing)}")
+        elif stage_name(deal["stage"]) not in known:
+            wrong.append(f"deal {deal['id']} is in stage {deal['stage']!r}, which is not in stages")
+    return wrong
 
 
 def get_quarter(d: date) -> str:
@@ -321,15 +343,18 @@ def analyze_pipeline(data: dict) -> dict[str, Any]:
     Returns:
         Complete analysis results dictionary.
     """
-    deals = data["deals"]
+    deals = [dict(d, stage=stage_name(d["stage"])) for d in data["deals"]]
     quota = data["quota"]
-    stages = data["stages"]
+    stages = [s for s in map(stage_name, data["stages"]) if s != "Closed Lost"]
     average_cycle_days = data.get("average_cycle_days", 45)
+    everything = deals
+    # A lost deal counts for the win rate. It is not open pipeline.
+    deals = [d for d in deals if d["stage"] != "Closed Lost"]
 
     return {
         "coverage": calculate_coverage_ratio(deals, quota),
         "stage_conversions": calculate_stage_conversion_rates(deals, stages),
-        "velocity": calculate_sales_velocity(deals),
+        "velocity": calculate_sales_velocity(everything),
         "aging": analyze_deal_aging(deals, average_cycle_days, stages),
         "risk": assess_pipeline_risk(deals, quota, stages),
     }
@@ -514,6 +539,11 @@ def main() -> None:
         if field not in data:
             print(f"Error: Missing required field '{field}' in input data", file=sys.stderr)
             sys.exit(1)
+
+    wrong = problems_in(data)
+    if wrong:
+        print("Error: " + "; ".join(wrong), file=sys.stderr)
+        sys.exit(1)
 
     results = analyze_pipeline(data)
 

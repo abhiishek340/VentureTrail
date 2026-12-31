@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Find which support contact reasons to deflect, automate or fix at the source.
 
 Input: a tickets CSV with columns id and topic (the helpdesk's tag or
@@ -96,7 +97,7 @@ def analyse(text, pareto, min_tickets, min_conc, max_reopen):
         macros = Counter((x.get("macro") or "").strip() for x in items if (x.get("macro") or "").strip())
         top_macro, top_n = (macros.most_common(1)[0] if macros else ("", 0))
         conc = top_n / n
-        reopen = sum((x.get("reopened") or "0").strip() in ("1", "true", "yes") for x in items) / n
+        reopen = sum((x.get("reopened") or "0").strip().lower() in ("1", "true", "yes") for x in items) / n
         csat = [float(x["csat"]) for x in items if (x.get("csat") or "").strip()]
         label = key[1:] + " (by subject)" if key.startswith("~") else key
         in_head = cum < pareto

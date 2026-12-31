@@ -71,7 +71,7 @@
   "references/deep_work_canon.md": "e1bfb2162763c2964d95e42cbd34f5a7abaf411e2f55303cb03ddde74e39c830",
   "references/shallow_work_budget.md": "2820e478ef350a8b89de21ee4a5037da9de12730447b8dfe0a15866bdeffc61e",
   "references/time_blocking_method.md": "619881a190f9e0c8217416c3c6c7932f2d0ea99fab49164f829deaea6abe6712",
-  "scripts/shallow_work_auditor.py": "b63c2169db29c191cf0873cae1f44656ff5814a61de617d893bdb54f090b0511",
-  "scripts/time_block_planner.py": "2138c565beb963b1ffab3292039cf27aef43a737cf1fa31f725ca499f69248ec"
+  "scripts/shallow_work_auditor.py": "1d838db1c81657292e10e251c1f60ec3d947dca9b052fca75ded3423b604c497",
+  "scripts/time_block_planner.py": "69c02d67bf0d4dc820dbeae9e09954e0112a853c64871ae565a8048b7466c745"
  }
 }

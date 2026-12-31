@@ -72,6 +72,6 @@
   "references/firecrawl-technical-guide.md": "945f9edad38ca1f13978ea8cb6912f7ff5fb37f3b620a9ed8987eab9662aca93",
   "references/local-extraction-patterns.md": "5ea0e9f71301cf9a5b7d4f717de693139bc6c8f463ded1a0413218ce81baf6e7",
   "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
-  "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"
+  "scripts/validate_extraction.py": "fc5816249244057b9e024205bc574b21aa60786fec7388acba3bf062d24c64da"
  }
 }

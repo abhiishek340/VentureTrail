@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Expansion Opportunity Scorer
 
@@ -99,10 +100,12 @@ def estimate_tier_upgrade_revenue(
 
     Returns (estimated_revenue, target_tier, rationale).
     """
-    current_mult = TIER_UPLIFT.get(current_tier.lower(), 1.0)
+    current_mult = TIER_UPLIFT.get(current_tier.lower())
+    if current_mult is None:
+        return 0.0, None, f"No upgrade estimate: the tier must be one of {', '.join(TIER_UPLIFT)}"
     best_revenue = 0.0
     best_tier = None
-    rationale = "Already on highest tier"
+    rationale = "No higher tier among the available ones"
 
     for tier in available_tiers:
         tier_mult = TIER_UPLIFT.get(tier.lower(), 1.0)
@@ -111,7 +114,7 @@ def estimate_tier_upgrade_revenue(
             base_arr = safe_divide(arr, current_mult)
             upgrade_arr = base_arr * tier_mult
             incremental = upgrade_arr - arr
-            if incremental > best_revenue:
+            if incremental > 0:
                 # Pick the next tier up (not skip tiers)
                 if best_tier is None or tier_mult < TIER_UPLIFT.get(best_tier.lower(), 999):
                     best_revenue = round(incremental, 0)
@@ -282,6 +285,7 @@ def analyse_expansion(customer: Dict[str, Any]) -> Dict[str, Any]:
             "avg_usage_pct": avg_usage,
             "seat_utilisation": round(safe_divide(active, max(licensed, 1)) * 100, 1),
             "current_tier": current_tier,
+            "tier_note": "" if target_tier else tier_rationale,
             "departments_covered": len(current_depts),
             "departments_potential": len(potential_depts),
         },
@@ -327,7 +331,9 @@ def format_text(results: List[Dict[str, Any]]) -> str:
         lines.append(f"    Modules Adopted:    {adoption['adopted_modules']}/{adoption['total_modules']} ({adoption['adoption_rate']}%)")
         lines.append(f"    Avg Module Usage:   {adoption['avg_usage_pct']}%")
         lines.append(f"    Seat Utilisation:   {adoption['seat_utilisation']}%")
-        lines.append(f"    Current Tier:       {adoption['current_tier'].title()}")
+        lines.append(f"    Current Tier:       {adoption['current_tier'].title() or 'not given'}")
+        if adoption["tier_note"]:
+            lines.append(f"                        {adoption['tier_note']}")
         lines.append(f"    Departments:        {adoption['departments_covered']} active, {adoption['departments_potential']} potential")
 
         if r["opportunities"]:

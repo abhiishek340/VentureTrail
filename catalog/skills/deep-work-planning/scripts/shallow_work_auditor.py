@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """shallow_work_auditor.py — Classify tasks deep vs shallow and audit the shallow share against a budget.
 
 Encodes Cal Newport's shallow-work budget discipline:
@@ -77,8 +78,8 @@ def parse_task(spec: str) -> Dict[str, Any]:
 
 def classify(name: str) -> Dict[str, Any]:
     lowered = name.lower()
-    deep_hits = [k for k in DEEP_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", lowered)]
-    shallow_hits = [k for k in SHALLOW_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", lowered)]
+    deep_hits = [k for k in DEEP_KEYWORDS if re.search(rf"\b{re.escape(k)}s?\b", lowered)]
+    shallow_hits = [k for k in SHALLOW_KEYWORDS if re.search(rf"\b{re.escape(k)}s?\b", lowered)]
     if len(deep_hits) > len(shallow_hits):
         mode, why = "deep", f"deep signals: {', '.join(deep_hits)}"
     elif shallow_hits:

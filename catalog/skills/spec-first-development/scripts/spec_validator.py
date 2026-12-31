@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Spec Validator - Validates a feature specification for completeness and quality.
 
@@ -124,16 +125,12 @@ class SpecValidator:
     def _check_sections_present(self):
         """Check that all required sections exist."""
         for key, name, patterns, weight in SECTIONS:
-            found = False
-            for pattern in patterns:
-                for line in self.lines:
-                    if re.search(pattern, line, re.IGNORECASE):
-                        found = True
-                        break
-                if found:
-                    break
+            found = all(any(re.search(pattern, line, re.IGNORECASE) for line in self.lines) for pattern in patterns)
 
-            if found:
+            if found and key != "metadata" and not re.search(r"\w", self._find_section_content(patterns[0])):
+                self.section_scores[key] = {"name": name, "present": True, "score": 0, "max": weight}
+                self._add_finding("error", key, f"Section is empty: {name}")
+            elif found:
                 self.section_scores[key] = {"name": name, "present": True, "score": weight, "max": weight}
             else:
                 self.section_scores[key] = {"name": name, "present": False, "score": 0, "max": weight}
@@ -302,13 +299,13 @@ class SpecValidator:
             return
 
         # Extract FR IDs
-        fr_ids = set(re.findall(r"FR-(\d+)", fr_content))
+        fr_ids = set(re.findall(r"\bFR-(\d+)", fr_content))
         # Extract FR references from AC
-        ac_fr_refs = set(re.findall(r"FR-(\d+)", ac_content))
+        ac_fr_refs = set(re.findall(r"\bFR-(\d+)", ac_content))
 
         unreferenced = fr_ids - ac_fr_refs
         if unreferenced:
-            unreferenced_list = ", ".join(f"FR-{i}" for i in sorted(unreferenced))
+            unreferenced_list = ", ".join(f"FR-{i}" for i in sorted(unreferenced, key=int))
             self._add_finding("warning", "traceability",
                               f"Functional requirements without acceptance criteria: {unreferenced_list}")
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Turn a close checklist into a dependency-ordered calendar with a critical path.
 
 Most close checklists are a flat list sorted by habit. The close actually runs
@@ -104,16 +105,16 @@ def workday_dates(start, count, holidays):
 
 
 def plan(spec):
-    tasks = spec.get("tasks")
-    if not isinstance(tasks, list) or not tasks:
+    tasks = spec.get("tasks") if isinstance(spec, dict) else None
+    if not isinstance(tasks, list) or not tasks or not all(isinstance(t, dict) for t in tasks):
         _fail("spec needs a non-empty 'tasks' list")
     seen = set()
     for t in tasks:
         if not t.get("id") or t["id"] in seen:
             _fail(f"every task needs a unique id (problem at {t.get('id')!r})")
         seen.add(t["id"])
-        if not isinstance(t.get("duration_days", 0), (int, float)) or t.get("duration_days", 0) < 0:
-            _fail(f"task '{t['id']}': duration_days must be a non-negative number")
+        if not isinstance(t.get("duration_days"), (int, float)) or t["duration_days"] < 0:
+            _fail(f"task '{t['id']}': duration_days is needed, a number of 0 or more")
     by_id = {t["id"]: t for t in tasks}
     order, children = topo_order(tasks)
 
@@ -152,7 +153,7 @@ def plan(spec):
             rv = str(t.get("reviewer", "")).strip()
             if not rv:
                 findings.append(("C5", "BLOCKER", f"key control '{i}' has no reviewer"))
-            elif rv == str(t.get("owner", "")).strip():
+            elif rv.lower() == str(t.get("owner", "")).strip().lower():
                 findings.append(("C5", "BLOCKER", f"key control '{i}' is reviewed by its own preparer ({rv})"))
 
     load = defaultdict(lambda: defaultdict(float))
@@ -185,12 +186,18 @@ def plan(spec):
             start = dt.date.fromisoformat(spec["close_start"])
         except ValueError:
             _fail("close_start must be YYYY-MM-DD")
+        try:
+            for day in spec.get("holidays", []):
+                if dt.date.fromisoformat(day).isoformat() != day:
+                    raise ValueError
+        except (TypeError, ValueError):
+            _fail("holidays must be a list of dates written YYYY-MM-DD")
         dates = workday_dates(start, max(close_wd, target or 0) + 1, set(spec.get("holidays", [])))
 
     schedule = []
     for i in sorted(order, key=lambda x: (es[x], x)):
         t = by_id[i]
-        row = {"id": i, "name": t.get("name", i), "owner": t.get("owner", ""), "start_wd": math.floor(es[i] + EPS) + 1,
+        row = {"id": i, "name": t.get("name", i), "owner": t.get("owner", ""), "start_wd": min(math.floor(es[i] + EPS) + 1, wd(ef[i])),
                "finish_wd": wd(ef[i]), "slack_days": round(ls[i] - es[i], 2), "critical": i in critical}
         if dates:
             row["finish_date"] = dates[row["finish_wd"] - 1].isoformat()

@@ -75,7 +75,7 @@
   "references/dataops_best_practices.md": "4e388330dbeacfe5440407b210f66aa36d3806750d5ecd7dbb07c21bc167dca4",
   "references/troubleshooting.md": "ecac51622e9d97d1eb93492981b29ed23805121d914905f37453c45c404d1f83",
   "references/workflows.md": "74fe1010737d7f1d15b6dacc33410b15cfce9f80dc12fe5c909b40c943d25d53",
-  "scripts/data_quality_validator.py": "2a1d1bc2c5f13692eeed3b35961338cc8e5ef38a2c4b1e3c062233931175ee4d",
-  "scripts/etl_performance_optimizer.py": "6359b714f17bc1538518f8764daa921f86d09fac297c733f6448771714b5e194"
+  "scripts/data_quality_validator.py": "10659d36c0d8ee6e19e4b385fb419e535283247a7f4fb620ecce25ca08254083",
+  "scripts/etl_performance_optimizer.py": "5ac4369c4c447e00b85981675c3e9d6ed0a3759731bba258635e02ad68077f94"
  }
 }

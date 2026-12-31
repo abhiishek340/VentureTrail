@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 RAG Evaluator - Evaluation tool for Retrieval-Augmented Generation systems
 
 Features:
 - Context relevance scoring (lexical overlap)
 - Answer faithfulness checking
-- Retrieval metrics (Precision@K, Recall@K, MRR)
+- Share of the contexts that look relevant
 - Coverage analysis
 - Quality report generation
 
 Usage:
     python rag_evaluator.py --contexts contexts.json --questions questions.json
-    python rag_evaluator.py --contexts ctx.json --questions q.json --metrics relevance,faithfulness
     python rag_evaluator.py --contexts ctx.json --questions q.json --output report.json --verbose
 """
 
@@ -24,16 +24,6 @@ from typing import Dict, List, Optional, Set, Tuple
 from dataclasses import dataclass, asdict, field
 from collections import Counter
 import math
-
-
-@dataclass
-class RetrievalMetrics:
-    """Retrieval quality metrics"""
-    precision_at_k: float
-    recall_at_k: float
-    mrr: float  # Mean Reciprocal Rank
-    ndcg_at_k: float
-    k: int
 
 
 @dataclass
@@ -88,8 +78,9 @@ def tokenize(text: str) -> List[str]:
                  'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own',
                  'same', 'so', 'than', 'too', 'very', 'just', 'and', 'but',
                  'if', 'or', 'because', 'until', 'while', 'it', 'this', 'that',
-                 'these', 'those', 'i', 'you', 'he', 'she', 'we', 'they'}
-    return [t for t in tokens if t not in stopwords and len(t) > 2]
+                 'these', 'those', 'i', 'you', 'he', 'she', 'we', 'they',
+                 'what', 'which', 'who', 'whom', 'whose'}
+    return [t for t in tokens if t not in stopwords and (len(t) > 2 or t.isdigit())]
 
 
 def extract_key_terms(text: str, top_n: int = 10) -> List[str]:
@@ -113,41 +104,20 @@ def calculate_token_overlap(text1: str, text2: str) -> float:
     return len(intersection) / len(union) if union else 0.0
 
 
-def calculate_rouge_l(reference: str, candidate: str) -> float:
-    """Calculate ROUGE-L score (Longest Common Subsequence)"""
-    ref_tokens = tokenize(reference)
-    cand_tokens = tokenize(candidate)
-
-    if not ref_tokens or not cand_tokens:
-        return 0.0
-
-    # LCS using dynamic programming
-    m, n = len(ref_tokens), len(cand_tokens)
-    dp = [[0] * (n + 1) for _ in range(m + 1)]
-
-    for i in range(1, m + 1):
-        for j in range(1, n + 1):
-            if ref_tokens[i-1] == cand_tokens[j-1]:
-                dp[i][j] = dp[i-1][j-1] + 1
-            else:
-                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
-
-    lcs_length = dp[m][n]
-
-    # F1-like score
-    precision = lcs_length / n if n > 0 else 0
-    recall = lcs_length / m if m > 0 else 0
-
-    if precision + recall == 0:
-        return 0.0
-
-    return 2 * precision * recall / (precision + recall)
+def longest_common(first: List[str], second: List[str]) -> int:
+    """Length of the longest common subsequence of two word lists"""
+    row = [0] * (len(second) + 1)
+    for word in first:
+        before = 0
+        for j, other in enumerate(second, 1):
+            before, row[j] = row[j], before + 1 if word == other else max(row[j], row[j-1])
+    return row[-1]
 
 
 def evaluate_context_relevance(question: str, context: str, context_id: str = "") -> ContextEvaluation:
     """Evaluate how relevant a context is to a question"""
     question_terms = set(extract_key_terms(question, 15))
-    context_terms = set(extract_key_terms(context, 30))
+    context_terms = set(tokenize(context))
 
     covered = question_terms & context_terms
     missing = question_terms - context_terms
@@ -156,27 +126,28 @@ def evaluate_context_relevance(question: str, context: str, context_id: str = ""
     term_coverage = len(covered) / len(question_terms) if question_terms else 0
     token_overlap = calculate_token_overlap(question, context)
 
-    # Combined relevance score
-    relevance = 0.6 * term_coverage + 0.4 * token_overlap
+    # The share of the question's words that the context has. The overlap of all words is given separately:
+    # it falls with the length of a context, so with it no ordinary context could reach the target of 0.80
+    relevance = term_coverage
 
     return ContextEvaluation(
         context_id=context_id,
         relevance_score=round(relevance, 3),
         token_overlap=round(token_overlap, 3),
-        key_terms_covered=list(covered),
-        missing_terms=list(missing)
+        key_terms_covered=sorted(covered),
+        missing_terms=sorted(missing)
     )
 
 
 def extract_claims(answer: str) -> List[str]:
     """Extract individual claims from an answer"""
     # Split on sentence boundaries
-    sentences = re.split(r'[.!?]+', answer)
+    sentences = re.split(r'[.!?]+(?:\s+|$)', answer)
     claims = []
 
     for sentence in sentences:
         sentence = sentence.strip()
-        if len(sentence) > 10:  # Filter out very short fragments
+        if tokenize(sentence):  # Leave out what has nothing to check
             claims.append(sentence)
 
     return claims
@@ -194,13 +165,13 @@ def check_claim_support(claim: str, context: str) -> Tuple[bool, float]:
     overlap = claim_terms & context_terms
     support_ratio = len(overlap) / len(claim_terms)
 
-    # Also check for ROUGE-L style matching
-    rouge_score = calculate_rouge_l(context, claim)
+    # How much of the claim appears in the same order
+    in_order = longest_common(tokenize(context), tokenize(claim)) / len(tokenize(claim))
 
     # Combined support score
-    support_score = 0.5 * support_ratio + 0.5 * rouge_score
+    support_score = 0.5 * support_ratio + 0.5 * in_order
 
-    return support_score > 0.3, support_score
+    return support_score > 0.6, support_score
 
 
 def evaluate_answer_faithfulness(
@@ -229,8 +200,8 @@ def evaluate_answer_faithfulness(
 
         # Track which contexts support this claim
         for i, ctx in enumerate(contexts):
-            _, ctx_score = check_claim_support(claim, ctx)
-            if ctx_score > 0.3:
+            backed, ctx_score = check_claim_support(claim, ctx)
+            if backed:
                 claim_eval[f'context_{i}'] = round(ctx_score, 3)
                 if f'context_{i}' not in context_used:
                     context_used.append(f'context_{i}')
@@ -255,47 +226,6 @@ def evaluate_answer_faithfulness(
         claims=claim_evaluations,
         unsupported_claims=unsupported,
         context_used=context_used
-    )
-
-
-def calculate_retrieval_metrics(
-    retrieved: List[str],
-    relevant: Set[str],
-    k: int = 5
-) -> RetrievalMetrics:
-    """Calculate standard retrieval metrics"""
-    retrieved_k = retrieved[:k]
-
-    # Precision@K
-    relevant_in_k = sum(1 for doc in retrieved_k if doc in relevant)
-    precision = relevant_in_k / k if k > 0 else 0
-
-    # Recall@K
-    recall = relevant_in_k / len(relevant) if relevant else 0
-
-    # MRR (Mean Reciprocal Rank)
-    mrr = 0.0
-    for i, doc in enumerate(retrieved):
-        if doc in relevant:
-            mrr = 1.0 / (i + 1)
-            break
-
-    # NDCG@K
-    dcg = 0.0
-    for i, doc in enumerate(retrieved_k):
-        rel = 1 if doc in relevant else 0
-        dcg += rel / math.log2(i + 2)
-
-    # Ideal DCG (all relevant at top)
-    idcg = sum(1 / math.log2(i + 2) for i in range(min(len(relevant), k)))
-    ndcg = dcg / idcg if idcg > 0 else 0
-
-    return RetrievalMetrics(
-        precision_at_k=round(precision, 3),
-        recall_at_k=round(recall, 3),
-        mrr=round(mrr, 3),
-        ndcg_at_k=round(ndcg, 3),
-        k=k
     )
 
 
@@ -355,26 +285,29 @@ def evaluate_rag_system(
     question_details = []
 
     questions_with_context = 0
+    linked = any('question_id' in ctx or 'query_id' in ctx for ctx in contexts)
 
-    for q_data in questions:
+    for number, q_data in enumerate(questions):
         question = q_data.get('question', q_data.get('query', ''))
-        question_id = q_data.get('id', str(questions.index(q_data)))
+        question_id = str(q_data.get('id', number))
         answer = q_data.get('answer', q_data.get('response', ''))
-        expected = q_data.get('expected', q_data.get('ground_truth', ''))
 
         # Find contexts for this question
         q_contexts = []
         for ctx in contexts:
-            if ctx.get('question_id') == question_id or ctx.get('query_id') == question_id:
+            if question_id in (str(ctx.get('question_id')), str(ctx.get('query_id'))):
                 q_contexts.append(ctx.get('content', ctx.get('text', '')))
 
-        # If no specific contexts, use all contexts (for simple datasets)
-        if not q_contexts:
+        # If the contexts name no questions at all, use them for every question (for simple datasets)
+        if not linked:
             q_contexts = [ctx.get('content', ctx.get('text', ''))
                         for ctx in contexts[:k]]
+        q_contexts = q_contexts[:k]
 
         if q_contexts:
             questions_with_context += 1
+        else:
+            issues.append({'type': 'no_context', 'question_id': question_id})
 
         # Evaluate context relevance
         context_evals = []
@@ -384,6 +317,7 @@ def evaluate_rag_system(
             all_context_scores.append(eval_result.relevance_score)
 
         # Evaluate answer faithfulness
+        answer_eval = None
         if answer and q_contexts:
             answer_eval = evaluate_answer_faithfulness(question, answer, q_contexts, question_id)
             all_faithfulness_scores.append(answer_eval.faithfulness_score)
@@ -411,7 +345,7 @@ def evaluate_rag_system(
                 'question_id': question_id,
                 'question': question[:100],
                 'context_scores': [asdict(e) for e in context_evals],
-                'answer_faithfulness': all_faithfulness_scores[-1] if all_faithfulness_scores else None
+                'answer_faithfulness': answer_eval.faithfulness_score if answer_eval else None
             })
 
     # Calculate aggregates
@@ -420,11 +354,10 @@ def evaluate_rag_system(
     avg_groundedness = sum(all_groundedness_scores) / len(all_groundedness_scores) if all_groundedness_scores else 0
     coverage = questions_with_context / len(questions) if questions else 0
 
-    # Simulated retrieval metrics (based on relevance scores)
+    # Not measured against marked documents: the share of contexts with a relevance over 0.5
     high_relevance = sum(1 for s in all_context_scores if s > 0.5)
     retrieval_metrics = {
         'precision_at_k': round(high_relevance / len(all_context_scores) if all_context_scores else 0, 3),
-        'estimated_recall': round(coverage, 3),
         'k': k
     }
 
@@ -435,7 +368,7 @@ def evaluate_rag_system(
         avg_groundedness=round(avg_groundedness, 3),
         retrieval_metrics=retrieval_metrics,
         coverage=round(coverage, 3),
-        issues=issues[:20],  # Limit to 20 issues
+        issues=issues,
         recommendations=[],
         question_details=question_details if verbose else []
     )
@@ -473,6 +406,8 @@ def format_report(report: RAGEvaluationReport) -> str:
         for issue in report.issues[:10]:
             if issue['type'] == 'unsupported_claim':
                 lines.append(f"  Q{issue['question_id']}: {len(issue.get('claims', []))} unsupported claim(s)")
+            elif issue['type'] == 'no_context':
+                lines.append(f"  Q{issue['question_id']}: No context was found")
             elif issue['type'] == 'low_relevance':
                 lines.append(f"  Q{issue['question_id']}: Low relevance contexts: {issue.get('contexts', [])}")
         if len(report.issues) > 10:
@@ -544,18 +479,26 @@ contexts.json:
         print(f"Error: Invalid JSON format: {e}", file=sys.stderr)
         sys.exit(1)
 
+    if not all(isinstance(part, list) and part and all(isinstance(row, dict) for row in part) for part in (contexts, questions)):
+        print("Error: Both files must hold a list with at least one record. See --help", file=sys.stderr)
+        sys.exit(1)
+
     # Run evaluation
     report = evaluate_rag_system(questions, contexts, k=args.k, verbose=args.verbose)
 
     # Compare with baseline
     if args.compare:
         baseline_path = Path(args.compare)
-        if baseline_path.exists():
-            baseline = json.loads(baseline_path.read_text())
-            print("\n📊 COMPARISON WITH BASELINE")
-            print(f"  Relevance:    {baseline.get('avg_context_relevance', 0):.2f} -> {report.avg_context_relevance:.2f}")
-            print(f"  Faithfulness: {baseline.get('avg_faithfulness', 0):.2f} -> {report.avg_faithfulness:.2f}")
-            print(f"  Groundedness: {baseline.get('avg_groundedness', 0):.2f} -> {report.avg_groundedness:.2f}")
+        if not baseline_path.exists():
+            print(f"Error: Baseline not found: {args.compare}", file=sys.stderr)
+            sys.exit(1)
+        else:
+            baseline = json.loads(baseline_path.read_text(encoding='utf-8'))
+            where = sys.stderr if args.json else sys.stdout
+            print("\n📊 COMPARISON WITH BASELINE", file=where)
+            print(f"  Relevance:    {baseline.get('avg_context_relevance', 0):.2f} -> {report.avg_context_relevance:.2f}", file=where)
+            print(f"  Faithfulness: {baseline.get('avg_faithfulness', 0):.2f} -> {report.avg_faithfulness:.2f}", file=where)
+            print(f"  Groundedness: {baseline.get('avg_groundedness', 0):.2f} -> {report.avg_groundedness:.2f}", file=where)
             print()
 
     # Output
@@ -567,7 +510,7 @@ contexts.json:
     # Save to file
     if args.output:
         Path(args.output).write_text(json.dumps(asdict(report), indent=2))
-        print(f"\nDetailed report saved to {args.output}")
+        print(f"\nDetailed report saved to {args.output}", file=sys.stderr)
 
 
 if __name__ == '__main__':

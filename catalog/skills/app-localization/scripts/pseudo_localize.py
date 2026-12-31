@@ -185,8 +185,8 @@ def run_properties(text, fn):
     for line in text.splitlines():
         m = re.match(r'(\s*(?:\\.|[^=:\s#!])+\s*[=:]\s*)(.*)$', line)
         if m and not line.lstrip().startswith(('#', '!')):
-            val = fn(m.group(2))
-            val = ''.join(c if ord(c) < 128 else f'\\u{ord(c):04x}' for c in val)
+            val = re.sub(r'(?:\\u[0-9a-fA-F]{4})+', lambda u: bytes.fromhex(u.group(0).replace('\\u', '')).decode('utf-16-be', 'replace'), m.group(2))
+            val = re.sub(r'[^\x00-\x7f]', lambda u: re.sub(r'(....)', r'\\u\1', u.group(0).encode('utf-16-be').hex()), fn(val))
             out.append(m.group(1) + val)
         else:
             out.append(line)

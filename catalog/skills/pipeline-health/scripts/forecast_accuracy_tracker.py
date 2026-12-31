@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Forecast Accuracy Tracker - Measures forecast accuracy and bias for SaaS revenue teams.
 
 Calculates MAPE (Mean Absolute Percentage Error), detects systematic forecasting
@@ -72,9 +73,7 @@ def calculate_weighted_mape(periods: list[dict]) -> float:
     for p in periods:
         actual = p["actual"]
         forecast = p["forecast"]
-        if actual != 0:
-            weight = abs(actual) / total_actual
-            weighted_errors += weight * (abs(actual - forecast) / abs(actual))
+        weighted_errors += abs(actual - forecast) / total_actual
 
     return weighted_errors * 100
 
@@ -184,22 +183,23 @@ def analyze_trend(periods: list[dict]) -> dict[str, Any]:
         actual = p["actual"]
         forecast = p["forecast"]
         if actual != 0:
-            error_pct = abs(actual - forecast) / abs(actual) * 100
+            error_pct = round(abs(actual - forecast) / abs(actual) * 100, 1)
         else:
-            error_pct = 0.0
+            error_pct = 0.0 if forecast == 0 else None  # no percentage of zero exists
         period_errors.append({
             "period": p.get("period", "Unknown"),
-            "error_pct": round(error_pct, 1),
+            "error_pct": error_pct,
             "forecast": forecast,
             "actual": actual,
         })
 
     improving = 0
     declining = 0
-    for i in range(1, len(period_errors)):
-        if period_errors[i]["error_pct"] < period_errors[i - 1]["error_pct"]:
+    known = [e["error_pct"] for e in period_errors if e["error_pct"] is not None]
+    for before, after in zip(known, known[1:]):
+        if after < before:
             improving += 1
-        elif period_errors[i]["error_pct"] > period_errors[i - 1]["error_pct"]:
+        elif after > before:
             declining += 1
 
     if improving > declining:
@@ -251,7 +251,7 @@ def analyze_categories(category_breakdowns: dict) -> dict[str, Any]:
             if actual != 0:
                 error_pct = abs(actual - forecast) / abs(actual) * 100
             else:
-                error_pct = 0.0
+                error_pct = 0.0 if forecast == 0 else float("inf")
 
             diff = forecast - actual
             if diff > 0:
@@ -267,14 +267,14 @@ def analyze_categories(category_breakdowns: dict) -> dict[str, Any]:
                 "category": entry["category"],
                 "forecast": forecast,
                 "actual": actual,
-                "error_pct": round(error_pct, 1),
+                "error_pct": round(error_pct, 1) if error_pct != float("inf") else None,
                 "bias": bias,
                 "variance": round(diff, 2),
                 "rating": rating["rating"],
             })
 
         # Sort by error percentage (worst first)
-        category_results.sort(key=lambda x: x["error_pct"], reverse=True)
+        category_results.sort(key=lambda x: float("inf") if x["error_pct"] is None else x["error_pct"], reverse=True)
 
         overall_mape = calculate_mape(entries)
         results[category_name] = {
@@ -315,13 +315,13 @@ def generate_recommendations(
         )
 
     # Bias-based recommendations
-    if bias["direction"] == "Over-forecasting" and abs(bias["bias_pct"]) > 10:
+    if bias["direction"] == "Over-forecasting" and bias["bias_pct"] > 10:
         recommendations.append(
             f"Systematic over-forecasting detected ({bias['bias_pct']}% bias). "
             "Review deal qualification criteria and apply more conservative "
             "stage probabilities."
         )
-    elif bias["direction"] == "Under-forecasting" and abs(bias["bias_pct"]) > 10:
+    elif bias["direction"] == "Under-forecasting" and bias["bias_pct"] < -10:
         recommendations.append(
             f"Systematic under-forecasting detected ({bias['bias_pct']}% bias). "
             "Review upside deals more carefully and improve pipeline visibility."
@@ -342,7 +342,7 @@ def generate_recommendations(
     # Category-based recommendations
     for cat_name, cat_data in categories.items():
         worst_entries = [
-            e for e in cat_data["entries"] if e["error_pct"] > 25
+            e for e in cat_data["entries"] if e["error_pct"] is None or e["error_pct"] > 25
         ]
         if worst_entries:
             names = ", ".join(e["category"] for e in worst_entries[:3])
@@ -392,6 +392,7 @@ def track_forecast_accuracy(data: dict) -> dict[str, Any]:
         "category_breakdowns": categories,
         "recommendations": recommendations,
         "periods_analyzed": len(periods),
+        "periods_without_actual": sum(1 for p in periods if p["actual"] == 0),
     }
 
 
@@ -420,6 +421,8 @@ def format_text_report(results: dict) -> str:
     lines.append(f"  Rating:            {results['accuracy_rating']['rating']}")
     lines.append(f"  Assessment:        {results['accuracy_rating']['description']}")
     lines.append(f"  Periods Analyzed:  {results['periods_analyzed']}")
+    if results["periods_without_actual"]:
+        lines.append(f"  Not in MAPE:       {results['periods_without_actual']} periods with an actual of zero")
 
     # Bias analysis
     bias = results["bias"]
@@ -454,7 +457,7 @@ def format_text_report(results: dict) -> str:
                 f"    {pe['period']:12s}  "
                 f"Forecast: {format_currency(pe['forecast']):>10s}  "
                 f"Actual: {format_currency(pe['actual']):>10s}  "
-                f"Error: {pe['error_pct']}%"
+                f"Error: {'no actual to compare' if pe['error_pct'] is None else str(pe['error_pct']) + '%'}"
             )
 
     # Category breakdowns
@@ -470,7 +473,7 @@ def format_text_report(results: dict) -> str:
             for entry in cat_data["entries"]:
                 lines.append(
                     f"    {entry['category']:20s}  "
-                    f"Error: {entry['error_pct']:5.1f}%  "
+                    f"Error: {'  n/a' if entry['error_pct'] is None else format(entry['error_pct'], '5.1f')}%  "
                     f"Bias: {entry['bias']:5s}  "
                     f"Rating: {entry['rating']}"
                 )
@@ -517,6 +520,10 @@ def main() -> None:
 
     if "forecast_periods" not in data:
         print("Error: Missing required field 'forecast_periods' in input data", file=sys.stderr)
+        sys.exit(1)
+
+    if not any(p["actual"] for p in data["forecast_periods"]):
+        print("Error: No period has an actual other than zero, so accuracy cannot be measured", file=sys.stderr)
         sys.exit(1)
 
     results = track_forecast_accuracy(data)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """process_documenter.py
 
 Read a JSON description of a business process (one entry per stage) and emit:
@@ -79,7 +80,7 @@ def load_process(path: Path) -> dict:
 
 def normalize(raw: dict) -> dict:
     """Validate + return a normalized dict. Raises ValueError on bad input."""
-    if "stages" not in raw or not isinstance(raw["stages"], list):
+    if not isinstance(raw, dict) or not isinstance(raw.get("stages"), list) or not raw["stages"]:
         raise ValueError("input must include a non-empty 'stages' list")
 
     stages: list[Stage] = []
@@ -90,10 +91,13 @@ def normalize(raw: dict) -> dict:
                 name=s.get("name", ""),
                 owner=s.get("owner", ""),
                 type=s.get("type", ""),
-                duration_minutes_p50=float(s.get("duration_minutes_p50", 0)),
-                duration_minutes_p90=float(s.get("duration_minutes_p90", 0)),
+                duration_minutes_p50=float(s["duration_minutes_p50"]),
+                duration_minutes_p90=float(s["duration_minutes_p90"]),
             )
-        except (TypeError, ValueError) as e:
+        except KeyError as e:
+            errors.append(f"stage[{idx}]: missing {e}")
+            continue
+        except (TypeError, ValueError, AttributeError) as e:
             errors.append(f"stage[{idx}]: parse error: {e}")
             continue
         errors.extend(stage.validate(idx))
@@ -119,10 +123,10 @@ def render_markdown(normalized: dict) -> str:
     lines.append("")
     lines.append(f"**Stages:** {len(stages)}  ")
     lines.append(
-        f"**Total P50:** {sum(s['duration_minutes_p50'] for s in stages):.1f} min  "
+        f"**Sum of stage P50s:** {sum(s['duration_minutes_p50'] for s in stages):.1f} min  "
     )
     lines.append(
-        f"**Total P90:** {sum(s['duration_minutes_p90'] for s in stages):.1f} min"
+        f"**Sum of stage P90s (normally above the real P90):** {sum(s['duration_minutes_p90'] for s in stages):.1f} min"
     )
     lines.append("")
 

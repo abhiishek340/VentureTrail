@@ -71,15 +71,15 @@
   }
  },
  "files": {
-  "SKILL.md": "faf615c73c507a6ece57ba3390ca4272c5afee7a2d6c99e65087d627e3ffe57b",
+  "SKILL.md": "ba7e5f8efb33e924d55e94acf14bddb76d5e1f60152c25a03288db93b1e36daf",
   "assets/database_schema_after.json": "4084b584c3fe328c4f0d70a1c1bcfdee08d392bc3b264b3cfbb06769ca1d3362",
   "assets/database_schema_before.json": "77c0979da2c460aedd9c5b9e094ecdfa9d4a9826503af9113e82b8b8e23ed59c",
   "assets/sample_database_migration.json": "4061dfddb70dc6713e53c38603199d2c02c5c21204a4b9fa27dab2e060bd5892",
   "references/data_reconciliation_strategies.md": "aede8a22789a7f21e881f56a996b7bdbd6588d67e73e09b5dc04c40b1b6c25d1",
   "references/migration_patterns_catalog.md": "b7844ddde251f778e718de966047d3b769fe635b9c6e1f2fe99f77956946c338",
   "references/zero_downtime_techniques.md": "182d357f6756d1b3053af63627f0e0717b89bfb77e2f8e0d08b657fa55bf6c56",
-  "scripts/compatibility_checker.py": "b78ed4ba2d954f38f5fb5f52ebb1cd9819ca7824f60021ef8d2dfeb89687d565",
-  "scripts/migration_planner.py": "cc8a1b1042b9e87fb0ad1ab42fb5fead90175b69d34bfa5d14ad025e539d7aaf",
-  "scripts/rollback_generator.py": "5ee0ce71dbd4cd8a134ece4e5c282f7ceb860164431ca5138bfa4996eba372eb"
+  "scripts/compatibility_checker.py": "c78d7ce8717cac8c6293a1eccd8cab9ab94a9782b7d28be09fd8f4dbfd5ba61f",
+  "scripts/migration_planner.py": "04cfaad83da1ed3b4cc875b982d2a269f29c288c8ffc4332fd8a4792669a242d",
+  "scripts/rollback_generator.py": "3e00d83c98e9b3c5565208b45fc4030642ffe000c7778e50530bfd7b70d920ce"
  }
 }

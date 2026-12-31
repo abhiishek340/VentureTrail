@@ -66,12 +66,12 @@
   }
  },
  "files": {
-  "SKILL.md": "fd257b3b5a2b63dfb147d4ccbe6cf7d2d9aa0abfcb4457c723c415401de9ef23",
+  "SKILL.md": "d74c043eff8ca19607cb29ddb8256074e3b5306b8eb23742adc135e8db1daaf0",
   "references/qa_best_practices.md": "e9a7bdd184e7fc00a0222d9e3da728ef43ce7cbd17dcbbbf97e3d7a8156ac0db",
   "references/test_automation_patterns.md": "dc2805ddada2949308e934118d8ef473f3efda378882cac4a2b90fd9c0cdb382",
   "references/testing_strategies.md": "bdf0e5f53152c09e9944a79d7e239b1c89e8495a20f24aac7eca0ce58b22020b",
-  "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
-  "scripts/e2e_test_scaffolder.py": "cf304dbe781be691cd36b1c8d58a4729cefe695bd989b5b7d14e470efffcce57",
-  "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
+  "scripts/coverage_analyzer.py": "cf0fe190711b2897e2cc5b668322c8c9e1e05377713346efc8cbe19469243536",
+  "scripts/e2e_test_scaffolder.py": "4393b1d44258dfc519c47f1ce2f2eddb1e2f246236bd0501eab4c5f3a8d91e0f",
+  "scripts/test_suite_generator.py": "3b67811a5007ec8b17af6d8f2c814088ade62a91de2a08127831af1dd341a2ea"
  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 missing_value_analyzer.py — Classify missingness patterns and recommend imputation strategies.
 
@@ -19,9 +20,9 @@ NULL_STRINGS = {"", "null", "none", "n/a", "na", "nan", "nil", "undefined", "mis
 
 
 def load_csv(filepath: str) -> tuple[list[str], list[dict]]:
-    with open(filepath, newline="", encoding="utf-8") as f:
+    with open(filepath, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        rows = list(reader)
+        rows = [{k: v or "" for k, v in row.items() if k is not None} for row in reader]
         headers = reader.fieldnames or []
     return headers, rows
 
@@ -47,7 +48,8 @@ def classify_mechanism(col: str, mask: list[bool], all_masks: dict[str, list[boo
     - MAR:  nulls correlate with values in other observed columns
     - MNAR: nulls correlate with the missing column's own unobserved value (can't fully detect)
 
-    Returns one of: "MCAR (likely)", "MAR (likely)", "MNAR (possible)", "Insufficient data"
+    Only the places of the nulls are compared, not the values in other columns. So each answer is a hint, never proof.
+    Returns one of: "MCAR (possible)", "MAR (possible)", "MNAR (possible)", "Insufficient data"
     """
     null_indices = {i for i, v in enumerate(mask) if v}
     if not null_indices:
@@ -81,11 +83,11 @@ def classify_mechanism(col: str, mask: list[bool], all_masks: dict[str, list[boo
         clustered = False
 
     if correlated_cols:
-        return f"MAR (likely) — co-occurs with nulls in: {', '.join(correlated_cols[:3])}"
+        return f"MAR (possible) — co-occurs with nulls in: {', '.join(correlated_cols[:3])}"
     elif clustered:
         return "MNAR (possible) — nulls are spatially clustered, may reflect a systematic gap"
     else:
-        return "MCAR (likely) — nulls appear random, no strong correlation detected"
+        return "MCAR (possible) — nulls look scattered; values in other columns were not compared"
 
 
 def recommend_strategy(pct: float, col_type: str) -> str:
@@ -152,7 +154,7 @@ def print_report(headers: list[str], rows: list[dict], masks: dict, threshold: f
     for col in headers:
         mask = masks[col]
         stats = null_stats(mask)
-        if stats["pct"] / 100 < threshold and stats["count"] > 0:
+        if stats["count"] == 0 or stats["pct"] / 100 < threshold:
             continue
         raw_vals = [row.get(col, "") for row in rows]
         col_type = infer_type(raw_vals)
@@ -221,6 +223,8 @@ def main():
         for col in headers:
             mask = masks[col]
             stats = null_stats(mask)
+            if stats["pct"] / 100 < args.threshold:
+                continue
             raw_vals = [row.get(col, "") for row in rows]
             col_type = infer_type(raw_vals)
             mechanism = classify_mechanism(col, mask, masks)

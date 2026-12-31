@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 terraform-patterns: Terraform Module Analyzer
 
@@ -171,7 +172,7 @@ def parse_variables(content):
         body = match.group(2)
         var = {
             "name": name,
-            "has_description": "description" in body,
+            "has_description": bool(re.search(r'^\s*description\s*=', body, re.MULTILINE)),
             "has_type": bool(re.search(r'\btype\s*=', body)),
             "has_default": bool(re.search(r'\bdefault\s*=', body)),
             "has_validation": "validation" in body,
@@ -195,7 +196,7 @@ def parse_outputs(content):
         body = match.group(2)
         out = {
             "name": name,
-            "has_description": "description" in body,
+            "has_description": bool(re.search(r'^\s*description\s*=', body, re.MULTILINE)),
             "is_sensitive": "sensitive" in body and bool(
                 re.search(r'\bsensitive\s*=\s*true', body)
             ),
@@ -296,6 +297,8 @@ def check_file_structure(tf_files):
 def analyze_directory(tf_files):
     """Run full analysis on a set of .tf files."""
     all_content = "\n".join(tf_files.values())
+    # Write one-line blocks such as variable "name" {} over several lines, as the patterns below expect
+    all_content = re.sub(r'^((?:variable|output|module)\s+"[^"]+"\s*)\{([^\n]*)\}[ \t]*$', r'\1{\n\2\n}', all_content, flags=re.MULTILINE)
 
     resources = parse_resources(all_content)
     data_sources = parse_data_sources(all_content)
@@ -312,7 +315,7 @@ def analyze_directory(tf_files):
 
     # Check for backend configuration
     has_backend = any(
-        re.search(r'\bbackend\s+"', content)
+        re.search(r'^\s*(?:backend\s+"|cloud\s*\{)', content, re.MULTILINE)
         for content in tf_files.values()
     )
     if not has_backend:
@@ -450,7 +453,7 @@ def main():
             print(f"Error: No .tf files found in {args.directory}", file=sys.stderr)
             sys.exit(1)
     else:
-        print("No directory provided. Running demo analysis...\n")
+        print("No directory provided. Running demo analysis...\n", file=sys.stderr)
         tf_files = DEMO_FILES
 
     analysis = analyze_directory(tf_files)

@@ -60,8 +60,8 @@
   }
  },
  "files": {
-  "SKILL.md": "a026f9267dc191767e9af795889f236372fab8bb810ef8935ae62dc744ba31df",
+  "SKILL.md": "f02610758f2aed8b22bb5d8587cac7fc949b6e6f18eb5c6d7614d0468c30abf5",
   "references/dockerfile-best-practices.md": "324f46d3d8144a514ea307ec751aa39898bd335d34731209cbd16872ab9af303",
-  "scripts/dockerfile_analyzer.py": "9c9f40c4f29f8c441f45de1c130c1946c72ac71dca69323165548cdc346d9998"
+  "scripts/dockerfile_analyzer.py": "c6784bef8c137638d2ae3115d5f91914035c90619bfb2eefb2336268b42eb29c"
  }
 }

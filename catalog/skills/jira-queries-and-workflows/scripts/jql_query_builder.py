@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 JQL Query Builder
 
@@ -66,7 +67,7 @@ PATTERN_LIBRARY = {
     },
     "blocked_issues": {
         "phrases": ["blocked", "blocked issues", "impediments"],
-        "jql": 'status = Blocked OR status = Impediment',
+        "jql": 'status in (Blocked, Impediment)',
         "description": "Issues in blocked or impediment status",
     },
     "in_progress": {
@@ -75,7 +76,7 @@ PATTERN_LIBRARY = {
         "description": "Issues currently in progress",
     },
     "sprint_issues": {
-        "phrases": ["current sprint", "this sprint", "active sprint"],
+        "phrases": ["current sprint", "this sprint", "active sprint", "open sprint"],
         "jql": 'sprint in openSprints()',
         "description": "Issues in the current active sprint",
     },
@@ -86,7 +87,7 @@ PATTERN_LIBRARY = {
     },
     "stories_without_estimates": {
         "phrases": ["no estimates", "unestimated", "missing estimates", "no story points"],
-        "jql": 'type = Story AND (storyPoints is EMPTY OR storyPoints = 0) AND status != Done',
+        "jql": 'type = Story AND ("Story Points" is EMPTY OR "Story Points" = 0) AND status != Done',
         "description": "Stories missing story point estimates",
     },
     "epics_in_progress": {
@@ -157,26 +158,30 @@ KEYWORD_FRAGMENTS = {
     "todo": ("status", '= "To Do"'),
     # Priorities
     "critical": ("priority", "= Highest"),
+    "urgent": ("priority", "in (Highest, High)"),
     "highest": ("priority", "= Highest"),
     "high": ("priority", "in (Highest, High)"),
     "medium": ("priority", "= Medium"),
     "low": ("priority", "in (Low, Lowest)"),
     "lowest": ("priority", "= Lowest"),
     # Assignee
-    "me": ("assignee", "= currentUser()"),
+    "my": ("assignee", "= currentUser()"),
     "mine": ("assignee", "= currentUser()"),
     "unassigned": ("assignee", "is EMPTY"),
     # Time
     "overdue": ("duedate", "< now()"),
-    "today": ("duedate", "= now()"),
 }
 
+OPEN = "status != Done"
+FILLER_WORDS = set("""a an the all any each every some list find show give get me please which that who are is was were be been have has had with in of
+    for to on from and issue issues ticket tickets item items priority status type project latest our there""".split())
+
 PROJECT_PATTERN = re.compile(r'\b([A-Z]{2,10})\b')
-ASSIGNEE_PATTERN = re.compile(r'assigned\s+to\s+(\w+)', re.IGNORECASE)
+ASSIGNEE_PATTERN = re.compile(r'\bassigned\s+to\s+(?:"([^"]+)"|([\w@+](?:[\w.@+-]*\w)?))', re.IGNORECASE)
 LABEL_PATTERN = re.compile(r'label[s]?\s*[=:]\s*["\']?(\w+)["\']?', re.IGNORECASE)
 COMPONENT_PATTERN = re.compile(r'component[s]?\s*[=:]\s*["\']?(\w+)["\']?', re.IGNORECASE)
-DATE_RANGE_PATTERN = re.compile(r'last\s+(\d+)\s+(day|week|month)s?', re.IGNORECASE)
-SPRINT_NAME_PATTERN = re.compile(r'sprint\s+["\']?(\w[\w\s]*\w)["\']?', re.IGNORECASE)
+DATE_RANGE_PATTERN = re.compile(r'(?:\b(created|updated|resolved|closed|done|completed|fixed)\s+)?(?:\b(?:in|within|over|during)\s+)?(?:\bthe\s+)?\blast\s+(\d+)\s+(day|week|month)s?\b', re.IGNORECASE)
+SPRINT_NAME_PATTERN = re.compile(r'\bsprint\s+(?:["\']([^"\']+)["\']|(\d+)\b)', re.IGNORECASE)
 
 # Words to exclude from project matching
 EXCLUDED_WORDS = {
@@ -191,112 +196,133 @@ EXCLUDED_WORDS = {
 # Query Builder
 # ---------------------------------------------------------------------------
 
-def find_matching_pattern(description: str) -> Optional[Dict[str, Any]]:
-    """Check if description matches a known pattern exactly."""
-    desc_lower = description.lower().strip()
-    for pattern_name, pattern_data in PATTERN_LIBRARY.items():
-        for phrase in pattern_data["phrases"]:
-            if phrase in desc_lower or desc_lower in phrase:
-                return {
-                    "pattern_name": pattern_name,
-                    "jql": pattern_data["jql"],
-                    "description": pattern_data["description"],
-                    "match_type": "exact_pattern",
-                }
-    return None
+
+def _field(clause: str) -> str:
+    """The field a clause is about."""
+    return re.match(r'\(?("[^"]+"|\w+)', clause).group(1).lower()
 
 
 def build_jql_from_description(description: str) -> Dict[str, Any]:
-    """Build JQL query from natural language description."""
-    # First try exact pattern match
-    pattern_match = find_matching_pattern(description)
-    if pattern_match:
-        # Augment with project if mentioned
-        project = _extract_project(description)
-        if project:
-            pattern_match["jql"] = f'project = {project} AND {pattern_match["jql"]}'
-        return pattern_match
+    """Build a JQL query from a description, and name the words that did not make it into the query.
 
-    # Dynamic query building
-    clauses = []
-    used_fields = set()
-    desc_lower = description.lower()
+    Each part that is understood is taken out of the text. What is left over is reported.
+    """
+    rest = description
+    clauses: List[str] = []
+    patterns: List[str] = []
+    lost: List[str] = []
+    order = ""
 
-    # Extract project
+    def take(pattern: str, flags: int = re.IGNORECASE) -> Optional[Any]:
+        nonlocal rest
+        found = re.search(pattern, rest, flags)
+        if found:
+            rest = rest[:found.start()] + " | " + rest[found.end():]
+        return found
+
+    def add(new: List[str]) -> bool:
+        """Add clauses unless the query already says something else about the same field."""
+        for clause in new:
+            others = [c for c in clauses if _field(c) == _field(clause) and c != clause and c not in new]
+            if others and clause != OPEN and others != [OPEN]:
+                return False
+        for clause in new:
+            if clause in clauses or clause == OPEN and any(_field(c) == "status" for c in clauses):
+                continue
+            if _field(clause) == "status" and OPEN in clauses:
+                clauses.remove(OPEN)
+            clauses.append(clause)
+        return True
+
+    def put(found: Any, new: List[str]) -> None:
+        if not add(new):
+            lost.append(found.group(0).strip())
+
     project = _extract_project(description)
     if project:
-        clauses.append(f"project = {project}")
-        used_fields.add("project")
+        take(r'(?:\bin\s+)?(?:\bproject\s+)?\b' + project + r'\b', 0)
+        add([f"project = {project}"])
 
-    # Extract keyword-based fragments
+    take(r'\b(?:show|give|find|get|tell|list)\s+me\b')
+    for pattern, field in ((LABEL_PATTERN, "labels"), (COMPONENT_PATTERN, "component")):
+        found = take(pattern.pattern)
+        if found:
+            put(found, [f'{field} = "{found.group(1)}"'])
+
+    found = take(DATE_RANGE_PATTERN.pattern)
+    if found:
+        verb, amount, unit = (found.group(1) or "created").lower(), int(found.group(2)), found.group(3).lower()
+        field = verb if verb in ("created", "updated") else "resolved"
+        # In JQL "m" means minutes, so months are given in days.
+        put(found, [f"{field} >= -{amount * 30}d" if unit == "month" else f"{field} >= -{amount}{unit[0]}"])
+
+    found = take(SPRINT_NAME_PATTERN.pattern)
+    if found:
+        put(found, [f'sprint = "{found.group(1)}"' if found.group(1) else f"sprint = {found.group(2)}"])
+
+    if take(r'\bnot\s+(?:done|closed|resolved|finished)\b'):
+        add([OPEN])
+    for field, day in (("created", "created"), ("updated", "updated"), ("resolved", "(?:resolved|closed|done)"), ("duedate", "(?:due\\s+)?")):
+        found = take(rf'\b{day}\s*today\b')
+        if found:
+            put(found, [f"{field} >= startOfDay()", f"{field} <= endOfDay()"])
+            break
+
+    # Known phrases, the longest first, so that "my open bugs" wins over "my".
+    phrases = [(phrase, name) for name, data in PATTERN_LIBRARY.items() for phrase in data["phrases"]]
+    for phrase, name in sorted(phrases, key=lambda p: -len(p[0])):
+        if not re.search(rf'(?<![\w-]){re.escape(phrase)}(?![\w-])', rest, re.IGNORECASE):
+            continue
+        jql, _, sorting = PATTERN_LIBRARY[name]["jql"].partition(" ORDER BY ")
+        if add(jql.split(" AND ")):
+            take(rf'(?<![\w-]){re.escape(phrase)}(?![\w-])')
+            patterns.append(name)
+            order = order or sorting
+
+    found = take(ASSIGNEE_PATTERN.pattern)
+    if found:
+        who = found.group(1) or found.group(2)
+        put(found, ["assignee = currentUser()" if who.lower() in ("me", "myself") else f'assignee = "{who}"'])
+
+    kinds = "|".join(sorted((k for k, v in KEYWORD_FRAGMENTS.items() if v[0] == "type"), key=len, reverse=True))
+    found = take(rf'\b(?:{kinds})\b(?:\s*(?:,|/|\band\b|\bor\b)\s*(?:{kinds})\b)*')
+    if found:
+        named = [KEYWORD_FRAGMENTS[k.lower()][1][2:] for k in re.findall(rf'\b(?:{kinds})\b', found.group(0), re.IGNORECASE)]
+        named = list(dict.fromkeys(named))
+        put(found, [f"type = {named[0]}" if len(named) == 1 else f"type in ({', '.join(named)})"])
+
     for keyword, (field, fragment) in KEYWORD_FRAGMENTS.items():
-        if keyword in desc_lower.split() and field not in used_fields:
-            clauses.append(f"{field} {fragment}")
-            used_fields.add(field)
+        if field != "type" and re.search(rf'(?<![\w-]){keyword}(?![\w-])', rest, re.IGNORECASE) and add([f"{field} {fragment}"]):
+            take(rf'(?<![\w-]){keyword}(?![\w-])')
 
-    # Extract explicit assignee
-    assignee_match = ASSIGNEE_PATTERN.search(description)
-    if assignee_match and "assignee" not in used_fields:
-        assignee = assignee_match.group(1)
-        if assignee.lower() in ("me", "myself"):
-            clauses.append("assignee = currentUser()")
-        else:
-            clauses.append(f'assignee = "{assignee}"')
-        used_fields.add("assignee")
-
-    # Extract labels
-    label_match = LABEL_PATTERN.search(description)
-    if label_match:
-        clauses.append(f'labels = "{label_match.group(1)}"')
-
-    # Extract component
-    component_match = COMPONENT_PATTERN.search(description)
-    if component_match:
-        clauses.append(f'component = "{component_match.group(1)}"')
-
-    # Extract date ranges
-    date_match = DATE_RANGE_PATTERN.search(description)
-    if date_match:
-        amount = date_match.group(1)
-        unit = date_match.group(2).lower()
-        unit_char = {"day": "d", "week": "w", "month": "m"}.get(unit, "d")
-        clauses.append(f"created >= -{amount}{unit_char}")
-
-    # Extract sprint reference
-    sprint_match = SPRINT_NAME_PATTERN.search(description)
-    if sprint_match:
-        sprint_name = sprint_match.group(1).strip()
-        if sprint_name.lower() in ("current", "active", "open"):
-            clauses.append("sprint in openSprints()")
-        else:
-            clauses.append(f'sprint = "{sprint_name}"')
-
-    # Default: if no status clause and not looking for done items
-    if "status" not in used_fields and "done" not in desc_lower and "closed" not in desc_lower:
-        clauses.append("status != Done")
-
+    left = lost + [w for w in re.findall(r"[^\s|,.;:!?()]+", rest) if w.lower().strip("\"'") not in FILLER_WORDS]
     if not clauses:
         return {
             "jql": "",
             "description": "Could not build query from description",
             "match_type": "no_match",
-            "error": "No recognizable patterns found in description",
+            "not_understood": left,
+            "error": "No recognizable patterns found in description. See --patterns for what is understood",
         }
 
-    jql = " AND ".join(clauses)
+    exact = len(patterns) == 1 and not left and set(clauses) - {f"project = {project}"} == set(PATTERN_LIBRARY[patterns[0]]["jql"].partition(" ORDER BY ")[0].split(" AND "))
+    # Without a known phrase, finished issues are left out unless the text asks for them.
+    if not patterns and not any(_field(c) in ("status", "resolved") for c in clauses):
+        clauses.append(OPEN)
 
-    # Add ORDER BY for common scenarios
-    if "recent" in desc_lower or "latest" in desc_lower:
-        jql += " ORDER BY created DESC"
-    elif "priority" in desc_lower or "urgent" in desc_lower:
-        jql += " ORDER BY priority DESC"
-
-    return {
-        "jql": jql,
-        "description": f"Dynamic query from: {description}",
-        "match_type": "dynamic",
+    words = description.lower()
+    if not order and not exact:
+        order = "created DESC" if "latest" in words else "priority DESC" if "priority" in words or "urgent" in words else ""
+    result = {
+        "jql": " AND ".join(clauses) + (f" ORDER BY {order}" if order else ""),
+        "description": PATTERN_LIBRARY[patterns[0]]["description"] if exact else f"Dynamic query from: {description}",
+        "match_type": "exact_pattern" if exact else "dynamic",
         "clauses_used": len(clauses),
+        "not_understood": left,
     }
+    if exact:
+        result["pattern_name"] = patterns[0]
+    return result
 
 
 def _extract_project(description: str) -> Optional[str]:
@@ -323,7 +349,8 @@ def validate_jql_syntax(jql: str) -> Dict[str, Any]:
         return {"valid": False, "issues": ["Empty query"]}
 
     # Check balanced quotes
-    single_quotes = jql.count("'")
+    bare = re.sub(r'"[^"]*"', '""', jql)
+    single_quotes = bare.count("'")
     double_quotes = jql.count('"')
     if single_quotes % 2 != 0:
         issues.append("Unbalanced single quotes")
@@ -331,24 +358,20 @@ def validate_jql_syntax(jql: str) -> Dict[str, Any]:
         issues.append("Unbalanced double quotes")
 
     # Check balanced parentheses
-    open_parens = jql.count("(")
-    close_parens = jql.count(")")
+    open_parens = bare.count("(")
+    close_parens = bare.count(")")
     if open_parens != close_parens:
         issues.append(f"Unbalanced parentheses: {open_parens} open, {close_parens} close")
 
-    # Check for known JQL operators
-    valid_operators = {"=", "!=", ">", "<", ">=", "<=", "~", "!~", "in", "not in", "is", "is not", "was", "was not", "changed"}
-    jql_upper = jql.upper()
-
     # Check AND/OR placement
-    if jql_upper.strip().startswith("AND") or jql_upper.strip().startswith("OR"):
+    if re.match(r'\s*(?:AND|OR)\b', bare, re.IGNORECASE):
         issues.append("Query cannot start with AND/OR")
-    if jql_upper.strip().endswith("AND") or jql_upper.strip().endswith("OR"):
+    if re.search(r'\b(?:AND|OR)\s*$', bare, re.IGNORECASE):
         issues.append("Query cannot end with AND/OR")
 
     # Check ORDER BY syntax
-    order_match = re.search(r'ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?', jql, re.IGNORECASE)
-    if "ORDER" in jql_upper and not order_match:
+    order_match = re.search(r'ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?', bare, re.IGNORECASE)
+    if re.search(r'\bORDER\b', bare, re.IGNORECASE) and not order_match:
         issues.append("Invalid ORDER BY syntax")
 
     return {
@@ -381,12 +404,15 @@ def format_text_output(result: Dict[str, Any]) -> str:
     lines.append("-" * 30)
     lines.append(result.get("jql", ""))
     lines.append("")
+    if result.get("not_understood"):
+        lines.append(f"NOT IN THE QUERY: {', '.join(result['not_understood'])}")
+        lines.append("")
 
     validation = result.get("validation", {})
     if validation:
         lines.append("VALIDATION")
         lines.append("-" * 30)
-        lines.append(f"Valid: {'Yes' if validation.get('valid') else 'No'}")
+        lines.append(f"Valid: {'Yes (quotes, brackets, AND and OR only. Jira was not asked)' if validation.get('valid') else 'No'}")
         if validation.get("issues"):
             for issue in validation["issues"]:
                 lines.append(f"  - {issue}")
@@ -483,7 +509,7 @@ def main() -> int:
             output = format_text_output(result)
             print(output)
 
-        return 0
+        return 1 if "error" in result else 0
 
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Rollback Generator - Generate comprehensive rollback procedures for migrations
 
@@ -159,7 +160,7 @@ class RollbackGenerator:
             },
             "infrastructure": {
                 "cloud_rollback": {
-                    "revert_terraform": "terraform apply -target={resource_name} {rollback_plan_file}",
+                    "revert_terraform": "terraform apply {rollback_plan_file}",
                     "restore_dns": "aws route53 change-resource-record-sets --hosted-zone-id {zone_id} --change-batch file://{rollback_dns_changes}",
                     "rollback_security_groups": "aws ec2 authorize-security-group-ingress --group-id {group_id} --protocol {protocol} --port {port} --cidr {cidr}",
                     "restore_iam_policies": "aws iam put-role-policy --role-name {role_name} --policy-name {policy_name} --policy-document file://{original_policy}"
@@ -380,10 +381,10 @@ Incident Commander: {incident_commander}
                         name="Stop data migration processes",
                         description="Halt all ongoing data migration processes",
                         script_type="sql",
-                        script_content="-- Stop migration processes\nSELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE query LIKE '%migration%';",
+                        script_content="-- Stop migration processes\nSELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE query LIKE '%migration%' AND pid <> pg_backend_pid();",
                         estimated_duration_minutes=5,
                         dependencies=[],
-                        validation_commands=["SELECT COUNT(*) FROM pg_stat_activity WHERE query LIKE '%migration%';"],
+                        validation_commands=["SELECT COUNT(*) FROM pg_stat_activity WHERE query LIKE '%migration%' AND state = 'active' AND pid <> pg_backend_pid();"],
                         success_criteria=["No active migration processes"],
                         failure_escalation="Contact DBA immediately",
                         rollback_order=1
@@ -391,7 +392,7 @@ Incident Commander: {incident_commander}
                     RollbackStep(
                         step_id=f"rb_data_{phase_index}_02",
                         name="Restore from backup",
-                        description="Restore database from pre-migration backup",
+                        description="Restore database from pre-migration backup. This drops the present tables, and everything written after the backup is lost: save it first",
                         script_type="bash",
                         script_content=templates.get("data_rollback", {}).get("restore_backup", "pg_restore -d {database_name} -c {backup_file}"),
                         estimated_duration_minutes=30,
@@ -453,14 +454,14 @@ Incident Commander: {incident_commander}
                     )
                 ])
         
-        elif migration_type == "infrastructure":
+        elif migration_type == "infrastructure" and phase_name.lower() not in ("assessment", "discovery", "planning", "design", "preparation", "validation"):
             steps.extend([
                 RollbackStep(
                     step_id=f"rb_infra_{phase_index}_01",
                     name="Revert infrastructure changes",
                     description="Apply terraform plan to revert infrastructure to previous state",
                     script_type="bash",
-                    script_content=templates.get("cloud_rollback", {}).get("revert_terraform", "terraform apply -target={resource_name} {rollback_plan_file}"),
+                    script_content=templates.get("cloud_rollback", {}).get("revert_terraform", "terraform apply {rollback_plan_file}"),
                     estimated_duration_minutes=15,
                     dependencies=[],
                     validation_commands=["terraform plan -detailed-exitcode"],
@@ -482,6 +483,21 @@ Incident Commander: {incident_commander}
                     rollback_order=2
                 )
             ])
+        
+        if not steps:
+            steps.append(RollbackStep(
+                step_id=f"rb_manual_{phase_index}_01",
+                name=f"NOT WRITTEN YET: how to undo {phase_name}",
+                description="This generator knows no commands for this phase. Write them down and try them before the migration starts",
+                script_type="manual",
+                script_content=f"Write and test the steps that undo {phase_name}",
+                estimated_duration_minutes=0,
+                dependencies=[],
+                validation_commands=[],
+                success_criteria=["The steps were written and tried on a copy"],
+                failure_escalation="Do not start the migration without them",
+                rollback_order=1
+            ))
         
         # Add generic validation step for all migration types
         steps.append(
@@ -567,7 +583,7 @@ Incident Commander: {incident_commander}
                         "duration_minutes": 1
                     },
                     evaluation_window_minutes=1,
-                    auto_execute=True,
+                    auto_execute=False,
                     escalation_contacts=["dba_team", "data_team"]
                 ),
                 RollbackTriggerCondition(
@@ -626,11 +642,10 @@ Incident Commander: {incident_commander}
         
         if migration_type == "database":
             return DataRecoveryPlan(
-                recovery_method="point_in_time",
-                backup_location="/backups/pre_migration_{migration_id}_{timestamp}.sql",
+                recovery_method="backup_restore",
+                backup_location="/backups/pre_migration_{migration_id}_{timestamp}.dump",
                 recovery_scripts=[
-                    "pg_restore -d production -c /backups/pre_migration_backup.sql",
-                    "SELECT pg_create_restore_point('rollback_point');",
+                    "pg_restore -d {database_name} -c {backup_file}  # needs a pg_dump -Fc file, drops present tables, loses what was written after the backup",
                     "VACUUM ANALYZE; -- Refresh statistics after restore"
                 ],
                 data_validation_queries=[
@@ -827,43 +842,8 @@ Executive On-Call: {executive_on_call}
     
     def _generate_emergency_contacts(self, migration_plan: Dict[str, Any]) -> List[Dict[str, str]]:
         """Generate emergency contact list"""
-        return [
-            {
-                "role": "Incident Commander",
-                "name": "TBD - Assigned during migration",
-                "primary_phone": "+1-XXX-XXX-XXXX",
-                "email": "incident.commander@company.com",
-                "backup_contact": "backup.commander@company.com"
-            },
-            {
-                "role": "Technical Lead",
-                "name": "TBD - Migration technical owner",
-                "primary_phone": "+1-XXX-XXX-XXXX",
-                "email": "tech.lead@company.com",
-                "backup_contact": "senior.engineer@company.com"
-            },
-            {
-                "role": "Business Owner",
-                "name": "TBD - Business stakeholder",
-                "primary_phone": "+1-XXX-XXX-XXXX",
-                "email": "business.owner@company.com",
-                "backup_contact": "product.manager@company.com"
-            },
-            {
-                "role": "On-Call Engineer",
-                "name": "Current on-call rotation",
-                "primary_phone": "+1-XXX-XXX-XXXX",
-                "email": "oncall@company.com",
-                "backup_contact": "backup.oncall@company.com"
-            },
-            {
-                "role": "Executive Escalation",
-                "name": "CTO/VP Engineering",
-                "primary_phone": "+1-XXX-XXX-XXXX",
-                "email": "cto@company.com",
-                "backup_contact": "vp.engineering@company.com"
-            }
-        ]
+        roles = ["Incident Commander", "Technical Lead", "Business Owner", "On-Call Engineer", "Executive Escalation"]
+        return [dict(role=role, name="TO FILL IN", primary_phone="TO FILL IN", email="TO FILL IN", backup_contact="TO FILL IN") for role in roles]
     
     def _calculate_urgency(self, risk_level: str) -> str:
         """Calculate rollback urgency based on risk level"""
@@ -1065,6 +1045,10 @@ def main():
             print("Error: Migration plan must contain migration_id or source field", file=sys.stderr)
             return 1
         
+        if not migration_plan.get("phases"):
+            print("Error: The plan has no phases. Give the JSON that migration_planner.py wrote", file=sys.stderr)
+            return 1
+        
         # Generate rollback runbook
         generator = RollbackGenerator()
         runbook = generator.generate_rollback_runbook(migration_plan)
@@ -1081,7 +1065,7 @@ def main():
         
         if args.format in ["text", "both"]:
             human_runbook = generator.generate_human_readable_runbook(runbook)
-            text_output = args.output.replace('.json', '.txt') if args.output else None
+            text_output = args.output and (args.output.replace('.json', '.txt') if args.output.endswith('.json') or args.format == 'text' else args.output + '.txt')
             if text_output:
                 with open(text_output, 'w') as f:
                     f.write(human_runbook)

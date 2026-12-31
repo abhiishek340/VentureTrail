@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """partner_tier_classifier.py - Classify a prospective partner into 1 of 5 tiers.
 
 Stdlib-only. Deterministic logic with hard floors per tier. NEVER auto-signs anything;
@@ -39,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field, asdict
 from typing import Any
@@ -273,11 +275,9 @@ def _check_strategic_floors(partner: dict, profile: dict) -> tuple[bool, list[st
             f"STRATEGIC floor: joint_marketing_spend {mdf:.0f} < "
             f"{profile['strategic_floor_mdf']}"
         )
-    # Multi-year heuristic: sales_targets mentions "12 months" or longer; or commitment
-    # text references multi-year / 24 / 36 months.
-    multi_year_signal = any(
-        s in targets for s in ("12 months", "24 months", "36 months", "multi-year", "multi year")
-    )
+    # Multi-year heuristic: the sales_targets text names at least 24 months or 2 years, or says multi-year.
+    months = [int(n) for n in re.findall(r"(\d+)[\s-]*months?\b", targets)] + [12 * int(n) for n in re.findall(r"(\d+)[\s-]*years?\b", targets)]
+    multi_year_signal = max(months, default=0) >= 24 or re.search(r"multi[\s-]?year", targets) is not None
     if not multi_year_signal:
         fails.append(
             "STRATEGIC floor: no multi-year commitment signal in sales_targets text"
@@ -429,7 +429,7 @@ def classify(partner: dict, profile_name: str = "saas") -> ClassificationVerdict
             "Lock kill criteria around certification headcount",
         ],
         "STRATEGIC": [
-            "Verify with `c-level-advisor/ma-playbook` whether this should be acquisition not partnership",
+            "Check whether this should be an acquisition instead of a partnership",
             "Run scripts/joint_gtm_planner.py with sales_motion='channel_led' or 'co_sell'",
             "Run scripts/revshare_modeler.py with strategic-tier band",
             "Negotiate executive-sponsor pairing (named individual each side)",
@@ -500,11 +500,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true", help="Use embedded sample partner")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if args.sample:
         partner = SAMPLE_PARTNER
+    elif not args.input:
+        parser.error("name your data with --input FILE, or use --sample to see the made-up example")
     else:
-        with open(args.input) as f:
-            partner = json.load(f)
+        try:
+            with open(args.input, encoding="utf-8") as f:
+                partner = json.load(f)
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot read {args.input}: {error}")
 
     verdict = classify(partner, args.profile)
     if args.output == "json":

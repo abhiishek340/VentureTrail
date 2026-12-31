@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Test Suite Generator
 
@@ -36,6 +37,7 @@ class ComponentInfo:
     has_callbacks: bool
     exports: List[str]
     imports: List[str]
+    default_export: bool = False
 
 
 @dataclass
@@ -60,17 +62,17 @@ class ComponentScanner:
 
     # Patterns for detecting React components
     FUNCTIONAL_COMPONENT = re.compile(
-        r'^(?:export\s+)?(?:const|function)\s+([A-Z][a-zA-Z0-9]*)\s*[=:]?\s*(?:\([^)]*\)\s*(?::\s*[^=]+)?\s*=>|function\s*\([^)]*\))',
+        r'^(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Z][a-zA-Z0-9]*)\s*(?:<[^>]*>)?\s*\(',
         re.MULTILINE
     )
 
     ARROW_COMPONENT = re.compile(
-        r'^(?:export\s+)?const\s+([A-Z][a-zA-Z0-9]*)\s*=\s*(?:React\.)?(?:memo|forwardRef)?\s*\(',
+        r'^(?:export\s+)?const\s+([A-Z][a-zA-Z0-9]*)\s*(?::[^=\n]+)?=\s*(?:(?:React\.)?(?:memo|forwardRef)\s*(?:<[^()]*>)?\s*\(|(?:async\s*)?\(|\w+\s*=>|function\b)',
         re.MULTILINE
     )
 
     CLASS_COMPONENT = re.compile(
-        r'^(?:export\s+)?class\s+([A-Z][a-zA-Z0-9]*)\s+extends\s+(?:React\.)?(?:Component|PureComponent)',
+        r'^(?:export\s+)?(?:default\s+)?class\s+([A-Z][a-zA-Z0-9]*)\s+extends\s+(?:React\.)?(?:Component|PureComponent)',
         re.MULTILINE
     )
 
@@ -92,9 +94,9 @@ class ComponentScanner:
 
         for root, dirs, files in os.walk(self.source_path):
             # Skip node_modules and test directories
-            dirs[:] = [d for d in dirs if d not in {'node_modules', '__tests__', 'test', 'tests', '.git'}]
+            dirs[:] = sorted(d for d in dirs if d not in {'node_modules', '__tests__', 'test', 'tests', '.git'})
 
-            for file in files:
+            for file in sorted(files):
                 if Path(file).suffix in extensions:
                     file_path = Path(root) / file
                     self._scan_file(file_path)
@@ -129,9 +131,9 @@ class ComponentScanner:
         for match in self.ARROW_COMPONENT.finditer(content):
             name = match.group(1)
             component_type = 'functional'
-            if 'memo(' in content:
+            if 'memo' in match.group(0).split('=', 1)[1]:
                 component_type = 'memo'
-            elif 'forwardRef(' in content:
+            elif 'forwardRef' in match.group(0).split('=', 1)[1]:
                 component_type = 'forwardRef'
             self._add_component(name, file_path, content, component_type)
 
@@ -148,7 +150,7 @@ class ComponentScanner:
                 return
 
         # Extract hooks used
-        hooks = list(set(self.HOOK_PATTERN.findall(content)))
+        hooks = sorted(set(self.HOOK_PATTERN.findall(content)))
 
         # Extract prop names (simplified)
         props = []
@@ -175,7 +177,9 @@ class ComponentScanner:
             has_state=bool(self.STATE_PATTERN.search(content)),
             has_callbacks=bool(self.CALLBACK_PATTERN.search(content)),
             exports=exports[:5],
-            imports=imports[:10]
+            imports=imports[:10],
+            default_export=bool(re.search(rf'export\s+default\s+(?:async\s+)?(?:function\s+|class\s+)?(?:[\w.]+\()*{name}\b', content))
+            and not re.search(rf'export\s+(?:const|function|class)\s+{name}\b|export\s*{{[^}}]*\b{name}\b', content)
         )
 
         self.components.append(component)
@@ -190,6 +194,7 @@ class TestGenerator:
     def __init__(self, include_a11y: bool = False, template: Optional[str] = None):
         self.include_a11y = include_a11y
         self.template = template
+        self.output_path = None
 
     def generate(self, component: ComponentInfo) -> TestFile:
         """Generate a test file for a component"""
@@ -198,7 +203,7 @@ class TestGenerator:
         # Build imports
         test_file.imports.add("import { render, screen } from '@testing-library/react';")
 
-        if component.has_callbacks:
+        if component.has_callbacks or component.has_state:
             test_file.imports.add("import userEvent from '@testing-library/user-event';")
 
         if component.has_effects or component.has_state:
@@ -209,7 +214,7 @@ class TestGenerator:
 
         # Add component import
         relative_path = self._get_relative_import(component.file_path)
-        test_file.imports.add(f"import {{ {component.name} }} from '{relative_path}';")
+        test_file.imports.add(f"import {component.name if component.default_export else '{ ' + component.name + ' }'} from '{relative_path}';")
 
         # Generate test cases
         test_file.test_cases.append(self._generate_render_test(component))
@@ -231,11 +236,9 @@ class TestGenerator:
     def _get_relative_import(self, file_path: str) -> str:
         """Get the relative import path for a component"""
         path = Path(file_path)
-        # Remove extension
-        stem = path.stem
-        if stem == 'index':
-            return f"../{path.parent.name}"
-        return f"../{path.parent.name}/{stem}"
+        target = path.parent if path.stem == 'index' else path.with_suffix('')
+        relative = os.path.relpath(target, self.output_path or path.parent).replace(os.sep, '/')
+        return relative if relative.startswith('.') else f"./{relative}"
 
     def _generate_render_test(self, component: ComponentInfo) -> TestCase:
         """Generate a basic render test"""
@@ -439,6 +442,8 @@ class TestSuiteGenerator:
         components = scanner.scan()
 
         print(f"Found {len(components)} React components")
+        if not components:
+            raise ValueError(f"No React components found in {self.source_path} (give a folder, not a file)")
 
         if self.scan_only:
             self._report_scan_results(components)
@@ -452,6 +457,7 @@ class TestSuiteGenerator:
         self.output_path.mkdir(parents=True, exist_ok=True)
 
         generator = TestGenerator(self.include_a11y, self.template)
+        generator.output_path = self.output_path
 
         total_tests = 0
         for component in components:
@@ -462,6 +468,9 @@ class TestSuiteGenerator:
             test_filename = f"{component.name}.test.tsx"
             test_path = self.output_path / test_filename
 
+            if test_path.exists():
+                print(f"  Kept, already there: {test_path} (component {component.name} in {component.file_path})", file=sys.stderr)
+                continue
             test_path.write_text(content, encoding='utf-8')
 
             test_count = len(test_file.test_cases)
@@ -487,7 +496,7 @@ class TestSuiteGenerator:
         }
 
         print('')
-        print(f"Summary: {len(components)} test files, {total_tests} test cases")
+        print(f"Summary: {len(self.results['generated_files'])} test files, {total_tests} test cases")
 
         return self.results
 
@@ -566,7 +575,7 @@ Examples:
     )
     parser.add_argument(
         '--template',
-        help='Custom template file for test generation'
+        help='Has no effect, not built'
     )
     parser.add_argument(
         '--verbose', '-v',
@@ -591,13 +600,19 @@ Examples:
             template=args.template
         )
 
+        out = sys.stdout
+        if args.json:
+            sys.stdout = sys.stderr  # keep the result clean
         results = generator.run()
+        sys.stdout = out
+        if args.template:
+            print("Note: --template has no effect", file=sys.stderr)
 
         if args.json:
             print(json.dumps(results, indent=2))
 
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 

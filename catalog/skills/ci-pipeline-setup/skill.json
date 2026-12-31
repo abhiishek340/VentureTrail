@@ -71,7 +71,7 @@
   "references/github-actions-templates.md": "f2d5becdf4ec336a0f8f6a21c1ffe6c6c08f98b4ce56a07bb0b335753cc07bc8",
   "references/gitlab-ci-templates.md": "199b976593aebefc41f820920148cc7099ba81b922e3bc1809a27d694e9260d3",
   "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
-  "scripts/pipeline_generator.py": "a2af93b6becc1eaf16898f7cfaa61630176490afe76f4f065d2f595d60d5fed3",
-  "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
+  "scripts/pipeline_generator.py": "f13b3e2156ce7ee238f34e893a28c12b44a0f457e286c7793863f86d0d055623",
+  "scripts/stack_detector.py": "c9361479acc0f43fe8c3eb910fe298f7d0b4b17ab0a9f5e842b42d5f4c0220fd"
  }
 }

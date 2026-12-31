@@ -71,8 +71,8 @@
   "references/contract_landmines.md": "f4825c6b581f157132996e84da933bfa84e5e3b50073177e5a0e48096c204661",
   "references/deal_desk_canon.md": "7771603e054e53beb5030f43da4e65a664bbceee2477c3e244fe887764be9946",
   "references/discount_economics.md": "4a597f16fab1dccda54e7cea7096bd8758615b3d9060c2b6965961596c799542",
-  "scripts/deal_scorer.py": "2152509fe73e5ee4dd4bb46d7b8de24d0b127238237ac56e1cfc294be83207cf",
-  "scripts/discount_approval_router.py": "089187ec835289c5b40240bf0a4a69f2f3bae301927cbd95fdf6e2e6990aa344",
-  "scripts/terms_redliner.py": "c634065d0ec9159deefd9ea4b401748b1d9e3becea81a950151d11626b9abfb5"
+  "scripts/deal_scorer.py": "462409c1aff2ea1a9fb453e7821b12a22a70cc79d2bc535fc2c6e8102843a65d",
+  "scripts/discount_approval_router.py": "2b3bacf377180e94baca6a6c40d714ee1c5e7196273a273972e43b908022319a",
+  "scripts/terms_redliner.py": "c63ea9e8a95b91db92260b8dc42cc825c6ff91872db943c53c03e2504569dc71"
  }
 }

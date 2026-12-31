@@ -1,0 +1,190 @@
+{
+ "database_migration_tool.py": {
+  "title": "Database changes",
+  "about": "Compares two versions of a table plan and writes the steps from old to new and back. Also suggests indexes.",
+  "needs": "SQL files with CREATE TABLE",
+  "problems": [
+   "The way back creates tables and columns again, but not the data that was in them. Make a backup first",
+   "The written SQL was compared with a solution by hand, not run on a database",
+   "For PostgreSQL only. A new type may need USING, and SET NOT NULL fails if empty values exist",
+   "CHECK and UNIQUE rules for a whole table are left out with a note. ALTER TABLE lines and names with a schema are not read",
+   "A renamed column looks like one removed and one added, which loses its data",
+   "On large tables, creating an index blocks writing for a while"
+  ],
+  "cases": [
+   {
+    "why": "Written by hand from the two plans. lines points to notes, so lines goes first. The way back is the same list from the end. The comment holds a bracket and the default holds a comma.",
+    "args": [
+     "old.sql",
+     "--compare",
+     "new.sql",
+     "--json"
+    ],
+    "files": {
+     "old.sql": "-- Shops; notes (\nCREATE TABLE shops (id SERIAL PRIMARY KEY, name VARCHAR(50));\nCREATE TABLE notes (id SERIAL PRIMARY KEY, shop_id INTEGER REFERENCES shops(id));\nCREATE TABLE lines (id SERIAL PRIMARY KEY, note_id INTEGER REFERENCES notes(id));\n",
+     "new.sql": "CREATE TABLE shops (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(80) NOT NULL, -- longer, now needed\n  status TEXT DEFAULT 'active, open'\n);\nCREATE INDEX idx_shops_name ON shops(name);\nCREATE TABLE people (id SERIAL PRIMARY KEY, height DOUBLE PRECISION);\nCREATE INDEX idx_people_height ON people(height);\n"
+    },
+    "gives": {
+     "added_tables": [
+      "people"
+     ],
+     "removed_tables": [
+      "lines",
+      "notes"
+     ],
+     "up_sql": "CREATE TABLE people (\n  id SERIAL NOT NULL PRIMARY KEY,\n  height DOUBLE PRECISION\n);\nCREATE INDEX idx_people_height ON people(height);\n\nALTER TABLE shops ADD COLUMN status TEXT DEFAULT 'active, open';\n\nALTER TABLE shops ALTER COLUMN name TYPE VARCHAR(80);\n\nALTER TABLE shops ALTER COLUMN name SET NOT NULL;\n\nCREATE INDEX idx_shops_name ON shops(name);\n\nDROP TABLE IF EXISTS lines;\n\nDROP TABLE IF EXISTS notes;",
+     "down_sql": "CREATE TABLE notes (\n  id SERIAL NOT NULL PRIMARY KEY,\n  shop_id INTEGER,\n  FOREIGN KEY (shop_id) REFERENCES shops(id)\n);\n\nCREATE TABLE lines (\n  id SERIAL NOT NULL PRIMARY KEY,\n  note_id INTEGER,\n  FOREIGN KEY (note_id) REFERENCES notes(id)\n);\n\nDROP INDEX IF EXISTS idx_shops_name;\n\nALTER TABLE shops ALTER COLUMN name DROP NOT NULL;\n\nALTER TABLE shops ALTER COLUMN name TYPE VARCHAR(50);\n\nALTER TABLE shops DROP COLUMN IF EXISTS status;\n\nDROP TABLE IF EXISTS people;"
+    }
+   },
+   {
+    "why": "shop_id is a foreign key without index. The index on (a_id, b_id) helps a_id only. code_id is unique, so it has one. status is often searched.",
+    "args": [
+     "s.sql",
+     "--suggest-indexes",
+     "--json"
+    ],
+    "files": {
+     "s.sql": "CREATE TABLE orders (id SERIAL, shop_id INT REFERENCES shops(id), a_id INT, b_id INT, code_id INT UNIQUE, status TEXT, PRIMARY KEY (id));\nCREATE INDEX i1 ON orders(a_id, b_id);"
+    },
+    "gives": {
+     "suggestions[].column": [
+      "shop_id",
+      "b_id",
+      "status"
+     ]
+    }
+   },
+   {
+    "why": "No primary key is one error. A price as FLOAT and a foreign key without index are two warnings.",
+    "args": [
+     "s.sql",
+     "--analyze",
+     "--json"
+    ],
+    "files": {
+     "s.sql": "CREATE TABLE prices (price FLOAT, shop_id INT REFERENCES shops(id));"
+    },
+    "gives": {
+     "tables_count": 1,
+     "issues.errors": 1,
+     "issues.warnings": 2
+    }
+   },
+   {
+    "why": "A file without tables.",
+    "args": [
+     "s.sql"
+    ],
+    "files": {
+     "s.sql": "SELECT 1;"
+    },
+    "exit": 1,
+    "says": [
+     "No CREATE TABLE found"
+    ]
+   }
+  ]
+ },
+ "backend_decision_engine.py": {
+  "title": "Server design choice",
+  "about": "Compares your answers with four example set-ups for a server and warns about risky choices.",
+  "needs": "Team size, load and kind of data",
+  "problems": [
+   "The four set-ups, their versions and their limits are the author's and may be old. A fit of 100% only means that all named limits match",
+   "The warnings use fixed limits, 30 people and 5000 requests a second, which are opinion",
+   "Without a language it assumes TypeScript, and it knows only TypeScript, Python, Go and Rust set-ups"
+  ],
+  "cases": [
+   {
+    "why": "All limits of node-express match: 9.5 of 9.5 points. FastAPI loses the point for the language: 8.5 of 9.5. Django also loses the one for the admin pages: 8.5 of 10.5. The service set-up only matches tenancy and data: 2.5 of 10.5.",
+    "args": [
+     "--team-size",
+     "8",
+     "--qps-p99",
+     "50",
+     "--read-write-ratio",
+     "20",
+     "--tenancy",
+     "shared-multi-tenant",
+     "--data-sensitivity",
+     "pii",
+     "--pattern",
+     "modular-monolith",
+     "--language-preference",
+     "typescript",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "kill_criteria_tripped.#": 0,
+     "ranked_matches.#": 4,
+     "ranked_matches.0.profile_name": "node-express",
+     "ranked_matches.0.score": 1.0,
+     "ranked_matches.1.profile_name": "fastapi-python",
+     "ranked_matches.1.score": 0.8947,
+     "ranked_matches.2.score": 0.8095,
+     "ranked_matches.3.score": 0.2381
+    }
+   },
+   {
+    "why": "A large team with a platform team and separate customers: everything but the language fits the service set-up, 9.5 of 10.5 points.",
+    "args": [
+     "--team-size",
+     "40",
+     "--qps-p99",
+     "2000",
+     "--read-write-ratio",
+     "5",
+     "--tenancy",
+     "isolated-multi-tenant",
+     "--data-sensitivity",
+     "phi",
+     "--pattern",
+     "microservices",
+     "--platform-team",
+     "true",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "kill_criteria_tripped.#": 0,
+     "ranked_matches.0.profile_name": "go-or-rust-microservice",
+     "ranked_matches.0.score": 0.9048
+    }
+   },
+   {
+    "why": "8 people are fewer than 30 and there is no platform team: two warnings.",
+    "args": [
+     "--team-size",
+     "8",
+     "--qps-p99",
+     "50",
+     "--read-write-ratio",
+     "20",
+     "--tenancy",
+     "single-tenant",
+     "--data-sensitivity",
+     "pii",
+     "--pattern",
+     "microservices",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "kill_criteria_tripped.#": 2
+    }
+   },
+   {
+    "why": "Inputs are missing.",
+    "args": [
+     "--team-size",
+     "8"
+    ],
+    "exit": 2,
+    "says": [
+     "Missing required inputs: qps_p99"
+    ]
+   }
+  ]
+ }
+}

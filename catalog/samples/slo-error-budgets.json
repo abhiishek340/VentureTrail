@@ -1,0 +1,265 @@
+{
+ "error_budget_calculator.py": {
+  "title": "Error budget and alerts",
+  "about": "Turns a reliability target into allowed downtime and alert limits.",
+  "needs": "Target in percent and the window in days",
+  "problems": [
+   "Minutes of downtime are right for full outages. For request-based targets the budget is a share of requests.",
+   "The alert rules use names such as sli:rate1h. You must record these yourself, as the share of bad requests.",
+   "The 2%, 5% and 10% steps are meant for windows of about a month. For short windows or low targets some alerts make no sense, and the tool warns."
+  ],
+  "cases": [
+   {
+    "why": "0.1% of 30 x 24 x 60 = 43.2 minutes. Limits: 0.02 x 720/1 = 14.4, 0.05 x 720/6 = 6, 0.10 x 720/72 = 1.",
+    "args": [
+     "--target",
+     "99.9",
+     "--window-days",
+     "30",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "budget_minutes": 43.2,
+     "alert_rules[].burn_rate_threshold": [
+      14.4,
+      6,
+      1
+     ],
+     "alert_rules[].long_window": [
+      "1h",
+      "6h",
+      "3d"
+     ],
+     "alert_rules[].short_window": [
+      "5m",
+      "30m",
+      "6h"
+     ],
+     "alert_rules[].warning": [
+      null,
+      null,
+      null
+     ]
+    },
+    "says": [
+     "sli:rate1h > 14.4 * 0.001"
+    ]
+   },
+   {
+    "why": "Seven days: 0.05% of 10080 = 5.04 minutes; 0.02 x 168 = 3.36, 0.05 x 168/6 = 1.4, 0.10 x 168/72 = 0.233. Below 1 means within budget, so the last rule needs a warning.",
+    "args": [
+     "--target",
+     "99.95",
+     "--window-days",
+     "7",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "budget_minutes": 5.04,
+     "alert_rules[].burn_rate_threshold": [
+      3.36,
+      1.4,
+      0.233
+     ],
+     "alert_rules[0].warning": null,
+     "alert_rules[2].warning": "Fires while the service is within its budget. Leave it out, or use a longer SLO window."
+    }
+   },
+   {
+    "why": "At 90% the first rule needs 14.4 x 10% = 144% bad events, which cannot happen. The second needs 60%.",
+    "args": [
+     "--target",
+     "90",
+     "--window-days",
+     "30",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "alert_rules[0].warning": "Can never fire: it needs more than 100% bad events. Leave it out, or use a stricter target.",
+     "alert_rules[1].warning": null
+    }
+   },
+   {
+    "why": "More than 100% is not a target.",
+    "args": [
+     "--target",
+     "101"
+    ],
+    "exit": 2,
+    "says": [
+     "between 50 and 100"
+    ]
+   }
+  ]
+ },
+ "slo_designer.py": {
+  "title": "Reliability target draft",
+  "about": "Writes a reliability target with its measure, owner and error budget, and says what is still missing.",
+  "needs": "Service name, kind of measure, target",
+  "problems": [
+   "The queries are starting points and assume common Prometheus names. Those for availability, freshness and correctness are descriptions, not queries.",
+   "The success measure counts 4xx answers as failures. Decide whether that suits you.",
+   "The latency measure uses 0.5 seconds, whatever your service needs."
+  ],
+  "cases": [
+   {
+    "why": "0.5% of 30 x 1440 minutes = 216. Everything is given, so it ends with 0. Requests are summed, not series counted.",
+    "args": [
+     "--service",
+     "checkout-api",
+     "--sli-type",
+     "request-latency",
+     "--target",
+     "99.5",
+     "--window-days",
+     "30",
+     "--owner",
+     "team-shop",
+     "--policy-doc",
+     "docs/policy.md",
+     "--sli-labels",
+     "env=prod,region=north",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "error_budget.minutes_per_window": 216,
+     "owner": "team-shop",
+     "sli.labels": [
+      "env=prod",
+      "region=north"
+     ],
+     "sli.denominator": "sum(rate(http_request_duration_seconds_count[5m]))"
+    }
+   },
+   {
+    "why": "Owner and policy are not given. It must fail and name both, and only these.",
+    "args": [
+     "--service",
+     "checkout-api",
+     "--sli-type",
+     "correctness",
+     "--target",
+     "99",
+     "--format",
+     "json"
+    ],
+    "exit": 1,
+    "says": [
+     "missing required fields: owner, error_budget.policy_doc\n"
+    ]
+   },
+   {
+    "why": "A target of 0.999 is a share, not a percentage.",
+    "args": [
+     "--service",
+     "a",
+     "--sli-type",
+     "correctness",
+     "--target",
+     "0.999"
+    ],
+    "exit": 2,
+    "says": [
+     "between 50 and 100"
+    ]
+   }
+  ]
+ },
+ "slo_review.py": {
+  "title": "Reliability target check",
+  "about": "Looks through reliability targets for missing parts and common mistakes.",
+  "needs": "A document or folder with .md, .json or .yaml files",
+  "problems": [
+   "It searches for words. The word policy anywhere passes the policy check, and naming cpu_usage anywhere fails, even in \"do not use cpu_usage\".",
+   "It reads only the first target and window in each file.",
+   "Targets of 99.99% and above always fail, also when the document holds a plan for them.",
+   "Other documents in the folder are checked as if they were targets.",
+   "It cannot tell whether the measure suits your users."
+  ],
+  "cases": [
+   {
+    "why": "A complete definition in Markdown, with bold labels, has nothing to report.",
+    "args": [
+     "--slo-doc",
+     "slo.md",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "slo.md": "# Checkout\n\n- **Target:** 99.9%\n- **Window:** 28 days\n- **SLI:** good requests / all requests\n- **Error budget policy:** docs/budget.md\n"
+    },
+    "gives": {
+     "#": 0
+    }
+   },
+   {
+    "why": "Four planted mistakes: target 99.995, a window of 3 days, no policy, and processor load as the measure. The measure itself is named, so no fifth finding.",
+    "args": [
+     "--slo-doc",
+     "slo.md",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "slo.md": "# Checkout\n\ntarget: 99.995%\nwindow: 3 days\nsli: cpu_usage below 80%\n"
+    },
+    "exit": 1,
+    "gives": {
+     "[0].findings.#": 4,
+     "[0].findings[0][1]": "target_too_high",
+     "[0].findings[1][1]": "window_too_short",
+     "[0].findings[2][1]": "no_error_budget_policy",
+     "[0].findings[3][1]": "cpu_as_sli"
+    }
+   },
+   {
+    "why": "A draft whose policy field still holds a placeholder is not finished, although it contains the word policy.",
+    "args": [
+     "--slo-doc",
+     "slo.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "slo.json": {
+      "target_percent": 99.5,
+      "window_days": 28,
+      "sli": {
+       "numerator": "good",
+       "denominator": "all"
+      },
+      "error_budget": {
+       "policy_doc": "<link to error budget policy required before SLO is live>"
+      }
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "[0].findings.#": 1,
+     "[0].findings[0][1]": "not_filled_in"
+    }
+   },
+   {
+    "why": "A folder without a document is an error, not a pass.",
+    "args": [
+     "--slo-doc",
+     "slos"
+    ],
+    "files": {
+     "slos/notes.txt": "nothing here"
+    },
+    "exit": 2,
+    "says": [
+     "no .md, .json or .yaml file"
+    ],
+    "never": [
+     "PASS"
+    ]
+   }
+  ]
+ }
+}

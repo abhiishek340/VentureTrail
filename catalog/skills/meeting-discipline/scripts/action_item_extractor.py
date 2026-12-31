@@ -35,11 +35,11 @@ import sys
 from typing import Any, Dict, List, Optional, Tuple
 
 CHECKBOX_RE = re.compile(r"^\s*[-*]\s*\[\s*\]\s*(?P<text>.+)$")
-PREFIX_RE = re.compile(r"^\s*(?:ACTION|TODO)\s*:\s*(?P<text>.+)$", re.IGNORECASE)
-MENTION_OWNED_RE = re.compile(r"^\s*@(?P<owner>[A-Za-z][\w.\-]*)\s+(?:will|to)\s+(?P<text>.+)$")
-NAME_WILL_RE = re.compile(r"^\s*(?P<owner>[A-Z][a-zA-Z]+)\s+(?:will|to)\s+(?P<text>.+)$")
+PREFIX_RE = re.compile(r"^\s*(?:(?:[-*+•]|\d+[.)])\s+)?(?:ACTION|TODO)\s*:\s*(?P<text>.+)$", re.IGNORECASE)
+MENTION_OWNED_RE = re.compile(r"^\s*(?:(?:[-*+•]|\d+[.)])\s+)?@(?P<owner>[A-Za-z][\w.\-]*)\s+(?:will|to)\s+(?P<text>.+)$")
+NAME_WILL_RE = re.compile(r"^\s*(?:(?:[-*+•]|\d+[.)])\s+)?(?P<owner>[A-ZÀ-ÖØ-Þ][^\W\d_]+)\s+(?:will|to)\s+(?P<text>.+)$")
 MENTION_HEAD_RE = re.compile(r"^\s*@(?P<owner>[A-Za-z][\w.\-]*)\s*[:,—-]?\s*(?P<text>.*)$")
-INNER_NAME_WILL_RE = re.compile(r"^(?P<owner>[A-Z][a-zA-Z]+)\s+(?:will|to)\s+(?P<text>.+)$")
+INNER_NAME_WILL_RE = re.compile(r"^(?P<owner>[A-ZÀ-ÖØ-Þ][^\W\d_]+)\s+(?:will|to)\s+(?P<text>.+)$")
 
 _DATE_TOKEN = (
     r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow|eod|eow"
@@ -59,12 +59,13 @@ NON_OWNER_WORDS = PRONOUNS | {
     "September", "October", "November", "December",
     "Today", "Tomorrow", "Tonight", "Next", "Last", "There",
     "Everything", "Nothing", "Something", "Everybody",
+    "Welcome", "Thanks", "Thank", "Back", "Due", "According", "Compared", "Moving", "Congratulations",
 }
 
 # "Name will <stative>" is a prediction or status, not a commitment
 # ("Friday will be a half day", "Design will need another pass").
 STATIVE_CONTINUATIONS = {"be", "need", "probably", "likely", "not", "also",
-                         "still", "never", "just", "only"}
+                         "still", "never", "just", "only", "the", "a", "an", "our", "this", "that"}
 
 
 def _is_commitment(text: str, owner: str) -> bool:

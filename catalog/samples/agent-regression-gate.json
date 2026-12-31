@@ -1,0 +1,411 @@
+{
+ "flake_detector.py": {
+  "title": "Flaky test finder",
+  "about": "Shows which agent tests sometimes pass and sometimes fail, and how reliable each is.",
+  "needs": "A JSONL file, one line per trial: case_id, trial, passed, critical",
+  "problems": [
+   "The warning about the order of trials is a rough hint. With 3 to 5 trials it often appears by chance.",
+   "A trial that is in the file twice is counted twice."
+  ],
+  "cases": [
+   {
+    "why": "5 trials each. refund 5/5 is stable. shipping 4/5: at least once in 3 is 1, all 3 is C(4,3)/C(5,3)=4/10. Its 95% range by Wilson: (0.8+0.38416)/1.76832=0.6697, plus or minus 0.2941. cancel 2/5: 1-C(3,3)/C(5,3)=0.9 and 0. It is critical, so only shipping may be set aside.",
+    "args": [
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.jsonl": "{\"case_id\": \"refund\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"refund\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"refund\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"refund\", \"trial\": 4, \"passed\": true}\n{\"case_id\": \"refund\", \"trial\": 5, \"passed\": true}\n{\"case_id\": \"shipping\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"shipping\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"shipping\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"shipping\", \"trial\": 4, \"passed\": true}\n{\"case_id\": \"shipping\", \"trial\": 5, \"passed\": true}\n{\"case_id\": \"cancel\", \"trial\": 1, \"passed\": true, \"critical\": true}\n{\"case_id\": \"cancel\", \"trial\": 2, \"passed\": false, \"critical\": true}\n{\"case_id\": \"cancel\", \"trial\": 3, \"passed\": false, \"critical\": true}\n{\"case_id\": \"cancel\", \"trial\": 4, \"passed\": true, \"critical\": true}\n{\"case_id\": \"cancel\", \"trial\": 5, \"passed\": false, \"critical\": true}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "FLAKY_CASES",
+     "cases[].case_id": [
+      "cancel",
+      "refund",
+      "shipping"
+     ],
+     "cases[].class": [
+      "FLAKY",
+      "STABLE_PASS",
+      "FLAKY"
+     ],
+     "cases[].pass@3": [
+      0.9,
+      1.0,
+      1.0
+     ],
+     "cases[].pass^3": [
+      0.0,
+      1.0,
+      0.4
+     ],
+     "cases[2].wilson_95": [
+      0.376,
+      0.964
+     ],
+     "summary.flake_rate": 0.667,
+     "critical_flaky_must_fix": [
+      "cancel"
+     ],
+     "quarantine_candidates[].case_id": [
+      "shipping"
+     ]
+    }
+   },
+   {
+    "why": "Two trials are fewer than the needed 3, so it must refuse",
+    "args": [
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "REFUSED_INSUFFICIENT_TRIALS"
+    }
+   },
+   {
+    "why": "All trials pass, so nothing is flaky",
+    "args": [
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true}\n"
+    },
+    "gives": {
+     "verdict": "STABLE",
+     "summary.flaky": 0
+    }
+   },
+   {
+    "why": "A line that is no object",
+    "args": [
+     "--results",
+     "r.jsonl"
+    ],
+    "files": {
+     "r.jsonl": "[1]\n"
+    },
+    "exit": 3,
+    "says": [
+     "r.jsonl:1: every line must be a JSON object"
+    ]
+   }
+  ]
+ },
+ "regression_gate.py": {
+  "title": "Regression gate",
+  "about": "Says whether a new agent version does worse than the old one by more than chance, and blocks if so.",
+  "needs": "Two JSONL files with trials of the same cases, old and new",
+  "problems": [
+   "It accepts a single trial per case. Run the flaky test finder first.",
+   "PASS means no drop was proved. With few cases only large drops can be proved."
+  ],
+  "cases": [
+   {
+    "why": "4 cases, drops of 1/4, 2/4, 1/4, 2/4. Mean -0.375, spread 0.14434, standard error 0.07217, t for 3 is 3.182, so the range is -0.375 plus or minus 0.2296. All below 0: block. Half passing still counts as a pass, so there are no flips.",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 4, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 4, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 4, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 4, \"passed\": true}\n",
+     "new.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 4, \"passed\": false}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"b\", \"trial\": 4, \"passed\": false}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 4, \"passed\": false}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"d\", \"trial\": 4, \"passed\": false}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCK",
+     "mean_delta": -0.375,
+     "ci95": [
+      -0.6046,
+      -0.1454
+     ],
+     "mcnemar.pass_to_fail": 0,
+     "mcnemar.p_value": 1.0,
+     "blocks.#": 1
+    }
+   },
+   {
+    "why": "One of 4 cases drops by 1/4: mean -0.0625, spread 0.125, standard error 0.0625, range -0.0625 plus or minus 0.1989. (2.8*0.125/0.0625)^2=31.4, so 32 cases are needed. Cost goes from 0.010 to 0.015, which is 50% more.",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"a\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"b\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"c\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.01}\n{\"case_id\": \"d\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.01}\n",
+     "new.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"a\", \"trial\": 4, \"passed\": false, \"cost_usd\": 0.015}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"b\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"c\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": true, \"cost_usd\": 0.015}\n{\"case_id\": \"d\", \"trial\": 4, \"passed\": true, \"cost_usd\": 0.015}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "WARN",
+     "ci95": [
+      -0.2614,
+      0.1364
+     ],
+     "cost_change": 0.5,
+     "warnings.#": 2,
+     "blocks.#": 0
+    },
+    "says": [
+     "about 32 cases needed"
+    ]
+   },
+   {
+    "why": "32 cases, half of them drop by 1/2. Mean -0.25, spread 0.5*sqrt(8/31)=0.2540, standard error 0.04490. The table value of t for 31 is 2.0395, not 1.96: range -0.25 plus or minus 0.0916.",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"c00\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c00\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c01\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c01\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c02\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c02\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c03\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c03\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c04\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c04\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c05\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c05\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c06\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c06\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c07\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c07\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c08\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c08\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c09\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c09\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c10\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c10\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c11\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c11\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c12\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c12\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c13\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c13\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c14\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c14\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c15\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c15\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c16\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c16\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c17\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c17\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c18\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c18\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c19\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c19\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c20\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c20\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c21\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c21\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c22\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c22\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c23\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c23\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c24\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c24\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c25\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c25\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c26\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c26\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c27\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c27\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c28\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c28\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c29\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c29\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c30\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c30\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c31\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c31\", \"trial\": 2, \"passed\": true}\n",
+     "new.jsonl": "{\"case_id\": \"c00\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c00\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c01\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c01\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c02\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c02\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c03\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c03\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c04\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c04\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c05\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c05\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c06\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c06\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c07\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c07\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c08\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c08\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c09\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c09\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c10\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c10\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c11\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c11\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c12\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c12\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c13\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c13\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c14\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c14\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c15\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c15\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c16\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c16\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c17\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c17\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c18\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c18\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c19\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c19\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c20\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c20\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c21\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c21\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c22\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c22\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c23\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c23\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c24\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c24\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c25\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c25\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c26\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c26\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c27\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c27\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c28\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c28\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c29\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c29\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c30\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c30\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c31\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c31\", \"trial\": 2, \"passed\": true}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "ci95": [
+      -0.3416,
+      -0.1584
+     ]
+    }
+   },
+   {
+    "why": "5 cases go from always to never and 1 the other way round. Chance of 5 or more of 6: (6+1)/64=0.1094",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"e\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"e\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"e\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"f\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"f\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"f\", \"trial\": 3, \"passed\": false}\n",
+     "new.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"d\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"d\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"d\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"e\", \"trial\": 1, \"passed\": false}\n{\"case_id\": \"e\", \"trial\": 2, \"passed\": false}\n{\"case_id\": \"e\", \"trial\": 3, \"passed\": false}\n{\"case_id\": \"f\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"f\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"f\", \"trial\": 3, \"passed\": true}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "mcnemar.pass_to_fail": 5,
+     "mcnemar.fail_to_pass": 1,
+     "mcnemar.p_value": 0.1094
+    }
+   },
+   {
+    "why": "A critical case fails once, a case is missing and a set-aside case has no owner: three reasons to block",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json",
+     "--quarantine",
+     "q.json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true, \"critical\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true, \"critical\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true, \"critical\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"c\", \"trial\": 3, \"passed\": true}\n",
+     "new.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true, \"critical\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true, \"critical\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": false, \"critical\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": true}\n",
+     "q.json": {
+      "quarantine": [
+       {
+        "case_id": "b",
+        "owner": null,
+        "expires": "2027-01-31"
+       }
+      ]
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCK",
+     "blocks.#": 3,
+     "quarantined": []
+    },
+    "says": [
+     "b: quarantine needs an owner",
+     "a (3/3 -> 2/3)",
+     "missing from candidate: c"
+    ]
+   },
+   {
+    "why": "The same results twice",
+    "args": [
+     "--baseline",
+     "base.jsonl",
+     "--candidate",
+     "new.jsonl",
+     "--today",
+     "2026-12-01",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "base.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": false}\n",
+     "new.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"a\", \"trial\": 3, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 1, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 2, \"passed\": true}\n{\"case_id\": \"b\", \"trial\": 3, \"passed\": false}\n"
+    },
+    "gives": {
+     "verdict": "PASS",
+     "mean_delta": 0.0
+    }
+   }
+  ]
+ },
+ "trajectory_checker.py": {
+  "title": "Tool call checker",
+  "about": "Compares the tools an agent called with the ones each test case expects or forbids.",
+  "needs": "A JSON file with the expected steps and a JSONL file with the calls",
+  "problems": [
+   "A misspelled setting in the expected steps, such as forbiden, is ignored. A case without any expected or forbidden step always passes."
+  ],
+  "cases": [
+   {
+    "why": "Two searches are expected, one of them for x. The agent did both, the one for x first. Any order is allowed, so all fits.",
+    "args": [
+     "--spec",
+     "s.json",
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "a": {
+       "expected": [
+        {
+         "tool": "search",
+         "args": {}
+        },
+        {
+         "tool": "search",
+         "args": {
+          "q": "x"
+         }
+        }
+       ],
+       "match": "unordered"
+      }
+     },
+     "r.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"trajectory\": [{\"tool\": \"search\", \"args\": {\"q\": \"x\"}}, {\"tool\": \"search\", \"args\": {\"q\": \"y\"}}]}\n"
+    },
+    "gives": {
+     "verdict": "ALL_MATCH",
+     "trials_deviating": 0
+    }
+   },
+   {
+    "why": "Trial 1 swaps two steps of a strict order. Trial 2 is right. Case b never ran.",
+    "args": [
+     "--spec",
+     "s.json",
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "a": {
+       "expected": [
+        {
+         "tool": "read",
+         "args": {}
+        },
+        {
+         "tool": "write",
+         "args": {}
+        }
+       ],
+       "match": "strict"
+      },
+      "b": {
+       "expected": []
+      }
+     },
+     "r.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"trajectory\": [{\"tool\": \"write\", \"args\": {}}, {\"tool\": \"read\", \"args\": {}}]}\n{\"case_id\": \"a\", \"trial\": 2, \"trajectory\": [{\"tool\": \"read\", \"args\": {}}, {\"tool\": \"write\", \"args\": {}}]}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "DEVIATIONS",
+     "trials[].ok": [
+      false,
+      true
+     ],
+     "trials[0].findings[].kind": [
+      "ORDER"
+     ],
+     "cases_not_run": [
+      "b"
+     ]
+    }
+   },
+   {
+    "why": "The needed step is there, but a forbidden tool was called and 3 calls are more than 2",
+    "args": [
+     "--spec",
+     "s.json",
+     "--results",
+     "r.jsonl",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "a": {
+       "expected": [
+        {
+         "tool": "find",
+         "args": {}
+        }
+       ],
+       "forbidden": [
+        "delete"
+       ],
+       "max_calls": 2
+      }
+     },
+     "r.jsonl": "{\"case_id\": \"a\", \"trial\": 1, \"trajectory\": [{\"tool\": \"find\", \"args\": {}}, {\"tool\": \"find\", \"args\": {}}, {\"tool\": \"delete\", \"args\": {}}]}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "FORBIDDEN_TOOL_CALLED",
+     "finding_counts": {
+      "FORBIDDEN_TOOL": 1,
+      "TOO_MANY_CALLS": 1
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,209 @@
+{
+ "ship_gate_scanner.py": {
+  "title": "Check before launch",
+  "about": "Looks through a project folder for common reasons not to deploy yet, and lists what a person must confirm.",
+  "needs": "A project folder",
+  "problems": [
+   "It searches for text patterns line by line. It gives false alarms and misses things. A pass is not proof of safety, so open each file it names.",
+   "With --no-interactive or --json the manual checks count as open, so a full run always ends in DO NOT SHIP.",
+   "Secrets are searched only in script and JSON files, and in projects with folders such as src or app only there. Python code and .env files are not searched for secrets.",
+   "Any use of md5, sha1 or sha256 as a call is reported as weak password storage, while createHash('md5') is missed.",
+   "Made for JavaScript with some Python. Most checks say little about Go, Ruby or PHP.",
+   "An unknown folder or category ends with exit code 1, the same as DO NOT SHIP."
+  ],
+  "cases": [
+   {
+    "why": "Planted: one catch {} without a variable and one open TODO about auth. The TODO about an author and the address of the repository are harmless. A lockfile is there.",
+    "args": [
+     "app",
+     "--category",
+     "code",
+     "--json"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "demo",
+      "repository": {
+       "url": "https://github.com/example/demo"
+      },
+      "dependencies": {
+       "express": "4.19.2",
+       "@supabase/supabase-js": "2.45.0"
+      }
+     },
+     "app/package-lock.json": "{}",
+     "app/.gitignore": "node_modules\n.env\n",
+     "app/src/a.js": "// TODO: add auth check\n// TODO: author name in footer\ntry { go() } catch {}\n"
+    },
+    "exit": 1,
+    "gives": {
+     "results[1].id": "CODE-03",
+     "results[1].status": "FAIL",
+     "results[1].findings[].line": [
+      3
+     ],
+     "results[2].id": "CODE-07",
+     "results[2].findings[].line": [
+      1
+     ],
+     "results[0].status": "PASS",
+     "results[6].status": "PASS",
+     "summary.critical": 1,
+     "summary.high": 1,
+     "summary.verdict": "DO_NOT_SHIP"
+    }
+   },
+   {
+    "why": "Two tables written in lower case, one protected by row rules. 1 of 2 must be reported as critical. The three manual database checks for backups and restore (critical) and two more (high) stay open: critical 1 + 2 = 3, high 2.",
+    "args": [
+     "app",
+     "--category",
+     "DB",
+     "--json"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "demo",
+      "repository": {
+       "url": "https://github.com/example/demo"
+      },
+      "dependencies": {
+       "express": "4.19.2",
+       "@supabase/supabase-js": "2.45.0"
+      }
+     },
+     "app/package-lock.json": "{}",
+     "app/.gitignore": "node_modules\n.env\n",
+     "app/supabase/migrations/1.sql": "create table teams (id int);\ncreate table notes (id int);\nalter table teams enable row level security;\n"
+    },
+    "exit": 1,
+    "gives": {
+     "stack.has_supabase": true,
+     "results[3].id": "DB-07",
+     "results[3].status": "FAIL",
+     "results[3].findings.#": 2,
+     "summary.critical": 3,
+     "summary.high": 2
+    }
+   },
+   {
+    "why": "The only address is the repository of the project itself, and all versions are fixed. No dependency problem exists and this category has no manual checks, so it is clear.",
+    "args": [
+     "app",
+     "--category",
+     "DEP",
+     "--no-interactive"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "demo",
+      "repository": {
+       "url": "https://github.com/example/demo"
+      },
+      "dependencies": {
+       "express": "4.19.2",
+       "@supabase/supabase-js": "2.45.0"
+      }
+     },
+     "app/package-lock.json": "{}",
+     "app/.gitignore": "node_modules\n.env\n"
+    },
+    "says": [
+     "VERDICT: CLEAR TO SHIP"
+    ],
+    "never": [
+     "FAIL  "
+    ]
+   },
+   {
+    "why": "One dependency comes from a Git address and one has the version *. DEP-01 and DEP-06 must fail, DEP-05 not. Both are high: exit code 2.",
+    "args": [
+     "app",
+     "--category",
+     "DEP",
+     "--json"
+    ],
+    "files": {
+     "app/package.json": "{\n \"dependencies\": {\n  \"one\": \"git+https://example.test/one.git\",\n  \"two\": \"*\"\n }\n}\n"
+    },
+    "exit": 2,
+    "gives": {
+     "results[].status": [
+      "FAIL",
+      "PASS",
+      "FAIL"
+     ],
+     "results[0].findings[].line": [
+      3
+     ],
+     "results[2].findings[].line": [
+      4
+     ],
+     "summary.verdict": "SHIP_WITH_CAUTION"
+    }
+   },
+   {
+    "why": "key={...} in a React list is normal and must pass. The token in an address must be reported, on line 2 only.",
+    "args": [
+     "app",
+     "--category",
+     "SEC",
+     "--json"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "demo",
+      "repository": {
+       "url": "https://github.com/example/demo"
+      },
+      "dependencies": {
+       "express": "4.19.2",
+       "@supabase/supabase-js": "2.45.0"
+      }
+     },
+     "app/package-lock.json": "{}",
+     "app/.gitignore": "node_modules\n.env\n",
+     "app/src/list.jsx": "const a = <li key={item.id}>{item.name}</li>\nconst b = '/reset?token=' + code\n"
+    },
+    "exit": 1,
+    "gives": {
+     "results[8].id": "SEC-14",
+     "results[8].status": "FAIL",
+     "results[8].findings[].line": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "There is no category SEQ. It must be refused, not answered with a clear verdict.",
+    "args": [
+     "app",
+     "--category",
+     "SEQ",
+     "--no-interactive"
+    ],
+    "files": {
+     "app/package.json": {
+      "name": "demo",
+      "repository": {
+       "url": "https://github.com/example/demo"
+      },
+      "dependencies": {
+       "express": "4.19.2",
+       "@supabase/supabase-js": "2.45.0"
+      }
+     },
+     "app/package-lock.json": "{}",
+     "app/.gitignore": "node_modules\n.env\n"
+    },
+    "exit": 1,
+    "says": [
+     "unknown category"
+    ],
+    "never": [
+     "VERDICT"
+    ]
+   }
+  ]
+ }
+}

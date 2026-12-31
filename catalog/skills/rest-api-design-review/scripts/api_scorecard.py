@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 API Scorecard - Comprehensive API design quality assessment tool.
 
@@ -32,6 +33,52 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+
+
+def inlined(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Copy a spec with references to shared parameters, bodies and responses filled in, and path-level parameters given to each operation."""
+    spec = json.loads(json.dumps(spec))
+
+    def follow(value):
+        for _ in range(20):
+            ref = value.get('$ref') if isinstance(value, dict) else None
+            if not isinstance(ref, str) or not ref.startswith('#/'):
+                return value
+            target = spec
+            for part in ref[2:].split('/'):
+                target = target.get(part.replace('~1', '/').replace('~0', '~')) if isinstance(target, dict) else None
+            if target is None:
+                return value
+            value = target
+        return value
+
+    methods = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'}
+    for path, item in list(spec.get('paths', {}).items()):
+        item = spec['paths'][path] = follow(item)
+        if not isinstance(item, dict):
+            continue
+        for method, operation in item.items():
+            if method.lower() not in methods or not isinstance(operation, dict):
+                continue
+            merged = {}
+            for param in map(follow, item.get('parameters', []) + operation.get('parameters', [])):
+                merged[(param.get('name') or param.get('$ref'), param.get('in'))] = param
+            operation['parameters'] = list(merged.values())
+            if 'requestBody' in operation:
+                operation['requestBody'] = follow(operation['requestBody'])
+            operation['responses'] = {code: follow(r) for code, r in (operation.get('responses') or {}).items()}
+    return spec
+
+
+def unusable(spec: Any) -> str:
+    """Why a file cannot be judged, or an empty text."""
+    if not isinstance(spec, dict) or not str(spec.get('openapi', '')).startswith('3'):
+        return "is not an OpenAPI 3 file. Convert Swagger 2 files to OpenAPI 3 first"
+    if not isinstance(spec.get('paths'), dict) or not spec['paths']:
+        return "has no paths, so there is nothing to judge"
+    if re.search(r'"\$ref": "(?!#)', json.dumps(spec)):
+        print("Warning: references to other files are not followed. Bundle the spec into one file first.", file=sys.stderr)
+    return ""
 
 
 class ScoreCategory(Enum):
@@ -140,7 +187,7 @@ class APIScoringEngine:
     
     def score_api(self, spec: Dict[str, Any]) -> APIScorecard:
         """Generate comprehensive API scorecard."""
-        self.spec = spec
+        self.spec = inlined(spec)
         self.scorecard = APIScorecard()
         
         # Extract basic API info
@@ -433,7 +480,7 @@ class APIScoringEngine:
         restful_patterns = 0
         for path in paths.keys():
             # Look for patterns like /resources/{id} or /resources
-            if re.match(r'^/[a-z-]+(/\{[^}]+\})?(/[a-z-]+)*$', path):
+            if re.match(r'^(?:/api)?(?:/v\d+)?(?:/[a-z][a-z0-9-]*(?:/\{[^}]+\})?)+$', path):
                 restful_patterns += 1
         
         structure_score += (restful_patterns / total_paths) * 30
@@ -492,7 +539,7 @@ class APIScoringEngine:
         if method == 'GET':
             return not has_request_body  # GET should not have body
         elif method == 'POST':
-            return not path_has_id  # POST typically for collections
+            return not path.rstrip('/').endswith('}')  # POST typically for collections
         elif method == 'PUT':
             return path_has_id and has_request_body  # PUT for specific resources
         elif method == 'PATCH':
@@ -899,11 +946,10 @@ class APIScoringEngine:
                 total_operations += 1
                 
                 # Check if operation has security requirements
-                operation_security = operation.get('security')
+                # An empty list, or an empty choice in it, means that no login is needed
+                operation_security = operation.get('security', global_security)
                 
-                if operation_security is not None:
-                    secured_operations += 1
-                elif global_security:
+                if operation_security and all(operation_security):
                     secured_operations += 1
         
         return (secured_operations / total_operations * 100) if total_operations > 0 else 0
@@ -1076,6 +1122,9 @@ class APIScoringEngine:
         """Check if schema has link-like properties."""
         if not isinstance(schema, dict):
             return False
+        ref = schema.get('$ref')
+        if isinstance(ref, str) and ref.startswith('#/components/schemas/'):
+            schema = self.spec.get('components', {}).get('schemas', {}).get(ref.rsplit('/', 1)[1], {})
         
         properties = schema.get('properties', {})
         link_indicators = {'links', '_links', 'href', 'url', 'self', 'next', 'prev'}
@@ -1133,6 +1182,9 @@ class APIScoringEngine:
         """Check if error schema has detailed information."""
         if not isinstance(schema, dict):
             return False
+        ref = schema.get('$ref')
+        if isinstance(ref, str) and ref.startswith('#/components/schemas/'):
+            schema = self.spec.get('components', {}).get('schemas', {}).get(ref.rsplit('/', 1)[1], {})
         
         properties = schema.get('properties', {})
         error_fields = {'error', 'message', 'details', 'code', 'timestamp'}
@@ -1624,6 +1676,10 @@ Examples:
         return 1
     except json.JSONDecodeError as e:
         print(f"Error: Invalid JSON in '{args.spec_file}': {e}", file=sys.stderr)
+        return 1
+    
+    if unusable(spec):
+        print(f"Error: '{args.spec_file}' {unusable(spec)}.", file=sys.stderr)
         return 1
     
     # Initialize scoring engine and generate scorecard

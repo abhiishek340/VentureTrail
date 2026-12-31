@@ -61,6 +61,20 @@ def load_json_input(input_path: Optional[str]) -> Optional[Dict[str, Any]]:
     return None
 
 
+OTHER_TOOLS = ("python3", "python", "go", "terraform", "hadolint", "docker")
+
+
+def node_part(commands: List[str]) -> List[str]:
+    """Commands for the Node job. Those of other languages need other tools."""
+    return [c for c in commands if c.split()[0] not in OTHER_TOOLS] or ["echo 'No command configured'"]
+
+
+def python_install(signals: Dict[str, Any]) -> str:
+    if signals.get("requirements", not signals.get("pyproject")):
+        return "python3 -m pip install -r requirements.txt pytest"  # noqa: SEC-AUDITOR (step text in the generated CI file)
+    return "python3 -m pip install . pytest"  # noqa: SEC-AUDITOR (step text in the generated CI file)
+
+
 def detect_stack(repo: Path) -> Dict[str, Any]:
     scripts = {}
     pkg_file = repo / "package.json"
@@ -81,18 +95,25 @@ def detect_stack(repo: Path) -> Dict[str, Any]:
     if (repo / "go.mod").exists():
         languages.append("go")
 
+    node = "pnpm" if (repo / "pnpm-lock.yaml").exists() else "yarn" if (repo / "yarn.lock").exists() else "npm"
     return {
         "languages": sorted(set(languages)),
         "signals": {
             "pnpm_lock": (repo / "pnpm-lock.yaml").exists(),
             "yarn_lock": (repo / "yarn.lock").exists(),
             "npm_lock": (repo / "package-lock.json").exists(),
+            "pyproject": (repo / "pyproject.toml").exists(),
+            "requirements": (repo / "requirements.txt").exists(),
             "dockerfile": (repo / "Dockerfile").exists(),
         },
-        "lint_commands": ["npm run lint"] if "lint" in scripts else [],
-        "test_commands": ["npm test"] if "test" in scripts else [],
-        "build_commands": ["npm run build"] if "build" in scripts else [],
+        "lint_commands": [f"{node} run lint"] if "lint" in scripts else [],
+        "test_commands": [f"{node} test"] if "test" in scripts else [],
+        "build_commands": [f"{node} run build"] if "build" in scripts else [],
     }
+
+
+def has_lock(signals: Dict[str, Any]) -> bool:
+    return any(signals.get(k) for k in ("pnpm_lock", "yarn_lock", "npm_lock"))
 
 
 def select_node_install(signals: Dict[str, Any]) -> str:
@@ -100,7 +121,7 @@ def select_node_install(signals: Dict[str, Any]) -> str:
         return "pnpm install --frozen-lockfile"
     if signals.get("yarn_lock"):
         return "yarn install --frozen-lockfile"
-    return "npm ci"
+    return "npm ci" if signals.get("npm_lock") else "npm install"
 
 
 def github_yaml(stack: Dict[str, Any]) -> str:
@@ -132,11 +153,11 @@ def github_yaml(stack: Dict[str, Any]) -> str:
                 "      - uses: actions/setup-node@v4",
                 "        with:",
                 "          node-version: '24'",
-                f"          cache: '{'pnpm' if signals.get('pnpm_lock') else 'yarn' if signals.get('yarn_lock') else 'npm'}'",
+                *([f"          cache: '{'pnpm' if signals.get('pnpm_lock') else 'yarn' if signals.get('yarn_lock') else 'npm'}'"] if has_lock(signals) else []),
                 f"      - run: {select_node_install(signals)}",
             ]
         )
-        for cmd in lint_cmds + test_cmds + build_cmds:
+        for cmd in [c for cmds in (lint_cmds, test_cmds, build_cmds) for c in node_part(cmds)]:
             lines.append(f"      - run: {cmd}")
 
     if "python" in langs:
@@ -150,7 +171,7 @@ def github_yaml(stack: Dict[str, Any]) -> str:
                 "        with:",
                 "          python-version: '3.12'",
                 "      - run: python3 -m pip install -U pip",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "      - run: python3 -m pip install -r requirements.txt",  # noqa: SEC-AUDITOR (step text in the generated CI file)
+                f"      - run: {python_install(signals)}",
                 "      - run: python3 -m pytest",
             ]
         )
@@ -164,7 +185,7 @@ def github_yaml(stack: Dict[str, Any]) -> str:
                 "      - uses: actions/checkout@v4",
                 "      - uses: actions/setup-go@v5",
                 "        with:",
-                "          go-version: '1.22'",
+                "          go-version-file: go.mod",
                 "      - run: go test ./...",
                 "      - run: go build ./...",
             ]
@@ -204,7 +225,8 @@ def gitlab_yaml(stack: Dict[str, Any]) -> str:
     ]
 
     if "node" in langs:
-        install_cmd = select_node_install(signals)
+        install_cmd = ("corepack enable && " if signals.get("pnpm_lock") else "") + select_node_install(signals)
+        lint_cmds, test_cmds, build_cmds = node_part(lint_cmds), node_part(test_cmds), node_part(build_cmds)
         lines.extend(
             [
                 "node_lint:",
@@ -250,7 +272,7 @@ def gitlab_yaml(stack: Dict[str, Any]) -> str:
                 "  stage: test",
                 "  script:",
                 "    - python3 -m pip install -U pip",  # noqa: SEC-AUDITOR (step text in the generated CI file)
-                "    - python3 -m pip install -r requirements.txt",  # noqa: SEC-AUDITOR (step text in the generated CI file)
+                f"    - {python_install(signals)}",
                 "    - python3 -m pytest",
             ]
         )
@@ -260,7 +282,7 @@ def gitlab_yaml(stack: Dict[str, Any]) -> str:
             [
                 "",
                 "go_test:",
-                "  image: golang:1.22",
+                "  image: golang:1",
                 "  stage: test",
                 "  script:",
                 "    - go test ./...",
@@ -299,10 +321,18 @@ def main() -> int:
             raise CLIError(f"Invalid repo path: {repo}")
         stack = detect_stack(repo)
 
+    if not stack.get("languages"):
+        raise CLIError("No known language found, so no pipeline is written")
+
     if args.platform == "github":
         yaml_content = github_yaml(stack)
     else:
         yaml_content = gitlab_yaml(stack)
+
+    commands = [c for key in ("lint_commands", "test_commands", "build_commands") for c in stack.get(key) or []]
+    missing = [c for c in commands if f" {c}\n" not in yaml_content]
+    if missing:
+        yaml_content += "\n# Not in this pipeline. Add them in a job that has their tools:\n" + "".join(f"#   {c}\n" for c in missing)
 
     output_path = args.output or "stdout"
     if args.output:
@@ -316,7 +346,7 @@ def main() -> int:
         platform=args.platform,
         output=output_path,
         stages=["lint", "test", "build"],
-        uses_cache=True,
+        uses_cache=args.platform == "github" and "node" in stack.get("languages", []) and has_lock(stack.get("signals", {})),
         languages=stack.get("languages", []),
     )
 

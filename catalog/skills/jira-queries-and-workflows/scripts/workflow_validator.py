@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Workflow Validator
 
@@ -89,38 +90,45 @@ def check_orphan_states(
     transitions: List[Dict[str, str]],
     initial_state: Optional[str],
 ) -> List[Dict[str, str]]:
-    """Find states with no incoming transitions (except the initial state)."""
+    """Find states that no path from the initial state leads to."""
     findings = []
-    incoming = set()
-    for t in transitions:
-        incoming.add(t.get("to", "").lower())
-
     initial_lower = (initial_state or "").lower()
+    if initial_lower not in {s.lower() for s in states}:
+        return [{
+            "rule": "undefined_state_reference",
+            "severity": "error",
+            "message": f"The initial state '{initial_state}' is not one of the states.",
+        }]
+    reached, waiting = set(), [initial_lower]
+    while waiting:
+        here = waiting.pop()
+        if here not in reached:
+            reached.add(here)
+            waiting.extend(t.get("to", "").lower() for t in transitions if t.get("from", "").lower() == here)
 
     for state in states:
         state_lower = state.lower()
-        if state_lower not in incoming and state_lower != initial_lower:
+        if state_lower not in reached:
             findings.append({
                 "rule": "orphan_state",
                 "severity": "warning",
-                "message": f"State '{state}' has no incoming transitions and is not the initial state. "
-                           f"This state may be unreachable.",
+                "message": f"State '{state}' cannot be reached from the initial state '{initial_state}'.",
             })
 
     return findings
 
 
-def check_missing_terminal_state(states: List[str]) -> List[Dict[str, str]]:
+def check_missing_terminal_state(states: List[str], terminal_states: Set[str]) -> List[Dict[str, str]]:
     """Check that at least one terminal/done state exists."""
     findings = []
     states_lower = {s.lower() for s in states}
 
-    has_terminal = bool(states_lower & REQUIRED_TERMINAL_STATES)
+    has_terminal = bool(states_lower & terminal_states)
     if not has_terminal:
         findings.append({
             "rule": "missing_terminal_state",
             "severity": "error",
-            "message": f"No terminal state found. Expected one of: {', '.join(sorted(REQUIRED_TERMINAL_STATES))}. "
+            "message": f"No terminal state found. Expected one of: {', '.join(sorted(REQUIRED_TERMINAL_STATES))}, or your own under terminal_states. "
                        f"Issues cannot be marked as complete.",
         })
 
@@ -275,7 +283,7 @@ def validate_workflow(data: Dict[str, Any]) -> Dict[str, Any]:
     all_findings.extend(check_state_count(states))
     all_findings.extend(check_dead_end_states(states, transitions, terminal_states))
     all_findings.extend(check_orphan_states(states, transitions, initial_state))
-    all_findings.extend(check_missing_terminal_state(states))
+    all_findings.extend(check_missing_terminal_state(states, terminal_states))
     all_findings.extend(check_duplicate_transition_names(transitions))
     all_findings.extend(check_missing_transitions(states, transitions))
     all_findings.extend(check_circular_paths(states, transitions, terminal_states))
@@ -286,7 +294,7 @@ def validate_workflow(data: Dict[str, Any]) -> Dict[str, Any]:
     penalty = 0
     for finding in all_findings:
         severity = finding["severity"]
-        summary[severity] = summary.get(severity, 0) + 1
+        summary[{"error": "errors", "warning": "warnings"}.get(severity, severity)] += 1
         penalty += SEVERITY_WEIGHTS.get(severity, 0)
 
     health_score = max(0, 100 - penalty)

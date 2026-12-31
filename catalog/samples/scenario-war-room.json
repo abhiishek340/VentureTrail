@@ -1,0 +1,105 @@
+{
+ "scenario_modeler.py": {
+  "title": "Several setbacks at once",
+  "about": "Shows what one, two or three setbacks together do to yearly revenue and runway.",
+  "needs": "Answers to its questions with --interactive. Without it a made-up company is shown",
+  "problems": [
+   "The way setbacks make each other worse (1.3, 1.2 and 1.15 times) exists only in the made-up company and is invented. For your own scenario the losses are only added up.",
+   "How many months of runway a setback costs is your own guess. It is not worked out from burn. Use the formula runway for that.",
+   "The middle case always takes the first two setbacks, so enter the worst ones first.",
+   "Yearly burn / ARR is not the burn multiple. The formula burn_multiple works that out from new revenue.",
+   "The warning signs are general examples chosen by words in the name."
+  ],
+  "cases": [
+   {
+    "why": "The made-up company: 2,000,000 a year, 14 months, burn 140,000. One setback: 28% = 560,000, 14-4 = 10 months, 1,680,000/1,440,000 = 1.17. Two: 1.3 x 1.2 = 1.56, 560,000 x 1.56 = 873,600 (43.7%), 14-7-0.56x2 = 5.88 months, 2,620,800/1,126,400 = 2.33. Three: 1.56 x 1.15 = 1.794, 33% x 1.794 = 1,184,040, 14-8-0.794x2 = 4.41.",
+    "args": [
+     "--json"
+    ],
+    "gives": {
+     "made_up_example": true,
+     "base.arr_at_risk_usd": 560000,
+     "base.projected_arr_usd": 1440000,
+     "base.runway_months": 10,
+     "base.yearly_burn_to_arr": 1.2,
+     "base.existential_risk": false,
+     "base.affected_domains": [
+      "Financial (CFO)",
+      "Revenue (CRO)",
+      "Operations (COO)"
+     ],
+     "stress.cascade_multiplier": 1.56,
+     "stress.arr_at_risk_usd": 873600,
+     "stress.arr_at_risk_pct": 43.7,
+     "stress.runway_months": 5.9,
+     "stress.yearly_burn_to_arr": 2.3,
+     "stress.existential_risk": true,
+     "severe.cascade_multiplier": 1.79,
+     "severe.arr_at_risk_usd": 1184040,
+     "severe.projected_arr_usd": 815960,
+     "severe.runway_months": 4.4
+    }
+   },
+   {
+    "why": "Own figures: 1,200,000 a year, 12 months, burn 50,000. Loses 25% and 3 months, then 10% and 1 month. One: 300,000 lost, 9 months, 600,000/900,000 = 0.7. Two: 35% = 420,000, 8 months, 600,000/780,000 = 0.8, below 9 months.",
+    "args": [
+     "--interactive",
+     "--json"
+    ],
+    "stdin": "Bad spring\n1,200,000\n12\n50000\nBig client leaves\n\n20\n25%\n3\n60\nPrice war\n\n30\n10\n1\n90\n\n",
+    "gives": {
+     "scenario": "Bad spring",
+     "made_up_example": false,
+     "base.projected_arr_usd": 900000,
+     "base.runway_months": 9,
+     "base.yearly_burn_to_arr": 0.7,
+     "base.board_escalation_required": false,
+     "stress.arr_at_risk_usd": 420000,
+     "stress.runway_months": 8,
+     "stress.yearly_burn_to_arr": 0.8,
+     "stress.board_escalation_required": true
+    }
+   },
+   {
+    "why": "A company before its first sale: nothing to lose, no ratio, only the runway shrinks from 10 to 6.",
+    "args": [
+     "-i",
+     "--json"
+    ],
+    "stdin": "Before sales\n0\n10\n30000\nGrant is late\n\n50\n0\n4\n30\n\n",
+    "gives": {
+     "base.arr_at_risk_usd": 0,
+     "base.arr_at_risk_pct": 0,
+     "base.yearly_burn_to_arr": null,
+     "base.runway_months": 6
+    }
+   },
+   {
+    "why": "No setback was named. The made-up company must not appear as an answer.",
+    "args": [
+     "-i"
+    ],
+    "stdin": "Empty\n1000\n10\n100\n\n",
+    "exit": 1,
+    "says": [
+     "Name at least one setback"
+    ],
+    "never": [
+     "Top customer churn"
+    ]
+   },
+   {
+    "why": "The report for people: 0.15 x 0.25 x 0.20 = 0.75%, shown as 0.8%, and a note that the company is made up.",
+    "args": [],
+    "says": [
+     "This company is made up",
+     "if independent): 0.8%",
+     "$874K (43.7%)"
+    ],
+    "never": [
+     "Burn multiple"
+    ]
+   }
+  ]
+ }
+}

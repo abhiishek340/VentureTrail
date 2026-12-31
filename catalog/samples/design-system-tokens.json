@@ -1,0 +1,79 @@
+{
+ "design_token_generator.py": {
+  "title": "Design tokens from a brand color",
+  "about": "Makes color, type, spacing and shadow values from one brand color, as JSON, CSS or SCSS.",
+  "needs": "A hex color, and if you like a style: modern, classic or playful",
+  "problems": [
+   "Only the primary and secondary colors come from your color. All other values are fixed presets.",
+   "Step 500 is a paler version of your color, not the color itself. The exact color is DEFAULT.",
+   "The palette is not checked for contrast. Check each text and background pair yourself.",
+   "Playful has no shadows of its own and uses the modern ones."
+  ],
+  "cases": [
+   {
+    "why": "Red has hue 0, so the opposite hue is 180, which is #00ffff. Sizes are 16 times 1.25 to a power: 16/1.5625 = 10.24, 16x1.5625 = 25, 16x1.25^6 = 61.04. Spacing step 8 is 8 px x 5 = 40. Step 900 of red: saturation 1, brightness 1 x (1-400/500) = 0.2, and 0.2x255 = 51 = hex 33. Classic corner is 4px.",
+    "args": [
+     "#FF0000",
+     "classic",
+     "json"
+    ],
+    "gives": {
+     "meta.style": "classic",
+     "colors.primary.DEFAULT": "#FF0000",
+     "colors.secondary.DEFAULT": "#00ffff",
+     "colors.primary.900": "#330000",
+     "typography.fontSize.xs": "10px",
+     "typography.fontSize.xl": "25px",
+     "typography.fontSize.5xl": "61px",
+     "spacing.8": "40px",
+     "borders.radius.DEFAULT": "4px"
+    }
+   },
+   {
+    "why": "SCSS variables start with a dollar sign and there is no :root block. The short color #06C means #0066CC.",
+    "args": [
+     "#06C",
+     "--format",
+     "scss"
+    ],
+    "says": [
+     "$colors-primary-DEFAULT: #0066CC;",
+     "$spacing-md: 16px;"
+    ],
+    "never": [
+     ":root",
+     "--spacing"
+    ]
+   },
+   {
+    "why": "The same value written as a CSS variable.",
+    "args": [
+     "#0066CC",
+     "modern",
+     "css"
+    ],
+    "says": [
+     ":root {",
+     "--colors-primary-DEFAULT: #0066CC;",
+     "--breakpoints-md: 768px;"
+    ],
+    "never": [
+     "$spacing"
+    ]
+   },
+   {
+    "why": "This is not a color, so it must be refused.",
+    "args": [
+     "#12345Z"
+    ],
+    "exit": 2,
+    "says": [
+     "must be a hex color"
+    ],
+    "never": [
+     "fontSize"
+    ]
+   }
+  ]
+ }
+}

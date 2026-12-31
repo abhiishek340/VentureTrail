@@ -169,6 +169,12 @@ def main(argv: List[str]) -> int:
     p.add_argument("--length", type=int, help="Total meeting length in minutes")
     p.add_argument("--sample", action="store_true", help="Run the embedded 3-topic sample")
     p.add_argument("--json", action="store_true", help="Emit machine-readable JSON instead of markdown")
+
+    def wrong_use(message: str) -> None:
+        print(f"error: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+    p.error = wrong_use
     args = p.parse_args(argv)
 
     if args.sample:

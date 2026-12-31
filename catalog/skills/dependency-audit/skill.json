@@ -68,10 +68,10 @@
   }
  },
  "files": {
-  "SKILL.md": "6ba73b96140c7c8e3e157b2df0290b4757066d52c77b5f3c0a75fb1fe02af230",
+  "SKILL.md": "caf17b99bc1a4ace63887d9509888221b70fecc30f622d8aaa714880575955f4",
   "references/dependency_management_best_practices.md": "2eafa69105d7c31bf50b693af656d4181250e241ea110eeba7227ecb29e24f90",
   "references/license_compatibility_matrix.md": "72f93ed003356daff4f0b722cfdc17456b3ca38f5d9e5a7c2cc2273289fa67be",
   "references/vulnerability_assessment_guide.md": "a53bbe11d50cd340147735b99c7520782a66ef70a7957dd8c5cbdcc48c0b592d",
-  "scripts/license_checker.py": "7fa7b6d19cc8de7d38850c24d1c8970fafac9df6bd4f44f883056745bd410dc8"
+  "scripts/license_checker.py": "24a343326fb4027139dc0167d77605ac7dd86c754854bcbaa340b133dc508f34"
  }
 }

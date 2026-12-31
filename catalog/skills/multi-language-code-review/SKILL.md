@@ -109,6 +109,8 @@ python scripts/code_quality_checker.py /path/to/code --json
 | Deep nesting | >4 levels |
 | High complexity | >10 branches |
 
+The script reports long functions, many parameters and high complexity. Check file size and nesting by hand.
+
 Language-specific checks are defined in each `languages/*.md` file.
 
 ---

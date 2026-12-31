@@ -67,8 +67,8 @@
   "assets/input-template.md": "235fcd9768c07b96baf32a34eea747d2647515dc4da067cc9ed5b0c61e1077b3",
   "references/benchmarks.md": "c06584d2494a41710f7ac6e16bf878742078413fa17a3255a94e7dd094af2c0c",
   "references/formulas.md": "df7acae541e96cb5164329e63aa1a4fdd9f67c32bf68a88e5f58ac07604497ff",
-  "scripts/metrics_calculator.py": "1bfcacc27aca6699cb955ec0dcfbad22bc5369617228b4744a8e26f1e4f176d9",
-  "scripts/quick_ratio_calculator.py": "f4e2c3e92dda6bac37ff5f1ea1b0e89c36d925df766e030265591eb20f03e66d",
-  "scripts/unit_economics_simulator.py": "db951c9c1bc6dca35c94ea0c6cfa7d02592b31b14e1b40502285f3ef131b0f45"
+  "scripts/metrics_calculator.py": "b8fed7a0891ae174ebfac14d2310cd02ec8998758aa42ba41fdd49d961f808cf",
+  "scripts/quick_ratio_calculator.py": "ce4b01d5caec5a62ec68a6bffe9168c78a7a1267aee16fbb2808dc9a431aaa8d",
+  "scripts/unit_economics_simulator.py": "dea4df3fe6e25a3fc5219fe7e17e2867726368f8982e08f34dd0571bbdbe65fa"
  }
 }

@@ -1,0 +1,287 @@
+{
+ "deflection_finder.py": {
+  "title": "Repeated questions",
+  "about": "Shows which support topics to answer with an article, speed up, or fix in the product.",
+  "needs": "Ticket export as CSV",
+  "problems": [
+   "Handle time saved is an upper limit. Measure it after the article is out",
+   "The words that mean a defect ('error', 'down', '500') are English"
+  ],
+  "cases": [
+   {
+    "why": "80 tickets. password reset 30 (27 with one answer = 90%, 30*4 min = 2 h): article. login code 25 (5 of 25 reopened = 20%, above 15%): fix. delivery date 20 (12 of 20 = 60%): speed up. other 5: fewer than 20, not ranked. All hours 2+5+2+1 = 10.",
+    "args": [
+     "--tickets",
+     "t.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "id,topic,macro,handle_time_min,reopened\n1,password reset,reset-steps,4,FALSE\n2,password reset,reset-steps,4,FALSE\n3,password reset,reset-steps,4,FALSE\n4,password reset,reset-steps,4,FALSE\n5,password reset,reset-steps,4,FALSE\n6,password reset,reset-steps,4,FALSE\n7,password reset,reset-steps,4,FALSE\n8,password reset,reset-steps,4,FALSE\n9,password reset,reset-steps,4,FALSE\n10,password reset,reset-steps,4,FALSE\n11,password reset,reset-steps,4,FALSE\n12,password reset,reset-steps,4,FALSE\n13,password reset,reset-steps,4,FALSE\n14,password reset,reset-steps,4,FALSE\n15,password reset,reset-steps,4,FALSE\n16,password reset,reset-steps,4,FALSE\n17,password reset,reset-steps,4,FALSE\n18,password reset,reset-steps,4,FALSE\n19,password reset,reset-steps,4,FALSE\n20,password reset,reset-steps,4,FALSE\n21,password reset,reset-steps,4,FALSE\n22,password reset,reset-steps,4,FALSE\n23,password reset,reset-steps,4,FALSE\n24,password reset,reset-steps,4,FALSE\n25,password reset,reset-steps,4,FALSE\n26,password reset,reset-steps,4,FALSE\n27,password reset,reset-steps,4,FALSE\n28,password reset,own words,4,FALSE\n29,password reset,own words,4,FALSE\n30,password reset,own words,4,FALSE\n31,login code,own words,12,TRUE\n32,login code,own words,12,TRUE\n33,login code,own words,12,TRUE\n34,login code,own words,12,TRUE\n35,login code,own words,12,TRUE\n36,login code,own words,12,FALSE\n37,login code,own words,12,FALSE\n38,login code,own words,12,FALSE\n39,login code,own words,12,FALSE\n40,login code,own words,12,FALSE\n41,login code,own words,12,FALSE\n42,login code,own words,12,FALSE\n43,login code,own words,12,FALSE\n44,login code,own words,12,FALSE\n45,login code,own words,12,FALSE\n46,login code,own words,12,FALSE\n47,login code,own words,12,FALSE\n48,login code,own words,12,FALSE\n49,login code,own words,12,FALSE\n50,login code,own words,12,FALSE\n51,login code,own words,12,FALSE\n52,login code,own words,12,FALSE\n53,login code,own words,12,FALSE\n54,login code,own words,12,FALSE\n55,login code,own words,12,FALSE\n56,delivery date,track-link,6,FALSE\n57,delivery date,track-link,6,FALSE\n58,delivery date,track-link,6,FALSE\n59,delivery date,track-link,6,FALSE\n60,delivery date,track-link,6,FALSE\n61,delivery date,track-link,6,FALSE\n62,delivery date,track-link,6,FALSE\n63,delivery date,track-link,6,FALSE\n64,delivery date,track-link,6,FALSE\n65,delivery date,track-link,6,FALSE\n66,delivery date,track-link,6,FALSE\n67,delivery date,track-link,6,FALSE\n68,delivery date,own words,6,FALSE\n69,delivery date,own words,6,FALSE\n70,delivery date,own words,6,FALSE\n71,delivery date,own words,6,FALSE\n72,delivery date,own words,6,FALSE\n73,delivery date,own words,6,FALSE\n74,delivery date,own words,6,FALSE\n75,delivery date,own words,6,FALSE\n76,other,own words,12,FALSE\n77,other,own words,12,FALSE\n78,other,own words,12,FALSE\n79,other,own words,12,FALSE\n80,other,own words,12,FALSE\n"
+    },
+    "exit": 2,
+    "gives": {
+     "tickets": 80,
+     "workload_h": 10,
+     "deflect_upper_bound_h": 2,
+     "ranked[].reason": [
+      "password reset",
+      "login code",
+      "delivery date"
+     ],
+     "ranked[].action": [
+      "DEFLECT",
+      "FIX_ROOT_CAUSE",
+      "AUTOMATE"
+     ],
+     "ranked[1].reopen_rate": 0.2,
+     "ranked[0].macro_concentration": 0.9,
+     "tail[].reason": [
+      "other"
+     ]
+    }
+   },
+   {
+    "why": "A file without topic or subject cannot be grouped.",
+    "args": [
+     "--tickets",
+     "t.csv"
+    ],
+    "files": {
+     "t.csv": "id,agent\n1,A\n"
+    },
+    "exit": 3,
+    "says": [
+     "needs id and topic"
+    ]
+   }
+  ]
+ },
+ "sla_check.py": {
+  "title": "Answer times",
+  "about": "Compares ticket times with your promised times and lists tickets that are late or nearly late.",
+  "needs": "Ticket export as CSV and your targets as JSON",
+  "problems": [
+   "The time zone is a fixed offset, so clock changes in spring and autumn are not followed",
+   "One set of working hours for all, no night shifts"
+  ],
+  "cases": [
+   {
+    "why": "6 March 2026 is a Friday. Ticket A from Friday 16:00: answer Monday 10:00 is 1+1 = 2 working hours, solved Monday 15:00 is 1+6 = 7. C is solved after 2. Middle of 7 and 2 is 4.5. B, urgent from Monday 08:00 to 17:00, is 9 hours old with 8 allowed: late, exit 4.",
+    "args": [
+     "--tickets",
+     "t.csv",
+     "--policy",
+     "p.json",
+     "--now",
+     "2026-03-09T17:00:00Z",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "id,priority,created_at,first_response_at,resolved_at,reopened\nA,High,2026-03-06T16:00:00Z,2026-03-09T10:00:00Z,2026-03-09T15:00:00Z,TRUE\nB,urgent,2026-03-09T08:00:00Z,2026-03-09T08:30:00Z,,\nC,High,2026-03-09T09:00:00Z,,2026-03-09T11:00:00Z,\n",
+     "p.json": {
+      "timezone_offset": "+00:00",
+      "business_hours": {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "start": "09:00",
+       "end": "17:00"
+      },
+      "targets": {
+       "High": {
+        "first_response_h": 4,
+        "resolution_h": 16,
+        "clock": "business"
+       },
+       "urgent": {
+        "first_response_h": 1,
+        "resolution_h": 8,
+        "clock": "calendar"
+       }
+      }
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BREACHED",
+     "open_breached.#": 1,
+     "open_breached[0].id": "B",
+     "open_breached[0].elapsed_h": 9,
+     "per_priority.high.first_response.p50_h": 2,
+     "per_priority.high.resolution.p50_h": 4.5,
+     "per_priority.high.resolution.attainment": 1,
+     "per_priority.high.reopen_rate": 0.5,
+     "ignored_priorities": []
+    }
+   },
+   {
+    "why": "Ticket A alone met both targets, nothing is open.",
+    "args": [
+     "--tickets",
+     "t.csv",
+     "--policy",
+     "p.json",
+     "--now",
+     "2026-03-09T17:00:00Z",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "id,priority,created_at,first_response_at,resolved_at,reopened\nA,High,2026-03-06T16:00:00Z,2026-03-09T10:00:00Z,2026-03-09T15:00:00Z,TRUE\n",
+     "p.json": {
+      "timezone_offset": "+00:00",
+      "business_hours": {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "start": "09:00",
+       "end": "17:00"
+      },
+      "targets": {
+       "High": {
+        "first_response_h": 4,
+        "resolution_h": 16,
+        "clock": "business"
+       },
+       "urgent": {
+        "first_response_h": 1,
+        "resolution_h": 8,
+        "clock": "calendar"
+       }
+      }
+     }
+    },
+    "gives": {
+     "verdict": "OK",
+     "open_breached": []
+    }
+   },
+   {
+    "why": "An answer before the question is a data error.",
+    "args": [
+     "--tickets",
+     "t.csv",
+     "--policy",
+     "p.json"
+    ],
+    "files": {
+     "t.csv": "id,priority,created_at,first_response_at,resolved_at,reopened\nD,High,2026-03-09T09:00:00Z,2026-03-08T09:00:00Z,,\n",
+     "p.json": {
+      "timezone_offset": "+00:00",
+      "business_hours": {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ],
+       "start": "09:00",
+       "end": "17:00"
+      },
+      "targets": {
+       "High": {
+        "first_response_h": 4,
+        "resolution_h": 16,
+        "clock": "business"
+       },
+       "urgent": {
+        "first_response_h": 1,
+        "resolution_h": 8,
+        "clock": "calendar"
+       }
+      }
+     }
+    },
+    "exit": 3,
+    "says": [
+     "first_response_at is before created_at"
+    ]
+   }
+  ]
+ },
+ "staffing_plan.py": {
+  "title": "Support staffing",
+  "about": "Works out how many support people each hour needs for phone, chat or e-mail.",
+  "needs": "Contacts per hour and average handling time",
+  "problems": [
+   "Erlang C assumes nobody hangs up and arrivals are random, so it asks for slightly too many people when many give up",
+   "--backlog counts only in async mode, and only within the hours you list",
+   "Several chats at once are counted as an equal split of time, which is optimistic"
+  ],
+  "cases": [
+   {
+    "why": "60 calls of 60 seconds is a load of 1. With 2 people the chance to wait is 1/3, so 1 - e^-1/3 = 0.877 are answered in 60 s (goal 0.8), wait 60/3 = 20 s. With 1 person the queue never ends. 2/0.7 = 2.86, so 3 on the roster.",
+    "args": [
+     "--arrivals",
+     "60",
+     "--aht",
+     "60",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "intervals[0].on_line": 2,
+     "intervals[0].service_level": 0.877,
+     "intervals[0].asa_s": 20,
+     "intervals[0].occupancy": 0.5,
+     "intervals[0].scheduled": 3
+    }
+   },
+   {
+    "why": "E-mail: 30 an hour of 600 s is 5 hours of work, 120 waiting over 8 hours adds 2.5. 7.5/0.85 = 8.8, so 9; 9/0.7 = 12.9, so 13.",
+    "args": [
+     "--mode",
+     "async",
+     "--arrivals",
+     "30",
+     "--aht",
+     "600",
+     "--backlog",
+     "120",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "intervals[0].work_hours_per_h": 7.5,
+     "intervals[0].on_line": 9,
+     "intervals[0].scheduled": 13
+    }
+   },
+   {
+    "why": "21 hours of work an hour at full use need 21 people, 21/0.7 = exactly 30 on the roster. 29 are planned, so one is missing and it ends with 2.",
+    "args": [
+     "--mode",
+     "async",
+     "--intervals",
+     "day.csv",
+     "--aht",
+     "3600",
+     "--max-occupancy",
+     "1",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "day.csv": "interval,arrivals,staffed\n09:00,21,29\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "SHORT",
+     "intervals[0].scheduled": 30,
+     "intervals[0].gap": -1
+    }
+   }
+  ]
+ }
+}

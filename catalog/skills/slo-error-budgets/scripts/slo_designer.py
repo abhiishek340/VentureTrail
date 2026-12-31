@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Generate a structured SLO definition.
 
 Enforces required fields (service, SLI type + definition, target, window,
@@ -14,13 +15,13 @@ from datetime import datetime, timezone
 
 SLI_TYPES = {
     "request-success-rate": {
-        "numerator": "count(http_requests_total{status=~\"2..|3..\"})",
-        "denominator": "count(http_requests_total)",
+        "numerator": "sum(rate(http_requests_total{status=~\"2..|3..\"}[5m]))",
+        "denominator": "sum(rate(http_requests_total[5m]))",
         "user_question": "Did the request succeed?",
     },
     "request-latency": {
-        "numerator": "count(http_request_duration_seconds < 0.5)",
-        "denominator": "count(http_request_duration_seconds)",
+        "numerator": "sum(rate(http_request_duration_seconds_bucket{le=\"0.5\"}[5m]))",
+        "denominator": "sum(rate(http_request_duration_seconds_count[5m]))",
         "user_question": "Was the response fast enough?",
     },
     "availability-time": {
@@ -146,10 +147,9 @@ def main():
         print(json.dumps(slo, indent=2))
     else:
         print(render_markdown(slo))
-        if missing:
-            print("")
-            print(f"WARNING: missing required fields: {', '.join(missing)}", file=sys.stderr)
-            print("SLO is NOT live until these are filled.", file=sys.stderr)
+    if missing:
+        print(f"WARNING: missing required fields: {', '.join(missing)}", file=sys.stderr)
+        print("SLO is NOT live until these are filled.", file=sys.stderr)
 
     return 1 if missing else 0
 

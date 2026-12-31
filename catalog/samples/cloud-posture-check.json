@@ -1,0 +1,248 @@
+{
+ "cloud_posture_check.py": {
+  "title": "AWS settings check",
+  "about": "Finds risky permissions, public access and open ports in one exported AWS file.",
+  "needs": "One JSON file: an IAM policy, a bucket configuration or a security group",
+  "problems": [
+   "Reads the file only, never your account. It does not weigh Condition, Deny, NotAction or NotPrincipal, so a finding may be blocked elsewhere and a risk written with NotAction is missed.",
+   "Combinations are found only inside one statement, not across statements or policies.",
+   "The severities are rules of thumb. A public web port 80 or 443 is reported as high, and missing encryption settings as high although AWS encrypts new objects by default.",
+   "Does not read bucket ACLs, IgnorePublicAcls or access logging. Azure and Google Cloud files are not understood.",
+   "An error also ends with exit code 1, the same as a high finding."
+  ],
+  "cases": [
+   {
+    "why": "Two actions that together let someone run code with a stronger role, on one named role. That is one finding for the actions (high, because the resource is named) and one for the pair (critical). The Deny statement must add nothing.",
+    "args": [
+     "policy.json",
+     "--json"
+    ],
+    "files": {
+     "policy.json": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:PassRole",
+         "ec2:RunInstances"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/app"
+       },
+       {
+        "Effect": "Deny",
+        "Action": "iam:CreateUser",
+        "Resource": "*"
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "summary.total_findings": 2,
+     "summary.critical": 1,
+     "summary.high": 1,
+     "findings[1].title": "Escalation Combo: PassRole + EC2 RunInstances"
+    }
+   },
+   {
+    "why": "iam:CreateAcc* covers iam:CreateAccessKey, so the wildcard must be found. The resource is named, so it is high.",
+    "args": [
+     "policy.json",
+     "--json"
+    ],
+    "files": {
+     "policy.json": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "iam:CreateAcc*",
+        "Resource": "arn:aws:iam::111122223333:role/app"
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "summary.total_findings": 1,
+     "summary.high": 1,
+     "findings[0].affected_actions": [
+      "iam:createacc*"
+     ]
+    }
+   },
+   {
+    "why": "s3:* on everything includes reading all objects: one data finding, high for a wildcard resource, raised one level to critical for regulated data.",
+    "args": [
+     "policy.json",
+     "--check",
+     "data-exfil",
+     "--severity-modifier",
+     "regulated-data",
+     "--json"
+    ],
+    "files": {
+     "policy.json": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "s3:*",
+        "Resource": "*"
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "summary.total_findings": 1,
+     "findings[0].severity": "critical"
+    }
+   },
+   {
+    "why": "A harmless policy. With all checks it must stay clean, and the bucket check must not run on a file that is not a bucket.",
+    "args": [
+     "policy.json",
+     "--check",
+     "all",
+     "--json"
+    ],
+    "files": {
+     "policy.json": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "cloudwatch:GetMetricData",
+        "Resource": "*"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "summary.total_findings": 0,
+     "summary.checks_run": [
+      "privilege-escalation",
+      "data-exfil",
+      "public-exposure",
+      "sg"
+     ]
+    }
+   },
+   {
+    "why": "The plain answer of describe-security-groups. SSH is open to the world (critical), port 8443 too (high), and the database port only inside 10.0.0.0/8 (no finding).",
+    "args": [
+     "sg.json",
+     "--check",
+     "sg",
+     "--json"
+    ],
+    "files": {
+     "sg.json": {
+      "SecurityGroups": [
+       {
+        "IpPermissions": [
+         {
+          "IpProtocol": "tcp",
+          "FromPort": 22,
+          "ToPort": 22,
+          "IpRanges": [
+           {
+            "CidrIp": "0.0.0.0/0"
+           }
+          ]
+         },
+         {
+          "IpProtocol": "tcp",
+          "FromPort": 8443,
+          "ToPort": 8443,
+          "IpRanges": [
+           {
+            "CidrIp": "0.0.0.0/0"
+           }
+          ]
+         },
+         {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "IpRanges": [
+           {
+            "CidrIp": "10.0.0.0/8"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "summary.total_findings": 2,
+     "summary.critical": 1,
+     "summary.high": 1,
+     "findings[0].title": "Security Group: SSH (22) Open to Internet"
+    }
+   },
+   {
+    "why": "A bucket with all blocks on and encryption written as AWS writes it. Only versioning is missing: one medium finding, exit code 0.",
+    "args": [
+     "bucket.json",
+     "--check",
+     "s3",
+     "--json"
+    ],
+    "files": {
+     "bucket.json": {
+      "BlockPublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true,
+      "ServerSideEncryptionConfiguration": {
+       "Rules": [
+        {
+         "ApplyServerSideEncryptionByDefault": {
+          "SSEAlgorithm": "aws:kms"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "gives": {
+     "summary.total_findings": 1,
+     "summary.medium": 1,
+     "findings[0].title": "S3 Bucket Versioning Disabled"
+    }
+   },
+   {
+    "why": "A policy given to the port check has no rules to read. It must say so and not report that all is well.",
+    "args": [
+     "policy.json",
+     "--check",
+     "sg"
+    ],
+    "files": {
+     "policy.json": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "*",
+        "Resource": "*"
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "says": [
+     "none of the fields"
+    ],
+    "never": [
+     "No findings"
+    ]
+   }
+  ]
+ }
+}

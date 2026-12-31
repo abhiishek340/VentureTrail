@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 spend_categorizer.py — UNSPSC-aligned spend categorization + Pareto + YoY growth.
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,7 +73,7 @@ CATEGORY_MAP: list[tuple[list[str], tuple[str, str, str]]] = [
      ("Professional Services", "Accounting", "Audit / Tax / Accounting")),
     (["consulting", "consultant", "advisory", "mckinsey", "bcg"],
      ("Professional Services", "Consulting", "Management Consulting")),
-    (["contractor", "agency", "freelance"],
+    (["contractor", "agency", "agencies", "freelance", "freelancer"],
      ("Professional Services", "Contract Labor", "Contractor / Freelance")),
     # Marketing Services
     (["advertising", "google ads", "facebook ads", "linkedin ads", "ppc"],
@@ -89,7 +91,7 @@ CATEGORY_MAP: list[tuple[list[str], tuple[str, str, str]]] = [
     # Office / Facilities
     (["office", "rent", "lease", "wework", "coworking", "facilities"],
      ("General & Administrative", "Facilities", "Office / Rent")),
-    (["utilities", "electric", "internet", "phone"],
+    (["utilities", "electric", "electricity", "internet", "phone", "telephone"],
      ("General & Administrative", "Facilities", "Utilities")),
     # Insurance / Benefits
     (["insurance", "liability", "d&o", "cyber insurance"],
@@ -164,9 +166,9 @@ class LineItem:
             supplier=str(d.get("supplier", "")).strip(),
             description=str(d.get("description", "")).strip(),
             category_hint=str(d.get("category_hint", "")).strip(),
-            annual_spend=float(d.get("annual_spend", 0.0)),
+            annual_spend=float(d["annual_spend"]),
             frequency=str(d.get("frequency", "annual")),
-            currency=str(d.get("currency", "USD")),
+            currency=str(d.get("currency") or "USD").strip().upper(),
             prior_year_spend=(
                 float(d["prior_year_spend"])
                 if d.get("prior_year_spend") is not None
@@ -192,7 +194,7 @@ def categorize(item: LineItem, profile: str) -> Categorized:
     matches: list[tuple[str, str, str]] = []
     for keywords, cat in CATEGORY_MAP:
         for kw in keywords:
-            if kw in haystack:
+            if re.search(rf"(?<![^\W_]){re.escape(kw)}(?:s|es)?(?![^\W_])", haystack):
                 matches.append(cat)
                 break
 
@@ -223,12 +225,14 @@ def aggregate_by_class(items: list[Categorized]) -> dict[str, dict[str, Any]]:
             "class": c.class_,
             "spend": 0.0,
             "prior_year_spend": 0.0,
+            "compared_spend": 0.0,
             "supplier_count": 0,
             "suppliers": set(),
         })
         bucket["spend"] += c.item.annual_spend
         if c.item.prior_year_spend is not None:
             bucket["prior_year_spend"] += c.item.prior_year_spend
+            bucket["compared_spend"] += c.item.annual_spend
         bucket["suppliers"].add(c.item.supplier)
     for b in agg.values():
         b["supplier_count"] = len(b["suppliers"])
@@ -251,7 +255,7 @@ def yoy_growth(agg: dict[str, dict[str, Any]]) -> list[tuple[str, float, float, 
     rows: list[tuple[str, float, float, float]] = []
     for cls, b in agg.items():
         py = b["prior_year_spend"]
-        ty = b["spend"]
+        ty = b["compared_spend"]
         if py > 0:
             pct = (ty - py) / py * 100.0
             rows.append((cls, ty, py, pct))
@@ -265,22 +269,24 @@ def render_markdown(
     profile: str,
     categorized: list[Categorized],
     agg: dict[str, dict[str, Any]],
+    currency: str = "USD",
 ) -> str:
     total = sum(b["spend"] for b in agg.values())
     top_classes, top_spend, top_pct = pareto_breakdown(agg)
 
+    sign = {"USD": "$"}.get(currency, currency+" ")
     lines: list[str] = []
     lines.append(f"# Categorized Spend Report ({profile} profile)\n")
-    lines.append(f"- **Total annual spend:** ${total:,.0f}")
+    lines.append(f"- **Total annual spend:** {sign}{total:,.0f}")
     lines.append(f"- **Line items:** {len(categorized)}")
     lines.append(f"- **Distinct categories (Class level):** {len(agg)}\n")
 
     lines.append("## Pareto: top 20% of categories\n")
-    lines.append(f"Top {len(top_classes)} categories drive ${top_spend:,.0f} ({top_pct:.1f}% of spend):\n")
+    lines.append(f"Top {len(top_classes)} categories drive {sign}{top_spend:,.0f} ({top_pct:.1f}% of spend):\n")
     for cls in top_classes:
         b = agg[cls]
         share = b["spend"] / (total or 1) * 100
-        lines.append(f"- **{cls}** — ${b['spend']:,.0f} ({share:.1f}%), {b['supplier_count']} suppliers")
+        lines.append(f"- **{cls}** — {sign}{b['spend']:,.0f} ({share:.1f}%), {b['supplier_count']} suppliers")
     lines.append("")
 
     lines.append("## All categories ranked by spend\n")
@@ -289,18 +295,19 @@ def render_markdown(
     for cls, b in sorted(agg.items(), key=lambda kv: -kv[1]["spend"]):
         lines.append(
             f"| {cls} | {b['family']} | {b['segment']} | "
-            f"${b['spend']:,.0f} | {b['supplier_count']} |"
+            f"{sign}{b['spend']:,.0f} | {b['supplier_count']} |"
         )
     lines.append("")
 
     growth = yoy_growth(agg)
     if growth:
         lines.append("## Top YoY growth categories\n")
+        lines.append("Only items with a figure for the prior year are compared.\n")
         lines.append("| Class | This year | Prior year | Growth |")
         lines.append("|---|---:|---:|---:|")
         for cls, ty, py, pct in growth[:10]:
             arrow = "↑" if pct > 0 else "↓"
-            lines.append(f"| {cls} | ${ty:,.0f} | ${py:,.0f} | {arrow} {pct:+.1f}% |")
+            lines.append(f"| {cls} | {sign}{ty:,.0f} | {sign}{py:,.0f} | {arrow} {pct:+.1f}% |")
         lines.append("")
 
     # Per-line-item listing (for audit)
@@ -314,7 +321,7 @@ def render_markdown(
         lines.append("|---|---|---:|")
         for c in sorted(by_class[cls], key=lambda x: -x.item.annual_spend):
             desc = c.item.description[:60]
-            lines.append(f"| {c.item.supplier} | {desc} | ${c.item.annual_spend:,.0f} |")
+            lines.append(f"| {c.item.supplier} | {desc} | {sign}{c.item.annual_spend:,.0f} |")
         lines.append("")
 
     return "\n".join(lines)
@@ -382,10 +389,20 @@ def main(argv: list[str] | None = None) -> int:
         p.print_help()
         return 0
 
-    items = [LineItem.from_dict(d) for d in data]
+    items = []
+    for number, d in enumerate(data, 1):
+        try:
+            items.append(LineItem.from_dict(d))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            print(f"error: item {number} needs a number for annual_spend, and for prior_year_spend if given", file=sys.stderr)
+            return 2
     categorized = [categorize(it, args.profile) for it in items]
     agg = aggregate_by_class(categorized)
-    md = render_markdown(args.profile, categorized, agg)
+    currencies = sorted({it.currency for it in items}) or ["USD"]
+    if len(currencies) > 1:
+        print(f"error: the amounts are in {', '.join(currencies)}. Convert them to one currency first", file=sys.stderr)
+        return 2
+    md = render_markdown(args.profile, categorized, agg, currencies[0])
 
     if args.output:
         Path(args.output).write_text(md)

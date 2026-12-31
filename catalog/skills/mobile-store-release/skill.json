@@ -71,8 +71,8 @@
   "references/ios_submission_rules.md": "b9c5619c505258d26af4fd9c797bd2e9df230516bcb63ec05ba8507458af8f93",
   "references/play_release_rules.md": "3891ec1b8aed2510cb33b9f042f500be716573e7c27e0a1e252484855a6174c3",
   "references/staged_rollout_gates.md": "545220f71b466a7acf363e4538e724802be436e426a30b7e6d9ecb7289a0e650",
-  "scripts/android_release_check.py": "9f72f9d3d63c48ee96055b731ecc5775c308951fd32c7082d19555e863b02480",
-  "scripts/ios_privacy_manifest_check.py": "48ab9e93cf7677e8c5a6f0e69db5a16292258a9e5d103dde99b6d4dda4307750",
-  "scripts/rollout_gate.py": "0bd279988574f64113e3b13dac2ab7f3483d164fa0510011bb3dc3f445bcf6a3"
+  "scripts/android_release_check.py": "f08704c085a30a6db99d4dadc08ac7bba3b99a579f13941d0e9f3c16261c76fa",
+  "scripts/ios_privacy_manifest_check.py": "268a987e65ada10bb2c3b29368e3f47bfb8affa954f810144a45f4b50619a925",
+  "scripts/rollout_gate.py": "893234c234867a1cded7a94236e75e8fc33c8af52749719a6c3428a242062f7e"
  }
 }

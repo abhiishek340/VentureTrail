@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Budget Variance Analyzer
 
@@ -78,6 +79,8 @@ class BudgetVarianceAnalyzer:
         Revenue: over budget = favorable
         Expense: under budget = favorable
         """
+        if variance_amount == 0:
+            return "On budget"
         if line_type.lower() in ("revenue", "income", "sales"):
             return "Favorable" if variance_amount > 0 else "Unfavorable"
         else:
@@ -99,7 +102,7 @@ class BudgetVarianceAnalyzer:
 
             # Budget variance
             budget_var_amt = actual - budget
-            budget_var_pct = safe_divide(budget_var_amt, budget) * 100
+            budget_var_pct = safe_divide(budget_var_amt, abs(budget)) * 100
 
             # Prior year variance (if available)
             py_var_amt = (actual - prior_year) if prior_year is not None else None
@@ -112,7 +115,8 @@ class BudgetVarianceAnalyzer:
             favorability = self.classify_favorability(line_type, budget_var_amt)
 
             is_material = (
-                abs(budget_var_pct) >= self.threshold_pct
+                (budget == 0 and budget_var_amt != 0)
+                or abs(budget_var_pct) >= self.threshold_pct
                 or abs(budget_var_amt) >= self.threshold_amt
             )
 
@@ -125,7 +129,7 @@ class BudgetVarianceAnalyzer:
                 "budget": budget,
                 "prior_year": prior_year,
                 "budget_variance_amount": budget_var_amt,
-                "budget_variance_pct": round(budget_var_pct, 2),
+                "budget_variance_pct": round(budget_var_pct, 2) if budget else None,
                 "prior_year_variance_amount": py_var_amt,
                 "prior_year_variance_pct": (
                     round(py_var_pct, 2) if py_var_pct is not None else None
@@ -163,7 +167,7 @@ class BudgetVarianceAnalyzer:
             departments[dept]["line_count"] += 1
             if v["favorability"] == "Favorable":
                 departments[dept]["favorable_count"] += 1
-            else:
+            elif v["favorability"] == "Unfavorable":
                 departments[dept]["unfavorable_count"] += 1
 
         # Add variance percentage
@@ -338,7 +342,8 @@ class BudgetVarianceAnalyzer:
                 )
                 lines.append(
                     f"    Variance: {fmt_money(v['budget_variance_amount'])} "
-                    f"({v['budget_variance_pct']:+.1f}%) - {v['favorability']}"
+                    + ("(no budget)" if v['budget_variance_pct'] is None else f"({v['budget_variance_pct']:+.1f}%)")
+                    + f" - {v['favorability']}"
                 )
 
         # Department summary

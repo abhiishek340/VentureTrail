@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """adr_scanner.py — Walk docs/adr/ and validate ADR files against the format.
 
 Stdlib-only. Applies the rules from Matt Pocock's upstream ADR-FORMAT.md
@@ -99,7 +100,7 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
         add("(root)", "directory", "FAIL", f"Path is not a directory: {adr_dir}")
         return finalize(findings, 0)
 
-    md_files = sorted(p for p in adr_dir.iterdir() if p.is_file() and p.suffix == ".md")
+    md_files = sorted(p for p in adr_dir.iterdir() if p.is_file() and p.suffix == ".md" and p.name.lower() not in ("readme.md", "index.md"))
     if not md_files:
         add("(root)", "directory", "WARN", "Directory is empty — no ADRs scanned. Create lazily when the first ADR is needed.")
         return finalize(findings, 0)
@@ -128,7 +129,7 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
         actual = sorted(seen.keys())
         gaps = [n for n in expected if n not in actual]
         if gaps:
-            add("(root)", "numbering-gap", "WARN", f"Number gap(s) in sequence: {', '.join(f'{g:04d}' for g in gaps)}. Either commit withdrawn ADRs as 'proposed → withdrawn' or renumber.")
+            add("(root)", "numbering-gap", "WARN", f"Number gap(s) in sequence: {', '.join(f'{g:04d}' for g in gaps)}. Check whether a file was removed. Numbers are normally kept, not reused.")
         else:
             add("(root)", "numbering-sequence", "PASS", f"Sequential numbering 0001..{files[-1][0]:04d} with no gaps.")
 
@@ -158,7 +159,7 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
                 add(name, "body-non-empty", "PASS", f"Body present ({word_count} words).")
 
         # Rule 5: optional status frontmatter sanity
-        status = fm.get("status", "").strip().lower() if fm else ""
+        status = fm.get("status", "").strip().strip("'\"").lower() if fm else ""
         if status:
             if status in VALID_STATUSES:
                 add(name, "status-frontmatter", "PASS", f"Status '{status}' is valid.")

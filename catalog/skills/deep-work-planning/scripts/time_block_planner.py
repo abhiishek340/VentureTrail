@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """time_block_planner.py — Build a time-blocked day: deep work first, shallow batched, buffers everywhere.
 
 Encodes Cal Newport's time-block planning discipline as deterministic scheduling:
@@ -179,12 +180,13 @@ def plan(start: int, end: int, tasks: List[Dict[str, Any]],
         cursor += BUFFER_MIN
     start_b = end - dur_b
     if start_b > cursor:
-        if not ctx["lunch_placed"] and cursor <= ctx["lunch"] and ctx["lunch"] + LUNCH_MIN <= start_b:
-            if ctx["lunch"] > cursor:
-                events.append(_ev(cursor, ctx["lunch"], "Flex — overflow absorber", "flex"))
-            events.append(_ev(ctx["lunch"], ctx["lunch"] + LUNCH_MIN,
+        noon = None if ctx["lunch_placed"] else max(cursor, ctx["lunch"])
+        if noon is not None and noon + LUNCH_MIN <= start_b:
+            if noon > cursor:
+                events.append(_ev(cursor, noon, "Flex — overflow absorber", "flex"))
+            events.append(_ev(noon, noon + LUNCH_MIN,
                               "Lunch — away from the desk", "break"))
-            cursor = ctx["lunch"] + LUNCH_MIN
+            cursor = noon + LUNCH_MIN
             ctx["lunch_placed"] = True
         if start_b > cursor:
             events.append(_ev(cursor, start_b, "Flex — overflow absorber", "flex"))

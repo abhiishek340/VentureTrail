@@ -69,13 +69,13 @@
   }
  },
  "files": {
-  "SKILL.md": "5fb02f884233b6842ab1f65de41a27e742b583d534786d7855d866a58533a33f",
+  "SKILL.md": "deeffa8899cc0639c75ffaeaba0468d8228f4a7a6d9c5be8c292d86e78b10f3e",
   "references/forcing_questions.md": "e6e53c7f7e2d34ae323bf3cffa47d891d2215643a39ff4c4e8e439973f04e939",
   "references/frontend_best_practices.md": "d61e48b0831e71088d603fc2c78aec2ecaf0d446e6435ef100610fb53ab4ab7a",
   "references/nextjs_optimization_guide.md": "ad7a0549dbe0a6d5f66a4220cfc0ad9f0fdc7aa912069c70afefc9a460a39399",
   "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
-  "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
-  "scripts/component_generator.py": "b4f579b7086f4c327cd944b3a4b6ae25390a1de2059ed62948424b602ce5296f",
-  "scripts/frontend_scaffolder.py": "d5e846e87244ed771f2d70319100b1b1546cdb5e06399c4337aae217f599d0a7"
+  "scripts/bundle_analyzer.py": "cc52c65ce547d7fa9d9078021a0a5d2f18efa9493b54c72e21028c9e2a942f58",
+  "scripts/component_generator.py": "a213ebd19e3b3b6fbdd8a84b377969a929b75aada29a50e74106d766a13eec2d",
+  "scripts/frontend_scaffolder.py": "ee102edde08dd6570756df823484fb78b62ab20bf1a200baa5efe39af363430b"
  }
 }

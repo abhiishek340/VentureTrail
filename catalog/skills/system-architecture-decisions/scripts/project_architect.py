@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Project Architect
 
 Analyzes project structure and detects:
 - Architectural patterns (MVC, layered, hexagonal, microservices)
-- Code organization issues (god classes, mixed concerns)
+- Code organization issues (large files and classes, many imports)
 - Layer violations
 - Missing architectural components
 
 Provides architecture assessment and improvement recommendations.
 """
 
+import ast
 import os
 import sys
 import json
@@ -19,6 +21,45 @@ import re
 from pathlib import Path
 from typing import Dict, List, Set, Tuple, Optional
 from collections import defaultdict
+
+
+def imports_of(file_path: Path, root: Path) -> List[Tuple[str, str]]:
+    """What a file imports, as (text as written, top-level folder it leads to). Packages from outside are among them."""
+    content = file_path.read_text(encoding='utf-8', errors='ignore')
+    folder, found = file_path.relative_to(root).parent, []
+
+    def beside(path):
+        parts = Path(os.path.normpath(folder / path)).parts
+        return parts[0] if parts and parts[0] not in ('.', '..') else ''
+
+    if file_path.suffix == '.py':
+        for dots, name in re.findall(r'^[ \t]*from\s+(\.*)([\w.]*)\s+import\b', content, re.MULTILINE):
+            leads = beside('../' * (len(dots) - 1) + name.replace('.', '/')) if dots else name.split('.')[0]
+            found.append((dots + name, leads))
+        for names in re.findall(r'^[ \t]*import[ \t]+([\w., \t]+)', content, re.MULTILINE):
+            found += [(name.split()[0], name.split()[0].split('.')[0]) for name in names.split(',') if name.strip()]
+    elif file_path.suffix == '.go':
+        mod = root / 'go.mod'
+        module = re.search(r'^module\s+(\S+)', mod.read_text(encoding='utf-8', errors='ignore'), re.MULTILINE) if mod.is_file() else None
+        blocks = re.findall(r'^import\s*\((.*?)^\)', content, re.MULTILINE | re.DOTALL)
+        blocks += re.findall(r'^import\s+[^(\n]*$', content, re.MULTILINE)
+        for name in re.findall(r'"([^"]+)"', '\n'.join(blocks)):
+            own = module and name.startswith(module.group(1) + '/')
+            found.append((name, name[len(module.group(1)) + 1:].split('/')[0] if own else ''))
+    elif file_path.suffix == '.java':
+        for name in re.findall(r'^import\s+(?:static\s+)?([\w.]+)', content, re.MULTILINE):
+            found += [(name, part) for part in name.split('.')]
+    elif file_path.suffix != '.rs':
+        for name in re.findall(r'(?:\bfrom|\bimport|\brequire)\s*\(?\s*[\'"]([^\'"\s]+)[\'"]', content):
+            found.append((name, beside(name) if name.startswith('.') else re.sub(r'^[@~]/', '', name).split('/')[0]))
+    return found
+
+
+def words_of(name: str) -> Set[str]:
+    """The words of a file or folder name in small letters, also without a plural ending, and the name as one word"""
+    parts = re.findall(r'[A-Z]?[a-z0-9]+|[A-Z]+', name)
+    words = {w.lower() for w in parts + [''.join(parts)]}
+    return words | {w[:-3] + 'y' for w in words if w.endswith('ies')} | {w[:-1] for w in words if w.endswith('s')}
 
 
 class PatternDetector:
@@ -90,7 +131,7 @@ class PatternDetector:
         return {
             'detected_pattern': self.detected_pattern,
             'confidence': self.confidence,
-            'directories': list(self.directories),
+            'directories': sorted(self.directories),
             'layer_assignments': self.layer_assignments,
             'pattern_scores': {p: d['weight'] for p, d in self.PATTERNS.items()},
         }
@@ -107,8 +148,8 @@ class PatternDetector:
                 # Scan files in directory
                 try:
                     for f in item.rglob('*'):
-                        if f.is_file():
-                            self.files[item.name.lower()].append(f.name.lower())
+                        if f.is_file() and not ignore_dirs & set(f.relative_to(self.project_path).parts):
+                            self.files[item.name.lower()].append(f.name)
                 except PermissionError:
                     pass
 
@@ -125,13 +166,13 @@ class PatternDetector:
             # Check indicator presence in directory names
             for indicator in config['indicators']:
                 for dir_name in self.directories:
-                    if indicator in dir_name:
+                    if indicator in words_of(dir_name):
                         score += 1
 
             # Check file patterns
             all_files = [f for files in self.files.values() for f in files]
             for indicator in config['indicators']:
-                matching_files = sum(1 for f in all_files if indicator in f)
+                matching_files = sum(1 for f in all_files if indicator in words_of(f))
                 score += min(matching_files // 5, 3)  # Cap contribution
 
             config['weight'] = score
@@ -148,10 +189,10 @@ class PatternDetector:
 
     def _assign_layers(self):
         """Assign directories to architectural layers."""
-        for dir_name in self.directories:
+        for dir_name in sorted(self.directories):
             for layer, indicators in self.LAYER_HIERARCHY.items():
                 for indicator in indicators:
-                    if indicator in dir_name:
+                    if indicator in words_of(dir_name):
                         self.layer_assignments[dir_name] = layer
                         break
                 if dir_name in self.layer_assignments:
@@ -182,6 +223,7 @@ class CodeAnalyzer:
         self._analyze_imports()
         self._detect_god_classes()
         self._check_naming_conventions()
+        self.issues.sort(key=lambda i: (i.get('file', ''), i['type']))
 
         return {
             'issues': self.issues,
@@ -200,12 +242,12 @@ class CodeAnalyzer:
 
         for ext in extensions:
             for file_path in self.project_path.rglob(f'*{ext}'):
-                if any(ignored in file_path.parts for ignored in ignore_dirs):
+                if ignore_dirs & set(file_path.relative_to(self.project_path).parts):
                     continue
 
                 try:
                     content = file_path.read_text(encoding='utf-8', errors='ignore')
-                    lines = len(content.split('\n'))
+                    lines = len(content.splitlines())
                     total_lines += lines
                     file_count += 1
 
@@ -239,16 +281,14 @@ class CodeAnalyzer:
 
         for ext in extensions:
             for file_path in self.project_path.rglob(f'*{ext}'):
-                if any(ignored in file_path.parts for ignored in ignore_dirs):
+                if ignore_dirs & set(file_path.relative_to(self.project_path).parts):
                     continue
 
                 try:
                     content = file_path.read_text(encoding='utf-8', errors='ignore')
 
                     # Count imports
-                    py_imports = len(re.findall(r'^(?:from|import)\s+', content, re.MULTILINE))
-                    js_imports = len(re.findall(r'^import\s+', content, re.MULTILINE))
-                    imports = py_imports + js_imports
+                    imports = len(re.findall(r'^(?:from|import)\s+', content, re.MULTILINE))
 
                     if imports > self.MAX_IMPORTS_PER_FILE:
                         high_import_files.append({
@@ -267,6 +307,25 @@ class CodeAnalyzer:
 
         self.metrics['high_import_files'] = high_import_files
 
+    @staticmethod
+    def _classes(suffix: str, content: str) -> List[Tuple[str, int]]:
+        """Name and number of lines of each class. Outside Python it counts braces, also those inside texts."""
+        if suffix == '.py':
+            return [(n.name, n.end_lineno - n.lineno + 1) for n in ast.walk(ast.parse(content)) if isinstance(n, ast.ClassDef)]
+        lines, found = content.splitlines(), []
+        for i, line in enumerate(lines):
+            match = re.match(r'^\s*(?:(?:export|default|abstract|public|private|protected|static|final|sealed)\s+)*class\s+(\w+)', line)
+            depth, opened, last = 0, False, i
+            while match and last < len(lines):
+                depth += lines[last].count('{') - lines[last].count('}')
+                opened = opened or '{' in lines[last]
+                if opened and depth <= 0:
+                    break
+                last += 1
+            if match:
+                found.append((match.group(1), min(last, len(lines) - 1) - i + 1))
+        return found
+
     def _detect_god_classes(self):
         """Detect potential god classes (oversized classes)."""
         extensions = ['.py', '.js', '.ts', '.java']
@@ -277,39 +336,13 @@ class CodeAnalyzer:
 
         for ext in extensions:
             for file_path in self.project_path.rglob(f'*{ext}'):
-                if any(ignored in file_path.parts for ignored in ignore_dirs):
+                if ignore_dirs & set(file_path.relative_to(self.project_path).parts):
                     continue
 
                 try:
                     content = file_path.read_text(encoding='utf-8', errors='ignore')
-                    lines = content.split('\n')
-
                     # Simple class detection
-                    class_pattern = r'^\s*(?:export\s+)?(?:abstract\s+)?class\s+(\w+)'
-                    in_class = False
-                    class_name = None
-                    class_start = 0
-                    brace_count = 0
-
-                    for i, line in enumerate(lines):
-                        match = re.match(class_pattern, line)
-                        if match:
-                            if in_class and class_name:
-                                # End previous class
-                                class_lines = i - class_start
-                                if class_lines > self.MAX_CLASS_LINES:
-                                    god_classes.append({
-                                        'file': str(file_path.relative_to(self.project_path)),
-                                        'class': class_name,
-                                        'lines': class_lines,
-                                    })
-                            class_name = match.group(1)
-                            class_start = i
-                            in_class = True
-
-                    # Check last class
-                    if in_class and class_name:
-                        class_lines = len(lines) - class_start
+                    for class_name, class_lines in self._classes(file_path.suffix, content):
                         if class_lines > self.MAX_CLASS_LINES:
                             god_classes.append({
                                 'file': str(file_path.relative_to(self.project_path)),
@@ -340,7 +373,7 @@ class CodeAnalyzer:
         for dir_path in self.project_path.rglob('*'):
             if not dir_path.is_dir():
                 continue
-            if any(ignored in dir_path.parts for ignored in ignore_dirs):
+            if ignore_dirs & set(dir_path.relative_to(self.project_path).parts):
                 continue
 
             dir_name = dir_path.name
@@ -386,6 +419,7 @@ class LayerViolationDetector:
     def detect(self) -> List[Dict]:
         """Detect layer violations."""
         self._analyze_imports()
+        self.violations.sort(key=lambda v: (v['file'], v['import']))
         return self.violations
 
     def _analyze_imports(self):
@@ -396,7 +430,7 @@ class LayerViolationDetector:
 
         for ext in extensions:
             for file_path in self.project_path.rglob(f'*{ext}'):
-                if any(ignored in file_path.parts for ignored in ignore_dirs):
+                if ignore_dirs & set(file_path.relative_to(self.project_path).parts):
                     continue
 
                 try:
@@ -411,12 +445,8 @@ class LayerViolationDetector:
                         continue
 
                     # Extract imports
-                    content = file_path.read_text(encoding='utf-8', errors='ignore')
-                    imports = self._extract_imports(content)
-
                     # Check each import for layer violations
-                    for imp in imports:
-                        target_dir = self._get_import_directory(imp)
+                    for imp, target_dir in dict.fromkeys(imports_of(file_path, self.project_path)):
                         if not target_dir:
                             continue
 
@@ -438,29 +468,6 @@ class LayerViolationDetector:
                 except Exception:
                     pass
 
-    def _extract_imports(self, content: str) -> List[str]:
-        """Extract import statements."""
-        imports = []
-
-        # Python imports
-        imports.extend(re.findall(r'^(?:from|import)\s+([\w.]+)', content, re.MULTILINE))
-
-        # JS/TS imports
-        imports.extend(re.findall(r'(?:import|require)\s*\(?[\'"]([^\'"\s]+)[\'"]', content))
-
-        return imports
-
-    def _get_import_directory(self, imp: str) -> Optional[str]:
-        """Get the directory from an import path."""
-        # Handle relative imports
-        if imp.startswith('.'):
-            return None  # Skip relative imports
-
-        parts = imp.replace('@/', '').replace('~/', '').split('/')
-        if parts:
-            return parts[0].split('.')[0]
-        return None
-
     def _is_violation(self, source_layer: str, target_layer: str) -> bool:
         """Check if the dependency is a violation."""
         if source_layer == target_layer:
@@ -480,7 +487,7 @@ class ProjectArchitect:
     def analyze(self) -> Dict:
         """Run full architecture analysis."""
         if self.verbose:
-            print(f"Analyzing project: {self.project_path}")
+            print(f"Analyzing project: {self.project_path}", file=sys.stderr)
 
         # Pattern detection
         pattern_detector = PatternDetector(self.project_path)
@@ -488,14 +495,14 @@ class ProjectArchitect:
 
         if self.verbose:
             print(f"Detected pattern: {pattern_result['detected_pattern']} "
-                  f"(confidence: {pattern_result['confidence']}%)")
+                  f"(confidence: {pattern_result['confidence']}%)", file=sys.stderr)
 
         # Code analysis
         code_analyzer = CodeAnalyzer(self.project_path, self.verbose)
         code_result = code_analyzer.analyze()
 
         if self.verbose:
-            print(f"Found {len(code_result['issues'])} code issues")
+            print(f"Found {len(code_result['issues'])} code issues", file=sys.stderr)
 
         # Layer violation detection
         violation_detector = LayerViolationDetector(
@@ -505,7 +512,7 @@ class ProjectArchitect:
         violations = violation_detector.detect()
 
         if self.verbose:
-            print(f"Found {len(violations)} layer violations")
+            print(f"Found {len(violations)} layer violations", file=sys.stderr)
 
         # Generate recommendations
         recommendations = self._generate_recommendations(
@@ -582,7 +589,7 @@ class ProjectArchitect:
             missing = expected_layers - assigned_layers - {'unknown'}
             if missing:
                 recommendations.append(
-                    f"Consider adding missing architectural layer(s): {', '.join(missing)}"
+                    f"Consider adding missing architectural layer(s): {', '.join(sorted(missing))}"
                 )
 
         return recommendations

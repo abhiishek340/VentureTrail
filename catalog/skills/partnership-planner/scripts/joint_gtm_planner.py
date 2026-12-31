@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """joint_gtm_planner.py - Generate a 90-day joint GTM plan for a signed partner.
 
 Stdlib-only. Deterministic. Validates that the sales_motion is compatible with the
@@ -181,12 +182,12 @@ def _pre_launch_milestones(tier: str, motion: str) -> list[Milestone]:
     return base
 
 
-def _launch_milestones(tier: str, motion: str) -> list[Milestone]:
+def _launch_milestones(tier: str, motion: str, accounts: int) -> list[Milestone]:
     base = [
         Milestone(7, "First joint pursuit named (single account)",
                   "Sales Director + Partner Sales lead",
                   "Account brief + close plan"),
-        Milestone(15, "5 joint pursuits in flight",
+        Milestone(15, f"{min(5, accounts)} joint pursuits in flight",
                   "Sales Director + Partner Sales lead",
                   "Pipeline-sourced report"),
         Milestone(30, "First closed-won OR clear blocker isolation",
@@ -265,7 +266,7 @@ def plan_gtm(gtm: dict, profile_name: str = "saas") -> GtmPlan:
     plan.deals_closed_floor = profile["deals_closed_floor"].get(tier, 0)
 
     plan.pre_launch = _pre_launch_milestones(tier, motion)
-    plan.launch = _launch_milestones(tier, motion)
+    plan.launch = sorted(_launch_milestones(tier, motion, plan.target_account_count), key=lambda m: m.day)
     plan.mid_quarter_checkpoint = _mid_quarter_checkpoint(tier, motion, plan.pipeline_floor_usd)
     plan.success_criteria_90d = _success_criteria(
         tier, motion, plan.pipeline_floor_usd, plan.deals_closed_floor
@@ -351,11 +352,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true", help="Use embedded sample GTM context")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if args.sample:
         gtm = SAMPLE_GTM
+    elif not args.input:
+        parser.error("name your data with --input FILE, or use --sample to see the made-up example")
     else:
-        with open(args.input) as f:
-            gtm = json.load(f)
+        try:
+            with open(args.input, encoding="utf-8") as f:
+                gtm = json.load(f)
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot read {args.input}: {error}")
 
     plan = plan_gtm(gtm, args.profile)
     if args.output == "json":

@@ -1,0 +1,206 @@
+{
+ "blast_radius_calculator.py": {
+  "title": "Blast radius",
+  "about": "Works out how many users a failure experiment can hit, how much error budget it uses and whether to go ahead.",
+  "needs": "Share of traffic, number of users, minutes",
+  "problems": [
+   "The default budget of 43.2 minutes is right only for a 99.9% goal over 30 days. It does not follow --baseline-availability, so give --monthly-budget-min for another goal",
+   "The limits 1% and 10% of the budget are a rule of thumb"
+  ],
+  "cases": [
+   {
+    "why": "10% of 50000 users for 120 minutes, availability falls from 0.999 to 0.9. By hand: 5000 users, 120*0.1*0.099 = 1.188 minutes, 1.188/43.2 = 2.75%, between 1 and 10 so YELLOW.",
+    "args": [
+     "--traffic-share",
+     "0.1",
+     "--user-pop",
+     "50000",
+     "--duration-min",
+     "120",
+     "--expected-impact-availability",
+     "0.9",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "expected_affected_users": 5000,
+     "error_budget_consumed_min": 1.188,
+     "pct_of_monthly_budget": 2.75,
+     "risk": "YELLOW"
+    }
+   },
+   {
+    "why": "Everything down for everybody for 20 minutes: 20*1*0.999 = 19.98 minutes, 19.98/43.2 = 46.25%, more than 10% so RED and exit 1.",
+    "args": [
+     "--traffic-share",
+     "1",
+     "--user-pop",
+     "800",
+     "--duration-min",
+     "20",
+     "--expected-impact-availability",
+     "0",
+     "--format",
+     "json"
+    ],
+    "exit": 1,
+    "gives": {
+     "expected_affected_users": 800,
+     "error_budget_consumed_min": 19.98,
+     "pct_of_monthly_budget": 46.25,
+     "risk": "RED"
+    }
+   },
+   {
+    "why": "Without any budget no share can be worked out, so it must refuse and not say GREEN.",
+    "args": [
+     "--traffic-share",
+     "0.5",
+     "--user-pop",
+     "800",
+     "--duration-min",
+     "20",
+     "--monthly-budget-min",
+     "0"
+    ],
+    "exit": 2,
+    "says": [
+     "monthly-budget-min must be greater than 0"
+    ],
+    "never": [
+     "GREEN"
+    ]
+   }
+  ]
+ },
+ "experiment_designer.py": {
+  "title": "Experiment plan",
+  "about": "Writes a failure experiment plan with hypothesis, steady state, limits and abort rules.",
+  "needs": "Target, hypothesis, kind of failure, abort rules",
+  "problems": [
+   "Only missing abort rules end with an error. A missing steady-state metric, scope or owner is only a placeholder in <...> in the plan",
+   "Magnitude and tool are general suggestions when you do not give them",
+   "It writes a plan and starts nothing"
+  ],
+  "cases": [
+   {
+    "why": "Two abort rules joined with a small 'or' must become two entries, and the given values must appear unchanged.",
+    "args": [
+     "--target",
+     "checkout-api",
+     "--hypothesis",
+     "When the cache is slow, orders still complete",
+     "--attack",
+     "latency",
+     "--magnitude",
+     "+300ms",
+     "--duration-min",
+     "12",
+     "--abort-if",
+     "p99 > 1500ms or error_rate > 2%",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "target": "checkout-api",
+     "attack.type": "latency",
+     "attack.magnitude": "+300ms",
+     "attack.duration_min": 12,
+     "abort_criteria[].signal": [
+      "p99 > 1500ms",
+      "error_rate > 2%"
+     ],
+     "on_call_acknowledged": false
+    }
+   },
+   {
+    "why": "No abort rule: the plan must say not to run it and end with 1.",
+    "args": [
+     "--target",
+     "search",
+     "--hypothesis",
+     "Search survives one lost node",
+     "--attack",
+     "kill-instance"
+    ],
+    "exit": 1,
+    "says": [
+     "DO NOT RUN"
+    ]
+   }
+  ]
+ },
+ "experiment_postmortem.py": {
+  "title": "Experiment review",
+  "about": "Turns the plan and the notes of a failure experiment into a written review.",
+  "needs": "Plan as JSON and a log with key=value lines",
+  "problems": [
+   "The outcome is copied from your log. It is not checked against measurements",
+   "Blame wording is looked for in the log only, with a short list of English phrases, also inside longer words",
+   "Exit code is 0 even when outcome or learning is missing. Look for UNRECORDED"
+  ],
+  "cases": [
+   {
+    "why": "The log records four values and one blaming phrase ('should have known'). Each must land in its field and exactly that phrase must be reported.",
+    "args": [
+     "--plan",
+     "plan.json",
+     "--result-log",
+     "log.txt",
+     "--follow-up",
+     "Add a cache timeout",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "experiment_id": "chaos-checkout-1",
+      "target": "checkout-api",
+      "hypothesis": "Orders complete without the cache",
+      "attack": {
+       "duration_min": 15
+      }
+     },
+     "log.txt": "outcome=refuted\nduration_actual_min=9\naborted=true\nlearned=The client waits 30 s for the cache\nNote: the team should have known about the timeout.\n"
+    },
+    "gives": {
+     "experiment_id": "chaos-checkout-1",
+     "outcome": "refuted",
+     "aborted": "true",
+     "duration_actual_min": "9",
+     "duration_planned_min": 15,
+     "what_we_learned": "The client waits 30 s for the cache",
+     "follow_ups": [
+      "Add a cache timeout"
+     ],
+     "blame_warnings": [
+      "should have known"
+     ]
+    }
+   },
+   {
+    "why": "The log does not exist, so there is nothing to review.",
+    "args": [
+     "--plan",
+     "plan.json",
+     "--result-log",
+     "none.txt"
+    ],
+    "files": {
+     "plan.json": {
+      "experiment_id": "chaos-checkout-1",
+      "target": "checkout-api",
+      "hypothesis": "Orders complete without the cache",
+      "attack": {
+       "duration_min": 15
+      }
+     }
+    },
+    "exit": 2,
+    "says": [
+     "result log not found"
+    ]
+   }
+  ]
+ }
+}

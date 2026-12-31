@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Decide the next step of a staged (Android) or phased (iOS) rollout.
 
 Compares the new release's crash and ANR numbers with the previous release
@@ -232,7 +233,7 @@ def main(argv=None):
         if a.sample:
             text = SAMPLE
         elif a.input:
-            with open(a.input, encoding="utf-8") as fh:
+            with open(a.input, encoding="utf-8-sig") as fh:
                 text = fh.read()
         else:
             raise ValueError("give --input FILE or --sample")

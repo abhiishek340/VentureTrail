@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """winrate_predictor.py - Shipley-derived winrate estimate + bid/no-bid verdict.
 
 Stdlib only. Deterministic factor model.
@@ -18,10 +19,8 @@ Inputs (JSON):
 
 Factor model (Shipley-derived, opinionated, industry-tunable):
 
-  base = 0.03 * fit_strong - 0.02 * fit_gap + 0.005 * fit_partial
-        (STRONG counts 3x, PARTIAL 1x, GAP -2x in Shipley capture math;
-         encoded here as a linear bounded score centered to produce a
-         baseline win-rate in the 5-80% range)
+  base = 5 * (0.09 * fit_strong + 0.01 * fit_partial - 0.04 * fit_gap), kept between 0 and 80
+        (hand-set weights: 100% STRONG gives 45)
 
   Incumbent penalty:
     none   ->  0
@@ -65,7 +64,7 @@ Verdict:
     20-34%  -> PARTNER-BID (find a partner who closes the structural gap)
     35-100% -> BID
 
-Confidence band: +/- 12 percentage points (wider on small-sample factor inputs).
+Band: always +/- 12 percentage points, set by hand and not measured.
 
 Usage:
     python winrate_predictor.py --sample
@@ -149,6 +148,13 @@ def predict(payload: dict[str, Any], profile: str) -> dict[str, Any]:
     partial = float(payload.get("requirement_fit_pct_partial", 0.0))
     gap = float(payload.get("requirement_fit_pct_gap", 0.0))
 
+    if min(strong, partial, gap) < 0 or abs(strong + partial + gap - 100.0) > 1.0:
+        raise ValueError(f"the three requirement_fit percentages must add up to 100, not {strong + partial + gap:g}")
+    for key, allowed in (("incumbent_advantage", ("none", "weak", "strong")), ("relationship_strength", ("cold", "warm", "champion")),
+                         ("deal_size_vs_avg", ("below", "at", "above")), ("late_entry", (True, False))):
+        if key in payload and payload[key] not in allowed:
+            raise ValueError(f"{key} must be one of {', '.join(map(str, allowed))}")
+
     base = base_from_fit(strong, partial, gap)
     inc = incumbent_factor(payload.get("incumbent_advantage", "none"))
     rel = relationship_factor(payload.get("relationship_strength", "cold"))
@@ -214,7 +220,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         out.append(f"| {k} | {sign}{v} |")
     out.append("")
     out.append("## Reading the estimate\n")
-    out.append("- Estimate is **directional**, not an oracle. Treat the band as the honest range.")
+    out.append("- Estimate is **directional**, not an oracle. The weights and the band of +/- 12 points are set by hand and were not measured on past bids.")
     out.append("- A high score does NOT override a MANDATORY GAP — close the gap or no-bid.")
     out.append("- A low score with a champion + named executive sponsor can be reconsidered, "
                "but document the rationale before committing pursuit budget.")
@@ -244,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    result = predict(payload, args.profile)
+    try:
+        result = predict(payload, args.profile)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if args.output == "json":
         print(json.dumps(result, indent=2))
     else:

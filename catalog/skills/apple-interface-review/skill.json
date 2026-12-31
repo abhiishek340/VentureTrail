@@ -67,7 +67,7 @@
   "references/accessibility.md": "90a404c83c39f06d2e271f127532069fab01a94a68becc6d9ada3c7e5e89acd8",
   "references/platform-specifics.md": "f35d12a4a53d99d0c807c6001aae54ef2be286e9f2a30b7f5942545ad03ef0ae",
   "references/visual-design.md": "03a788f65e7787e06769e1b7cfbacc1d1d340c906439bc3ce5a4a769cbf54fab",
-  "scripts/hig_checker.py": "437568fd8d4b2cc55a9975ff30be516733ee1c5d215a860b24f501fe581fc8b1",
+  "scripts/hig_checker.py": "b296d08076517b6e4a6404caa07a5fb86d0f19e8046b54696797e830c73ef64e",
   "templates/hig-audit-template.md": "a6578946bc276483f2654e59226cfc84c6dbce3187d78c15419f4762c3b12a66"
  }
 }

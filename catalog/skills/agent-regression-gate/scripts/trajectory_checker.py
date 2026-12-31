@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Check an agent's tool-call trajectory against what the case expected.
 
 A final answer can be right for the wrong reason: the agent guessed, skipped
@@ -96,6 +97,8 @@ def load_jsonl(path):
                     rows.append(json.loads(line))
                 except json.JSONDecodeError as exc:
                     _fail(f"{path}:{n}: not valid JSON ({exc.msg})")
+                if not isinstance(rows[-1], dict):
+                    _fail(f"{path}:{n}: every line must be a JSON object")
     except OSError as exc:
         _fail(f"cannot read {path}: {exc.strerror}")
     return rows
@@ -122,18 +125,22 @@ def args_ok(expected_args, actual_args, mode):
 
 
 def _consume(expected, actual, args_mode):
-    """Greedy multiset match. Returns (unmatched_expected, unmatched_actual)."""
-    remaining = list(actual)
-    missing = []
-    for step in expected:
-        hit = next((i for i, a in enumerate(remaining)
-                    if a.get("tool") == step.get("tool")
-                    and args_ok(step.get("args"), a.get("args"), args_mode)), None)
-        if hit is None:
-            missing.append(step)
-        else:
-            remaining.pop(hit)
-    return missing, remaining
+    """Best multiset match, whatever the order of the steps. Returns (unmatched_expected, unmatched_actual)."""
+    fits = [[i for i, a in enumerate(actual) if a.get("tool") == step.get("tool") and args_ok(step.get("args"), a.get("args"), args_mode)]
+            for step in expected]
+    taken = {}  # index of the actual call -> index of the expected step
+
+    def place(step, tried):
+        for i in fits[step]:
+            if i not in tried:
+                tried.add(i)
+                if i not in taken or place(taken[i], tried):
+                    taken[i] = step
+                    return True
+        return False
+
+    missing = [step for n, step in enumerate(expected) if not place(n, set())]
+    return missing, [a for i, a in enumerate(actual) if i not in taken]
 
 
 def check_trial(case, trajectory):

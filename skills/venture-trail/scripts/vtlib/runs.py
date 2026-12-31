@@ -277,9 +277,20 @@ def known(rows, states, goal, day, limit=8):
 def method(skill, inline):
     entry = catalog.get(skill)
     path = Path(entry["folder"])/"SKILL.md"
+    scripts = scripts_of(skill) if entry["origin"] == "adapted" else ""
     if not inline:
-        return f"Follow the skill {skill}: read {path}"
-    return clip(path.read_text(encoding="utf-8").split("\n---\n", 1)[-1].strip(), 4*SHOWN)
+        return f"Follow the skill {skill}: read {path}"+scripts
+    return clip(path.read_text(encoding="utf-8").split("\n---\n", 1)[-1].strip(), 4*SHOWN)+scripts
+
+
+def scripts_of(skill):
+    """The scripts of a skill that were compared with known results, how to run them, and what they get wrong."""
+    from . import tooling  # pylint: disable=import-outside-toplevel
+    found = [t for t in tooling.scripts().values() if t["skill"] == skill and not t["helper"] and t["status"] in ("FIXTURE_TESTED", "INTEGRATION_TESTED", "LIVE_VERIFIED")]
+    if not found:
+        return ""
+    lines = [f"- `tools run {t['id']} -- OPTIONS`: {t['about']}"+(f" Needs: {t['needs']}." if t["needs"] else "")+"".join(f"\n  - {p}" for p in t["problems"][:3]) for t in found]
+    return "\n\n### Scripts of this skill, tested here\n\nRun them through VentureTrail instead of directly: they get no network and see only the files you name. `tools show ID` lists options and examples.\n\n"+"\n".join(lines)
 
 
 def clip(text, limit=SHOWN):

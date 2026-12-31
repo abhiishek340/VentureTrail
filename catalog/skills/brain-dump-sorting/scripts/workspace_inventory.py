@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """workspace_inventory.py — Glob+Grep helper for capture's Section 3 (Connections).
 
 Stdlib-only. Given a working directory + a list of dump-derived keywords,
@@ -55,10 +56,10 @@ SAMPLE_TREE: Dict[str, str] = {
 
 def collect_files(root: Path, source_extensions: Set[str], exclude_dirs: Set[str]) -> List[Path]:
     found: List[Path] = []
-    for p in root.rglob("*"):
+    for p in sorted(root.rglob("*")):
         if p.is_dir():
             continue
-        if any(part in exclude_dirs for part in p.parts):
+        if any(part in exclude_dirs for part in p.relative_to(root).parts):
             continue
         if p.suffix.lower() in source_extensions:
             found.append(p)
@@ -102,7 +103,7 @@ def folder_structure(root: Path, max_depth: int, exclude_dirs: Set[str]) -> List
     for p in root.rglob("*"):
         if not p.is_dir():
             continue
-        if any(part in exclude_dirs for part in p.parts):
+        if any(part in exclude_dirs for part in p.relative_to(root).parts):
             continue
         try:
             rel = p.relative_to(root)
@@ -149,13 +150,15 @@ def render_human(result: Dict[str, Any]) -> str:
     for kw, hits in result["per_keyword"].items():
         out.append(f"Keyword: '{kw}'")
         if hits["filename_matches"]:
-            out.append(f"  Filename matches ({len(hits['filename_matches'])}):")
+            more = ", there may be more" if len(hits["filename_matches"]) >= MAX_FILENAME_MATCHES_PER_KEYWORD else ""
+            out.append(f"  Filename matches ({len(hits['filename_matches'])}{more}):")
             for f in hits["filename_matches"]:
                 out.append(f"    - {f}")
         else:
             out.append("  Filename matches: (none)")
         if hits["content_matches"]:
-            out.append(f"  Content matches ({len(hits['content_matches'])}):")
+            more = ", there may be more" if len(hits["content_matches"]) >= MAX_CONTENT_MATCHES_PER_KEYWORD else ""
+            out.append(f"  Content matches ({len(hits['content_matches'])}{more}):")
             for m in hits["content_matches"]:
                 out.append(f"    - {m['file']}:{m['line']}  {m['snippet']}")
         else:
@@ -189,8 +192,8 @@ def main(argv: List[str]) -> int:
         result = run_sample(sample_keywords)
     elif args.root and args.keywords:
         root = Path(args.root)
-        if not root.exists():
-            print(f"error: {args.root} not found", file=sys.stderr)
+        if not root.is_dir():
+            print(f"error: {args.root} is not a folder", file=sys.stderr)
             return 2
         kws = [k.strip() for k in args.keywords.split(",") if k.strip()]
         if not kws:

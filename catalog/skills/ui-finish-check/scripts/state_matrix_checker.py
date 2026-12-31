@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Check that every UI surface has its required interaction states designed, built and evidenced.
 
 Screens are reviewed in their happy state; users meet the other ones. A list
@@ -89,10 +90,14 @@ def analyse(text, extra=None, evidence_root=None):
         kind, _, state = item.partition(":")
         if kind not in required or not state:
             raise ValueError(f"bad --require entry '{item}' (use kind:state, kind in {', '.join(REQUIRED)})")
-        required[kind].append(state)
+        if state.strip().lower() not in required[kind]:
+            required[kind].append(state.strip().lower())
 
     surfaces, errors = {}, []
     for i, r in enumerate(rows, 2):
+        if None in r:
+            errors.append(f"row {i}: more values than columns; put texts that contain a comma in quotes")
+            continue
         r = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items()}
         kind, status = r["kind"].lower(), r["status"].upper()
         if kind not in required:
@@ -104,6 +109,9 @@ def analyse(text, extra=None, evidence_root=None):
         s = surfaces.setdefault(r["surface"], {"kind": kind, "states": {}})
         if s["kind"] != kind:
             errors.append(f"row {i}: surface '{r['surface']}' listed as both {s['kind']} and {kind}")
+            continue
+        if r["state"].lower() in s["states"]:
+            errors.append(f"row {i}: '{r['state']}' of '{r['surface']}' is listed twice")
             continue
         s["states"][r["state"].lower()] = {"status": status, "evidence": r.get("evidence", ""), "note": r.get("note", "")}
     if errors:

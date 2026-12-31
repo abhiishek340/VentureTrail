@@ -34,7 +34,7 @@ python3 scripts/alert_optimizer.py --input alerts.json --output alerts_optimized
 python3 scripts/slo_designer.py --service-type api --criticality high --user-facing true --service-name payments -o slo_scaffold.json
 ```
 
-**Verification loop:** after deploying optimized alerts, track the report's noise metrics for one on-call rotation — if the actionable-alert ratio didn't improve, re-run `--analyze-only` against the live config and iterate. Import the generated dashboard into Grafana and confirm every golden-signal panel renders with live data before closing the task.
+**Verification loop:** after deploying optimized alerts, track the report's noise metrics for one on-call rotation — if the actionable-alert ratio didn't improve, re-run `--analyze-only` against the live config and iterate. Import the part inside `dashboard` of the generated file into Grafana, choose the data source, and confirm every golden-signal panel renders with live data before closing the task.
 
 ## Core Competencies
 
@@ -42,7 +42,7 @@ python3 scripts/slo_designer.py --service-type api --criticality high --user-fac
 - **Service Level Indicators (SLI):** Define measurable signals that indicate service health
 - **Service Level Objectives (SLO):** Set reliability targets based on user experience
 - **Service Level Agreements (SLA):** Establish customer-facing commitments with consequences
-- **Error Budget Management:** Calculate and track error budget consumption
+- **Error Budget Management:** Define the budget and how to follow it. The scripts do not track it
 - **Burn Rate Alerting:** Multi-window burn rate alerts for proactive SLO protection
 
 ### Three Pillars of Observability
@@ -207,7 +207,7 @@ Generates complete SLI/SLO frameworks based on service characteristics:
 Analyzes and optimizes existing alert configurations:
 - **Input:** Alert configuration JSON with rules, thresholds, and routing
 - **Output:** Optimization report and improved alert configuration
-- **Features:** Noise detection, coverage gaps, duplicate identification, threshold optimization
+- **Features:** Noise detection, coverage gaps, duplicate identification. It does not work out better thresholds
 
 ### 3. Dashboard Generator (`dashboard_generator.py`)
 Creates comprehensive dashboard specifications:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """cycle_time_analyzer.py
 
 Compute total cycle time (P50, P90), value-add ratio (VA%), wait %, rework %,
@@ -130,8 +131,8 @@ def render_markdown(report: CycleTimeReport) -> str:
     lines.append("| Metric | Value |")
     lines.append("|--------|-------|")
     lines.append(f"| Stage count | {report.stage_count} |")
-    lines.append(f"| Total P50 (minutes) | {report.total_p50_minutes:.1f} |")
-    lines.append(f"| Total P90 (minutes) | {report.total_p90_minutes:.1f} |")
+    lines.append(f"| Sum of stage P50s (minutes) | {report.total_p50_minutes:.1f} |")
+    lines.append(f"| Sum of stage P90s (minutes, normally above the real P90) | {report.total_p90_minutes:.1f} |")
     lines.append(
         f"| Value-add minutes (P50) | {report.value_add_minutes_p50:.1f} |"
     )
@@ -212,6 +213,15 @@ def main() -> int:
         with args.input.open("r", encoding="utf-8") as f:
             raw = json.load(f)
 
+    given = raw.get("stages") if isinstance(raw, dict) else None
+    if not isinstance(given, list) or not given:
+        parser.error("the input needs a 'stages' list with at least one stage")
+    for n, s in enumerate(given, 1):
+        if s.get("type") not in ("value-add", "wait", "rework"):
+            parser.error(f"stage {n}: type must be value-add, wait or rework, not {s.get('type')!r}")
+        for key in ("duration_minutes_p50", "duration_minutes_p90"):
+            if isinstance(s.get(key), bool) or not isinstance(s.get(key), (int, float)) or s[key] < 0:
+                parser.error(f"stage {n}: {key} must be a number of minutes, not {s.get(key)!r}")
     stages = []
     for s in raw.get("stages", []):
         stages.append(

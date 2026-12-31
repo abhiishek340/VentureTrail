@@ -1,0 +1,437 @@
+{
+ "slo_designer.py": {
+  "title": "First draft of service targets",
+  "about": "Drafts measurements, targets, error budgets and alert rules for one service.",
+  "needs": "Kind of service, how critical it is, and whether customers use it",
+  "problems": [
+   "The targets are fixed starting values for each level of criticality, not taken from your measurements. Check them against real data.",
+   "Queues get only availability, databases no replication delay, and batch and ml services nothing at all. It names what is missing.",
+   "The suggested customer promise is 0.1 points below the target, but the listed credits start at the target itself, so they contradict each other. Do not copy them into a contract.",
+   "Metric names such as user_journey_total are examples. The queries were checked by reading, not run against a real Prometheus."
+  ],
+  "cases": [
+   {
+    "why": "High means 99.9 %. Budget 0.1 % of 30 days = 2592 s = 43.2 minutes, of one hour 3.6 s. Fast alert at 14.4 times 0.001 = 0.0144. Promise 99.9-0.1 = 99.8 %. Latency 200 ms = 0.2 s, because the query gives seconds.",
+    "args": [
+     "--service-type",
+     "api",
+     "--criticality",
+     "high",
+     "--user-facing",
+     "true",
+     "--service-name",
+     "shop",
+     "--output",
+     "slo.json"
+    ],
+    "reads": "slo.json",
+    "gives": {
+     "slos[].sli_name": [
+      "Availability",
+      "Request Latency P95",
+      "Error Rate",
+      "User Journey Success Rate",
+      "Feature Availability"
+     ],
+     "slos[].target_value": [
+      0.999,
+      0.2,
+      0.005,
+      0.999,
+      0.999
+     ],
+     "slos[].operator": [
+      ">=",
+      "<=",
+      "<=",
+      ">=",
+      ">="
+     ],
+     "error_budgets.#": 3,
+     "error_budgets[0].error_budget_rate": 0.001,
+     "error_budgets[0].budgets_by_window.30d": "43.2 minutes",
+     "error_budgets[0].budgets_by_window.1h": "3.6 seconds",
+     "error_budgets[0].burn_rate_alerts[0].condition": "((1 - (sum(rate(http_requests_total{service=\"shop\",code!~\"5..\"}[5m]))) / (sum(rate(http_requests_total{service=\"shop\"}[5m])))) > 0.0144) and ((1 - (sum(rate(http_requests_total{service=\"shop\",code!~\"5..\"}[1h]))) / (sum(rate(http_requests_total{service=\"shop\"}[1h])))) > 0.0144)",
+     "sla_recommendations.commitments[0].target": 0.998
+    }
+   },
+   {
+    "why": "A page must load in at most 0.1 s at the critical level. It is a time, so it has no error budget; only availability has one: 0.01 % of 30 days = 259.2 s = 4.3 minutes.",
+    "args": [
+     "--service-type",
+     "web",
+     "--criticality",
+     "critical",
+     "--user-facing",
+     "false",
+     "--output",
+     "slo.json"
+    ],
+    "reads": "slo.json",
+    "gives": {
+     "slos[3].sli_name": "Page Load Time P95",
+     "slos[3].target_value": 0.1,
+     "slos[3].operator": "<=",
+     "slos[3].target_display": "0.1s",
+     "error_budgets[].slo_name": [
+      "Availability SLO"
+     ],
+     "error_budgets[0].budgets_by_window.30d": "4.3 minutes",
+     "sla_recommendations.applicable": false
+    }
+   },
+   {
+    "why": "There are no ready measurements for batch jobs. It must say so instead of leaving them out in silence.",
+    "args": [
+     "--service-type",
+     "batch",
+     "--criticality",
+     "low",
+     "--user-facing",
+     "false",
+     "--summary-only"
+    ],
+    "says": [
+     "No ready definition for job_success_rate",
+     "Service Level Indicators (0)"
+    ]
+   }
+  ]
+ },
+ "alert_optimizer.py": {
+  "title": "Alert clean-up",
+  "about": "Finds noisy, doubled and missing alerts and writes a cleaned list.",
+  "needs": "A JSON file with a list 'alerts' or 'rules' in the style of Prometheus",
+  "problems": [
+   "It guesses what an alert covers from words in its name and rule. Read the findings before you act on them.",
+   "Alerts with the same rule, service, severity and team count as doubled and only the first is kept, even if waiting time or other labels differ. Review the new list before using it.",
+   "Without history the number of alerts per day is a rough guess by severity.",
+   "It adds alerts only for missing latency and errors, with general limits, and never for traffic or load. The list 'changes_applied' always stays empty.",
+   "Reads JSON only. Prometheus YAML with 'groups' must be converted and flattened first. For a web page use --format html, the file name alone is not enough."
+  ],
+  "cases": [
+   {
+    "why": "Four alerts with planted facts: one exact copy, one noisy. QueueBackup scores 2+2 (no waiting time) + 3 (14 a day) + 4 (50 % false) = 11. Errors and latency are covered, 'backup' is not an 'up' check, so availability is missing.",
+    "args": [
+     "--input",
+     "alerts.json",
+     "--analyze-only",
+     "--report",
+     "report.json"
+    ],
+    "files": {
+     "alerts.json": {
+      "alerts": [
+       {
+        "alert": "PaymentsErrors",
+        "expr": "sum(rate(http_requests_total{service=\"payments\",code=~\"5..\"}[5m])) / sum(rate(http_requests_total{service=\"payments\"}[5m])) > 0.02",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsErrors",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "10m"
+       },
+       {
+        "alert": "PaymentsErrorsCopy",
+        "expr": "sum(rate(http_requests_total{service=\"payments\",code=~\"5..\"}[5m])) / sum(rate(http_requests_total{service=\"payments\"}[5m])) > 0.02",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsErrorsCopy",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "10m"
+       },
+       {
+        "alert": "PaymentsSlow",
+        "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"payments\"}[5m]))) > 0.8",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsSlow",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "5m"
+       },
+       {
+        "alert": "QueueBackup",
+        "expr": "backup_queue_depth > 100",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "QueueBackup",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "historical_data": {
+         "fires_per_day": 14,
+         "false_positive_rate": 0.5
+        }
+       }
+      ]
+     }
+    },
+    "reads": "report.json",
+    "gives": {
+     "summary.total_alerts": 4,
+     "noisy_alerts[].alert_name": [
+      "QueueBackup"
+     ],
+     "noisy_alerts[0].noise_score": 11,
+     "duplicate_alerts.#": 1,
+     "duplicate_alerts[0].alerts[].name": [
+      "PaymentsErrors",
+      "PaymentsErrorsCopy"
+     ],
+     "coverage_gaps.missing_golden_signals": [
+      "saturation",
+      "traffic"
+     ],
+     "coverage_gaps.missing_categories": [
+      "availability",
+      "business_metrics",
+      "resource_utilization",
+      "security"
+     ],
+     "coverage_gaps.critical_gaps": [
+      "Missing availability monitoring"
+     ],
+     "threshold_analysis[0].threshold_issues": [
+      "Hard-coded threshold value"
+     ],
+     "threshold_analysis[3].threshold_issues": [
+      "Hard-coded threshold value",
+      "No hysteresis (for clause)",
+      "High false positive rate: 50.0%"
+     ]
+    }
+   },
+   {
+    "why": "The cleaned list of the same four: the copy goes, the noisy one gets a waiting time of 5 minutes, the others keep theirs, and nothing is added because errors and latency are covered.",
+    "args": [
+     "--input",
+     "alerts.json",
+     "--output",
+     "new.json"
+    ],
+    "files": {
+     "alerts.json": {
+      "alerts": [
+       {
+        "alert": "PaymentsErrors",
+        "expr": "sum(rate(http_requests_total{service=\"payments\",code=~\"5..\"}[5m])) / sum(rate(http_requests_total{service=\"payments\"}[5m])) > 0.02",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsErrors",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "10m"
+       },
+       {
+        "alert": "PaymentsErrorsCopy",
+        "expr": "sum(rate(http_requests_total{service=\"payments\",code=~\"5..\"}[5m])) / sum(rate(http_requests_total{service=\"payments\"}[5m])) > 0.02",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsErrorsCopy",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "10m"
+       },
+       {
+        "alert": "PaymentsSlow",
+        "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"payments\"}[5m]))) > 0.8",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "PaymentsSlow",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "for": "5m"
+       },
+       {
+        "alert": "QueueBackup",
+        "expr": "backup_queue_depth > 100",
+        "labels": {
+         "service": "payments",
+         "severity": "warning"
+        },
+        "annotations": {
+         "summary": "QueueBackup",
+         "description": "Made up",
+         "runbook_url": "https://example.com/runbook"
+        },
+        "historical_data": {
+         "fires_per_day": 14,
+         "false_positive_rate": 0.5
+        }
+       }
+      ]
+     }
+    },
+    "reads": "new.json",
+    "gives": {
+     "alerts[].alert": [
+      "PaymentsErrors",
+      "PaymentsSlow",
+      "QueueBackup"
+     ],
+     "alerts[].for": [
+      "10m",
+      "5m",
+      "5m"
+     ],
+     "optimization_metadata.original_count": 4,
+     "optimization_metadata.optimized_count": 3
+    }
+   },
+   {
+    "why": "A Prometheus file with groups is not understood. It must say so, not report zero alerts.",
+    "args": [
+     "--input",
+     "alerts.json",
+     "--analyze-only"
+    ],
+    "files": {
+     "alerts.json": {
+      "groups": [
+       {
+        "name": "g",
+        "rules": []
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "says": [
+     "must be flattened"
+    ],
+    "never": [
+     "Total Alerts"
+    ]
+   }
+  ]
+ },
+ "dashboard_generator.py": {
+  "title": "Dashboard draft",
+  "about": "Writes a Grafana dashboard with speed, traffic, errors and load for one service.",
+  "needs": "Kind of service and its name, or a JSON file with name, type and criticality",
+  "problems": [
+   "The queries were checked by reading, not run against a real Prometheus and the file was not loaded into a real Grafana.",
+   "The Grafana file has the shape for Grafana's web interface for programs (API). To import it by hand, use only the part inside 'dashboard' and choose the data source.",
+   "The filters for environment, instance and handler are shown but no chart uses them. Alerts and links to other dashboards are only in the plain JSON file.",
+   "The error budget always assumes a target of 99.9 %. With no failed request at all the charts for it can show no data.",
+   "Web, batch and ml services get the general web charts only, databases and queues get these as well. Metric names are examples, compare them with yours."
+  ],
+  "cases": [
+   {
+    "why": "An API for operators: 3 overview, 4 signal, 4 resource and 2 API charts = 13, numbered 1 to 13. Operators start with 6 hours. Memory stays in bytes, as its unit and limits are.",
+    "args": [
+     "--service-type",
+     "api",
+     "--name",
+     "shop",
+     "--role",
+     "sre",
+     "--format",
+     "grafana",
+     "--output",
+     "board.json"
+    ],
+    "reads": "board.json",
+    "gives": {
+     "dashboard.panels[].id": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     "dashboard.time.from": "now-6h",
+     "dashboard.panels[8].title": "Memory Usage",
+     "dashboard.panels[8].targets[0].expr": "process_resident_memory_bytes{service=\"shop\"}",
+     "dashboard.panels[1].targets[0].expr": "(1 - (sum(increase(http_requests_total{service=\"shop\",code=~\"5..\"}[30d])) / sum(increase(http_requests_total{service=\"shop\"}[30d])))) * 100",
+     "dashboard.templating.list[].refresh": [
+      1,
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "why": "A database for developers: 11 general, 3 database and 1 business chart = 15. A number per hour needs increase over one hour, not rate, which is per second.",
+    "args": [
+     "--input",
+     "service.json",
+     "--role",
+     "developer",
+     "--output",
+     "board.json"
+    ],
+    "files": {
+     "service.json": {
+      "name": "orders-db",
+      "type": "database",
+      "criticality": "high"
+     }
+    },
+    "reads": "board.json",
+    "gives": {
+     "panels.#": 15,
+     "panels[14].id": "business_kpis",
+     "panels[14].targets[0].expr": "increase(business_transactions_total{service=\"orders-db\"}[1h])",
+     "configuration.refresh_interval": "1m"
+    }
+   },
+   {
+    "why": "A queue for operations: 11 general, 2 queue and 1 capacity chart = 14. A forecast needs a range of values, here 7 days in steps of one hour.",
+    "args": [
+     "--service-type",
+     "queue",
+     "--name",
+     "mail",
+     "--role",
+     "ops",
+     "--output",
+     "board.json"
+    ],
+    "reads": "board.json",
+    "gives": {
+     "panels.#": 14,
+     "panels[13].targets[0].expr": "predict_linear(rate(http_requests_total{service=\"mail\"}[5m])[7d:1h], 7*24*3600)"
+    }
+   }
+  ]
+ }
+}

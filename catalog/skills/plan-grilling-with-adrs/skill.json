@@ -75,8 +75,8 @@
   "references/adr_practice.md": "0c9b4b8992dc9296cfdf19696aa4c99e5b66a7feade1f6a2d4a2c49f86fcd0b3",
   "references/context_md_as_artifact.md": "0450a4ffe19742f7e2aa9943382afcf59323a8233416bb806734221fd296b04e",
   "references/ubiquitous_language.md": "2b588604e104a17e1f22d5eb58ae737664ec4f53efdc49b231f687a72499de4a",
-  "scripts/adr_scanner.py": "834e8b515957ee5329957e96c39ac325edc6d30055cd68b92438bdf95c988dd2",
-  "scripts/context_md_linter.py": "6671d6c6831df1c8f82c80e3dca224ed2ccb5e4b4513d7bb664ba3dd52742f68",
-  "scripts/glossary_code_consistency.py": "8d0cb960942a5cce74c5cf28e9d75467308ee16c7eb1bdd64cc25b69469f8726"
+  "scripts/adr_scanner.py": "006e61ee456b5c115b3ad89d1fd661eead26c1ccb21463ad7f93fa73f91f9f93",
+  "scripts/context_md_linter.py": "3d5646076b5eb1c36ca9aa3bea9ed109bb3b03bf8c8a554a0659ff5a01d801c2",
+  "scripts/glossary_code_consistency.py": "338e62bf3ad1611be4afe10e3a61c1836a10a25cdd74f4d85f58274ffdd7cdd9"
  }
 }

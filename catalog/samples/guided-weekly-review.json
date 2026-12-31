@@ -1,0 +1,192 @@
+{
+ "weekly_review_gate.py": {
+  "title": "Weekly review check",
+  "about": "Says which of the ten steps of a weekly review are still open.",
+  "needs": "Numbers of the steps you did or skipped",
+  "problems": [
+   "It believes what you tell it",
+   "Every step may be skipped with a reason, so a review with nothing done can still count as complete"
+  ],
+  "cases": [
+   {
+    "why": "Nine steps done, the tenth skipped with a reason: 9 of 9 that count.",
+    "args": [
+     "--done",
+     "1,2,3,4,5,6,7,8,10",
+     "--skip",
+     "9:no list yet",
+     "--json"
+    ],
+    "gives": {
+     "verdict": "COMPLETE",
+     "completion_pct": 100,
+     "skipped_count": 1
+    }
+   },
+   {
+    "why": "Only step 8 is missing. 9 of 10 is 90%, but step 8 is mandatory.",
+    "args": [
+     "--done",
+     "1,2,3,4,5,6,7,9,10",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "verdict": "INCOMPLETE",
+     "completion_pct": 90,
+     "missing_mandatory[].step": [
+      8
+     ]
+    }
+   },
+   {
+    "why": "There is no step 11.",
+    "args": [
+     "--done",
+     "11"
+    ],
+    "exit": 3,
+    "says": [
+     "unknown step number"
+    ]
+   }
+  ]
+ },
+ "commitment_auditor.py": {
+  "title": "Commitments check",
+  "about": "Marks projects that stand still or have no next step, with a score from 0 to 100.",
+  "needs": "A JSON list of projects with days since the last work and whether a next step exists",
+  "problems": [
+   "The score and its limits (14 and 45 days) are a rule of thumb"
+  ],
+  "cases": [
+   {
+    "why": "Of four projects two are older than 14 days, one has no next step, one is older than 45 days: 100-30*2/4-40*1/4-30*1/4 = 67.5. Exactly 14 days is not yet late.",
+    "args": [
+     "--input",
+     "list.json",
+     "--json"
+    ],
+    "files": {
+     "list.json": [
+      {
+       "name": "Site",
+       "days_since_touched": 3,
+       "has_next_action": true
+      },
+      {
+       "name": "Hiring",
+       "days_since_touched": 20,
+       "has_next_action": true
+      },
+      {
+       "name": "Book",
+       "days_since_touched": 60,
+       "has_next_action": false
+      },
+      {
+       "name": "Budget",
+       "days_since_touched": 14,
+       "has_next_action": true
+      }
+     ]
+    },
+    "gives": {
+     "health_score": 67.5,
+     "verdict": "DRIFTING",
+     "commitments[].flags": [
+      [],
+      [
+       "STALLED"
+      ],
+      [
+       "STALLED",
+       "NO-NEXT-ACTION",
+       "SOMEDAY-CANDIDATE"
+      ],
+      []
+     ]
+    }
+   },
+   {
+    "why": "An empty list has no score.",
+    "args": [
+     "--input",
+     "list.json"
+    ],
+    "files": {
+     "list.json": []
+    },
+    "exit": 2,
+    "says": [
+     "non-empty"
+    ]
+   }
+  ]
+ },
+ "open_loop_scanner.py": {
+  "title": "Open points in a folder",
+  "about": "Collects unticked boxes, TODO notes and files nobody touched for a while.",
+  "needs": "A folder with notes or code",
+  "problems": [
+   "A file counts as old by its change date, so finished files are listed too",
+   "Hidden folders and files that are not text or code are skipped",
+   "Boxes are found in .md and .txt files, with - or * in front"
+  ],
+  "cases": [
+   {
+    "why": "Planted: two open boxes (one also says TODO and counts once), one ticked box, one TODO in code, and the word todo in a sentence, which is no open point. Fresh files are not old. 2+1 = 3.",
+    "args": [
+     "--dir",
+     "notes",
+     "--json"
+    ],
+    "files": {
+     "notes/plan.md": "# My todo list\n- [ ] call the printer\n- [x] book room\n- [ ] TODO send invoice\n",
+     "notes/job.py": "x = 1\n# TODO: rotate logs\n"
+    },
+    "gives": {
+     "files_scanned": 2,
+     "total_open_loops": 3,
+     "loops.checkbox.items[].line": [
+      2,
+      4
+     ],
+     "loops.todo_fixme.items[].file": [
+      "job.py"
+     ],
+     "loops.stale_file.count": 0
+    }
+   },
+   {
+    "why": "With a limit of -1 days every file is older than the limit, so both must be listed.",
+    "args": [
+     "--dir",
+     "notes",
+     "--stale-days",
+     "-1",
+     "--json"
+    ],
+    "files": {
+     "notes/a.md": "one\n",
+     "notes/b.md": "two\n"
+    },
+    "gives": {
+     "loops.stale_file.count": 2,
+     "total_open_loops": 2
+    }
+   },
+   {
+    "why": "A folder that does not exist.",
+    "args": [
+     "--dir",
+     "nowhere"
+    ],
+    "exit": 2,
+    "says": [
+     "not a directory"
+    ]
+   }
+  ]
+ }
+}

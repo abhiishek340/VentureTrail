@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 cloud_posture_check.py — Cloud Security Posture Check
 
@@ -25,6 +26,7 @@ import json
 import sys
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
+from fnmatch import fnmatchcase
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -320,7 +322,7 @@ def analyze_statement(
         # Check individual high-risk actions
         matched_privesc = [
             a for a in actions
-            if a in [p.lower() for p in PRIVILEGE_ESCALATION_ACTIONS]
+            if any(fnmatchcase(p.lower(), a) for p in PRIVILEGE_ESCALATION_ACTIONS)
         ]
 
         if matched_privesc:
@@ -347,7 +349,7 @@ def analyze_statement(
         # Check dangerous combos
         for combo in ESCALATION_COMBOS:
             combo_actions_lower = [c.lower() for c in combo["actions"]]
-            if all(ca in actions for ca in combo_actions_lower):
+            if all(any(fnmatchcase(ca, a) for a in actions) for ca in combo_actions_lower):
                 combo_sev = _bump_severity(combo["severity"], severity_modifier)
                 findings.append(IAMFinding(
                     finding_id=f"{finding_prefix}-COMBO-{len(findings) + 1:03d}",
@@ -385,7 +387,7 @@ def analyze_statement(
     elif check_mode == "data-exfil":
         matched_exfil = [
             a for a in actions
-            if a in [d.lower() for d in DATA_EXFILTRATION_ACTIONS]
+            if any(fnmatchcase(d.lower(), a) for d in DATA_EXFILTRATION_ACTIONS)
         ]
 
         if matched_exfil:
@@ -515,6 +517,14 @@ def analyze_policy(
 # S3 Posture Check (new)
 # ---------------------------------------------------------------------------
 
+BUCKET_KEYS = (
+    "block_public_acls", "BlockPublicAcls", "restrict_public_buckets", "RestrictPublicBuckets",
+    "block_public_policy", "BlockPublicPolicy", "public_access_block",
+    "server_side_encryption_configuration", "ServerSideEncryptionConfiguration", "encryption",
+    "sse_algorithm", "versioning", "VersioningConfiguration",
+)
+
+
 def check_s3_policy(
     policy: dict,
     source: str,
@@ -588,10 +598,12 @@ def check_s3_policy(
     )
     restrict_public_buckets = (
         policy.get("restrict_public_buckets")
+        or policy.get("public_access_block", {}).get("restrict_public_buckets")
         or policy.get("RestrictPublicBuckets")
     )
     block_public_policy = (
         policy.get("block_public_policy")
+        or policy.get("public_access_block", {}).get("block_public_policy")
         or policy.get("BlockPublicPolicy")
     )
 
@@ -632,7 +644,7 @@ def check_s3_policy(
 
     has_sse = False
     if isinstance(sse_config, dict):
-        rules = sse_config.get("Rule") or sse_config.get("rules") or []
+        rules = sse_config.get("Rule") or sse_config.get("Rules") or sse_config.get("rule") or sse_config.get("rules") or []
         if not isinstance(rules, list):
             rules = [rules]
         for rule in rules:
@@ -642,7 +654,7 @@ def check_s3_policy(
                 or {}
             )
             algo = str(apply_sse.get("SSEAlgorithm") or apply_sse.get("sse_algorithm") or "")
-            if algo.upper() in ("AES256", "AWS:KMS"):
+            if algo.upper() in ("AES256", "AWS:KMS", "AWS:KMS:DSSE"):
                 has_sse = True
     elif isinstance(sse_config, str):
         has_sse = sse_config.upper() in ("AES256", "AWS:KMS")
@@ -656,7 +668,8 @@ def check_s3_policy(
             title="S3 Server-Side Encryption Not Configured",
             description=(
                 "No server-side encryption (SSE-S3 or SSE-KMS) found on this bucket. "
-                "Data is stored unencrypted at rest."
+                "Amazon S3 encrypts new objects with SSE-S3 by default since January 2023, "
+                "so check older objects and whether you need your own KMS key."
             ),
             affected_resource=source,
             recommendation=(
@@ -765,7 +778,8 @@ def check_security_group(
         return f"SG-{fid:03d}"
 
     # Support both AWS API format (IpPermissions) and Terraform ingress blocks
-    ip_permissions = sg_json.get("IpPermissions") or []
+    ip_permissions = sg_json.get("IpPermissions") or [
+        p for g in sg_json.get("SecurityGroups") or [] for p in g.get("IpPermissions") or []]
     terraform_ingress = sg_json.get("ingress") or []
 
     # Normalise Terraform ingress blocks to AWS API format
@@ -1058,6 +1072,18 @@ Exit codes:
             print(msg)
         sys.exit(0)
 
+    # --- Refuse a file that the check cannot read, instead of finding nothing ---
+    groups = ("IpPermissions", "SecurityGroups", "ingress")
+    wanted = {"sg": groups, "s3": BUCKET_KEYS + ("Statement", "statement"),
+              "all": groups + BUCKET_KEYS + ("Statement", "statement")}.get(check_mode, ("Statement", "statement"))
+    if not isinstance(policy_data, dict) or not any(k in policy_data for k in wanted):
+        err = {"error": f"This file has none of the fields that --check {check_mode} reads: {', '.join(wanted)}"}
+        if args.json:
+            print(json.dumps(err, indent=2))
+        else:
+            print(f"Error: {err['error']}", file=sys.stderr)
+        sys.exit(1)
+
     # --- Run checks ---
     all_results: List[IAMAnalysisResult] = []
 
@@ -1075,13 +1101,14 @@ Exit codes:
                     provider=provider,
                 )
                 all_results.append(r)
-            # Run S3
-            s3_r = check_s3_policy(
-                policy=policy_data,
-                source=source,
-                severity_modifier=severity_modifier,
-            )
-            all_results.append(s3_r)
+            # Run S3 only on a file that holds bucket settings
+            if any(k in policy_data for k in BUCKET_KEYS):
+                s3_r = check_s3_policy(
+                    policy=policy_data,
+                    source=source,
+                    severity_modifier=severity_modifier,
+                )
+                all_results.append(s3_r)
             # Run SG
             sg_r = check_security_group(
                 sg_json=policy_data,

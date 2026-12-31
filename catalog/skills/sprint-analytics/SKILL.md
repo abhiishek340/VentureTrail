@@ -4,7 +4,7 @@ description: "Velocity forecasts, sprint health and retro follow-up from your sp
 license: MIT
 ---
 
-> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/scrum-master), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
+> Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/project-management/skills/scrum-master), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text. Also changed: assets/expected_output.json.
 >
 > **Mind:** input must match the sample JSON shape. forecasts depend on stable team size.
 
@@ -39,7 +39,7 @@ python scripts/velocity_analyzer.py sprint_data.json --format text
 python scripts/velocity_analyzer.py sprint_data.json --format json > analysis.json
 ```
 
-**Outputs**: velocity trend (improving/stable/declining), coefficient of variation, 6-sprint Monte Carlo forecast at 50 / 70 / 85 / 95% confidence intervals, anomaly flags with root-cause suggestions.
+**Outputs**: velocity trend (improving/stable/declining), coefficient of variation, 6-sprint Monte Carlo forecast at 50 / 70 / 85 / 95% confidence intervals, anomaly flags.
 
 **Validation**: If fewer than 3 sprints are present in the input, stop and prompt the user: *"Velocity analysis needs at least 3 sprints. Please provide additional sprint data."* 6+ sprints make the forecast steadier; it is still an estimate.
 
@@ -76,7 +76,7 @@ Tracks action-item completion, recurring themes, sentiment trends, and team matu
 python scripts/retrospective_analyzer.py sprint_data.json --format text
 ```
 
-**Outputs**: action-item completion rate by priority/owner, recurring-theme persistence scores, team maturity level (forming/storming/norming/performing), improvement-velocity trend.
+**Outputs**: action-item completion rate by priority/owner, recurring-theme persistence scores, team maturity level (a rough score, not one of the stages below), improvement-velocity trend.
 
 **Validation**: Requires 3+ retrospectives with action-item tracking. With fewer, note the limitation and offer partial theme analysis only.
 
@@ -110,7 +110,7 @@ All scripts accept JSON following the schema in `assets/sample_sprint_data.json`
 }
 ```
 
-Jira and similar tools can export sprint data; map exported fields to this schema before running the scripts. See `assets/sample_sprint_data.json` for a complete 6-sprint example and `assets/expected_output.json` for corresponding expected results (velocity avg 20.2 pts, CV 12.7%, health score 78.3/100, action-item completion 46.7%).
+Jira and similar tools can export sprint data; map exported fields to this schema before running the scripts. See `assets/sample_sprint_data.json` for a complete 6-sprint example and `assets/expected_output.json` for corresponding expected results (velocity avg 20.2 pts, CV 13.1%, health score 78.3/100, action-item completion 46.7%).
 
 ---
 
@@ -160,7 +160,7 @@ python scripts/retrospective_analyzer.py team_data.json > retro_insights.txt
 
 - Map retrospective analyzer maturity output to the appropriate development stage.
 - Supplement with an anonymous psychological safety pulse survey (Edmondson 7-point scale) and individual 1:1 observations.
-- If maturity output is `forming` or `storming`, prioritise safety and conflict-facilitation interventions before process optimisation.
+- If you see the signs of forming or storming, prioritise safety and conflict-facilitation interventions before process optimisation.
 
 ### Intervention
 

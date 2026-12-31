@@ -180,7 +180,7 @@ CLI utility for static analysis of Dockerfiles.
 - Base image analysis with size estimates
 - Anti-pattern detection (15+ rules)
 - Security issue flagging
-- Multi-stage build detection and validation
+- Multi-stage build detection (it counts the stages)
 - JSON and text output
 
 **Usage:**

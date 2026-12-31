@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """bias_pattern_detector.py — Scan conversation text for 5-bias signal patterns.
 
 Stdlib-only. Scans a conversation transcript and flags patterns indicative
@@ -112,7 +113,7 @@ def detect_biases(conversation: str) -> Dict[str, Any]:
         "supporting_hits": supporting_count,
         "counter_dismissal_hits": dismissal_count,
         "rationale": (
-            "Multiple confirming phrases + dismissed counter-evidence"
+            f"{supporting_count} confirming phrase(s) and {dismissal_count} dismissal(s) of counter-evidence"
             if confirmation_signal else "No strong confirmation-bias signal"
         ),
     }
@@ -121,7 +122,7 @@ def detect_biases(conversation: str) -> Dict[str, Any]:
         patterns = BIAS_PATTERNS[bias]
         hits = []
         for p in patterns:
-            matches = re.findall(p, conversation, re.IGNORECASE)
+            matches = [m.group(0) for m in re.finditer(p, conversation, re.IGNORECASE)]
             if matches:
                 hits.extend(matches)
         threshold = 2 if bias == "complexity" else 1

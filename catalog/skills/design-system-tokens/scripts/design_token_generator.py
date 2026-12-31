@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Design Token Generator
 Creates consistent design system tokens for colors, typography, spacing, and more.
@@ -109,25 +110,25 @@ class DesignTokenGenerator:
                     'base': '#10B981',
                     'light': '#34D399',
                     'dark': '#059669',
-                    'contrast': '#FFFFFF'
+                    'contrast': '#111827'
                 },
                 'warning': {
                     'base': '#F59E0B',
                     'light': '#FBBD24',
                     'dark': '#D97706',
-                    'contrast': '#FFFFFF'
+                    'contrast': '#111827'
                 },
                 'error': {
                     'base': '#EF4444',
                     'light': '#F87171',
                     'dark': '#DC2626',
-                    'contrast': '#FFFFFF'
+                    'contrast': '#111827'
                 },
                 'info': {
                     'base': '#3B82F6',
                     'light': '#60A5FA',
                     'dark': '#2563EB',
-                    'contrast': '#FFFFFF'
+                    'contrast': '#111827'
                 }
             },
             'surface': {
@@ -158,7 +159,7 @@ class DesignTokenGenerator:
             new_s = s * (0.3 + 0.7 * (step / 900))
             
             new_rgb = colorsys.hsv_to_rgb(h, new_s, new_v)
-            scale[str(step)] = self._rgb_to_hex([int(c * 255) for c in new_rgb])
+            scale[str(step)] = self._rgb_to_hex([round(c * 255) for c in new_rgb])
         
         scale['DEFAULT'] = base_color
         return scale
@@ -528,6 +529,11 @@ class DesignTokenGenerator:
         
         return '\n'.join(css)
     
+    def _export_as_scss(self, tokens: Dict) -> str:
+        """Export as SCSS variables"""
+        lines = self._export_as_css(tokens).split('\n')[1:-1]
+        return '\n'.join('$' + line.strip()[2:] for line in lines)
+
     def _hex_to_rgb(self, hex_color: str) -> Tuple[int, int, int]:
         """Convert hex to RGB"""
         hex_color = hex_color.lstrip('#')
@@ -543,7 +549,7 @@ class DesignTokenGenerator:
         h, s, v = colorsys.rgb_to_hsv(*[c/255 for c in rgb])
         h = (h + degrees/360) % 1
         new_rgb = colorsys.hsv_to_rgb(h, s, v)
-        return self._rgb_to_hex([int(c * 255) for c in new_rgb])
+        return self._rgb_to_hex([round(c * 255) for c in new_rgb])
 
 def main():
     import sys
@@ -565,7 +571,19 @@ def main():
         dest="output_format",
         help="Output format (default: json)"
     )
+    parser.add_argument("style_word", nargs="?", choices=["modern", "classic", "playful"], default=None,
+                        help="Same as --style")
+    parser.add_argument("format_word", nargs="?", choices=["json", "css", "scss", "summary"], default=None,
+                        help="Same as --format")
     args = parser.parse_args()
+    args.style = args.style_word or args.style
+    args.output_format = args.format_word or args.output_format
+    digits = args.brand_color.lstrip("#")
+    if len(digits) == 3:
+        digits = "".join(c * 2 for c in digits)
+    if len(digits) != 6 or any(c not in "0123456789abcdefABCDEF" for c in digits):
+        parser.error("brand_color must be a hex color such as #0066CC")
+    args.brand_color = "#" + digits
 
     generator = DesignTokenGenerator()
     tokens = generator.generate_complete_system(args.brand_color, args.style)

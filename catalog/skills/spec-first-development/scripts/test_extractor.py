@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Test Extractor - Extracts test case stubs from a feature specification.
 
@@ -183,7 +184,7 @@ class PytestGenerator:
 
         for ac in criteria:
             method_name = f"test_{ac['id'].lower().replace('-', '')}_{_sanitize_name(ac['name'])}"
-            docstring = f'{ac["id"]}: {ac["name"]}'
+            docstring = f'{ac["id"]}: {ac["name"]}'.replace("\\", "\\\\").replace('"', "'")
             ref_str = f" [{', '.join(ac['references'])}]" if ac["references"] else ""
 
             lines.append(f"    def {method_name}(self):")
@@ -206,7 +207,8 @@ class PytestGenerator:
         for ec in edge_cases:
             method_name = f"test_{ec['id'].lower().replace('-', '')}_{_sanitize_name(ec['condition'])}"
             lines.append(f"    def {method_name}(self):")
-            lines.append(f'        """{ec["id"]}: {ec["condition"]} -> {ec["behavior"]}"""')
+            docstring = f'{ec["id"]}: {ec["condition"]} -> {ec["behavior"]}'.replace("\\", "\\\\").replace('"', "'")
+            lines.append(f'        """{docstring}"""')
             lines.append(f"        # Condition: {ec['condition']}")
             lines.append(f"        # Expected: {ec['behavior']}")
             lines.append('        raise NotImplementedError("Implement this test")')
@@ -227,14 +229,14 @@ class JestGenerator:
             f" * All tests are stubs — implement the test body to make them pass.",
             f" */",
             "",
-            f'describe("{title}", () => {{',
+            f'describe({json.dumps(title, ensure_ascii=False)}, () => {{',
         ]
 
         for ac in criteria:
             ref_str = f" [{', '.join(ac['references'])}]" if ac["references"] else ""
-            test_name = f"{ac['id']}: {ac['name']}{ref_str}"
+            test_name = json.dumps(f"{ac['id']}: {ac['name']}{ref_str}", ensure_ascii=False)
 
-            lines.append(f'  it("{test_name}", () => {{')
+            lines.append(f'  it({test_name}, () => {{')
             if ac["given"]:
                 lines.append(f"    // Given {ac['given']}")
             if ac["when"]:
@@ -251,8 +253,8 @@ class JestGenerator:
             lines.append("")
 
         for ec in edge_cases:
-            test_name = f"{ec['id']}: {ec['condition']}"
-            lines.append(f'  it("{test_name}", () => {{')
+            test_name = json.dumps(f"{ec['id']}: {ec['condition']}", ensure_ascii=False)
+            lines.append(f'  it({test_name}, () => {{')
             lines.append(f"    // Condition: {ec['condition']}")
             lines.append(f"    // Expected: {ec['behavior']}")
             lines.append("")
@@ -388,8 +390,13 @@ def main():
 
     warnings = []
     for ac in criteria:
-        if not ac["given"] and not ac["when"]:
-            warnings.append(f"{ac['id']}: Could not parse Given/When/Then — check format.")
+        absent = [word.capitalize() for word in ("given", "when", "then") if not ac[word]]
+        if absent:
+            warnings.append(f"{ac['id']}: no line starting with {', '.join(absent)} — check format.")
+    read = {ec["id"] for ec in edge_cases}
+    for number in re.findall(r"(?m)^\s*-\s+EC-(\d+):", content):
+        if f"EC-{number}" not in read:
+            warnings.append(f"EC-{number}: left out, because it does not read as condition -> behavior.")
 
     if args.json_flag:
         result = {
@@ -412,6 +419,9 @@ def main():
 
     if args.output:
         out_path = Path(args.output)
+        if args.output.endswith("/") or out_path.is_dir():
+            name = _sanitize_name(title)
+            out_path = out_path / (f"test_{name}.py" if args.framework == "pytest" else name + FILE_EXTENSIONS[args.framework])
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(output, encoding="utf-8")
         total = len(criteria) + len(edge_cases)

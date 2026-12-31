@@ -50,9 +50,9 @@ python scripts/pipeline_analyzer.py --input pipeline.json --format text
 - **Pipeline Coverage Ratio** -- Total pipeline value / quota target (healthy: 3-4x)
 - **Stage Conversion Rates** -- Stage-to-stage progression rates
 - **Sales Velocity** -- (Opportunities x Avg Deal Size x Win Rate) / Avg Sales Cycle
-- **Deal Aging** -- Flags deals exceeding 2x average cycle time per stage
+- **Deal Aging** -- Flags deals older than a limit that falls from twice the average cycle in the first stage towards once the cycle in the last
 - **Concentration Risk** -- Warns when >40% of pipeline is in a single deal
-- **Coverage Gap Analysis** -- Identifies quarters with insufficient pipeline
+- **Coverage Gap Analysis** -- Identifies quarters with insufficient pipeline. Quarters without any deal are not listed
 
 **Input Schema:**
 

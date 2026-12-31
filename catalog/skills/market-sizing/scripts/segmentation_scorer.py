@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """segmentation_scorer.py - Score candidate market segments against Kotler's actionability criteria.
 
 Stdlib-only. Deterministic. NO LLM calls.
@@ -64,7 +65,12 @@ def score_segment(seg: dict, sub_mult: float) -> dict:
     breakdown = {}
     composite = 0.0
     for c in CRITERIA:
-        s = float(raw.get(c, 0.0))
+        try:
+            s = float(raw[c])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"{seg.get('name', 'UNNAMED')} needs a score for {c}") from None
+        if not 0 <= s <= 100:
+            raise ValueError(f"{seg.get('name', 'UNNAMED')}: {c} must be between 0 and 100")
         if c == "substantial":
             s = min(100.0, s / sub_mult)  # enterprise: smaller segments still count (divide by <1 raises)
         breakdown[c] = round(s, 1)
@@ -88,6 +94,8 @@ def evaluate(data: dict, profile: str) -> dict:
     if profile not in PROFILES:
         raise ValueError(f"Unknown profile '{profile}'. Choose from {list(PROFILES)}.")
     mult = PROFILES[profile]
+    if not data.get("segments"):
+        raise ValueError("the file needs a list called segments")
     scored = sorted((score_segment(s, mult) for s in data.get("segments", [])),
                     key=lambda x: x["composite"], reverse=True)
     return {
@@ -121,10 +129,12 @@ def main(argv: list[str] | None = None) -> int:
 
     conf = _cfg.load_config() if _cfg else {}
     profile = args.profile or conf.get("default_profile", "b2b-saas")
-    data = SAMPLE if (args.sample or not args.input) else json.load(open(args.input))
+    if not (args.sample or args.input):
+        p.error("name your data with --input FILE, or use --sample to see the made-up example")
     try:
+        data = SAMPLE if args.sample else json.load(open(args.input, encoding="utf-8"))
         result = evaluate(data, profile)
-    except ValueError as e:
+    except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 

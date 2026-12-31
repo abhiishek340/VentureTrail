@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Check an iOS project's privacy manifest and purpose strings before upload.
 
 App Store Connect has refused uploads since May 1, 2024 when code uses a
@@ -166,8 +167,8 @@ def write_sample(root):
 
 
 def strip_comments(text):
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    return re.sub(r"//[^\n]*", "", text)
+    text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), text, flags=re.S)
+    return re.sub(r"(?<!:)//[^\n]*", "", text)
 
 
 def third_party_root(rel):
@@ -175,6 +176,10 @@ def third_party_root(rel):
     dirs = rel.split(os.sep)[:-1]
     for i, part in enumerate(dirs):
         if part in THIRD_PARTY_DIRS:
+            while i + 1 < len(dirs) and dirs[i + 1] in THIRD_PARTY_DIRS | {"Checkouts"}:
+                i += 1
+            if i + 1 < len(dirs) and dirs[i + 1].startswith("@"):
+                i += 1
             return os.sep.join(dirs[: i + 2])
     return None
 
@@ -192,7 +197,7 @@ def scan(root):
             if name == "PrivacyInfo.xcprivacy":
                 manifests.append(rel)
                 continue
-            if name == "Info.plist":
+            if name.endswith("Info.plist"):
                 infoplists.append(rel)
                 continue
             if name == "project.pbxproj":

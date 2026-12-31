@@ -64,12 +64,12 @@
   }
  },
  "files": {
-  "SKILL.md": "16123115f693404016b821b9584ffc85f5e3914bf15c8613a990ddf2119bf554",
+  "SKILL.md": "c7a56e1b606dc8d1aa7a6f668b9625e60461f9dfa8fc84c995a72f096f14dc27",
   "references/alert_design_patterns.md": "257b29ca6bf9acc7535d1222e7ffd1455710a34862e1a75e19943473672d6382",
   "references/dashboard_best_practices.md": "b9215f45b7fe10912532e4302ed960e4554d85678ca0a7603ef7c8a06b6726d6",
   "references/slo_cookbook.md": "6fca3afda3ba7f0dcf1e3184ccf6f1f01e938d59deca7ba873a7540a099efa77",
-  "scripts/alert_optimizer.py": "431ed4133959dfefe1450a0148d350e184c952913328341ba2c9f75f61db253d",
-  "scripts/dashboard_generator.py": "b20f90846c06e7c9dcad77b725cb2824f4de8c83263673ebc4112e3c7ad7c3a0",
-  "scripts/slo_designer.py": "faf0fe96523594bee2aa3a3732e08bc0fc4d593300f71e9f851f66ed91ec09b4"
+  "scripts/alert_optimizer.py": "c6277c579a2763a55d6f0b4a921d0dbf1371df1dca8377801117d4ed7e5154ec",
+  "scripts/dashboard_generator.py": "2474b70bbd1bc1823c3204d06e70f85b8415d6226187e9e9f0d8f500aebac196",
+  "scripts/slo_designer.py": "da338619c31021ba21e0c33b2b83ef5c494a58131efa5a241bd6bc8201042a3f"
  }
 }

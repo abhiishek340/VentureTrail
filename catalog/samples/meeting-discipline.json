@@ -1,0 +1,284 @@
+{
+ "action_item_extractor.py": {
+  "title": "Tasks from meeting notes",
+  "about": "Finds who promised what by when in meeting notes and marks tasks without a person or date.",
+  "needs": "Notes as a text file, or on standard input",
+  "problems": [
+   "It finds lines such as \"Maria will ...\", \"@sam to ...\", \"TODO: ...\" and open check boxes, in English. Promises worded differently are missed, so read the notes yourself too.",
+   "Names of two words and \"Maria and Sam will\" are missed.",
+   "Dates count only after by, due or before, such as by Friday, 2026-07-24 or July 24.",
+   "A department that \"will\" do something is taken for a person."
+  ],
+  "cases": [
+   {
+    "why": "Planted: four tasks. Maria with a day, sam with a date, Jörg without a date, one without a person. The greeting, the thanks, the plan of \"we\", the weather and the finished box are none.",
+    "args": [
+     "--input",
+     "notes.md",
+     "--json"
+    ],
+    "files": {
+     "notes.md": "Weekly sync\nWelcome to the weekly sync\n- Maria will send the price list by Friday\n* ACTION: @sam to book the review by 2026-07-24\n1. Jörg will call the printer\nWe will look at the budget later\nIt will probably rain\n- [x] Old task, done\nTODO: write the announcement\nThanks to everyone who helped\n"
+    },
+    "gives": {
+     "summary.total": 4,
+     "summary.owned": 3,
+     "summary.orphans": 1,
+     "summary.no_due": 2,
+     "items[].owner": [
+      "Maria",
+      "sam",
+      "Jörg",
+      null
+     ],
+     "items[].due": [
+      "Friday",
+      "2026-07-24",
+      null,
+      null
+     ],
+     "items[].line": [
+      3,
+      4,
+      5,
+      9
+     ]
+    }
+   },
+   {
+    "why": "Someone named inside a task is not the person who does it.",
+    "args": [
+     "--json"
+    ],
+    "stdin": "- [ ] follow up with @sam before Tuesday\n",
+    "gives": {
+     "items[0].owner": null,
+     "items[0].due": "Tuesday",
+     "items[0].flags": [
+      "ORPHAN"
+     ]
+    }
+   },
+   {
+    "why": "Notes without a promise.",
+    "args": [],
+    "stdin": "We had a good talk.\n",
+    "says": [
+     "No action items detected"
+    ]
+   },
+   {
+    "why": "A file that is not there.",
+    "args": [
+     "--input",
+     "none.md"
+    ],
+    "exit": 2,
+    "says": [
+     "cannot read none.md"
+    ]
+   }
+  ]
+ },
+ "agenda_builder.py": {
+  "title": "Agenda with time limits",
+  "about": "Orders topics with decisions first, gives each its minutes and refuses topics without a goal or too many minutes.",
+  "needs": "Length of the meeting and topics as \"title:goal:minutes:person\"",
+  "problems": [
+   "A goal counts as a decision only when it starts with decide, choose or approve.",
+   "A topic without a person is accepted.",
+   "The last 5 minutes are always kept for reading out the tasks."
+  ],
+  "cases": [
+   {
+    "why": "15+15+5 = 35 minutes and 5 for the tasks fit into 45, 5 are left. The decision comes first: 0-15, then 15-20 and 20-35 in the given order.",
+    "args": [
+     "--length",
+     "45",
+     "--topic",
+     "Numbers:Inform everyone about sign-ups:5:ana",
+     "--topic",
+     "Price:Decide on a price per seat:15:ben",
+     "--topic",
+     "Launch:Discuss what blocks us:15:cleo",
+     "--json"
+    ],
+    "gives": {
+     "status": "OK",
+     "slack_minutes": 5,
+     "slots[].title": [
+      "Price",
+      "Numbers",
+      "Launch"
+     ],
+     "slots[].start_min": [
+      0,
+      15,
+      20
+     ],
+     "slots[].end_min": [
+      15,
+      20,
+      35
+     ],
+     "recap.start_min": 40,
+     "recap.end_min": 45
+    }
+   },
+   {
+    "why": "35 + 5 = 40 minutes do not fit into 30: 10 too many.",
+    "args": [
+     "--length",
+     "30",
+     "--topic",
+     "Numbers:Inform everyone about sign-ups:5:ana",
+     "--topic",
+     "Price:Decide on a price per seat:15:ben",
+     "--topic",
+     "Launch:Discuss what blocks us:15:cleo",
+     "--json"
+    ],
+    "exit": 3,
+    "gives": {
+     "status": "REFUSED-OVERFLOW",
+     "overflow_minutes": 10
+    }
+   },
+   {
+    "why": "A topic without a goal is refused by name.",
+    "args": [
+     "--length",
+     "30",
+     "--topic",
+     "Office plants::5:ana",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "status": "REFUSED-NO-OUTCOME",
+     "offenders": [
+      "Office plants"
+     ]
+    }
+   },
+   {
+    "why": "A length that is no number is a mistake in use, code 1, not the refusal with code 2.",
+    "args": [
+     "--length",
+     "long",
+     "--topic",
+     "Numbers:Inform everyone about sign-ups:5:ana",
+     "--topic",
+     "Price:Decide on a price per seat:15:ben",
+     "--topic",
+     "Launch:Discuss what blocks us:15:cleo"
+    ],
+    "exit": 1,
+    "says": [
+     "invalid int value"
+    ]
+   }
+  ]
+ },
+ "meeting_cost_calculator.py": {
+  "title": "Cost of a meeting",
+  "about": "Says what a meeting costs in working time and whether it should be a message instead.",
+  "needs": "Number of people, minutes and hourly rate",
+  "problems": [
+   "23 minutes to get back to work after a meeting is an assumption taken from research on interruptions.",
+   "The answer depends only on your own yes or no to decision, agenda and owner. Amounts are shown as dollars.",
+   "Codes 2 and 3 are answers (send a message, not ready), not errors."
+  ],
+  "cases": [
+   {
+    "why": "6 people x 1 hour x 90 = 540. 6 x 23/60 x 90 = 207. Together 747, or 747/60 = 12.45 a minute.",
+    "args": [
+     "--attendees",
+     "6",
+     "--minutes",
+     "60",
+     "--avg-rate",
+     "90",
+     "--include-refocus",
+     "--has-decision",
+     "--has-agenda",
+     "--has-owner",
+     "--json"
+    ],
+    "gives": {
+     "direct_cost": 540,
+     "refocus_cost": 207,
+     "total_cost": 747,
+     "cost_per_minute": 12.45,
+     "verdict": "MEET"
+    }
+   },
+   {
+    "why": "8 people x half an hour x 90 = 360, and nothing to decide.",
+    "args": [
+     "--attendees",
+     "8",
+     "--minutes",
+     "30",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "total_cost": 360,
+     "verdict": "ASYNC"
+    }
+   },
+   {
+    "why": "A decision, but neither agenda nor owner.",
+    "args": [
+     "--attendees",
+     "3",
+     "--minutes",
+     "20",
+     "--avg-rate",
+     "60",
+     "--has-decision",
+     "--json"
+    ],
+    "exit": 3,
+    "gives": {
+     "total_cost": 60,
+     "verdict": "NOT-READY",
+     "missing": [
+      "agenda",
+      "meeting owner"
+     ]
+    }
+   },
+   {
+    "why": "Nobody is paid less than nothing.",
+    "args": [
+     "--attendees",
+     "3",
+     "--minutes",
+     "20",
+     "--avg-rate",
+     "-60",
+     "--has-decision"
+    ],
+    "exit": 1,
+    "says": [
+     "0 or more"
+    ]
+   },
+   {
+    "why": "A number written as a word is a mistake in use, code 1, not the answer with code 2.",
+    "args": [
+     "--attendees",
+     "six",
+     "--minutes",
+     "20"
+    ],
+    "exit": 1,
+    "says": [
+     "invalid int value"
+    ]
+   }
+  ]
+ }
+}

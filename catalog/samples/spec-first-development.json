@@ -1,0 +1,253 @@
+{
+ "spec_generator.py": {
+  "title": "Specification template",
+  "about": "Writes an empty specification with all sections to fill in.",
+  "needs": "A feature name, and a short description if you have one",
+  "problems": [
+   "It gives a form, not a specification. Everything in square brackets is yours to write.",
+   "The limits it suggests, such as TLS 1.2+ and WCAG 2.1 AA, are examples. Check what applies to you.",
+   "The JSON form is shorter than the Markdown one, and the other two tools do not read it.",
+   "--output overwrites a file that is already there."
+  ],
+  "cases": [
+   {
+    "why": "A description of two lines keeps the section at the left edge. Indented text would show as code. All nine parts must be there.",
+    "args": [
+     "--name",
+     "Password Reset",
+     "--description",
+     "People forget passwords.\nSupport is slow.",
+     "--output",
+     "specs/reset.md"
+    ],
+    "reads": "specs/reset.md",
+    "says": [
+     "# Spec: Password Reset\n",
+     "## Context\n\nPeople forget passwords.\nSupport is slow.\n\n_Expand this",
+     "\n## Functional Requirements",
+     "\n## Non-Functional Requirements",
+     "\n## Acceptance Criteria",
+     "\n## Edge Cases",
+     "\n## API Contracts",
+     "\n## Data Models",
+     "\n## Out of Scope"
+    ],
+    "never": [
+     "    _Expand",
+     "{name}",
+     "{{"
+    ]
+   },
+   {
+    "why": "The JSON form carries the name and description, and the five kinds of requirement words in order.",
+    "args": [
+     "--name",
+     "Export",
+     "--description",
+     "Save a report.",
+     "--json"
+    ],
+    "gives": {
+     "spec.title": "Spec: Export",
+     "spec.context": "Save a report.",
+     "spec.functional_requirements[].keyword": [
+      "MUST",
+      "MUST",
+      "SHOULD",
+      "MAY",
+      "MUST NOT"
+     ]
+    }
+   }
+  ]
+ },
+ "spec_validator.py": {
+  "title": "Specification check",
+  "about": "Checks that a specification has every section, numbered requirements and testable criteria, and that each requirement has a criterion.",
+  "needs": "A specification in Markdown with the section names of the template",
+  "problems": [
+   "It checks form, not sense. A full score does not mean the specification is right or can be built.",
+   "The score and grade are a sum of the author's penalties.",
+   "Given, When and Then are counted over the whole section, so one criterion can hide a gap in another.",
+   "Sections with other names count as missing."
+  ],
+  "cases": [
+   {
+    "why": "Every section filled, 3 requirements each with a criterion, 3 edge cases, 2 exclusions, one endpoint with a type and a table. Nothing to deduct.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--json"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "gives": {
+     "score": 100,
+     "grade": "A",
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "FR-4 is added without a criterion. NFR-4 has one, which must not count for FR-4. One warning costs 2 points.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--json"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n- FR-4: The system MAY log requests.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "exit": 1,
+    "gives": {
+     "score": 98,
+     "findings.#": 1,
+     "findings[0].message": "Functional requirements without acceptance criteria: FR-4"
+    }
+   },
+   {
+    "why": "Headings with nothing below them: 8 empty sections, only the 5 points for author, date and status are left, less 40 for the errors, so 0.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--json"
+    ],
+    "files": {
+     "spec.md": "# Spec: X\n**Author:** A\n**Date:** B\n**Status:** C\n## Context\n## Functional Requirements\n## Non-Functional Requirements\n## Acceptance Criteria\n## Edge Cases\n## API Contracts\n## Data Models\n## Out of Scope\n"
+    },
+    "exit": 2,
+    "gives": {
+     "score": 0,
+     "grade": "F",
+     "findings.#": 8,
+     "sections.metadata.score": 5
+    }
+   },
+   {
+    "why": "Without the status line, the author and date alone are not enough: 95 points less 5 for the error.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--json"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "exit": 2,
+    "gives": {
+     "score": 90,
+     "findings.#": 1,
+     "findings[0].section": "metadata"
+    }
+   }
+  ]
+ },
+ "test_extractor.py": {
+  "title": "Test stubs from a specification",
+  "about": "Turns the criteria and edge cases of a specification into empty tests for pytest, Jest or Go.",
+  "needs": "A specification in Markdown with numbered criteria",
+  "problems": [
+   "The tests are empty and fail until you write them.",
+   "It reads criteria as lines starting with Given, When, Then and And. Bullets and bold words before them are not read, and it warns.",
+   "Names in letters other than a to z are dropped from test names.",
+   "--output overwrites a file that is already there.",
+   "For Go it uses the first word of the title as package name. Change it to your own."
+  ],
+  "cases": [
+   {
+    "why": "Three criteria and three edge cases are 6 tests. AC-1 has two results, AC-2 two conditions and two requirements. One edge case uses the other arrow.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--json"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "gives": {
+     "spec_title": "Password Reset",
+     "counts.total_test_cases": 6,
+     "acceptance_criteria[0].then": [
+      "a link is sent",
+      "the page says \"Check your mail\""
+     ],
+     "acceptance_criteria[1].given": "a link from two hours ago AND no newer link",
+     "acceptance_criteria[1].references": [
+      "FR-2",
+      "FR-3"
+     ],
+     "edge_cases[2].behavior": "only the last link works",
+     "warnings.#": 0
+    }
+   },
+   {
+    "why": "A folder as output, as the instructions show, gets one named file. Quotes in names must not end the text early.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--output",
+     "stubs/"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "reads": "stubs/test_password_reset.py",
+    "says": [
+     "class TestPasswordReset:",
+     "    def test_ac2_old_link_expired(self):\n        \"\"\"AC-2: Old link 'expired' [FR-2, FR-3]\"\"\"",
+     "        # Then a link is sent",
+     "\"\"\"EC-1: Address is '' -> show an error\"\"\""
+    ]
+   },
+   {
+    "why": "Quotes in names are escaped in JavaScript.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--framework",
+     "jest"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "says": [
+     "describe(\"Password Reset\", () => {",
+     "it(\"AC-2: Old link \\\"expired\\\" [FR-2, FR-3]\", () => {",
+     "it(\"EC-1: Address is \\\"\\\"\", () => {"
+    ]
+   },
+   {
+    "why": "Go names join the words with capitals.",
+    "args": [
+     "--file",
+     "spec.md",
+     "--framework",
+     "go-test"
+    ],
+    "files": {
+     "spec.md": "# Spec: Password Reset\n\n**Author:** Sample Person\n**Date:** 2026-12-01\n**Status:** Draft\n\n## Context\nPeople who forget their password write to support.\n\n## Functional Requirements\n- FR-1: The system MUST send a reset link.\n- FR-2: The system MUST refuse a link after one hour.\n- FR-3: The system SHOULD tell the person when the password changed.\n\n## Non-Functional Requirements\n- NFR-4: The page MUST load in 2 seconds.\n\n## Acceptance Criteria\n\n### AC-1: Link is sent (FR-1)\nGiven a known address\nWhen the person asks for a reset\nThen a link is sent\nAnd the page says \"Check your mail\"\n\n### AC-2: Old link \"expired\" (FR-2, FR-3)\nGiven a link from two hours ago\nAnd no newer link\nWhen the person opens it\nThen it is refused\n\n### AC-3: Fast page (NFR-4)\nGiven a slow phone\nWhen the page opens\nThen it is ready in 2 seconds\n\n## Edge Cases\n- EC-1: Address is \"\" -> show an error.\n- EC-2: Mail service is down -> try again later.\n- EC-3: Two requests at once → only the last link works.\n\n## API Contracts\n### POST /reset\n```typescript\ninterface ResetRequest { email: string; }\n```\n\n## Data Models\n| Field | Type | Constraints |\n|---|---|---|\n| id | UUID | Primary key |\n\n## Out of Scope\n- OS-1: Text messages.\n- OS-2: Security questions.\n"
+    },
+    "says": [
+     "package password_test",
+     "func TestAc1LinkIsSent(t *testing.T) {",
+     "func TestEc2MailServiceIsDown(t *testing.T) {"
+    ]
+   },
+   {
+    "why": "A criterion without a result and an edge case without an arrow are named, and it ends with 1.",
+    "args": [
+     "--file",
+     "spec.md"
+    ],
+    "files": {
+     "spec.md": "# Spec: Login\n## Acceptance Criteria\n### AC-1: Works (FR-1)\nGiven a user\nWhen they log in\n\n## Edge Cases\n- EC-1: No network: show a message\n"
+    },
+    "exit": 1,
+    "says": [
+     "AC-1: no line starting with Then",
+     "EC-1: left out"
+    ]
+   }
+  ]
+ }
+}

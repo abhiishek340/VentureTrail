@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 from __future__ import annotations
 """
 outlier_detector.py — Multi-method outlier detection for numeric columns.
@@ -27,9 +28,9 @@ NULL_STRINGS = {"", "null", "none", "n/a", "na", "nan", "nil", "undefined", "mis
 
 
 def load_csv(filepath: str) -> tuple[list[str], list[dict]]:
-    with open(filepath, newline="", encoding="utf-8") as f:
+    with open(filepath, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        rows = list(reader)
+        rows = [{k: v or "" for k, v in row.items() if k is not None} for row in reader]
         headers = reader.fieldnames or []
     return headers, rows
 
@@ -124,8 +125,7 @@ def detect_modified_zscore(nums: list[float], threshold: float = 3.5) -> dict:
     med = median(nums)
     mad = median([abs(x - med) for x in nums])
     if mad == 0:
-        return {"method": "Modified Z-score (MAD)", "outlier_count": 0, "outlier_pct": 0.0,
-                "note": "MAD is zero — consider Z-score instead"}
+        return {"status": "Skipped — at least half of the values are the same, so this method cannot judge; try --method zscore"}
     mzscores = [(x, 0.6745 * abs(x - med) / mad) for x in nums]
     outliers = [x for x, mz in mzscores if mz > threshold]
     return {
@@ -157,7 +157,7 @@ def analyze_column(col: str, nums: list[float], method: str, threshold: float) -
         return {"column": col, "status": "Skipped — fewer than 4 numeric values"}
 
     if method == "iqr":
-        result = detect_iqr(nums, multiplier=threshold if threshold != 3.0 else 1.5)
+        result = detect_iqr(nums, multiplier=threshold)
     elif method == "zscore":
         result = detect_zscore(nums, threshold=threshold)
     elif method == "mzscore":
@@ -165,6 +165,8 @@ def analyze_column(col: str, nums: list[float], method: str, threshold: float) -
     else:
         result = detect_iqr(nums)
 
+    if "status" in result:
+        return dict(result, column=col)
     result["column"] = col
     result["total_numeric"] = len(nums)
     result["risk_assessment"] = classify_outlier_risk(result.get("outlier_pct", 0), col)
@@ -184,7 +186,9 @@ def print_report(results: list[dict]):
     print(f"Clean:   {len(clean)}")
     print(f"Flagged: {len(flagged)}")
     if skipped:
-        print(f"Skipped: {len(skipped)} ({', '.join(r['column'] for r in skipped)})")
+        print(f"Skipped: {len(skipped)}")
+        for r in skipped:
+            print(f"  {r['column']}: {r['status']}")
 
     if flagged:
         print("\n" + "-" * 64)

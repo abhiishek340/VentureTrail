@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """sample_size_planner.py - Survey sample-size with finite-population correction + per-segment minima.
 
 Stdlib-only. Deterministic. NO LLM calls.
@@ -46,6 +47,11 @@ SAMPLE = {
 }
 
 
+def _whole(x: float) -> int:
+    """Round up, but not because of a rounding error far behind the point."""
+    return math.ceil(round(x, 6))
+
+
 def _z(conf: float) -> float:
     if conf not in Z:
         raise ValueError(f"confidence must be one of {sorted(Z)}.")
@@ -57,9 +63,13 @@ def base_n(conf: float, moe: float, p: float, population: float | None) -> dict:
         raise ValueError("expected_proportion must be in (0,1).")
     if not 0.0 < moe < 1.0:
         raise ValueError("margin_of_error must be in (0,1).")
+    if population is not None:
+        population = float(population)
+        if not 1 <= population < float("inf"):
+            raise ValueError("population must be 1 or more.")
     z = _z(conf)
     n0 = (z ** 2) * p * (1 - p) / (moe ** 2)
-    if population and population > 0:
+    if population:
         n = n0 / (1 + (n0 - 1) / population)
         fpc_applied = True
     else:
@@ -70,8 +80,8 @@ def base_n(conf: float, moe: float, p: float, population: float | None) -> dict:
         "margin_of_error": moe,
         "expected_proportion": p,
         "population": population,
-        "n_unadjusted": math.ceil(n0),
-        "n_with_fpc": math.ceil(n),
+        "n_unadjusted": _whole(n0),
+        "n_with_fpc": _whole(n),
         "fpc_applied": fpc_applied,
         "z": z,
     }
@@ -82,20 +92,27 @@ def segment_plan(data: dict, overall: dict) -> dict:
     conf = float(data.get("confidence", 0.95))
     p = float(data.get("expected_proportion", 0.5))
     z = _z(conf)
-    per_seg_min = math.ceil((z ** 2) * p * (1 - p) / (seg_moe ** 2))
+    seg_n0 = (z ** 2) * p * (1 - p) / (seg_moe ** 2)
+    per_seg_min = _whole(seg_n0)
 
     segs = data.get("segments", [])
-    total_quota = max(overall["n_with_fpc"], per_seg_min * len(segs)) if segs else overall["n_with_fpc"]
+    if not 0.0 < seg_moe < 1.0:
+        raise ValueError("segment_moe must be in (0,1).")
+    shares = [float(s.get("population_share", 0.0)) for s in segs]
+    if any(not 0.0 < share <= 1.0 for share in shares) or segs and abs(sum(shares) - 1.0) > 0.01:
+        raise ValueError("each population_share must be above 0 and all together must be 1. Add a segment for everyone else if needed.")
+    people = overall["population"]
+    minima = [_whole(seg_n0 / (1 + (seg_n0 - 1) / (people * share))) if people else per_seg_min for share in shares]
+    total_quota = max(overall["n_with_fpc"], sum(minima))
     out_segs = []
-    for s in segs:
-        share = float(s.get("population_share", 0.0))
-        proportional = math.ceil(total_quota * share)
-        quota = max(proportional, per_seg_min)
+    for s, share, seg_min in zip(segs, shares, minima):
+        proportional = _whole(total_quota * share)
+        quota = max(proportional, seg_min)
         out_segs.append({
             "name": s.get("name", "UNNAMED"),
             "population_share": share,
             "proportional_quota": proportional,
-            "minimum_for_segment_moe": per_seg_min,
+            "minimum_for_segment_moe": seg_min,
             "recommended_quota": quota,
         })
     return {
@@ -117,6 +134,7 @@ def plan(data: dict) -> dict:
     if data.get("segments"):
         result["segmentation"] = segment_plan(data, overall)
     result["notes"] = [
+        "These are completed answers. Invite more people: answers needed divided by the share who usually reply.",
         "A survey powered overall is NOT powered per reported segment — fund the segment floors.",
         "expected_proportion=0.5 is the conservative (maximum-variance) default.",
         "FPC matters when the sample is a large fraction of the population (small N).",
@@ -132,7 +150,7 @@ def _render_human(r: dict) -> str:
              f"  n (with FPC):        {o['n_with_fpc']}  (population {o['population']}, fpc_applied={o['fpc_applied']})"]
     if "segmentation" in r:
         s = r["segmentation"]
-        lines += ["", f"  Per-segment MoE: {s['segment_margin_of_error']:.0%}  => minimum {s['minimum_per_segment']} per segment",
+        lines += ["", f"  Per-segment MoE: {s['segment_margin_of_error']:.0%}  => minimum {s['minimum_per_segment']} per large segment, fewer in a small one",
                   f"  Recommended total with segment floors: {s['recommended_total_with_segment_floors']}", ""]
         for seg in s["segments"]:
             lines.append(f"    {seg['name']:24s} share {seg['population_share']:.0%}  "
@@ -149,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--population", type=float, default=None)
     p.add_argument("--confidence", type=float, default=None, help="overrides onboarding default_confidence")
     p.add_argument("--moe", type=float, default=None, help="margin of error (overrides onboarding default_moe)")
-    p.add_argument("--proportion", type=float, default=0.5, help="expected proportion")
+    p.add_argument("--proportion", type=float, default=None, help="expected proportion (default 0.5)")
     p.add_argument("--output", choices=["human", "json"], default="human")
     p.add_argument("--sample", action="store_true", help="use the embedded sample")
     args = p.parse_args(argv)
@@ -158,17 +176,14 @@ def main(argv: list[str] | None = None) -> int:
     confidence = args.confidence if args.confidence is not None else conf.get("default_confidence", 0.95)
     moe = args.moe if args.moe is not None else conf.get("default_moe", 0.05)
 
-    if args.sample:
-        data = SAMPLE
-    elif args.input:
-        data = json.load(open(args.input))
-    else:
-        data = {"population": args.population, "confidence": confidence,
-                "margin_of_error": moe, "expected_proportion": args.proportion}
-
     try:
+        data = {"confidence": confidence, "margin_of_error": moe}
+        if args.sample or args.input:
+            data.update(SAMPLE if args.sample else json.load(open(args.input, encoding="utf-8")))
+        named = {"population": args.population, "confidence": args.confidence, "margin_of_error": args.moe, "expected_proportion": args.proportion}
+        data.update({k: v for k, v in named.items() if v is not None})
         result = plan(data)
-    except ValueError as e:
+    except (OSError, TypeError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 

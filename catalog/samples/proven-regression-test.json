@@ -1,0 +1,42 @@
+{
+ "red_green_evidence.py": {
+  "title": "Red-green-red record check",
+  "about": "Says which of the three steps of a proven regression test are missing from your notes.",
+  "needs": "A text file or typed notes with RED_BEFORE_FIX, GREEN_AFTER_FIX and RED_AFTER_REVERT",
+  "problems": [
+   "It only looks for the three words. It runs no test, does not check the order, and accepts a record that says a step was not done."
+  ],
+  "cases": [
+   {
+    "why": "All three words are planted in the notes, so nothing may be missing.",
+    "args": [
+     "--file",
+     "notes.txt",
+     "--json"
+    ],
+    "files": {
+     "notes.txt": "RED_BEFORE_FIX: expected 3, got 4\nGREEN_AFTER_FIX: 1 passed\nRED_AFTER_REVERT: expected 3, got 4\n"
+    },
+    "gives": {
+     "status": "ok",
+     "missing": []
+    }
+   },
+   {
+    "why": "The step with the fix taken out again is left out on purpose. Only that one may be reported, with exit code 1.",
+    "args": [
+     "--json"
+    ],
+    "stdin": "RED_BEFORE_FIX: failed\nGREEN_AFTER_FIX: passed\n",
+    "exit": 1,
+    "gives": {
+     "status": "incomplete",
+     "missing": [
+      "red_after_revert"
+     ],
+     "markers.green_after_fix": true
+    }
+   }
+  ]
+ }
+}

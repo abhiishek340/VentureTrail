@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 from __future__ import annotations
 """
 sample_size_calculator.py — Required sample size per variant for A/B experiments.
@@ -143,8 +144,8 @@ def print_report(
         print("  ⚠️  Very small sample — results may be sensitive to outliers.")
     elif n > 1_000_000:
         print("  ⚠️  Very large sample required — consider increasing MDE or accepting lower power.")
-    else:
-        print("  ✅ Sample size is achievable for most web/app products.")
+    if variants > 2:
+        print("  Note: with more than two variants, use a smaller alpha for each comparison.")
 
     print("=" * 60)
 
@@ -203,6 +204,14 @@ def main():
     parser.add_argument("--baseline-std", type=float, help="Control group standard deviation")
 
     args = parser.parse_args()
+    if not 0 < args.alpha < 1 or not 0 < args.power < 1:
+        parser.error("--alpha and --power must be between 0 and 1, for example 0.05 and 0.80")
+    if args.variants < 2:
+        parser.error("--variants must be at least 2")
+    if args.mde == 0 or (args.baseline_std is not None and args.baseline_std <= 0):
+        parser.error("--mde must not be 0 and --baseline-std must be above 0")
+    if args.daily_traffic is not None and args.daily_traffic <= 0:
+        parser.error("--daily-traffic must be above 0")
 
     try:
         if args.test == "proportion":

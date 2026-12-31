@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Agent Orchestrator - Tool for designing and validating agent workflows
 
@@ -70,66 +71,95 @@ class ValidationResult:
     max_depth: int
 
 
+def _scalar(text: str) -> Any:
+    """One value of a YAML file"""
+    if len(text) > 1 and text[0] == text[-1] and text[0] in '"\'':
+        return text[1:-1]
+    if text[:1] in '[{' and text:
+        inner = text[1:-1].strip()
+        if text[-1] != {'[': ']', '{': '}'}[text[0]] or re.search(r'[\[\]{}]', inner):
+            raise ValueError(f"cannot read {text!r}. Write it on several lines, or use a JSON file")
+        parts = [p.strip() for p in re.findall(r"""(?:[^,"']|"[^"]*"|'[^']*')+""", inner) if p.strip()]
+        if text[0] == '[':
+            return [_scalar(p) for p in parts]
+        return {k.strip().strip('"\''): _scalar(v.strip()) for k, _, v in (p.partition(':') for p in parts)}
+    if re.fullmatch(r'[-+]?\d+', text):
+        return int(text)
+    if re.fullmatch(r'[-+]?\d*\.\d+', text):
+        return float(text)
+    return {'true': True, 'false': False, 'null': None, '~': None}.get(text, text)
+
+
 def parse_yaml_simple(content: str) -> Dict[str, Any]:
-    """Simple YAML parser for agent configs (no external dependencies)"""
-    result = {}
-    current_key = None
-    current_list = None
-    indent_stack = [(0, result)]
+    """Read the part of YAML that agent configs use: nested keys, lists, [a, b], {a: b}, quotes, comments, | and > texts.
 
-    lines = content.split('\n')
-
-    for line in lines:
-        # Skip empty lines and comments
-        stripped = line.strip()
-        if not stripped or stripped.startswith('#'):
+    Anything else is refused with its line number, never guessed.
+    """
+    pair = re.compile(r"""("[^"]*"|'[^']*'|[^\s\[{"'][^:]*?)\s*:(?:\s+(.*))?""")
+    raw, rows, i = content.split('\n'), [], 0
+    while i < len(raw):
+        line, i = raw[i], i + 1
+        line = re.sub(r"""^((?:[^"'#]|"[^"]*"|(?<=\w)'|'[^']*'|(?<=\S)#)*?)(?:(?:^|(?<=\s))#.*)?$""", r'\1', line).rstrip()
+        if not line.strip() or line == '---':
             continue
+        indent = len(line) - len(line.lstrip(' '))
+        if line[indent] == '\t':
+            raise ValueError(f"line {i}: indent with spaces, not tabs")
+        long = re.search(r':\s+([|>])[-+]?$', line)
+        text = None
+        if long:
+            part = []
+            while i < len(raw) and (not raw[i].strip() or len(raw[i]) - len(raw[i].lstrip(' ')) > indent):
+                part.append(raw[i].strip() if long.group(1) == '>' else raw[i])
+                i += 1
+            margin = min((len(p) - len(p.lstrip(' ')) for p in part if p.strip()), default=0)
+            text = (' ' if long.group(1) == '>' else '\n').join(p[margin:] for p in part).strip()
+            line = line[:long.start() + 1]
+        rows.append((indent, line.strip(), i, text))
+    if not rows:
+        raise ValueError("the file is empty")
 
-        # Calculate indent
-        indent = len(line) - len(line.lstrip())
-
-        # Check for list item
-        if stripped.startswith('- '):
-            item = stripped[2:].strip()
-            if current_list is not None:
-                # Check if it's a key-value pair
-                if ':' in item and not item.startswith('{'):
-                    key, _, value = item.partition(':')
-                    current_list.append({key.strip(): value.strip().strip('"\'')})
+    def block(at: int) -> Tuple[Any, int]:
+        indent = rows[at][0]
+        found: Any = [] if re.match(r'-(\s|$)', rows[at][1]) else {}
+        while at < len(rows) and rows[at][0] == indent:
+            _, line, number, text = rows[at]
+            nested = at + 1 < len(rows) and rows[at + 1][0] > indent
+            if isinstance(found, list):
+                if not re.match(r'-(\s|$)', line):
+                    break
+                rest = line[1:].strip()
+                if not rest and nested:
+                    value, at = block(at + 1)
+                elif pair.fullmatch(rest):
+                    rows[at] = (indent + len(line) - len(rest), rest, number, text)
+                    value, at = block(at)
                 else:
-                    current_list.append(item.strip('"\''))
-            continue
-
-        # Check for key-value pair
-        if ':' in stripped:
-            key, _, value = stripped.partition(':')
-            key = key.strip()
-            value = value.strip().strip('"\'')
-
-            # Pop indent stack as needed
-            while indent_stack and indent <= indent_stack[-1][0] and len(indent_stack) > 1:
-                indent_stack.pop()
-
-            current_dict = indent_stack[-1][1]
-
-            if value:
-                # Simple key-value
-                current_dict[key] = value
-                current_list = None
+                    value, at = _scalar(rest) if rest else None, at + 1
+                found.append(value)
+                continue
+            match = pair.fullmatch(line)
+            if not match:
+                raise ValueError(f"line {number}: expected \"key: value\", found {line!r}")
+            key, value = match.group(1).strip('"\''), match.group(2)
+            if key in found:
+                raise ValueError(f"line {number}: {key!r} is there twice")
+            same = at + 1 < len(rows) and rows[at + 1][0] == indent and re.match(r'-(\s|$)', rows[at + 1][1])
+            if text is not None:
+                found[key], at = text, at + 1
+            elif value:
+                found[key], at = _scalar(value), at + 1
+            elif nested or same:
+                found[key], at = block(at + 1)
             else:
-                # Start of nested structure or list
-                # Peek ahead to see if it's a list
-                next_line_idx = lines.index(line) + 1
-                if next_line_idx < len(lines):
-                    next_stripped = lines[next_line_idx].strip()
-                    if next_stripped.startswith('- '):
-                        current_dict[key] = []
-                        current_list = current_dict[key]
-                    else:
-                        current_dict[key] = {}
-                        indent_stack.append((indent + 2, current_dict[key]))
-                        current_list = None
+                found[key], at = None, at + 1
+        if at < len(rows) and rows[at][0] > indent:
+            raise ValueError(f"line {rows[at][2]}: the indentation does not fit the lines above")
+        return found, at
 
+    result, at = block(0)
+    if at < len(rows):
+        raise ValueError(f"line {rows[at][2]}: the indentation does not fit the lines above")
     return result
 
 
@@ -141,15 +171,13 @@ def load_config(path: Path) -> AgentConfig:
     if path.suffix == '.json':
         data = json.loads(content)
     else:
-        # Try YAML
-        try:
-            data = parse_yaml_simple(content)
-        except Exception:
-            # Fallback to JSON if YAML parsing fails
-            data = json.loads(content)
+        data = json.loads(content) if content.lstrip().startswith('{') else parse_yaml_simple(content)
+    if not isinstance(data, dict):
+        raise ValueError("the file must hold named settings, such as name and tools")
+    data = {key: value for key, value in data.items() if value is not None}
 
     # Parse pattern
-    pattern_str = data.get('pattern', 'react').lower()
+    pattern_str = str(data.get('pattern', 'react')).lower().replace('_', '-')
     try:
         pattern = AgentPattern(pattern_str)
     except ValueError:
@@ -159,23 +187,24 @@ def load_config(path: Path) -> AgentConfig:
     tools = []
     for tool_data in data.get('tools', []):
         if isinstance(tool_data, dict):
+            needs = tool_data.get('required_config') or []
             tools.append(ToolDefinition(
-                name=tool_data.get('name', 'unknown'),
-                description=tool_data.get('description', ''),
-                parameters=tool_data.get('parameters', {}),
-                required_config=tool_data.get('required_config', []),
-                estimated_tokens=tool_data.get('estimated_tokens', 100)
+                name=str(tool_data.get('name', 'unknown')),
+                description=str(tool_data.get('description') or ''),
+                parameters=tool_data.get('parameters') or {},
+                required_config=[str(c) for c in ([needs] if isinstance(needs, str) else needs)],
+                estimated_tokens=int(tool_data.get('estimated_tokens', 100))
             ))
         elif isinstance(tool_data, str):
             tools.append(ToolDefinition(name=tool_data, description=''))
 
     return AgentConfig(
-        name=data.get('name', 'agent'),
+        name=str(data.get('name', '')),
         pattern=pattern,
         description=data.get('description', ''),
         tools=tools,
         max_iterations=int(data.get('max_iterations', 10)),
-        system_prompt=data.get('system_prompt', ''),
+        system_prompt=str(data.get('system_prompt', '')),
         temperature=float(data.get('temperature', 0.7)),
         model=data.get('model', 'unspecified')
     )
@@ -190,6 +219,9 @@ def validate_agent(config: AgentConfig) -> ValidationResult:
     # Validate name
     if not config.name:
         errors.append("Agent name is required")
+
+    if config.pattern == AgentPattern.CUSTOM:
+        warnings.append("The pattern is custom or not a known one (react, plan-execute, tool-use, multi-agent), so nothing specific to it was checked")
 
     # Validate tools
     if not config.tools:
@@ -206,7 +238,7 @@ def validate_agent(config: AgentConfig) -> ValidationResult:
         if tool.required_config:
             missing = [c for c in tool.required_config if not c.startswith('$')]
             if missing:
-                tool_status[tool.name] = f"WARN: Missing config: {missing}"
+                tool_status[tool.name] = f"WARN: Not shown to be set: {missing} (write $NAME once it is provided)"
             else:
                 tool_status[tool.name] = "OK"
         else:
@@ -297,7 +329,7 @@ def generate_ascii_diagram(config: AgentConfig) -> str:
         lines.append(" " * (width // 2) + "│               │")
 
         if config.tools:
-            tool_line = "   ".join([f"[{t.name}]" for t in config.tools[:4]])
+            tool_line = "   ".join([f"[{t.name}]" for t in config.tools])
             lines.append(" " * 4 + tool_line)
             lines.append(" " * (width // 2) + "│               │")
 
@@ -327,12 +359,17 @@ def generate_ascii_diagram(config: AgentConfig) -> str:
     return '\n'.join(lines)
 
 
+def _label(text: str) -> str:
+    """Text that is safe inside a Mermaid label"""
+    return text.replace('"', "'").replace('|', '/')
+
+
 def generate_mermaid_diagram(config: AgentConfig) -> str:
     """Generate Mermaid flowchart"""
     lines = ["```mermaid", "flowchart TD"]
 
     # Start and query
-    lines.append(f"    subgraph {config.name}[{config.name}]")
+    lines.append(f'    subgraph agent["{_label(config.name)}"]')
     lines.append("    direction TB")
     lines.append("    A[User Query] --> B{Process}")
 
@@ -340,8 +377,8 @@ def generate_mermaid_diagram(config: AgentConfig) -> str:
         lines.append("    B --> C[Think]")
         lines.append("    C --> D{Select Tool}")
 
-        for i, tool in enumerate(config.tools[:6]):
-            lines.append(f"    D -->|{tool.name}| T{i}[{tool.name}]")
+        for i, tool in enumerate(config.tools):
+            lines.append(f"    D -->|\"{_label(tool.name)}\"| T{i}[\"{_label(tool.name)}\"]")
             lines.append(f"    T{i} --> E[Observe]")
 
         lines.append("    E -->|Continue| C")
@@ -351,16 +388,16 @@ def generate_mermaid_diagram(config: AgentConfig) -> str:
         lines.append("    B --> P[Create Plan]")
         lines.append("    P --> X{Execute Step}")
 
-        for i, tool in enumerate(config.tools[:6]):
-            lines.append(f"    X -->|{tool.name}| T{i}[{tool.name}]")
+        for i, tool in enumerate(config.tools):
+            lines.append(f"    X -->|\"{_label(tool.name)}\"| T{i}[\"{_label(tool.name)}\"]")
             lines.append(f"    T{i} --> R[Review]")
 
         lines.append("    R -->|More Steps| X")
         lines.append("    R -->|Complete| F[Final Answer]")
 
     else:
-        for i, tool in enumerate(config.tools[:6]):
-            lines.append(f"    B -->|use| T{i}[{tool.name}]")
+        for i, tool in enumerate(config.tools):
+            lines.append(f"    B -->|use| T{i}[\"{_label(tool.name)}\"]")
             lines.append(f"    T{i} --> F[Final Answer]")
 
     lines.append("    end")
@@ -558,11 +595,17 @@ tools:
 
     # Output
     output = '\n'.join(output_parts)
+    if args.json and len(output_parts) > 1:
+        print("Error: With --json, ask for one of --validate, --estimate-cost and --visualize at a time", file=sys.stderr)
+        sys.exit(2)
     print(output)
 
     if args.output:
         Path(args.output).write_text(output)
-        print(f"\nOutput saved to {args.output}")
+        print(f"\nOutput saved to {args.output}", file=sys.stderr)
+
+    if args.validate and not result.is_valid:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

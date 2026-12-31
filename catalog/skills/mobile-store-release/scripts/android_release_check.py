@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Check an Android project against Google Play's release rules before upload.
 
 Reads the Gradle build files and AndroidManifest.xml files of a project
@@ -50,7 +51,7 @@ SKIP_DIRS = {".git", "build", "node_modules", ".gradle", ".dart_tool", "Pods", "
 TARGET_RULES = [
     (dt.date(2026, 8, 31),
      {"phone": 36, "tablet": 36, "wear": 35, "automotive": 35, "tv": 34, "xr": 34},
-     35, dt.date(2026, 11, 1)),
+     {"phone": 35, "tablet": 35, "wear": 34, "automotive": 32, "tv": 34, "xr": 34}, dt.date(2026, 11, 1)),
 ]
 PAGE_SIZE_DEADLINE = dt.date(2027, 2, 1)
 
@@ -129,14 +130,16 @@ def find_sdk(files, root):
     for f in gradle + props:
         for m in re.finditer(r"\b([A-Za-z_][\w.-]*)\s*=\s*['\"]?(\d{2})['\"]?\s*$", read(f), re.M):
             variables[m.group(1)] = int(m.group(2))
-    for f in sorted(gradle, key=lambda p: ("app" not in p.split(os.sep), p)):
-        for m in var_pat.finditer(read(f)):
+    plain = {re.sub(r"[-_.]", "", k).lower(): v for k, v in variables.items()}
+    for f in sorted(gradle, key=lambda p: ("app" not in os.path.relpath(p, root).split(os.sep), p)):
+        for m in var_pat.finditer(re.sub(r"(?<!:)//[^\n]*|/\*.*?\*/", "", read(f), flags=re.S)):
             key = m.group(1).replace("Version", "")
             raw = m.group(2).strip("'\"()")
             val = int(raw) if raw.isdigit() else None
             if val is None:
                 tail = re.split(r"[.\[]", raw.replace("]", "").replace("'", "").replace('"', ""))[-1]
-                val = variables.get(tail) or variables.get(raw)
+                name = re.sub(r"^libs\.versions\.|\.get$", "", raw)
+                val = variables.get(tail) or variables.get(raw) or plain.get(re.sub(r"[-_.]", "", name).lower())
             if key not in found and val is not None:
                 found[key] = (val, os.path.relpath(f, root))
     return found
@@ -151,6 +154,8 @@ def elf_min_load_align(path):
             if head[:4] != b"\x7fELF":
                 return None
             is64 = head[4] == 2
+            if not is64:
+                return None  # the 16 KB rule is about 64-bit devices only
             end = "<" if head[5] == 1 else ">"
             if is64:
                 phoff, = struct.unpack(end + "Q", head[32:40])
@@ -209,8 +214,12 @@ def check(root, form, on, target_override=None):
             if v and v.isdigit():
                 sdk["targetSdk"] = (int(v), rel)
         for up in tree.iter("uses-permission"):
+            if up.get("{http://schemas.android.com/tools}node") == "remove":
+                continue
             perms.add(up.get(ANDROID_NS + "name", ""))
         for up in tree.iter("uses-permission-sdk-23"):
+            if up.get("{http://schemas.android.com/tools}node") == "remove":
+                continue
             perms.add(up.get(ANDROID_NS + "name", ""))
         app = tree.find("application")
         if app is None:
@@ -223,6 +232,8 @@ def check(root, form, on, target_override=None):
             for comp in app.iter(kind):
                 name = comp.get(ANDROID_NS + "name", "?")
                 exported = comp.get(ANDROID_NS + "exported")
+                if (comp.get(ANDROID_NS + "permission") or "").startswith("android.permission.BIND_"):
+                    perms.add(comp.get(ANDROID_NS + "permission"))
                 has_filter = comp.find("intent-filter") is not None
                 comp_tag = f"<{kind} {name}>"
                 if has_filter and exported is None:
@@ -251,7 +262,9 @@ def check(root, form, on, target_override=None):
         add("INFO", "NO_RULE_FOR_DATE", f"this script's rule table starts {TARGET_RULES[0][0]}; check the Play Console Help page for {on}")
     else:
         start, levels, existing, ext = rule
-        need = levels[form]
+        need, existing = levels[form], existing[form]
+        if on >= start.replace(year=start.year + 1):
+            add("WARN", "RULES_MAY_BE_OLD", f"these levels are from {start}; Play usually raises them every August, so check the Play Console Help page")
         rule_info = {"effective_from": str(start), "required_for_new_and_updates": need, "existing_visible_to_new_users": existing, "extension_until": str(ext)}
         if target < need:
             note = f" (an extension to {ext} can be requested in Play Console)" if on < ext else ""
@@ -277,7 +290,7 @@ def check(root, form, on, target_override=None):
             if align is not None and align < 16384:
                 bad.append(f"{os.path.relpath(so, root)} (align {align})")
         if bad:
-            add("WARN", "PAGE_SIZE_16KB", f"{len(bad)} prebuilt .so not 16 KB aligned: {', '.join(bad[:5])}; get 16 KB builds of these libraries. Updates without 16 KB support cannot be released from {PAGE_SIZE_DEADLINE}")
+            add("BLOCKER" if on >= PAGE_SIZE_DEADLINE else "WARN", "PAGE_SIZE_16KB", f"{len(bad)} prebuilt .so not 16 KB aligned: {', '.join(bad[:5])}; get 16 KB builds of these libraries. Updates without 16 KB support cannot be released from {PAGE_SIZE_DEADLINE}")
         else:
             add("WARN", "PAGE_SIZE_16KB", f"native code found: build with AGP 8.5.1+ and NDK r28+ and verify the APK with `zipalign -c -P 16 -v 4 app.apk`; updates without 16 KB support cannot be released from {PAGE_SIZE_DEADLINE}")
 

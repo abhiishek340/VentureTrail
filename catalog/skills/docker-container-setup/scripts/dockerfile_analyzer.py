@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 docker-development: Dockerfile Analyzer
 
@@ -26,7 +27,7 @@ ANTI_PATTERNS = [
         "id": "AP001",
         "name": "latest_tag",
         "severity": "high",
-        "pattern": r"^FROM\s+\S+:latest",
+        "pattern": None,  # Custom check,
         "message": "Using :latest tag — pin to a specific version for reproducibility",
         "fix": "Use a specific tag like :3.12-slim or pin by digest",
     },
@@ -34,7 +35,7 @@ ANTI_PATTERNS = [
         "id": "AP002",
         "name": "no_tag",
         "severity": "high",
-        "pattern": r"^FROM\s+([a-z][a-z0-9_.-]+)\s*$",
+        "pattern": None,  # Custom check,
         "message": "No tag specified on base image — defaults to :latest",
         "fix": "Add a specific version tag",
     },
@@ -42,7 +43,7 @@ ANTI_PATTERNS = [
         "id": "AP003",
         "name": "run_apt_no_clean",
         "severity": "medium",
-        "pattern": r"^RUN\s+.*apt-get\s+install(?!.*rm\s+-rf\s+/var/lib/apt/lists)",
+        "pattern": r"^RUN\s+.*apt-get\s+(?:-\S+\s+)*install(?!.*rm\s+-rf\s+/var/lib/apt/lists)",
         "message": "apt-get install without cleanup in same layer — bloats image",
         "fix": "Add && rm -rf /var/lib/apt/lists/* in the same RUN instruction",
     },
@@ -50,7 +51,7 @@ ANTI_PATTERNS = [
         "id": "AP004",
         "name": "run_apk_no_cache",
         "severity": "medium",
-        "pattern": r"^RUN\s+.*apk\s+add(?!\s+--no-cache)",
+        "pattern": r"^RUN\s+.*apk\s+add(?!.*--no-cache)",
         "message": "apk add without --no-cache — retains package index",
         "fix": "Use: apk add --no-cache <packages>",
     },
@@ -74,7 +75,7 @@ ANTI_PATTERNS = [
         "id": "AP007",
         "name": "env_secrets",
         "severity": "critical",
-        "pattern": r"^(?:ENV|ARG)\s+\S*(?:PASSWORD|SECRET|TOKEN|KEY|API_KEY)\s*=",
+        "pattern": r"^(?:ENV|ARG)\s+(?:(?:\S+\s+)*?\w*(?:PASSWORD|SECRET|TOKEN|KEY)=|\w*(?:PASSWORD|SECRET|TOKEN|KEY)(?:\s|$))",
         "message": "Secrets in ENV/ARG — baked into image layers and visible in history",
         "fix": "Use BuildKit secrets: RUN --mount=type=secret,id=mytoken",
     },
@@ -82,8 +83,8 @@ ANTI_PATTERNS = [
         "id": "AP008",
         "name": "broad_copy",
         "severity": "medium",
-        "pattern": r"^COPY\s+\.\s+\.",
-        "message": "COPY . . copies everything — may include secrets, git history, node_modules",
+        "pattern": r"^COPY\s+(?:--(?!from)\S+\s+)*\./?\s+\S+",
+        "message": "COPY . copies everything — may include secrets, git history, node_modules",
         "fix": "Use .dockerignore and copy specific directories, or copy after dependency install",
     },
     {
@@ -91,14 +92,14 @@ ANTI_PATTERNS = [
         "name": "no_user",
         "severity": "critical",
         "pattern": None,  # Custom check
-        "message": "No USER instruction — container runs as root",
+        "message": "The final stage does not switch to a non-root user, so the container runs as root unless the base image sets one",
         "fix": "Add USER nonroot or create a dedicated user",
     },
     {
         "id": "AP010",
         "name": "pip_no_cache",
         "severity": "low",
-        "pattern": r"^RUN\s+.*pip\s+install(?!\s+--no-cache-dir)",
+        "pattern": r"^RUN\s+.*pip3?\s+install(?!.*--no-cache-dir)",
         "message": "pip install without --no-cache-dir — retains pip cache in layer",  # noqa: SEC-AUDITOR (lint message or demo Dockerfile text; nothing installs)
         "fix": "Use: pip install --no-cache-dir -r requirements.txt",  # noqa: SEC-AUDITOR (lint message or demo Dockerfile text; nothing installs)
     },
@@ -122,7 +123,7 @@ ANTI_PATTERNS = [
         "id": "AP013",
         "name": "curl_wget_without_cleanup",
         "severity": "low",
-        "pattern": r"^RUN\s+.*(?:curl|wget)\s+.*(?!&&\s*rm)",
+        "pattern": r"^RUN\s+(?:.*(?:&&|;)\s*)?(?:curl|wget)\s+(?!.*(?:\brm\s|\|))",
         "message": "Download without cleanup — downloaded archives may remain in layer",
         "fix": "Download, extract, and remove archive in the same RUN instruction",
     },
@@ -131,7 +132,7 @@ ANTI_PATTERNS = [
         "name": "no_healthcheck",
         "severity": "medium",
         "pattern": None,  # Custom check
-        "message": "No HEALTHCHECK instruction — orchestrators can't determine container health",
+        "message": "No HEALTHCHECK instruction — Docker and Compose cannot tell whether the app is healthy (Kubernetes ignores HEALTHCHECK and uses its own probes)",
         "fix": "Add HEALTHCHECK CMD curl -f http://localhost:PORT/health || exit 1",
     },
     {
@@ -224,24 +225,52 @@ def analyze_layers(instructions):
     }
 
 
+def split_image(name):
+    """Image and tag. A digest counts as a tag. The tag is None when there is none."""
+    if "@" in name:
+        return tuple(name.split("@", 1))
+    head, sign, last = name.rpartition("/")
+    image, colon, tag = last.partition(":")
+    return head + sign + image, tag if colon else None
+
+
+def bases(instructions):
+    """For each stage: its FROM line, what it is built on, and its own name."""
+    out = []
+    for i in instructions:
+        if i["instruction"] == "FROM":
+            words = [w for w in i["args"].split() if not w.startswith("--")] or ["unknown"]
+            out.append((i["raw"], words[0], words[2].lower() if len(words) > 2 and words[1].lower() == "as" else None))
+    return out
+
+
+def final_base(instructions):
+    """The outside image that the last stage ends up on, through earlier stages."""
+    stages = bases(instructions)
+    name, before = stages[-1][1], len(stages) - 1
+    while True:
+        found = [n for n in range(before) if stages[n][2] == name.lower()]
+        if not found:
+            return name
+        before = found[-1]
+        name = stages[before][1]
+
+
 def analyze_base_image(instructions):
     """Analyze base image choice."""
     from_instructions = [i for i in instructions if i["instruction"] == "FROM"]
     if not from_instructions:
         return {"image": "unknown", "tag": "unknown", "estimated_size_mb": 0}
 
-    last_from = from_instructions[-1]["args"].split()[0]
-    parts = last_from.split(":")
-    image = parts[0]
-    tag = parts[1] if len(parts) > 1 else "latest"
+    image, tag = split_image(final_base(instructions))
+    tag = tag or "latest"
 
     # Estimate size
-    size = 0
-    image_base = image.split("/")[-1]
-    for key, val in BASE_IMAGE_SIZES.items():
-        if key in f"{image_base}-{tag}" or key == image_base:
-            size = val
-            break
+    name = image.split("/")[-1]
+    if "distroless" in image:
+        name = "distroless/" + name.split("-")[0]
+    kind = "-alpine" if "alpine" in tag else "-slim" if "slim" in tag else ""
+    size = BASE_IMAGE_SIZES.get(name + kind)
 
     return {
         "image": image,
@@ -256,6 +285,20 @@ def analyze_base_image(instructions):
 def run_pattern_checks(content, instructions):
     """Run anti-pattern checks."""
     findings = []
+    # Whole instructions, so that lines continued with a backslash are seen together
+    content = "\n".join(i["raw"] for i in instructions)
+
+    known = {"scratch"}
+    for raw, name, stage in bases(instructions):
+        tag = split_image(name)[1]
+        wrong = "AP001" if tag == "latest" else "AP002" if tag is None and name.lower() not in known and "$" not in name else None
+        if stage:
+            known.add(stage)
+        if wrong:
+            r = next(r for r in ANTI_PATTERNS if r["id"] == wrong)
+            findings.append({"id": wrong, "severity": r["severity"], "message": r["message"], "fix": r["fix"], "line": raw[:80]})
+    start = max([n for n, i in enumerate(instructions) if i["instruction"] == "FROM"], default=0)
+    last_stage = instructions[start:]
 
     for rule in ANTI_PATTERNS:
         if rule["pattern"] is not None:
@@ -270,7 +313,7 @@ def run_pattern_checks(content, instructions):
 
     # Custom checks
     # AP006: Multiple CMD
-    cmd_count = sum(1 for i in instructions if i["instruction"] == "CMD")
+    cmd_count = sum(1 for i in last_stage if i["instruction"] == "CMD")
     if cmd_count > 1:
         r = next(r for r in ANTI_PATTERNS if r["id"] == "AP006")
         findings.append({
@@ -280,13 +323,14 @@ def run_pattern_checks(content, instructions):
         })
 
     # AP009: No USER
-    has_user = any(i["instruction"] == "USER" for i in instructions)
+    users = [i["args"].split(":")[0].strip().lower() for i in last_stage if i["instruction"] == "USER"]
+    has_user = users[-1] not in ("root", "0") if users else "nonroot" in (split_image(final_base(instructions))[1] or "")
     if not has_user and instructions:
         r = next(r for r in ANTI_PATTERNS if r["id"] == "AP009")
         findings.append({
             "id": r["id"], "severity": r["severity"],
             "message": r["message"], "fix": r["fix"],
-            "line": "(no USER instruction found)",
+            "line": "(no non-root USER in the final stage)",
         })
 
     # AP014: No HEALTHCHECK
@@ -305,6 +349,9 @@ def run_pattern_checks(content, instructions):
 def generate_report(content, output_format="text", security_focus=False):
     """Generate full analysis report."""
     instructions = parse_dockerfile(content)
+    if not any(i["instruction"] == "FROM" for i in instructions):
+        print("Error: no FROM instruction, so this is not a Dockerfile", file=sys.stderr)
+        sys.exit(1)
     layers = analyze_layers(instructions)
     base = analyze_base_image(instructions)
     findings = run_pattern_checks(content, instructions)
@@ -354,7 +401,7 @@ def generate_report(content, output_format="text", security_focus=False):
     print(f"  Dockerfile Analysis Report")
     print(f"{'=' * 60}")
     print(f"  Score: {score}/100")
-    print(f"  Base: {base['image']}:{base['tag']} (~{base['estimated_size_mb']}MB)")
+    print(f"  Base: {base['image']}:{base['tag']} ({'size not known' if base['estimated_size_mb'] is None else '~' + str(base['estimated_size_mb']) + 'MB, rough'})")
     print(f"  Layers: {layers['total_layers']} | Stages: {layers['stages']} | Multi-stage: {'Yes' if layers['is_multistage'] else 'No'}")
     print(f"  RUN: {layers['run_count']} | COPY: {layers['copy_count']} | ADD: {layers['add_count']}")
     print()
@@ -402,7 +449,7 @@ def main():
             sys.exit(1)
         content = path.read_text(encoding="utf-8")
     else:
-        print("No Dockerfile provided. Running demo analysis...\n")
+        print("No Dockerfile provided. Running demo analysis...\n", file=sys.stderr)
         content = DEMO_DOCKERFILE
 
     generate_report(content, args.output, args.security)

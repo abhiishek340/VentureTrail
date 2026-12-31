@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Lightweight repo performance profiling helper (stdlib only)."""
 
 from __future__ import annotations
@@ -53,7 +54,7 @@ def count_dependencies(root: Path) -> Dict[str, int]:
     requirements = root / "requirements.txt"
     if requirements.exists():
         lines = [ln.strip() for ln in requirements.read_text(encoding="utf-8", errors="ignore").splitlines()]
-        counts["python_dependencies"] = sum(1 for ln in lines if ln and not ln.startswith("#"))
+        counts["python_dependencies"] = sum(1 for ln in lines if ln and not ln.startswith(("#", "-")))
 
     go_mod = root / "go.mod"
     if go_mod.exists():
@@ -141,7 +142,7 @@ def print_text(report: Dict[str, object]) -> None:
     print("Bundle Indicators")
     print(f"- Build directories present: {', '.join(bundle['build_dirs_present']) or 'none'}")
     print(f"- Bundle-like files: {bundle['bundle_like_files']}")
-    print(f"- Estimated weighted bundle size: {bundle['estimated_bundle_weight']} KB")
+    print(f"- Weighted size of script and style files outside build folders: {bundle['estimated_bundle_weight']} KB")
     print("")
 
     print("Large Files")

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """revshare_modeler.py - Model revshare economics: direct vs via partner.
 
 Stdlib-only. Deterministic. Computes:
@@ -8,7 +9,7 @@ Stdlib-only. Deterministic. Computes:
   3. Break-even partner ROI — how many partner-sourced deals to cover MDF + program cost
   4. Long-term economics: at projected scale, when does partner economics beat direct?
 
-Revshare bands by tier (industry-typical, can be tuned by --profile):
+Revshare bands by tier (rules of thumb):
   REFERRAL          : 5-10%   on first-year ARR (one-time finder's fee)
   RESELLER          : 20-35%  on net ARR (recurring while customer active)
   OEM               : 40-55%  on net ARR (revshare reflects partner-owned support)
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from dataclasses import dataclass, field, asdict
 from typing import Any
@@ -60,8 +62,7 @@ VALID_TIERS = ("REFERRAL", "RESELLER", "OEM", "SI_CONSULTING", "STRATEGIC")
 VALID_CONTRIBUTIONS = ("sourced", "influenced", "delivered")
 
 
-# Industry-typical revshare bands. Lower bound = floor; upper bound = ceiling.
-# Tuned by `--profile`.
+# Rules of thumb for revshare bands. Lower bound = floor; upper bound = ceiling.
 TIER_BANDS: dict[str, tuple[float, float]] = {
     "REFERRAL":      (5.0, 10.0),
     "RESELLER":      (20.0, 35.0),
@@ -85,7 +86,7 @@ class RevshareModel:
     via_partner_margin_pct_at_high: float
     recommended_revshare_low_pct: float
     recommended_revshare_high_pct: float
-    breakeven_partner_sourced_deals: int
+    breakeven_partner_sourced_deals: int | None
     annual_program_cost_usd: float
     ttm_arr_projection_usd: float
     ttm_revshare_payout_low_usd: float
@@ -93,9 +94,9 @@ class RevshareModel:
     ttm_net_to_us_low_usd: float
     ttm_net_to_us_high_usd: float
     crossover_year: int
-    direct_economics_3yr_npv_usd: float
-    partner_economics_3yr_npv_low_usd: float
-    partner_economics_3yr_npv_high_usd: float
+    direct_economics_all_years_usd: float
+    partner_economics_all_years_low_usd: float
+    partner_economics_all_years_high_usd: float
     assumptions: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     validation_errors: list[str] = field(default_factory=list)
@@ -155,9 +156,9 @@ def model(rev: dict) -> RevshareModel:
             ttm_revshare_payout_low_usd=0.0, ttm_revshare_payout_high_usd=0.0,
             ttm_net_to_us_low_usd=0.0, ttm_net_to_us_high_usd=0.0,
             crossover_year=0,
-            direct_economics_3yr_npv_usd=0.0,
-            partner_economics_3yr_npv_low_usd=0.0,
-            partner_economics_3yr_npv_high_usd=0.0,
+            direct_economics_all_years_usd=0.0,
+            partner_economics_all_years_low_usd=0.0,
+            partner_economics_all_years_high_usd=0.0,
             validation_errors=errs,
         )
 
@@ -189,14 +190,9 @@ def model(rev: dict) -> RevshareModel:
 
     annual_program_cost = mdf + overhead
 
-    # Break-even partner-sourced deals: program cost / (direct_margin - via_partner_margin_at_HIGH)
-    # The cheaper our margin via partner, the more partner-sourced deals required.
-    # If via_partner margin > direct margin (rare but possible for high-CTS direct sales), break-even is 0.
-    delta_per_deal = direct_margin - via_high_margin
-    if delta_per_deal <= 0:
-        breakeven = 0
-    else:
-        breakeven = int(annual_program_cost / delta_per_deal) + 1
+    # Break-even partner-sourced deals: program cost / what is left of one partner deal at the highest share.
+    # None if nothing is left: then no number of deals pays for the program.
+    breakeven = math.ceil(round(annual_program_cost / via_high_margin, 9)) if via_high_margin > 0 else None
 
     # TTM economics: ttm_arr * revshare%
     ttm_payout_low = ttm_arr * (band_low / 100.0)
@@ -206,48 +202,37 @@ def model(rev: dict) -> RevshareModel:
     # Direct equivalent at same ARR: ttm_arr - deal_count * cts_direct
     ttm_net_direct = ttm_arr - (deal_count * cts_direct)
 
-    # Crossover year: at what year does partner economics beat direct?
-    # Heuristic: if cts_direct - cts_partner > revshare_payout / deal_avg, never
-    # need partner growth; if not, year when (deals_partner * marginal_savings) >
-    # (annual_program_cost) — simple linear projection over `years`.
+    # Crossover year: every year has the same savings and the same program cost, so the partner route
+    # beats direct sale in year 1 or not at all. Measured at the lowest share, the best case for us.
     crossover = 0
     if cts_direct > cts_partner and deal_count > 0:
         marginal_savings_per_deal = (cts_direct - cts_partner) - via_low_payout
-        if marginal_savings_per_deal > 0:
-            # cumulative savings needed to cover all program cost across `years`
-            cumulative_program_cost = annual_program_cost * years
-            cumulative_savings_per_year = marginal_savings_per_deal * deal_count
-            if cumulative_savings_per_year > 0:
-                yrs = cumulative_program_cost / cumulative_savings_per_year
-                crossover = max(1, int(yrs) + (1 if yrs % 1 else 0))
-        else:
-            crossover = 0  # marginal economics never positive at low band
-    else:
-        crossover = 0
+        if marginal_savings_per_deal * deal_count > annual_program_cost:
+            crossover = 1
 
-    # 3-year NPV at flat discount (we don't discount — keeping math obvious + auditable):
-    direct_3yr_npv = ttm_net_direct * years
-    partner_3yr_npv_low = ttm_net_low * years
-    partner_3yr_npv_high = ttm_net_high * years
+    # Plain sums over the years, not discounted:
+    direct_all_years = ttm_net_direct * years
+    partner_all_years_low = ttm_net_low * years
+    partner_all_years_high = ttm_net_high * years
 
     assumptions = [
         f"Tier band ({tier}): {band[0]:.0f}-{band[1]:.0f}% — contribution '{contrib}' "
-        f"shifts band to {band_low:.0f}-{band_high:.0f}%.",
+        f"shifts band to {band_low:g}-{band_high:g}%.",
         "Cost-to-serve via partner assumes partner owns first-line support; we own "
         "Tier-2+. Validate this matches the contract.",
         "Revshare is paid on net ARR (post-discount), not gross list price.",
         "TTM projection assumes deal_count_projection × deal_avg_size_usd ≈ ttm_arr_projection_usd. "
         "If these are inconsistent, fix the input.",
         "No churn modeled. Partner-sourced cohorts often have +/- 10pt NRR delta vs. direct — "
-        "revisit with `c-level-advisor/cco-advisor` for retention-decomposition impact.",
-        f"NPV computed flat across {years} years (no discount rate). Apply your WACC manually "
+        "compare how long each kind of customer stays.",
+        f"All years are the same year times {years}, not discounted. Work out a present value yourself "
         "if the partnership is balance-sheet material.",
     ]
 
     warnings: list[str] = []
     if via_high_margin < 0:
         warnings.append(
-            f"At top of band ({band_high:.0f}% revshare + ${cts_partner:,.0f} CTS), per-deal "
+            f"At top of band ({band_high:g}% revshare + ${cts_partner:,.0f} CTS), per-deal "
             "margin is NEGATIVE. Either lower the band, lower cost-to-serve, or do not sign "
             "at this tier."
         )
@@ -256,7 +241,7 @@ def model(rev: dict) -> RevshareModel:
             "Direct-sale margin > via-partner margin at INFLUENCED contribution. The partner "
             "is being paid for deals that would have closed anyway. Tighten attribution rules."
         )
-    if ttm_arr > 0 and breakeven > deal_count:
+    if ttm_arr > 0 and breakeven is not None and breakeven > deal_count:
         warnings.append(
             f"Break-even requires {breakeven} partner-sourced deals/year; projection only "
             f"shows {deal_count}. Program is economically UNPROFITABLE at projection scale. "
@@ -294,9 +279,9 @@ def model(rev: dict) -> RevshareModel:
         ttm_net_to_us_low_usd=round(ttm_net_low, 2),
         ttm_net_to_us_high_usd=round(ttm_net_high, 2),
         crossover_year=crossover,
-        direct_economics_3yr_npv_usd=round(direct_3yr_npv, 2),
-        partner_economics_3yr_npv_low_usd=round(partner_3yr_npv_low, 2),
-        partner_economics_3yr_npv_high_usd=round(partner_3yr_npv_high, 2),
+        direct_economics_all_years_usd=round(direct_all_years, 2),
+        partner_economics_all_years_low_usd=round(partner_all_years_low, 2),
+        partner_economics_all_years_high_usd=round(partner_all_years_high, 2),
         assumptions=assumptions,
         warnings=warnings,
     )
@@ -315,7 +300,7 @@ def _render_human(m: RevshareModel) -> str:
     lines.append("")
     lines.append("Recommended revshare band:")
     lines.append(
-        f"  {m.recommended_revshare_low_pct:.0f}% to {m.recommended_revshare_high_pct:.0f}% "
+        f"  {m.recommended_revshare_low_pct:g}% to {m.recommended_revshare_high_pct:g}% "
         f"of net ARR (tier + contribution adjusted)"
     )
     lines.append("")
@@ -337,7 +322,7 @@ def _render_human(m: RevshareModel) -> str:
     lines.append(f"  Annual program cost (MDF + overhead): ${m.annual_program_cost_usd:,.0f}")
     lines.append(
         f"  Break-even partner-sourced deals/year (at top-of-band): "
-        f"{m.breakeven_partner_sourced_deals}"
+        f"{'never' if m.breakeven_partner_sourced_deals is None else m.breakeven_partner_sourced_deals}"
     )
     lines.append("")
     lines.append("Projected TTM economics:")
@@ -352,16 +337,16 @@ def _render_human(m: RevshareModel) -> str:
     )
     lines.append("")
     lines.append("Long-term comparison (flat, no discount):")
-    lines.append(f"  Direct 3-yr NPV:                    ${m.direct_economics_3yr_npv_usd:,.0f}")
+    lines.append(f"  Direct, all years together:         ${m.direct_economics_all_years_usd:,.0f}")
     lines.append(
-        f"  Partner 3-yr NPV (low..high band):  "
-        f"${m.partner_economics_3yr_npv_low_usd:,.0f} .. "
-        f"${m.partner_economics_3yr_npv_high_usd:,.0f}"
+        f"  Partner, all years (high..low band):"
+        f"${m.partner_economics_all_years_low_usd:,.0f} .. "
+        f"${m.partner_economics_all_years_high_usd:,.0f}"
     )
     if m.crossover_year:
         lines.append(f"  Crossover year (partner > direct): year {m.crossover_year}")
     else:
-        lines.append("  Crossover year: not reached within projection window")
+        lines.append("  Crossover year: not reached, a direct sale leaves more each year")
     lines.append("")
     lines.append("Assumptions:")
     for a in m.assumptions:
@@ -387,11 +372,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true", help="Use embedded sample revshare")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if args.sample:
         rev = SAMPLE_REVSHARE
+    elif not args.input:
+        parser.error("name your data with --input FILE, or use --sample to see the made-up example")
     else:
-        with open(args.input) as f:
-            rev = json.load(f)
+        try:
+            with open(args.input, encoding="utf-8") as f:
+                rev = json.load(f)
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot read {args.input}: {error}")
 
     m = model(rev)
     if args.output == "json":

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Flag every material account fluctuation and refuse explanations that explain nothing.
 
 Flux review is where a close either catches the misposting or rubber-stamps it.
@@ -48,6 +49,7 @@ BOILERPLATE = re.compile(r"^\s*(timing( difference)?|n/?a|none|tbd|see (above|be
                          r"|business as usual|bau|various|misc(ellaneous)?|normal (fluctuation|activity|course)|immaterial"
                          r"|as expected|no (issue|concern)s?|ok|fine|reviewed)\W*$", re.I)
 HAS_NUMBER = re.compile(r"\d")
+AMOUNT = re.compile(r"-?[$€£]?-?(\d+|\d{1,3}(,\d{2,3})*,\d{3})?(\.\d*)?")
 
 SAMPLE_CSV = """account,name,current,prior,explanation,evidence,owner
 4000,Subscription revenue,1250000,1120000,"Net new ARR 140k from 6 enterprise deals closed Sep; churn -10k (2 SMB logos)",CRM export oct-arr.xlsx,Sam
@@ -66,9 +68,12 @@ def _fail(message):
 
 
 def num(raw, where):
-    s = str(raw).strip().replace(",", "")
+    s = str(raw).strip()
     neg = s.startswith("(") and s.endswith(")")
     s = s.strip("()") or "0"
+    if not AMOUNT.fullmatch(s):
+        _fail(f"{where}: not a number, or not written like 1,234.56 ({raw!r})")
+    s = re.sub("[,$€£]", "", s)
     try:
         v = float(s)
     except ValueError:
@@ -97,6 +102,8 @@ def analyse(text, pct, abs_thr, rule, compare, reviewer=None):
         _fail(f"CSV needs columns {sorted(need)}; has {sorted(cols)}")
     lines = []
     for n, raw in enumerate(reader, 2):
+        if None in raw:
+            _fail(f"line {n}: more values than columns. Put amounts and texts that contain a comma in quotes")
         r = {k.strip().lower(): (v or "").strip() for k, v in raw.items() if k}
         cur, base = num(r["current"], f"line {n} current"), num(r[compare], f"line {n} {compare}")
         delta = cur - base
@@ -104,7 +111,7 @@ def analyse(text, pct, abs_thr, rule, compare, reviewer=None):
         reasons = []
         over_abs = abs(delta) >= abs_thr
         over_pct = rel is None or rel * 100 >= pct
-        if (over_abs and over_pct) if rule == "and" else (over_abs or over_pct and abs(delta) > 0):
+        if delta and ((over_abs and over_pct) if rule == "and" else (over_abs or over_pct)):
             reasons.append(f"{delta:+,.0f} ({'new' if rel is None else format(delta / abs(base), '+.0%')})")
         if base and cur and (base > 0) != (cur > 0):
             reasons.append("sign flip")

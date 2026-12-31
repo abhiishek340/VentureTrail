@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 SQL Query Optimizer — Static Analysis
 
@@ -55,13 +56,23 @@ class QueryAnalysis:
         }
 
 
+def readable(sql: str) -> str:
+    """The same length, without comments and without the text inside quotes, so that words in them are not taken for SQL."""
+    def hide(m):
+        t = m.group(0)
+        if t[0] != "'":
+            return " " * len(t)
+        return "'" + ("%" if t[1] == "%" else "x") + "x" * (len(t)-3) + "'" if len(t) > 2 else t
+    return re.sub(r"'(?:[^']|'')*'|--[^\n]*|/\*.*?\*/", hide, sql, flags=re.DOTALL)
+
+
 # ---------------------------------------------------------------------------
 # Rule checkers
 # ---------------------------------------------------------------------------
 
 def check_select_star(sql: str) -> Optional[Issue]:
     """Detect SELECT * usage."""
-    if re.search(r'\bSELECT\s+\*\s', sql, re.IGNORECASE):
+    if re.search(r'\bSELECT\s+(?:DISTINCT\s+)?(?:\w+\.)?\*', sql, re.IGNORECASE):
         return Issue(
             severity="warning",
             rule="select-star",
@@ -75,7 +86,7 @@ def check_missing_where(sql: str) -> Optional[Issue]:
     """Detect UPDATE/DELETE without WHERE."""
     upper = sql.upper().strip()
     for keyword in ("UPDATE", "DELETE"):
-        if upper.startswith(keyword) and "WHERE" not in upper:
+        if upper.startswith(keyword) and not re.search(r"\bWHERE\b", upper):
             return Issue(
                 severity="critical",
                 rule="missing-where",
@@ -100,7 +111,7 @@ def check_cartesian_join(sql: str) -> Optional[Issue]:
         return None
     # Count comma-separated tables
     tables = [t.strip() for t in from_clause.split(",") if t.strip()]
-    if len(tables) > 1 and "WHERE" not in upper:
+    if len(tables) > 1 and not re.search(r"\bWHERE\b", upper):
         return Issue(
             severity="critical",
             rule="cartesian-join",
@@ -119,7 +130,7 @@ def check_subquery_in_select(sql: str) -> Optional[Issue]:
             return Issue(
                 severity="warning",
                 rule="subquery-in-select",
-                message="Subquery in SELECT list executes once per row (correlated subquery).",
+                message="Subquery in SELECT list may run once per row if it refers to the outer query.",
                 suggestion="Rewrite as a LEFT JOIN with aggregation.",
             )
     return None
@@ -131,9 +142,9 @@ def check_missing_limit(sql: str) -> Optional[Issue]:
     if not upper.startswith("SELECT"):
         return None
     # Skip if it's a subquery or aggregate-only
-    if re.search(r'\bCOUNT\s*\(', upper) and "GROUP BY" not in upper:
+    if re.search(r'\b(COUNT|SUM|AVG|MIN|MAX)\s*\(', upper) and not re.search(r'\bGROUP\s+BY\b|\bOVER\b', upper):
         return None
-    if "LIMIT" not in upper and "FETCH" not in upper and "TOP " not in upper:
+    if not re.search(r"\b(LIMIT|FETCH|TOP)\b", upper):
         return Issue(
             severity="info",
             rule="missing-limit",
@@ -151,7 +162,7 @@ def check_function_on_column(sql: str) -> Optional[Issue]:
         return None
     where_clause = where_match.group(1)
     non_sargable = re.search(
-        r'\b(YEAR|MONTH|DAY|DATE|UPPER|LOWER|TRIM|CAST|COALESCE|IFNULL|NVL)\s*\(',
+        r'\b(YEAR|MONTH|DAY|DATE|UPPER|LOWER|TRIM|CAST|COALESCE|IFNULL|NVL)\s*\((?!\s*[\'\d:?@$%)])',
         where_clause, re.IGNORECASE
     )
     if non_sargable:
@@ -235,7 +246,7 @@ def analyze_query(sql: str, dialect: str = "postgres") -> QueryAnalysis:
     """Run all checks against a single SQL query."""
     issues: List[Issue] = []
     for check_fn in ALL_CHECKS:
-        issue = check_fn(sql)
+        issue = check_fn(readable(sql))
         if issue:
             issues.append(issue)
 
@@ -256,8 +267,10 @@ def analyze_query(sql: str, dialect: str = "postgres") -> QueryAnalysis:
 def split_queries(text: str) -> List[str]:
     """Split SQL text into individual statements."""
     queries = []
-    for stmt in text.split(";"):
-        stmt = stmt.strip()
+    hidden, start = readable(text), 0
+    for end in [m.start() for m in re.finditer(";", hidden)] + [len(text)]:
+        stmt = text[start:end].strip() if hidden[start:end].strip() else ""
+        start = end + 1
         if stmt and len(stmt) > 5:
             queries.append(stmt + ";")
     return queries
@@ -330,6 +343,9 @@ Examples:
     if os.path.isfile(args.query):
         with open(args.query, "r") as f:
             sql_text = f.read()
+
+    if not re.search(r"\b(SELECT|INSERT|UPDATE|DELETE|MERGE|WITH|CREATE|ALTER|DROP|TRUNCATE)\s", readable(sql_text), re.IGNORECASE):
+        parser.error("No SQL found. If this is a file name, the file does not exist or has no statement in it")
 
     queries = split_queries(sql_text)
     if not queries:

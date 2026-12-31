@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 DCF Valuation Model
 
@@ -85,7 +86,9 @@ class DCFModel:
         cost_of_debt = wacc_inputs.get("cost_of_debt", 0.05)
         tax_rate = wacc_inputs.get("tax_rate", 0.25)
         debt_weight = wacc_inputs.get("debt_weight", 0.30)
-        equity_weight = wacc_inputs.get("equity_weight", 0.70)
+        equity_weight = wacc_inputs.get("equity_weight", 1 - debt_weight)
+        if abs(debt_weight + equity_weight - 1) > 0.001:
+            raise ValueError(f"debt_weight and equity_weight must add up to 1, not {debt_weight + equity_weight:g}")
 
         # CAPM: Cost of Equity = Risk-Free Rate + Beta * Equity Risk Premium
         cost_of_equity = risk_free_rate + beta * equity_risk_premium
@@ -152,7 +155,7 @@ class DCFModel:
                 terminal_fcf * (1 + terminal_growth)
             ) / (self.wacc - terminal_growth)
         else:
-            self.terminal_value_perpetuity = 0.0
+            raise ValueError(f"WACC ({self.wacc:.2%}) must be above the terminal growth rate ({terminal_growth:.2%})")
 
         # Exit multiple method: TV = Terminal EBITDA * Exit Multiple
         terminal_revenue = self.projected_revenue[-1]

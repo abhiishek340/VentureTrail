@@ -52,14 +52,15 @@ class PageObject:
     methods: List[Tuple[str, str]]  # (name, code)
 
 
+def page_class_name(route_path: str) -> str:
+    """'/users/[id]' -> 'UsersIdPage', '/forgot-password' -> 'ForgotPasswordPage'"""
+    words = re.findall(r'[A-Za-z0-9]+', route_path)
+    name = ''.join(w[0].upper() + w[1:] for w in words) or 'Home'
+    return ('Route' if name[0].isdigit() else '') + name + 'Page'
+
+
 class RouteScanner:
     """Scans Next.js directories for routes"""
-
-    # Pattern to detect page files
-    PAGE_PATTERNS = {
-        'page.tsx', 'page.ts', 'page.jsx', 'page.js',  # App Router
-        'index.tsx', 'index.ts', 'index.jsx', 'index.js'  # Pages Router
-    }
 
     # Patterns indicating specific features
     FORM_PATTERNS = [
@@ -68,7 +69,7 @@ class RouteScanner:
     ]
 
     AUTH_PATTERNS = [
-        r'auth', r'login', r'signin', r'signup', r'register',
+        r'auth(?!ors?\b)', r'login', r'signin', r'signup', r'register',
         r'useAuth', r'useSession', r'getServerSession', r'withAuth'
     ]
 
@@ -90,13 +91,14 @@ class RouteScanner:
 
     def _detect_router_type(self) -> bool:
         """Detect if using App Router or Pages Router"""
-        # App Router: has 'app' directory with page.tsx files
-        # Pages Router: has 'pages' directory with index.tsx files
-        app_dir = self.source_path / 'app'
-        if app_dir.exists() and list(app_dir.rglob('page.*')):
-            return True
-
-        return 'app' in str(self.source_path).lower()
+        if self.source_path.name not in ('app', 'pages'):
+            for base in (self.source_path, self.source_path / 'src'):
+                for name in ('app', 'pages'):
+                    if (base / name).is_dir():
+                        self.source_path = base / name
+                        return name == 'app'
+        return self.source_path.name == 'app' or (
+            self.source_path.name != 'pages' and any(self.source_path.rglob('page.*')))
 
     def scan(self, filter_routes: Optional[List[str]] = None) -> List[RouteInfo]:
         """Scan for all routes"""
@@ -106,7 +108,8 @@ class RouteScanner:
         if filter_routes:
             self.routes = [
                 r for r in self.routes
-                if any(fr in r.path for fr in filter_routes)
+                if any(r.path == fr.strip() or r.path.startswith(fr.strip().rstrip('/') + '/')
+                       for fr in filter_routes if fr.strip() != '/' or r.path == '/')
             ]
 
         return self.routes
@@ -116,7 +119,7 @@ class RouteScanner:
         if not directory.exists():
             return
 
-        for item in directory.iterdir():
+        for item in sorted(directory.iterdir()):
             if item.name.startswith('.') or item.name == 'node_modules':
                 continue
 
@@ -124,19 +127,21 @@ class RouteScanner:
                 # Handle route groups (parentheses) and dynamic routes
                 dir_name = item.name
 
-                if dir_name.startswith('(') and dir_name.endswith(')'):
+                if self.is_app_router and (dir_name.startswith('_') or dir_name.startswith('(.')):
+                    continue  # private folder or intercepted route, no address of its own
+                if (dir_name.startswith('(') and dir_name.endswith(')')) or (self.is_app_router and dir_name.startswith('@')):
                     # Route group - doesn't add to URL path
                     self._scan_directory(item, url_path)
                 elif dir_name.startswith('[') and dir_name.endswith(']'):
                     # Dynamic route
-                    param_name = dir_name[1:-1]
+                    param_name = dir_name.strip('[]')
                     if param_name.startswith('...'):
                         # Catch-all route
                         new_path = f"{url_path}/[...{param_name[3:]}]"
                     else:
                         new_path = f"{url_path}/[{param_name}]"
                     self._scan_directory(item, new_path)
-                elif dir_name == 'api':
+                elif dir_name == 'api' and url_path == '':
                     # API routes - scan but mark differently
                     self._scan_api_directory(item, '/api')
                 else:
@@ -148,12 +153,16 @@ class RouteScanner:
 
     def _process_file(self, file_path: Path, url_path: str):
         """Process a potential page file"""
-        if file_path.name not in self.PAGE_PATTERNS:
+        if file_path.suffix not in {'.tsx', '.ts', '.jsx', '.js'}:
             return
-
-        # Skip if it's a layout or other special file
-        if any(x in file_path.name for x in ['layout', 'loading', 'error', 'template']):
-            return
+        if self.is_app_router:
+            if file_path.stem != 'page':
+                return
+        else:
+            if file_path.name.startswith('_') or file_path.stem in ('404', '500') or re.search(r'\.(test|spec|d)$', file_path.stem):
+                return
+            if file_path.stem != 'index':
+                url_path = f"{url_path}/{file_path.stem.replace('[[', '[').replace(']]', ']')}"
 
         try:
             content = file_path.read_text(encoding='utf-8')
@@ -251,7 +260,7 @@ class TestGenerator:
         # Basic navigation test
         cases.append(f'''  test('loads successfully', async ({{ page }}) => {{
     await page.goto('{url}');
-    await expect(page).toHaveURL(/{re.escape(route.path.replace('[', '').replace(']', '.*'))}/);
+    await expect(page).toHaveURL({self._url_pattern(url)});
     // TODO: Add specific content assertions
   }});''')
 
@@ -259,7 +268,7 @@ class TestGenerator:
         cases.append(f'''  test('has correct title', async ({{ page }}) => {{
     await page.goto('{url}');
     // TODO: Update expected title
-    await expect(page).toHaveTitle(/.*/);
+    await expect(page).toHaveTitle(/.+/);
   }});''')
 
         # Auth-related tests
@@ -274,7 +283,7 @@ class TestGenerator:
     // TODO: Set up authentication
     // await page.context().addCookies([{{ name: 'session', value: '...' }}]);
     await page.goto('{url}');
-    await expect(page).toHaveURL(/{re.escape(route.path.replace('[', '').replace(']', '.*'))}/);
+    await expect(page).toHaveURL({self._url_pattern(url)});
   }});''')
 
         # Form tests
@@ -348,6 +357,10 @@ class TestGenerator:
 
         return cases
 
+    def _url_pattern(self, url: str) -> str:
+        """JavaScript pattern for exactly this address"""
+        return '/' + re.sub(r'([.*+?^$()\[\]{}|\\/])', r'\\\1', url) + '(?:[?#]|$)/'
+
     def _get_test_url(self, route: RouteInfo) -> str:
         """Get a testable URL for the route"""
         url = route.path
@@ -362,15 +375,7 @@ class TestGenerator:
         return url
 
     def _get_page_class_name(self, route_path: str) -> str:
-        """Get Page Object class name from route path"""
-        if route_path == '/':
-            return 'HomePage'
-
-        # Remove leading slash and convert to PascalCase
-        name = route_path.strip('/')
-        name = re.sub(r'\[.*?\]', '', name)  # Remove dynamic segments
-        parts = name.split('/')
-        return ''.join(p.title() for p in parts if p) + 'Page'
+        return page_class_name(route_path)
 
 
 class PageObjectGenerator:
@@ -385,8 +390,9 @@ class PageObjectGenerator:
         url = route.path
 
         # Replace dynamic segments
-        for param in route.params:
-            url = url.replace(f'[{param}]', f'${{{param}}}')
+        arguments = [re.sub(r'\W', '_', p.replace('...', '')) for p in route.params]
+        for param, argument in zip(route.params, arguments):
+            url = url.replace(f'[{param}]', f'${{{argument}}}')
 
         lines = []
 
@@ -415,14 +421,9 @@ class PageObjectGenerator:
 
         # Navigation method
         if route.has_params:
-            param_args = ', '.join(f'{p}: string' for p in route.params)
-            url_parts = url.split('/')
-            url_template = '/'.join(
-                f'${{{p}}}' if f'${{{p}}}' in part else part
-                for p, part in zip(route.params, url_parts)
-            )
+            param_args = ', '.join(f'{a}: string' for a in arguments)
             lines.append(f"  async goto({param_args}) {{")
-            lines.append(f"    await this.page.goto(`{url_template}`);")
+            lines.append(f"    await this.page.goto(`{url}`);")
         else:
             lines.append("  async goto() {")
             lines.append(f"    await this.page.goto('{route.path}');")
@@ -441,14 +442,7 @@ class PageObjectGenerator:
         return '\n'.join(lines)
 
     def _get_class_name(self, route_path: str) -> str:
-        """Get class name from route path"""
-        if route_path == '/':
-            return 'HomePage'
-
-        name = route_path.strip('/')
-        name = re.sub(r'\[.*?\]', '', name)
-        parts = name.split('/')
-        return ''.join(p.title() for p in parts if p) + 'Page'
+        return page_class_name(route_path)
 
     def _get_locators(self, route: RouteInfo) -> List[Tuple[str, str, str]]:
         """Get common locators for a page"""
@@ -495,7 +489,7 @@ class PageObjectGenerator:
     await this.submitButton.click();
   }'''))
 
-        if route.has_auth:
+        if route.has_auth and route.has_form:
             methods.append(('login', '''  async login(email: string, password: string) {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
@@ -641,6 +635,8 @@ class E2ETestScaffolder:
         routes = scanner.scan(self.routes_filter)
 
         print(f"Found {len(routes)} routes")
+        if not routes:
+            raise ValueError(f"No pages found in {self.source_path}")
 
         # Create output directories
         self.output_path.mkdir(parents=True, exist_ok=True)
@@ -659,6 +655,9 @@ class E2ETestScaffolder:
             test_filename = self._get_test_filename(route.path)
             test_path = self.output_path / test_filename
 
+            if test_path.exists():
+                print(f"  Kept, already there: {test_path}", file=sys.stderr)
+                continue
             test_path.write_text(test_content, encoding='utf-8')
 
             self.results['generated_files'].append({
@@ -675,6 +674,9 @@ class E2ETestScaffolder:
                 pom_filename = self._get_pom_filename(route.path)
                 pom_path = self.output_path / 'pages' / pom_filename
 
+                if pom_path.exists():
+                    print(f"  Kept, already there: {pom_path}", file=sys.stderr)
+                    continue
                 pom_path.write_text(pom_content, encoding='utf-8')
 
                 self.results['generated_files'].append({
@@ -688,7 +690,9 @@ class E2ETestScaffolder:
         # Generate config files if not exists
         config_path = Path('playwright.config.ts')
         if not config_path.exists():
-            config_content = config_generator.generate_config()
+            test_dir = self.output_path.as_posix()
+            config_content = config_generator.generate_config().replace(
+                "'./e2e'", f"'{test_dir if self.output_path.is_absolute() else './' + test_dir}'")
             config_path.write_text(config_content, encoding='utf-8')
             self.results['generated_files'].append({
                 'type': 'config',
@@ -732,19 +736,11 @@ class E2ETestScaffolder:
 
         name = route_path.strip('/')
         name = re.sub(r'\[([^\]]+)\]', r'\1', name)  # [id] -> id
-        name = name.replace('/', '-')
+        name = name.replace('...', '').replace('/', '-')
         return f"{name}.spec.ts"
 
     def _get_pom_filename(self, route_path: str) -> str:
-        """Get Page Object filename from route path"""
-        if route_path == '/':
-            return 'HomePage.ts'
-
-        name = route_path.strip('/')
-        name = re.sub(r'\[.*?\]', '', name)
-        parts = name.split('/')
-        class_name = ''.join(p.title() for p in parts if p) + 'Page'
-        return f"{class_name}.ts"
+        return f"{page_class_name(route_path)}.ts"
 
 
 def main():
@@ -807,13 +803,17 @@ Examples:
             verbose=args.verbose
         )
 
+        out = sys.stdout
+        if args.json:
+            sys.stdout = sys.stderr  # keep the result clean
         results = scaffolder.run()
+        sys.stdout = out
 
         if args.json:
             print(json.dumps(results, indent=2))
 
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 

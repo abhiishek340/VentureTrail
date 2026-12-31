@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 hypothesis_tester.py — Z-test (proportions), Welch's t-test (means), Chi-square (categorical).
 
@@ -160,6 +161,8 @@ def ztest_proportions(cn: int, cx: int, tn: int, tx: int, alpha: float) -> dict:
     if cn <= 0 or tn <= 0:
         return {"error": "Sample sizes must be positive."}
 
+    if not 0 <= cx <= cn or not 0 <= tx <= tn:
+        return {"error": "Conversions must be between 0 and the group size."}
     p_c = cx / cn
     p_t = tx / tn
     p_pool = (cx + tx) / (cn + tn)
@@ -179,20 +182,20 @@ def ztest_proportions(cn: int, cx: int, tn: int, tx: int, alpha: float) -> dict:
     ci_hi = diff + z_crit * se_diff
 
     h = cohens_h(p_t, p_c)
-    lift = (p_t - p_c) / p_c * 100 if p_c else 0
+    lift = (p_t - p_c) / p_c * 100 if p_c else None
 
     return {
         "test": "Two-proportion Z-test",
         "control": {"n": cn, "conversions": cx, "rate": round(p_c, 6)},
         "treatment": {"n": tn, "conversions": tx, "rate": round(p_t, 6)},
         "difference": round(diff, 6),
-        "relative_lift_pct": round(lift, 2),
+        "relative_lift_pct": None if lift is None else round(lift, 2),
         "z_statistic": round(z, 4),
         "p_value": round(p_value, 6),
         "significant": p_value < alpha,
         "alpha": alpha,
         "confidence_interval": {
-            "level": f"{int((1 - alpha) * 100)}%",
+            "level": f"{(1 - alpha) * 100:g}%",
             "lower": round(ci_lo, 6),
             "upper": round(ci_hi, 6),
         },
@@ -207,6 +210,8 @@ def ttest_means(cm: float, cs: float, cn: int, tm: float, ts: float, tn: int, al
     """Welch's two-sample t-test (unequal variances)."""
     if cn < 2 or tn < 2:
         return {"error": "Each group needs at least 2 observations."}
+    if cs < 0 or ts < 0:
+        return {"error": "Standard deviations must not be negative."}
 
     se = math.sqrt(cs ** 2 / cn + ts ** 2 / tn)
     if se == 0:
@@ -230,21 +235,21 @@ def ttest_means(cm: float, cs: float, cn: int, tm: float, ts: float, tn: int, al
     ci_hi = diff + t_crit * se
 
     d = cohens_d(tm, ts, tn, cm, cs, cn)
-    lift = (tm - cm) / cm * 100 if cm else 0
+    lift = (tm - cm) / abs(cm) * 100 if cm else None
 
     return {
         "test": "Welch's two-sample t-test",
         "control": {"n": cn, "mean": round(cm, 4), "std": round(cs, 4)},
         "treatment": {"n": tn, "mean": round(tm, 4), "std": round(ts, 4)},
         "difference": round(diff, 4),
-        "relative_lift_pct": round(lift, 2),
+        "relative_lift_pct": None if lift is None else round(lift, 2),
         "t_statistic": round(t, 4),
         "degrees_of_freedom": round(df, 1),
         "p_value": round(p_value, 6),
         "significant": p_value < alpha,
         "alpha": alpha,
         "confidence_interval": {
-            "level": f"{int((1 - alpha) * 100)}%",
+            "level": f"{(1 - alpha) * 100:g}%",
             "lower": round(ci_lo, 4),
             "upper": round(ci_hi, 4),
         },
@@ -259,11 +264,16 @@ def chi2_test(observed: list[float], expected: list[float], alpha: float) -> dic
     """Chi-square goodness-of-fit test."""
     if len(observed) != len(expected):
         return {"error": "Observed and expected must have the same number of categories."}
+    if len(observed) < 2:
+        return {"error": "At least two categories are needed."}
+    if any(o < 0 for o in observed):
+        return {"error": "Observed counts must not be negative."}
     if any(e <= 0 for e in expected):
         return {"error": "Expected values must all be positive."}
     if any(e < 5 for e in expected):
-        return {"warning": "Some expected values < 5 — chi-square approximation may be unreliable.",
-                "suggestion": "Consider combining categories or using Fisher's exact test."}
+        return {"error": "Some expected values are below 5, so this test is not reliable. Combine categories or use an exact test."}
+    if abs(sum(observed) - sum(expected)) > 1e-6 * sum(expected):
+        return {"error": "Observed and expected must add up to the same total."}
 
     chi2 = sum((o - e) ** 2 / e for o, e in zip(observed, expected))
     k = len(observed)
@@ -361,6 +371,7 @@ def verdict(result: dict) -> str:
     es_val = es.get("cohens_h") or es.get("cohens_d") or es.get("cramers_v", 0)
     es_interp = es.get("interpretation", "")
 
+    lift_text = "relative lift not defined" if lift is None else f"{lift:+.1f}% relative lift"
     lines = [
         "",
         "=" * 60,
@@ -374,7 +385,7 @@ def verdict(result: dict) -> str:
         lines += [
             f"  Control:   {c['rate']:.4%}  (n={c['n']}, conversions={c['conversions']})",
             f"  Treatment: {t['rate']:.4%}  (n={t['n']}, conversions={t['conversions']})",
-            f"  Difference: {diff:+.4%}  ({'+' if lift >= 0 else ''}{lift:.1f}% relative lift)",
+            f"  Difference: {diff:+.4%}  ({lift_text})",
         ]
     elif "control" in result and "mean" in result["control"]:
         c = result["control"]
@@ -382,7 +393,7 @@ def verdict(result: dict) -> str:
         lines += [
             f"  Control:   mean={c['mean']}  std={c['std']}  n={c['n']}",
             f"  Treatment: mean={t['mean']}  std={t['std']}  n={t['n']}",
-            f"  Difference: {diff:+.4f}  ({'+' if lift >= 0 else ''}{lift:.1f}% relative lift)",
+            f"  Difference: {diff:+.4f}  ({lift_text})",
         ]
     elif "observed" in result:
         lines += [
@@ -404,14 +415,14 @@ def verdict(result: dict) -> str:
 
     # Plain English verdict
     if sig:
-        lines.append(f"  ✅ VERDICT: The difference is real (p={p:.4f} < α={alpha}).")
+        lines.append(f"  VERDICT: A difference this large would be unlikely by chance alone (p={p:.4f} < α={alpha}).")
         if es_interp in ("negligible", "small"):
-            lines.append("  ⚠️  BUT: Effect is small — confirm practical significance before shipping.")
+            lines.append("  The effect is small. Check whether it matters in practice.")
         else:
-            lines.append("  Effect size is meaningful. Recommend shipping if no negative guardrails.")
+            lines.append("  Check side effects and how the test was run before you decide.")
     else:
-        lines.append(f"  ❌ VERDICT: Insufficient evidence to conclude a difference exists (p={p:.4f} ≥ α={alpha}).")
-        lines.append("  Options: extend the test, increase MDE, or kill if underpowered.")
+        lines.append(f"  VERDICT: Not enough evidence for a difference (p={p:.4f} ≥ α={alpha}). This does not show that there is none.")
+        lines.append("  Do not simply collect more data until it turns significant. Plan the size of a new test first.")
 
     lines.append("=" * 60)
     return "\n".join(lines)
@@ -442,6 +453,8 @@ def main():
     parser.add_argument("--expected", help="Comma-separated expected counts")
 
     args = parser.parse_args()
+    if not 0 < args.alpha < 1:
+        parser.error("--alpha must be between 0 and 1, for example 0.05")
 
     if args.test == "ztest":
         for req in ["control_n", "control_x", "treatment_n", "treatment_x"]:
@@ -471,6 +484,8 @@ def main():
 
     if args.format == "json":
         print(json.dumps(result, indent=2))
+        if "error" in result:
+            sys.exit(1)
     else:
         if "error" in result:
             print(f"Error: {result['error']}", file=sys.stderr)

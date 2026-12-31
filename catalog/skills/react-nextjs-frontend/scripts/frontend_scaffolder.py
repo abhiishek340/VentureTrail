@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Frontend Project Scaffolder
 
@@ -615,6 +616,7 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
                 "prettier": "^3.0.0",
                 "tailwindcss": "^3.4.0",
                 "typescript": "^5.0.0",
+                "eslint-config-prettier": "^9.0.0",
             },
         },
         "react": {
@@ -643,7 +645,8 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
     for feature in features:
         if feature in FEATURES:
             for dep in FEATURES[feature].get("dependencies", []):
-                deps[template]["dependencies"][dep] = "latest"
+                kind = "devDependencies" if feature in ("testing", "storybook") else "dependencies"
+                deps[template][kind][dep] = "latest"
 
     package_json = {
         "name": name,
@@ -660,7 +663,11 @@ def get_config_templates(name: str, template: str, features: List[str]) -> Dict[
         "devDependencies": deps[template]["devDependencies"],
     }
 
-    return {
+    if template == "react":
+        package_json["scripts"].pop("lint")
+        for dep in ("eslint",):
+            package_json["devDependencies"].pop(dep)
+    files = {
         "package.json": json.dumps(package_json, indent=2),
         "tsconfig.json": '''{
   "compilerOptions": {
@@ -830,6 +837,11 @@ coverage/
 </html>
 ''',
     }
+    if template == "react":
+        files.pop(".eslintrc.json")
+        files["tsconfig.json"] = (files["tsconfig.json"].replace('"preserve"', '"react-jsx"').replace('    "plugins": [{ "name": "next" }],\n', "")
+                                  .replace('["./*"]', '["./src/*"]').replace('["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"]', '["src"]'))
+    return files
 
 
 def scaffold_project(
@@ -867,6 +879,7 @@ def scaffold_project(
     )
 
     # Add feature files
+    placeholders = []
     for feature in features:
         if feature in FEATURES:
             for file_path, content_key in FEATURES[feature]["files"].items():
@@ -874,7 +887,10 @@ def scaffold_project(
                 if not dry_run:
                     full_path.parent.mkdir(parents=True, exist_ok=True)
                     content = FILE_CONTENTS.get(content_key, f"// TODO: Implement {content_key}")
+                    if file_path == "middleware.ts":
+                        content = "// TODO: check the session here. Nothing is protected yet.\nexport function middleware() {}\n"
                     full_path.write_text(content)
+                placeholders.append(str(full_path))
                 created_files.append(str(full_path))
 
     return {
@@ -885,6 +901,7 @@ def scaffold_project(
         "path": str(project_path),
         "files_created": len(created_files),
         "files": created_files,
+        "placeholders": placeholders,
         "next_steps": [
             f"cd {name}",
             "npm install",  # noqa: SEC-AUDITOR (command text in the generated project; nothing installs here)
@@ -909,6 +926,11 @@ def print_result(result: Dict) -> None:
     if result["features"]:
         print(f"Features: {', '.join(result['features'])}")
 
+    if result["placeholders"]:
+        print("\nThese files hold only a note. The feature still has to be written:")
+        for path in result["placeholders"]:
+            print(f"  {path}")
+
     print(f"\nNext Steps:")
     for step in result["next_steps"]:
         print(f"  $ {step}")
@@ -922,6 +944,7 @@ def main():
     )
     parser.add_argument(
         "name",
+        nargs="?",
         help="Project name (kebab-case recommended)"
     )
     parser.add_argument(
@@ -978,6 +1001,9 @@ def main():
                 print(f"    Adds: {deps}")
         return
 
+    if not args.name or not all(c.isalnum() or c in "-_." for c in args.name) or args.name.startswith("."):
+        parser.error("Give a project name with letters, digits, - or _ only")
+
     features = []
     if args.features:
         features = [f.strip() for f in args.features.split(",")]
@@ -999,6 +1025,8 @@ def main():
         print(json.dumps(result, indent=2))
     else:
         print_result(result)
+    if "error" in result:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

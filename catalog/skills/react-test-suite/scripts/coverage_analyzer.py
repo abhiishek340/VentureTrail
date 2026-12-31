@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Coverage Analyzer
 
@@ -88,7 +89,7 @@ class CoverageParser:
                 return self._parse_lcov(path)
         elif path.is_dir():
             # Look for common coverage files
-            for filename in ['coverage-final.json', 'coverage-summary.json', 'lcov.info']:
+            for filename in ['coverage-final.json', 'lcov.info']:
                 candidate = path / filename
                 if candidate.exists():
                     return self.parse(candidate)
@@ -104,6 +105,8 @@ class CoverageParser:
         """Parse Istanbul/Jest JSON coverage format"""
         with open(path, 'r') as f:
             data = json.load(f)
+        if not isinstance(data, dict) or not all(isinstance(v, dict) and 'statementMap' in v for v in data.values()):
+            raise ValueError(f"{path} is not a coverage-final.json (coverage-summary.json cannot be used)")
 
         files = {}
         total_statements = [0, 0]
@@ -189,11 +192,9 @@ class CoverageParser:
 
         for stmt_id, stmt in s_map.items():
             start_line = stmt.get('start', {}).get('line', 0)
-            end_line = stmt.get('end', {}).get('line', start_line)
-            for line in range(start_line, end_line + 1):
-                lines.add(line)
-                if s_hits.get(stmt_id, 0) > 0:
-                    covered_lines.add(line)
+            lines.add(start_line)
+            if s_hits.get(stmt_id, 0) > 0:
+                covered_lines.add(start_line)
 
         return (len(covered_lines), len(lines))
 
@@ -286,7 +287,8 @@ class CoverageAnalyzer:
 
     CRITICAL_PATTERNS = [
         r'auth', r'payment', r'security', r'login', r'register',
-        r'checkout', r'order', r'transaction', r'billing'
+        r'checkout', r'order', r'transaction', r'billing',
+        r'authentication', r'authorization', r'oauth', r'signin', r'signup'
     ]
 
     SERVICE_PATTERNS = [
@@ -362,16 +364,13 @@ class CoverageAnalyzer:
         """Analyze a single file for coverage gaps"""
         gaps = []
 
-        # Determine if file is critical
-        is_critical = any(
-            re.search(pattern, file_path.lower())
-            for pattern in self.CRITICAL_PATTERNS
-        )
-
-        is_service = any(
-            re.search(pattern, file_path.lower())
-            for pattern in self.SERVICE_PATTERNS
-        )
+        # Whole words only: 'border' is not 'order', 'author' is not 'auth'
+        words = {w[:-1] if w.endswith('s') else w for w in re.findall(
+            r'[a-z]+', re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', file_path).lower())}
+        is_critical = bool(words & set(self.CRITICAL_PATTERNS))
+        is_service = bool(words & set(self.SERVICE_PATTERNS))
+        if self.critical_paths and not is_critical:
+            return gaps
 
         # Determine severity based on file type and coverage level
         if is_critical:
@@ -407,7 +406,7 @@ class CoverageAnalyzer:
                 lines=[],
                 severity=severity,
                 description=f"Branch coverage at {coverage.branch_pct:.1f}%",
-                recommendation=f"Add tests for conditional logic. {len(coverage.uncovered_branches)} uncovered branches."
+                recommendation=f"Add tests for conditional logic. {coverage.branches[1] - coverage.branches[0]} uncovered branches."
             ))
 
         # Check function coverage
@@ -621,7 +620,7 @@ class ReportGenerator:
             row_class = f"gap-{severity}" if severity in ['critical', 'high'] else ""
             html += f"""            <tr class="{row_class}">
                 <td>{severity.upper()}</td>
-                <td>{gap['file'].split('/')[-1]}</td>
+                <td>{gap['file'].split('/')[-1].replace('&', '&amp;').replace('<', '&lt;')}</td>
                 <td>{gap['description']}</td>
                 <td>{gap['recommendation']}</td>
             </tr>
@@ -650,7 +649,7 @@ class ReportGenerator:
         for path, cov in sorted_files[:20]:
             short_path = path.split('/')[-1] if '/' in path else path
             html += f"""            <tr>
-                <td>{short_path}</td>
+                <td>{short_path.replace('&', '&amp;').replace('<', '&lt;')}</td>
                 <td>{cov.statement_pct:.1f}%</td>
                 <td>{cov.branch_pct:.1f}%</td>
                 <td>{cov.function_pct:.1f}%</td>
@@ -696,6 +695,8 @@ class CoverageAnalyzerTool:
         files, summary = parser.parse(self.coverage_path)
 
         print(f"Found coverage data for {len(files)} files")
+        if not files:
+            raise ValueError("No files with coverage data found")
 
         # Analyze coverage
         analyzer = CoverageAnalyzer(
@@ -714,7 +715,9 @@ class CoverageAnalyzerTool:
             report = reporter.generate_text_report(files, summary, analysis, self.threshold)
 
         # Output report
-        if self.output_path:
+        if self.output_format == 'json':
+            pass  # written in main()
+        elif self.output_path:
             with open(self.output_path, 'w') as f:
                 f.write(report)
             print(f"Report written to: {self.output_path}")
@@ -736,11 +739,6 @@ class CoverageAnalyzerTool:
             'total_gaps': analysis['stats']['total_gaps'],
             'critical_gaps': analysis['stats']['critical_gaps']
         }
-
-        # Exit with error if strict mode and below threshold
-        if self.strict and not analysis['stats']['meets_threshold']:
-            print(f"\nFailed: Coverage {analysis['stats']['overall_line_pct']:.1f}% below threshold {self.threshold}%")
-            sys.exit(1)
 
         return results
 
@@ -819,13 +817,24 @@ Examples:
             verbose=args.verbose
         )
 
+        as_json = args.json or args.format == 'json'
+        out = sys.stdout
+        if as_json:
+            sys.stdout = sys.stderr  # keep the result clean
         results = tool.run()
+        sys.stdout = out
 
-        if args.json:
+        if args.format == 'json' and args.output:
+            with open(args.output, 'w') as f:
+                json.dump(results, f, indent=2)
+        elif as_json:
             print(json.dumps(results, indent=2))
+        if args.strict and results['status'] == 'fail':
+            print(f"\nFailed: Coverage {results['coverage']['lines']:.1f}% below threshold {args.threshold}%", file=sys.stderr)
+            sys.exit(1)
 
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {e}", file=sys.stderr)
         if args.verbose:
             import traceback
             traceback.print_exc()

@@ -1,0 +1,211 @@
+{
+ "rfp_parser.py": {
+  "title": "Tender requirements",
+  "about": "Lists the requirements of a tender and sorts them into must, scored and nice to have.",
+  "needs": "The tender as text or Markdown",
+  "problems": [
+   "Lines without a word such as must, should, may or [20 points] are left out, so read the tender yourself too",
+   "The first date after deadline, due or submission is taken, which can be the date for questions. Written-out dates such as 5 May 2026 are not found",
+   "Points are read only as [20 points], not (20 points)",
+   "A requirement that runs over two lines is cut",
+   "PDF and Word files have to be turned into text first"
+  ],
+  "cases": [
+   {
+    "why": "Six numbered lines. 1.1 must (and the month May): MANDATORY. 1.2 not required and 1.3 preferred: NICE-TO-HAVE. 1.4 should and 1.5 with points: WEIGHTED. 1.6 has no cue and is left out.",
+    "args": [
+     "--input",
+     "rfp.md",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "rfp.md": "# Tender\n\nSubmission deadline: 2026-09-30\n\n## Needs\n\n1.1 The vendor must reply by May 5.\n1.2 On-site training is not required.\n1.3 A mobile app is preferred.\n1.4 Reports should export to CSV.\n1.5 Quality of support [20 points]\n1.6 We have 40 people.\n"
+    },
+    "gives": {
+     "requirement_count": 5,
+     "requirements[].tag": [
+      "MANDATORY",
+      "NICE-TO-HAVE",
+      "NICE-TO-HAVE",
+      "WEIGHTED",
+      "WEIGHTED"
+     ],
+     "requirements[4].evidence.points": 20,
+     "deadline": "2026-09-30",
+     "scoring_criteria[].weight": [
+      20
+     ]
+    }
+   },
+   {
+    "why": "No such file.",
+    "args": [
+     "--input",
+     "none.md"
+    ],
+    "exit": 1,
+    "says": [
+     "input file not found"
+    ]
+   }
+  ]
+ },
+ "response_drafter.py": {
+  "title": "Tender answers and gaps",
+  "about": "Matches each requirement with your evidence and lists the ones you have nothing for.",
+  "needs": "JSON with requirements, your evidence with match words, and themes",
+  "problems": [
+   "STRONG means two of your own match words occur in the requirement. It does not mean the evidence really proves it",
+   "A theme counts as strategic as soon as one of its words occurs in two requirements",
+   "Without requirements it reports 0 and ends normally"
+  ],
+  "cases": [
+   {
+    "why": "R1 holds iso and 27001 (last word before the full stop): two matches with a certificate, STRONG, although a quote matches three words. R2 holds on-call: one match, PARTIAL. R3 has nothing: one gap, and it is mandatory. The theme word norway occurs once: DECORATIVE.",
+    "args": [
+     "--input",
+     "d.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.json": [
+      {
+       "id": "R1",
+       "tag": "MANDATORY",
+       "text": "The vendor must be certified under ISO 27001."
+      },
+      {
+       "id": "R2",
+       "tag": "WEIGHTED",
+       "text": "On-call help at weekends."
+      },
+      {
+       "id": "R3",
+       "tag": "MANDATORY",
+       "text": "Data must stay in Norway."
+      }
+     ],
+     "d.json": {
+      "rfp_requirements_path": "r.json",
+      "win_themes": [
+       "Norway first"
+      ],
+      "proof_points_library": [
+       {
+        "name": "Client quote",
+        "type": "customer_quote",
+        "requirement_match_tags": [
+         "iso",
+         "27001",
+         "certified"
+        ],
+        "verifiable_source": "letter"
+       },
+       {
+        "name": "Certificate",
+        "type": "cert",
+        "requirement_match_tags": [
+         "ISO",
+         "27001"
+        ],
+        "verifiable_source": "cert.pdf"
+       },
+       {
+        "name": "Duty plan",
+        "type": "technical_attestation",
+        "requirement_match_tags": [
+         "on-call",
+         "night"
+        ],
+        "verifiable_source": "plan.pdf"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "matrix[].match_level": [
+      "STRONG",
+      "PARTIAL",
+      "GAP"
+     ],
+     "matrix[0].proof_name": "Certificate",
+     "mandatory_gap_count": 1,
+     "mandatory_gaps[0].requirement_id": "R3",
+     "win_theme_report.Norway first.verdict": "DECORATIVE"
+    }
+   }
+  ]
+ },
+ "winrate_predictor.py": {
+  "title": "Bid or not",
+  "about": "Adds up hand-set points for and against a bid, as a talking point.",
+  "needs": "JSON about fit, competitors and relationship",
+  "status": "STRUCTURALLY_VALIDATED",
+  "problems": [
+   "The points, the limits 20 and 35 and the band of 12 are somebody's opinion. No past bids stand behind them, so the percentage is not a chance of winning",
+   "The examples prove the adding up, not the forecast. That is why this is marked as only read and run",
+   "Fields you leave out count as a neutral value"
+  ],
+  "cases": [
+   {
+    "why": "Points by hand: 5*(0.09*80 + 0.01*10 - 0.04*10) = 34.5; champion +25, late -15, fit with criteria +10, five bidders -10, large deal -5, services -5. 34.5+0 = 34.5, under 35: partner bid.",
+    "args": [
+     "--input",
+     "d.json",
+     "--profile",
+     "services",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "requirement_fit_pct_strong": 80,
+      "requirement_fit_pct_partial": 10,
+      "requirement_fit_pct_gap": 10,
+      "incumbent_advantage": "none",
+      "relationship_strength": "champion",
+      "decision_criteria_alignment_pct": 85,
+      "late_entry": true,
+      "competitor_count": 5,
+      "deal_size_vs_avg": "above"
+     }
+    },
+    "gives": {
+     "factor_breakdown.base_from_fit": 34.5,
+     "winrate_estimate_pct": 34.5,
+     "confidence_band_pct": [
+      22.5,
+      46.5
+     ],
+     "verdict": "PARTNER-BID"
+    }
+   },
+   {
+    "why": "'friendly' is no allowed word and must not count as 0.",
+    "args": [
+     "--input",
+     "d.json"
+    ],
+    "files": {
+     "d.json": {
+      "requirement_fit_pct_strong": 80,
+      "requirement_fit_pct_partial": 10,
+      "requirement_fit_pct_gap": 10,
+      "incumbent_advantage": "none",
+      "relationship_strength": "friendly",
+      "decision_criteria_alignment_pct": 85,
+      "late_entry": true,
+      "competitor_count": 5,
+      "deal_size_vs_avg": "above"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "relationship_strength must be one of"
+    ]
+   }
+  ]
+ }
+}

@@ -38,7 +38,7 @@ def try_(ctx):
     t = tooling.get(ctx.args.tool)
     require(1 <= ctx.args.case <= len(t["cases"]), f"{t['id']} has {len(t['cases'])} examples")
     case = t["cases"][ctx.args.case-1]
-    result = tooling.run(t, case.get("args", ()), case.get("files"), case.get("stdin"))
+    result = tooling.run(t, case.get("args", ()), case.get("files"), case.get("stdin"), outside=False)
     say(ctx, f"{case['why']}\n"+"".join(f"\n--- {n}\n{x if isinstance(x, str) else tooling.json.dumps(x, indent=1)}" for n, x in (case.get("files") or {}).items())
         + f"\n--- {t['id']} {' '.join(case.get('args', ()))}\n{result['output']}{result['trouble']}"+"".join(f"\n--- wrote {n}\n{x}" for n, x in result["made"].items()), dict(result, why=case["why"]))
 

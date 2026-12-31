@@ -1,0 +1,413 @@
+{
+ "bookings_forecaster.py": {
+  "title": "Bookings forecast",
+  "about": "Gives three forecasts from your open deals: safe, hopeful and everything, with the assumptions behind them.",
+  "needs": "A JSON file with deals, past conversion per stage as shares between 0 and 1, and the period",
+  "problems": [
+   "Each deal is multiplied by one conversion rate. If yours are stage-to-next-stage rates, early deals are counted far too high. Give the chance to win from each stage.",
+   "Built-in rates per industry, the chance of closing in time and the 70/30 weighting are guesses of the author, not data.",
+   "Unknown stages, also closed or lost deals, count with 20%. The tool warns. Take them out first.",
+   "A stage with only one or two deals never shows a stalled one, because age is compared with the median of the same few deals.",
+   "\"Coverage\" here is open pipeline divided by the safe forecast. VentureTrail's `calc pipeline` divides by your sales target, which is the usual meaning."
+  ],
+  "cases": [
+   {
+    "why": "Rate for commit is 0.7 x 0.9 + 0.3 x 0.8 = 0.87, so D1 gives 87000. D2 closes 20 days late (x 0.7): 50000 x 0.6 = 30000, in time 21000. D3 is early: 40000 x 0.35 = 14000, only in the widest number. Verbal deals use 0.85: 8500, 8500 and 17000, the last one stalled and halved to 8500. Safe 87000+17000+8500 = 112500, hopeful 87000+21000+34000 = 142000, all 87000+30000+14000+34000 = 165000. 230000/112500 = 2.044.",
+    "args": [
+     "--input",
+     "deals.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deals.json": {
+      "opportunities": [
+       {
+        "opp_id": "D1",
+        "stage": "commit",
+        "amount": 100000,
+        "close_date": "2027-02-15",
+        "age_days": 40,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "D2",
+        "stage": "negotiation",
+        "amount": 50000,
+        "close_date": "2027-04-20",
+        "age_days": 40,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "D3",
+        "stage": "discovery",
+        "amount": 40000,
+        "close_date": "2027-03-01",
+        "age_days": 10,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "V1",
+        "stage": "verbal",
+        "amount": 10000,
+        "close_date": "2027-02-01",
+        "age_days": 30,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "V2",
+        "stage": "verbal",
+        "amount": 10000,
+        "close_date": "2027-02-01",
+        "age_days": 30,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "V3",
+        "stage": "verbal",
+        "amount": 20000,
+        "close_date": "2027-02-01",
+        "age_days": 100,
+        "last_activity_days": 50
+       }
+      ],
+      "historical_conversion": {
+       "stage_X_to_Y_pct_last_4q": {
+        "commit": 0.9,
+        "negotiation": 0.6
+       },
+       "stage_X_to_Y_pct_last_12q": {
+        "commit": 0.8
+       }
+      },
+      "target_period": {
+       "start_date": "2027-01-01",
+       "end_date": "2027-03-31"
+      }
+     }
+    },
+    "gives": {
+     "commit": 112500,
+     "best_case": 142000,
+     "pipe_only": 165000,
+     "pipeline_coverage_ratio": 2.044,
+     "pipeline_risk_pct": 31.82,
+     "opp_contributions[].stalled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "warnings.#": 2
+    }
+   },
+   {
+    "why": "Rates typed as percentages are refused. Otherwise 84 would count the deal 84 times.",
+    "args": [
+     "--input",
+     "deals.json"
+    ],
+    "files": {
+     "deals.json": {
+      "opportunities": [
+       {
+        "opp_id": "D1",
+        "stage": "verbal",
+        "amount": 1000,
+        "close_date": "2027-02-15",
+        "age_days": 4,
+        "last_activity_days": 5
+       }
+      ],
+      "historical_conversion": {
+       "stage_X_to_Y_pct_last_4q": {
+        "verbal": 84
+       }
+      },
+      "target_period": {
+       "start_date": "2027-01-01",
+       "end_date": "2027-03-31"
+      }
+     }
+    },
+    "exit": 1,
+    "says": [
+     "share between 0 and 1"
+    ]
+   },
+   {
+    "why": "A lost deal and a date written as 'next week' are named in warnings, not counted in silence. Without a start date, a deal closing before the end date is in time: 1000 x 0.92 = 920.",
+    "args": [
+     "--input",
+     "deals.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deals.json": {
+      "opportunities": [
+       {
+        "opp_id": "L1",
+        "stage": "closed_lost",
+        "amount": 5000,
+        "close_date": "next week",
+        "age_days": 4,
+        "last_activity_days": 5
+       },
+       {
+        "opp_id": "D1",
+        "stage": "commit",
+        "amount": 1000,
+        "close_date": "2027-02-15",
+        "age_days": 4,
+        "last_activity_days": 5
+       }
+      ],
+      "target_period": {
+       "end_date": "2027-03-31"
+      }
+     }
+    },
+    "gives": {
+     "commit": 920
+    },
+    "says": [
+     "No conversion rate is known for: closed_lost",
+     "for: L1."
+    ]
+   }
+  ]
+ },
+ "cohort_arr_projector.py": {
+  "title": "Revenue by customer group",
+  "about": "Shows how much yearly revenue each group of customers keeps, and which newer group loses more than earlier ones.",
+  "needs": "A JSON file with groups, their starting revenue, and retention and expansion per quarter in percent",
+  "problems": [
+   "It multiplies the rates you give. It does not predict them.",
+   "Retention means the share of the STARTING revenue still there in that quarter. Rates per quarter, such as 97 each time, give far too high results.",
+   "Missing rates are filled with the author's guesses (92% falling, expansion 4% rising). The output lists where.",
+   "A group is flagged when it is 5 points below the plain average of earlier groups. The limit is a choice, not a statistical test."
+  ],
+  "cases": [
+   {
+    "why": "Group A: 95+5 = 100%, then 90+8 = 98%. Group B: 85+2 = 87%, then 80+4 = 84%. Revenue: 1000000+435000, then 980000+420000. Weighted: 1435/1500 = 95.67%, 1400/1500 = 93.33%. B averages 85.5 against 99, 13.5 points lower, so only B is flagged.",
+    "args": [
+     "--input",
+     "groups.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "groups.json": {
+      "projection_horizon_quarters": 2,
+      "cohorts": [
+       {
+        "cohort_id": "A",
+        "acquisition_quarter": "2026-Q1",
+        "starting_arr": 1000000,
+        "gross_retention_pct_q1": 95,
+        "gross_retention_pct_q2": 90,
+        "expansion_arr_pct_q1": 5,
+        "expansion_arr_pct_q2": 8
+       },
+       {
+        "cohort_id": "B",
+        "acquisition_quarter": "2026-Q2",
+        "starting_arr": 500000,
+        "gross_retention_pct_q1": 85,
+        "gross_retention_pct_q2": 80,
+        "expansion_arr_pct_q1": 2,
+        "expansion_arr_pct_q2": 4
+       }
+      ]
+     }
+    },
+    "gives": {
+     "consolidated_arr": [
+      1435000,
+      1400000
+     ],
+     "consolidated_nrr": [
+      95.67,
+      93.33
+     ],
+     "consolidated_grr": [
+      91.67,
+      86.67
+     ],
+     "leaky_cohorts": [
+      "B"
+     ],
+     "cohorts[0].nrr_by_quarter": [
+      100,
+      98
+     ],
+     "assumptions.default_rates_used_for": "none"
+    }
+   },
+   {
+    "why": "Group C has no rates for quarter 2. The documented guess is 91% + 6% = 97% of 200000 = 194000, and the output must say where it guessed.",
+    "args": [
+     "--input",
+     "groups.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "groups.json": {
+      "projection_horizon_quarters": 2,
+      "cohorts": [
+       {
+        "cohort_id": "C",
+        "acquisition_quarter": "2026-Q1",
+        "starting_arr": 200000,
+        "gross_retention_pct_q1": 90,
+        "expansion_arr_pct_q1": 0
+       }
+      ]
+     }
+    },
+    "gives": {
+     "consolidated_arr": [
+      180000,
+      194000
+     ],
+     "assumptions.default_rates_used_for": "C Q+2"
+    }
+   }
+  ]
+ },
+ "funnel_confidence_scorer.py": {
+  "title": "How steady is each sales stage",
+  "about": "Compares how much the conversion of each sales stage moves from quarter to quarter, and says which stages are steady enough to plan with.",
+  "needs": "A JSON file with the conversion history of each stage in percent",
+  "problems": [
+   "The limits 10, 25 and 50% are the author's choice.",
+   "It sees only how much the numbers move. A steady decline over many quarters can still score well.",
+   "It ignores how many deals are behind each quarter. A few deals make rates jump by chance."
+  ],
+  "cases": [
+   {
+    "why": "Spread divided by average. 40,44,36,40: sqrt(32/4) = 2.8284, 7.07% steady. 40,48,32,40: 14.14%. 30,50,30,50: exactly 25%. 20,60,20,60: exactly 50%.",
+    "args": [
+     "--input",
+     "stages.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "stages.json": {
+      "funnel_stages": [
+       {
+        "stage_name": "a",
+        "conversion_pct_history": [
+         40,
+         44,
+         36,
+         40
+        ]
+       },
+       {
+        "stage_name": "b",
+        "conversion_pct_history": [
+         40,
+         48,
+         32,
+         40
+        ]
+       },
+       {
+        "stage_name": "c",
+        "conversion_pct_history": [
+         30,
+         50,
+         30,
+         50
+        ]
+       },
+       {
+        "stage_name": "d",
+        "conversion_pct_history": [
+         20,
+         60,
+         20,
+         60
+        ]
+       }
+      ]
+     }
+    },
+    "gives": {
+     "stages[].cov_pct": [
+      7.07,
+      14.14,
+      25,
+      50
+     ],
+     "stages[].band": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "VERY LOW"
+     ],
+     "stages[0].stdev_pct": 2.8284,
+     "stages[].mean_pct": [
+      40,
+      40,
+      40,
+      40
+     ]
+    }
+   },
+   {
+    "why": "A stage that never converted, one with two quarters and one without history must not be called steady.",
+    "args": [
+     "--input",
+     "stages.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "stages.json": {
+      "funnel_stages": [
+       {
+        "stage_name": "never",
+        "conversion_pct_history": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "stage_name": "new",
+        "conversion_pct_history": [
+         30,
+         30
+        ]
+       },
+       {
+        "stage_name": "none",
+        "conversion_pct_history": []
+       }
+      ]
+     }
+    },
+    "gives": {
+     "stages[].band": [
+      "UNKNOWN",
+      "UNKNOWN",
+      "UNKNOWN"
+     ],
+     "stages[].treatment": [
+      "do-not-use",
+      "extend-data-window",
+      "extend-data-window"
+     ]
+    }
+   }
+  ]
+ }
+}

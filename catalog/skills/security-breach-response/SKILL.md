@@ -80,6 +80,7 @@ echo '{"event_type": "ransomware", "host": "prod-db-01", "raw_payload": {}}' | \
 | 0 | SEV3/SEV4 or clean | Standard ticket-based handling |
 | 1 | SEV2 — elevated | 1-hour bridge call, async coordination |
 | 2 | SEV1 — critical | Immediate 15-minute war room, all-hands |
+| 3 | The input could not be read | Correct the file and run it again |
 
 ---
 
@@ -248,7 +249,7 @@ python3 scripts/incident_triage.py --input alert.json \
 # 4. If false_positive_indicators is not empty, confirm with the asset owner. Never close on a match alone
 ```
 
-**Decision**: Exit code 2 = SEV1 war room now. Exit code 1 = SEV2 bridge call within 1 hour. A bad input file can also give code 1, so read `severity` in the JSON.
+**Decision**: Exit code 2 = SEV1 war room now. Exit code 1 = SEV2 bridge call within 1 hour. Exit code 3 = the input could not be read. Exit code 0 is also given for an event the tool does not know, so read `severity` in the JSON.
 
 ### Workflow 2: Full Incident Response (SEV1)
 

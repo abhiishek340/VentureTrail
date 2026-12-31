@@ -113,7 +113,7 @@ python scripts/expansion_opportunity_scorer.py customer_portfolio.json --format 
 | Support | 20% | Open tickets, escalation rate, avg resolution time |
 | Relationship | 25% | Executive sponsor engagement, multi-threading depth, renewal sentiment |
 
-**Classification:**
+**Classification** (limits for enterprise customers; the script uses lower ones for smaller segments):
 - Green (75-100): Healthy -- customer achieving value
 - Yellow (50-74): Needs attention -- monitor closely
 - Red (0-49): At risk -- immediate intervention required

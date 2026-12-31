@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Measure whether a Claude Code rollout is being used, without reading anyone's prompts.
 
 A rollout that is never measured ends in one of two stories: "everyone loves
@@ -12,7 +13,7 @@ Two modes:
                 sessions, active days, prompts, tool calls by kind, skills and
                 slash commands used, CLI versions. No prompt text, file
                 content, or tool input other than a skill or command NAME is
-                ever read into the output. --anonymize hashes project names.
+                ever read into the output. --anonymize hashes the member label.
 
   team mode     --merge combines the members' JSON summaries and classifies
                 the rollout stage:
@@ -80,7 +81,7 @@ def _text_of(content):
 
 
 def member_summary(root, days, today, member, anonymize):
-    since = dt.datetime.combine(today - dt.timedelta(days=days), dt.time.min, tzinfo=dt.timezone.utc)
+    first = today - dt.timedelta(days=days - 1)
     sessions, active_days, versions, projects = set(), set(), Counter(), set()
     prompts, tools, skills, commands = 0, Counter(), Counter(), Counter()
     files = glob.glob(os.path.join(root, "*", "*.jsonl"))
@@ -91,14 +92,17 @@ def member_summary(root, days, today, member, anonymize):
                 rec = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            ts = _ts(rec.get("timestamp", ""))
-            if ts is None or ts.tzinfo is None or ts < since or rec.get("isSidechain"):
+            ts = _ts(rec.get("timestamp", "")) if isinstance(rec, dict) else None
+            if ts is None or ts.tzinfo is None or rec.get("isSidechain"):
+                continue
+            day = ts.astimezone().date()
+            if not first <= day <= today:
                 continue
             kind = rec.get("type")
             if kind not in ("user", "assistant"):
                 continue
             sessions.add(rec.get("sessionId"))
-            active_days.add(ts.date().isoformat())
+            active_days.add(day.isoformat())
             projects.add(project)
             msg = rec.get("message") or {}
             content = msg.get("content")
@@ -134,7 +138,7 @@ def member_summary(root, days, today, member, anonymize):
                 rec = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            sid = rec.get("sessionId")
+            sid = rec.get("sessionId") if isinstance(rec, dict) else None
             if sid in sessions and sid not in seen and rec.get("version"):
                 seen.add(sid)
                 versions[rec["version"]] += 1
@@ -150,6 +154,16 @@ def member_summary(root, days, today, member, anonymize):
 def team_report(members, seats, weeks_since_launch):
     if not members:
         _fail("no member summaries to merge")
+    for m in members:
+        if not isinstance(m, dict) or not m.get("member") or not isinstance(m.get("active_days"), int):
+            _fail("every summary needs member and active_days, as written by member mode with --output json")
+    twice = [name for name, n in Counter(m["member"] for m in members).items() if n > 1]
+    if twice:
+        _fail(f"more than one summary for {', '.join(map(str, twice))}. Give each member an own label with --member, and merge one file each")
+    if len({m.get("window_days", 28) for m in members}) > 1:
+        _fail("the summaries cover different numbers of days. Make them again with the same --days")
+    if seats and seats < len(members):
+        _fail(f"{len(members)} summaries for {seats} seats")
     seats = seats or len(members)
     window = max(m.get("window_days", 28) for m in members)
     active = [m for m in members if m.get("active_days", 0) > 0]
@@ -175,7 +189,7 @@ def team_report(members, seats, weeks_since_launch):
     newest = max(versions, key=lambda v: [int(x) if x.isdigit() else 0 for x in v.split(".")]) if versions else None
     behind = sum(c for v, c in versions.items() if v != newest)
     return {
-        "stage": stage, "seats": seats, "members_reporting": len(members), "active_members": len(active),
+        "stage": stage, "seats": seats, "members_reporting": len(members), "seats_without_summary": seats - len(members), "active_members": len(active),
         "active_share": round(share, 3), "median_active_days_per_week": round(median_dpw, 2), "window_days": window,
         "sessions_total": sum(m.get("sessions", 0) for m in members),
         "tool_mix": {k: round(v / total_tool, 3) for k, v in tools.items()},
@@ -196,6 +210,8 @@ def render_team(r):
         out.append("  skills used: none - shared skills are not being picked up")
     if r["sessions_not_on_newest_version"]:
         out.append(f"  {r['sessions_not_on_newest_version']} sessions ran an older CLI version: {r['cli_versions']}")
+    if r["seats_without_summary"]:
+        out.append(f"  {r['seats_without_summary']} seats sent no summary and count as inactive, so the stage may be too low")
     if r["inactive_members"]:
         out.append(f"  inactive: {', '.join(r['inactive_members'])}")
     return "\n".join(out)
@@ -226,6 +242,8 @@ def main():
     p.add_argument("--output", choices=["text", "json"], default="text")
     a = p.parse_args()
 
+    if a.days < 1:
+        p.error("--days must be 1 or more")
     if a.sample or a.merge:
         members = SAMPLE_MEMBERS if a.sample else []
         for path in a.merge or []:

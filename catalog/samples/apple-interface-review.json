@@ -1,0 +1,217 @@
+{
+ "hig_checker.py": {
+  "title": "Apple contrast and tap size",
+  "about": "Checks text contrast and the size of tap targets against Apple's advice.",
+  "needs": "Two colours, a width and height, or a JSON file with a list of checks",
+  "problems": [
+   "Text always needs 4.5 to 1 here. Large text needs only 3 to 1, so judge that yourself.",
+   "44 points is the size for iPhone and iPad. Mac, watch and Vision Pro have other sizes.",
+   "The score takes off 10 points for each failed check. It is a rule of thumb, not a grade by Apple.",
+   "A failed check also ends with exit code 0, so look at the text and not only at the code.",
+   "Colours seen through glass or over photos cannot be judged from two colour codes."
+  ],
+  "cases": [
+   {
+    "why": "The worked example of the skill. #8E8E93 on white by the WCAG formula: brightness 0.2720, so 1.05/0.3220 = 3.26, below 4.5. A button of 32x32 is below 44x44. The third and fourth check pass. Two failures: 100 - 20 = 80.",
+    "args": [
+     "batch",
+     "audit.json"
+    ],
+    "files": {
+     "audit.json": {
+      "checks": [
+       {
+        "type": "contrast",
+        "name": "caption",
+        "fg": "#8E8E93",
+        "bg": "#FFFFFF"
+       },
+       {
+        "type": "target",
+        "name": "close-button",
+        "w": 32,
+        "h": 32
+       },
+       {
+        "type": "target",
+        "name": "buy",
+        "w": 343,
+        "h": 44
+       },
+       {
+        "type": "contrast",
+        "name": "body",
+        "fg": "#000000",
+        "bg": "#FFFFFF"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "score": 80,
+     "violations": [
+      "Contrast 3.26 fails for caption",
+      "Target 32x32 small for close-button"
+     ]
+    }
+   },
+   {
+    "why": "Short colour codes: white on black is the highest contrast there is, 1.05/0.05 = 21.",
+    "args": [
+     "contrast",
+     "#FFF",
+     "#000"
+    ],
+    "says": [
+     "21.00 [PASSED]"
+    ]
+   },
+   {
+    "why": "#777777 on #070707 is 4.4983 by the WCAG formula. That is below 4.5, so it fails and must not be shown as 4.5.",
+    "args": [
+     "contrast",
+     "#777777",
+     "#070707"
+    ],
+    "says": [
+     "4.49 [FAILED]"
+    ],
+    "never": [
+     "PASSED",
+     "4.5 "
+    ]
+   },
+   {
+    "why": "A mistyped colour must be refused and not counted as black.",
+    "args": [
+     "contrast",
+     "#GGGGGG",
+     "#FFFFFF"
+    ],
+    "exit": 2,
+    "says": [
+     "is not a colour"
+    ]
+   },
+   {
+    "why": "44x43 is one point too low.",
+    "args": [
+     "target",
+     "44",
+     "43"
+    ],
+    "says": [
+     "44x43 [FAILED]"
+    ]
+   },
+   {
+    "why": "A mistyped kind of check must not end in a score of 100.",
+    "args": [
+     "batch",
+     "audit.json"
+    ],
+    "files": {
+     "audit.json": {
+      "checks": [
+       {
+        "type": "contrst",
+        "fg": "#FFFFFF",
+        "bg": "#FFFFFF"
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "says": [
+     "unknown check type"
+    ],
+    "never": [
+     "100"
+    ]
+   },
+   {
+    "why": "Eleven failures at 10 points each: the score stops at 0.",
+    "args": [
+     "batch",
+     "audit.json"
+    ],
+    "files": {
+     "audit.json": {
+      "checks": [
+       {
+        "type": "target",
+        "name": "icon-0",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-1",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-2",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-3",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-4",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-5",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-6",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-7",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-8",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-9",
+        "w": 20,
+        "h": 20
+       },
+       {
+        "type": "target",
+        "name": "icon-10",
+        "w": 20,
+        "h": 20
+       }
+      ]
+     }
+    },
+    "gives": {
+     "score": 0,
+     "violations.#": 11
+    }
+   }
+  ]
+ }
+}

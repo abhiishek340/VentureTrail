@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Tech Debt Prioritizer
 
@@ -96,6 +97,8 @@ class DebtPrioritizer:
                 self.debt_items = data
             else:
                 raise ValueError("Invalid debt inventory format")
+            if not self.debt_items:
+                raise ValueError("the inventory has no debt items")
             
             print(f"Loaded {len(self.debt_items)} debt items from {file_path}")
             return True
@@ -167,6 +170,7 @@ class DebtPrioritizer:
     def _enrich_debt_item(self, item: Dict[str, Any]) -> Dict[str, Any]:
         """Enrich debt item with detailed estimates and impact analysis."""
         enriched = item.copy()
+        enriched.setdefault("description", item.get("type", "unknown"))
         
         # Generate effort estimate
         effort = self._estimate_effort(item)
@@ -185,7 +189,7 @@ class DebtPrioritizer:
         
         # Assign categories and tags
         enriched["category"] = self._categorize_debt_item(item)
-        enriched["impact_tags"] = self._generate_impact_tags(item, business_impact)
+        enriched["impact_tags"] = self._generate_impact_tags(enriched, business_impact)
         
         return enriched
     
@@ -389,7 +393,7 @@ class DebtPrioritizer:
         
         categories = {
             "code_quality": ["large_function", "high_complexity", "duplicate_code", 
-                           "long_line", "missing_docstring"],
+                           "long_line"],
             "architecture": ["architecture_debt", "large_file"],
             "security": ["security_risk", "hardcoded_secrets"],
             "testing": ["test_debt", "missing_tests"],
@@ -546,7 +550,8 @@ class DebtPrioritizer:
                 current_sprint["capacity_used"] = current_sprint["total_hours"] / debt_capacity_per_sprint
             else:
                 # Start new sprint
-                sprints.append(current_sprint)
+                if current_sprint["items"]:
+                    sprints.append(current_sprint)
                 current_sprint = {
                     "sprint_number": len(sprints) + 1,
                     "items": [item],
@@ -559,7 +564,8 @@ class DebtPrioritizer:
             sprints.append(current_sprint)
         
         # Calculate summary statistics
-        total_sprints_needed = len(sprints)
+        # An item larger than one sprint's share takes several sprints
+        total_sprints_needed = max(len(sprints), math.ceil(total_effort_hours / debt_capacity_per_sprint))
         high_priority_items = len([item for item in self.prioritized_items 
                                  if item.get("priority", "medium") in ["high", "critical"]])
         
@@ -724,7 +730,7 @@ class DebtPrioritizer:
         
         # Team capacity
         total_effort = insights["total_effort_hours"]
-        weeks_needed = total_effort / (self.sprint_capacity_hours * 0.2)
+        weeks_needed = total_effort / (self.sprint_capacity_hours * 0.2) * 2  # sprints of two weeks
         if weeks_needed > 26:  # Half a year
             recommendations.append(
                 f"With current capacity allocation, debt backlog will take {weeks_needed:.0f} weeks. "
@@ -755,7 +761,7 @@ def format_prioritized_report(analysis_result: Dict[str, Any]) -> str:
     output.append("-" * 30)
     output.append(f"Total Debt Items: {metadata['total_items_analyzed']}")
     output.append(f"Total Effort Required: {insights['total_effort_hours']} hours")
-    output.append(f"Total Cost of Delay: ${insights['total_cost_of_delay']:,.0f}")
+    output.append(f"Total Cost of Delay: {insights['total_cost_of_delay']:,.0f} hours (rough score)")
     output.append(f"Quick Wins Available: {insights['quick_wins_count']}")
     output.append(f"High-Risk Items: {insights['high_risk_items_count']}")
     output.append("")
@@ -783,7 +789,7 @@ def format_prioritized_report(analysis_result: Dict[str, Any]) -> str:
         output.append(f"{i}. [{item['priority_score']:.1f}] {item['description']}")
         output.append(f"   Category: {item['category']}, "
                     f"Effort: {item['effort_estimate']['hours_estimate']:.1f}h, "
-                    f"Cost of Delay: ${item['cost_of_delay']:.0f}")
+                    f"Cost of Delay: {item['cost_of_delay']:.0f} hours")
         if item["impact_tags"]:
             output.append(f"   Tags: {', '.join(item['impact_tags'])}")
         output.append("")

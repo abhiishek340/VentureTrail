@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Detect project stack/tooling signals for CI/CD pipeline generation.
 
 Input sources:
@@ -119,12 +120,13 @@ def detect(repo: Path) -> StackReport:
     test_commands: List[str] = []
     build_commands: List[str] = []
 
+    node = package_managers[0] if signals["package_json"] else "npm"
     if "lint" in scripts:
-        lint_commands.append("npm run lint")
+        lint_commands.append(f"{node} run lint")
     if "test" in scripts:
-        test_commands.append("npm test")
+        test_commands.append(f"{node} test")
     if "build" in scripts:
-        build_commands.append("npm run build")
+        build_commands.append(f"{node} run build")
 
     if "python" in languages:
         lint_commands.append("python3 -m ruff check .")

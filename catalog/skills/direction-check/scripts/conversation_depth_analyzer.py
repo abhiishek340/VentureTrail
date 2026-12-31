@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """conversation_depth_analyzer.py — Detect implicit reflect-trigger signals.
 
 Stdlib-only. Analyzes a conversation transcript and reports:
@@ -78,7 +79,7 @@ def count_pattern_hits(text: str, patterns: List[str]) -> int:
 
 def detect_detail_mode_run(text: str) -> int:
     """Count consecutive turns that have detail markers but no strategic check-in."""
-    blocks = TURN_RE.split(text)
+    blocks = TURN_RE.split(text)[2::2]  # text of each turn, without the speaker names
     consecutive_detail = 0
     max_consecutive = 0
     for block in blocks:

@@ -72,8 +72,8 @@
   "references/segmentation_and_ci.md": "20d318b2632e82de0e156a6f296292a3c3939d7d5e346cc7b88f1d7181999c72",
   "references/survey_methodology.md": "477d0508ac4d7485850fbe371ecda25c62e2fcd6db483fec994c394075d725f6",
   "scripts/config_loader.py": "12479462255f27eef0cb45eb2a903d205849b35af58bd229e2876d11fa8cc9ae",
-  "scripts/market_sizer.py": "baad9dc0d2c144f47a24126c0781878b6a41a9e093d99420f605806a936cac6c",
-  "scripts/sample_size_planner.py": "633bb10418b65a3b9923fab465bd3802d232ffbce0ae0f543c510c414efad574",
-  "scripts/segmentation_scorer.py": "11387bc2d135b90d2de8b55cbd36fd02d983950750160a0dbc8077bc5acd1d56"
+  "scripts/market_sizer.py": "46d3b5ae2707c66d21f69df5875786fab97409c2be2439431bcd43ebcdad5ee5",
+  "scripts/sample_size_planner.py": "6e32d0f068e3d1f28576cb5742c4012a0bb7a865026cb30ca1eb3326f8b5426f",
+  "scripts/segmentation_scorer.py": "b98dff1188f9ce4458b1c3fcb9599f664bc2b9cfeea9d7204d7f8f141fb6b5fd"
  }
 }

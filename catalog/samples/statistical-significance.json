@@ -1,0 +1,64 @@
+{
+ "hypothesis_tester.py": {
+  "title": "Significance test",
+  "about": "Shows whether the difference between two results is larger than chance alone would usually give, for shares, averages or counts.",
+  "needs": "Group sizes and results, as options",
+  "problems": ["A significant result does not prove a real or useful difference. Looking several times while a test runs, or testing many things, gives false alarms.",
+   "The share test uses the normal approximation. It is weak when a group has only a few successes.",
+   "VentureTrail's own ab_result formula gives the same difference, interval and p-value on the same input."],
+  "cases": [
+   {"why": "250 of 5000 against 310 of 5000. By hand: pooled share 560/10000 = 0.056, standard error sqrt(0.056*0.944*2/5000) = 0.00459844, z = 0.012/0.00459844 = 2.6096. Lift 0.012/0.05 = 24%. Interval: separate error sqrt(0.05*0.95/5000 + 0.062*0.938/5000) = 0.00459687, times 1.959964 = 0.0090097, so 0.0029903 to 0.0210097.",
+    "args": ["--test", "ztest", "--control-n", "5000", "--control-x", "250", "--treatment-n", "5000", "--treatment-x", "310", "--format", "json"],
+    "gives": {"z_statistic": 2.6096, "significant": true, "difference": 0.012, "relative_lift_pct": 24.0, "confidence_interval.level": "95%", "confidence_interval.lower": 0.00299, "confidence_interval.upper": 0.02101}},
+   {"why": "Averages 10 and 12, spread 2, ten people each. By hand: error sqrt(4/10+4/10) = 0.894427, t = 2/0.894427 = 2.2361, degrees 18. The table value for 18 degrees is 2.1009, so it is significant and the interval is 2 +- 1.8791. Effect 2/2 = 1.",
+    "args": ["--test", "ttest", "--control-mean", "10", "--control-std", "2", "--control-n", "10", "--treatment-mean", "12", "--treatment-std", "2", "--treatment-n", "10", "--format", "json"],
+    "gives": {"t_statistic": 2.2361, "degrees_of_freedom": 18.0, "significant": true, "confidence_interval.lower": 0.1209, "confidence_interval.upper": 3.8791, "effect_size.cohens_d": 1.0}},
+   {"why": "Counts 60, 40, 50 against 50 each. By hand: 100/50 + 100/50 + 0 = 4. With 2 degrees the p-value is exp(-4/2) = 0.135335.",
+    "args": ["--test", "chi2", "--observed", "60,40,50", "--expected", "50,50,50", "--format", "json"],
+    "gives": {"chi2_statistic": 4.0, "degrees_of_freedom": 2, "p_value": 0.135335, "significant": false}},
+   {"why": "With an expected count of 3 (below 5) no result may be given. It used to say 'insufficient evidence, p = 1.0'.",
+    "args": ["--test", "chi2", "--observed", "9,41", "--expected", "3,47"], "exit": 1, "says": ["below 5"], "never": ["VERDICT"]},
+   {"why": "120 successes among 100 people is impossible and must be refused, not crash.",
+    "args": ["--test", "ztest", "--control-n", "100", "--control-x", "120", "--treatment-n", "100", "--treatment-x", "10", "--format", "json"],
+    "exit": 1, "gives": {"error": "Conversions must be between 0 and the group size."}},
+   {"why": "From 0 of 200 to 20 of 200 there is no percentage growth to state. z = 0.1/sqrt(0.05*0.95*2/200) = 0.1/0.0217945 = 4.5883. A level of 99.9% must not be shown as 99%.",
+    "args": ["--test", "ztest", "--control-n", "200", "--control-x", "0", "--treatment-n", "200", "--treatment-x", "20", "--alpha", "0.001", "--format", "json"],
+    "gives": {"relative_lift_pct": null, "z_statistic": 4.5883, "confidence_interval.level": "99.9%"}}
+  ]
+ },
+ "confidence_interval.py": {
+  "title": "Confidence interval",
+  "about": "Gives the range in which a measured share or average plausibly lies.",
+  "needs": "Sample size and result, as options",
+  "problems": ["It covers chance only. A biased or badly chosen sample stays wrong however narrow the range is.",
+   "The average uses the t distribution and assumes roughly normal data when the sample is small."],
+  "cases": [
+   {"why": "10 of 100. Wilson by hand with z = 1.959964, z2 = 3.841459: centre (0.1+0.0192073)/1.0384146 = 0.1147974; half width 1.959964/1.0384146*sqrt(0.0009+0.0000960365) = 1.8874581*0.0315600 = 0.0595682; range 0.0552291 to 0.1743657.",
+    "args": ["--type", "proportion", "--n", "100", "--x", "10", "--format", "json"],
+    "gives": {"observed_rate": 0.1, "lower": 0.055229, "upper": 0.174366}},
+   {"why": "Ten values, average 50, spread 10. Error 10/sqrt(10) = 3.162278; the table value for 9 degrees is 2.262157, so +- 7.153569. The original used 1.96, which is too narrow for ten values.",
+    "args": ["--type", "mean", "--n", "10", "--mean", "50", "--std", "10", "--format", "json"],
+    "gives": {"standard_error": 3.162278, "margin_of_error": 7.153569, "lower": 42.846431, "upper": 57.153569}},
+   {"why": "95 instead of 0.95 must be refused.",
+    "args": ["--type", "proportion", "--n", "100", "--x", "10", "--confidence", "95"], "exit": 2, "says": ["between 0 and 1"]}
+  ]
+ },
+ "sample_size_calculator.py": {
+  "title": "Test size planner",
+  "about": "Says how many people each version of a test needs to notice a change of a given size.",
+  "needs": "Today's rate or average, and the smallest change that matters",
+  "problems": ["--mde is a relative change: 0.20 on a rate of 5% means 6%. VentureTrail's own ab_sample_size formula takes percentage points instead, and uses a slightly different formula: 8158 against 8155 people for 5% to 6%.",
+   "With more than two versions it does not correct for the extra comparisons; choose a smaller --alpha yourself.",
+   "--table is ignored together with --format json."],
+  "cases": [
+   {"why": "5% to 6%, 95% confidence, 80% power. By hand: (1.959964+0.841621)^2 = 7.848880; times (0.05*0.95+0.06*0.94 = 0.1039) = 0.8154986; divided by 0.01^2 = 8154.99, rounded up 8155. Both versions 16310; at 1000 people a day 8155/500 = 16.31, so 17 days.",
+    "args": ["--test", "proportion", "--baseline", "0.05", "--mde", "0.20", "--daily-traffic", "1000", "--format", "json"],
+    "gives": {"n_per_variant": 8155, "n_total": 16310, "treatment_rate": 0.06, "estimated_days": 17}},
+   {"why": "Average 42.3, spread 18.1, change 10% = 4.23. By hand: 2*327.61*7.848880/17.8929 = 287.42, rounded up 288.",
+    "args": ["--test", "mean", "--baseline-mean", "42.3", "--baseline-std", "18.1", "--mde", "0.10", "--format", "json"],
+    "gives": {"n_per_variant": 288, "n_total": 576}},
+   {"why": "Power written as 80 instead of 0.80 must be refused.",
+    "args": ["--test", "proportion", "--baseline", "0.05", "--mde", "0.20", "--power", "80"], "exit": 2, "says": ["between 0 and 1"]}
+  ]
+ }
+}

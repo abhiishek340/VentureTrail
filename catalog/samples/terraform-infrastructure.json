@@ -1,0 +1,112 @@
+{
+ "tf_module_analyzer.py": {
+  "title": "Terraform folder check",
+  "about": "Counts what a Terraform folder contains and lists missing descriptions, types, files and version limits.",
+  "needs": "A folder with .tf files",
+  "problems": [
+   "It checks order and names only, not security: a port open to the whole internet is not reported. Use a security scanner as well.",
+   "Reads one folder, not its subfolders, and no .tf.json files. It expects the layout that terraform fmt gives.",
+   "A module used by others rightly has no state location, but gets the same high finding for it.",
+   "Any variable with key, token or secret in its name is called a possible secret, also a harmless kms_key_id.",
+   "The score is this tool's own scale: 100 minus 15, 5 or 2 for each finding.",
+   "Without a folder it checks a built-in example, not your files."
+  ],
+  "cases": [
+   {
+    "why": "Four planted faults: resource name Web (medium), a one-line variable without description (medium) and type (high), an output without description (low). Score 100-15-5-5-2 = 73.",
+    "args": [
+     "infra",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "infra/main.tf": "resource \"aws_instance\" \"Web\" {\n  ami = \"ami-example\"\n}\n\ndata \"aws_region\" \"here\" {\n}\n",
+     "infra/variables.tf": "variable \"size\" {}\n\nvariable \"region\" {\n  description = \"Where it runs\"\n  type        = string\n}\n",
+     "infra/outputs.tf": "output \"id\" {\n  # the description is missing\n  value = aws_instance.Web.id\n}\n",
+     "infra/versions.tf": "terraform {\n  required_version = \">= 1.6\"\n  backend \"s3\" {}\n}\n"
+    },
+    "gives": {
+     "score": 73,
+     "resource_count": 1,
+     "data_source_count": 1,
+     "variable_count": 2,
+     "output_count": 1,
+     "module_count": 0,
+     "providers": [
+      "aws"
+     ],
+     "finding_counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 2,
+      "low": 1
+     }
+    },
+    "says": [
+     "Variable 'size' missing type",
+     "Variable 'size' missing description",
+     "aws_instance.Web",
+     "Output 'id' missing description"
+    ],
+    "never": [
+     "'region'",
+     "No remote backend"
+    ]
+   },
+   {
+    "why": "The same kind of folder without faults, with its state in a cloud block. Nothing to report, 100 points.",
+    "args": [
+     "infra",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "infra/main.tf": "resource \"aws_instance\" \"web\" {\n  ami = \"ami-example\"\n}\n",
+     "infra/variables.tf": "variable \"region\" {\n  description = \"Where it runs\"\n  type        = string\n}\n",
+     "infra/outputs.tf": "output \"id\" {\n  description = \"Server\"\n  value       = aws_instance.web.id\n}\n",
+     "infra/versions.tf": "terraform {\n  required_version = \">= 1.6\"\n  cloud {\n    organization = \"example\"\n  }\n}\n"
+    },
+    "gives": {
+     "score": 100,
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "A backend that is only a comment does not store state anywhere else: one high finding, 85 points.",
+    "args": [
+     "infra",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "infra/main.tf": "",
+     "infra/variables.tf": "",
+     "infra/outputs.tf": "",
+     "infra/versions.tf": "terraform {\n  required_version = \">= 1.6\"\n  # backend \"s3\" {}\n}\n"
+    },
+    "gives": {
+     "score": 85,
+     "findings[].severity": [
+      "high"
+     ]
+    },
+    "says": [
+     "No remote backend"
+    ]
+   },
+   {
+    "why": "A folder without Terraform files is an error, not a clean result.",
+    "args": [
+     "infra"
+    ],
+    "files": {
+     "infra/notes.txt": "nothing here"
+    },
+    "exit": 1,
+    "says": [
+     "No .tf files"
+    ]
+   }
+  ]
+ }
+}

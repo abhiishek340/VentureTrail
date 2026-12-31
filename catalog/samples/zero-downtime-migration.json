@@ -1,0 +1,766 @@
+{
+ "compatibility_checker.py": {
+  "title": "Schema and API change check",
+  "about": "Compares two versions of a database schema or API description and says which changes can break existing code or data.",
+  "needs": "Two JSON files: before and after. Tables with columns, or OpenAPI",
+  "problems": [
+   "The suggested SQL is a draft for PostgreSQL and was not run on a database",
+   "It never writes SQL for removed tables or columns",
+   "A required column without a default gets a statement that fails on a table with rows",
+   "Views, procedures, indexes and changed defaults are not compared",
+   "In API files, removed response codes, enum values and nested fields are not judged one by one",
+   "A type pair it does not know counts as breaking",
+   "Ends with 0 for nothing risky, 1 for possible trouble, 2 for breaking changes, 3 for an error"
+  ],
+  "cases": [
+   {
+    "why": "Planted: old_code removed and city made NOT NULL are breaking (2). decimal(10,2) to (10,4) keeps 10 digits, so 8 before the point become 6: possible loss (1). varchar 100 to 255 is harmless (1). Added: table labels and column status (2).",
+    "args": [
+     "--before",
+     "before.json",
+     "--after",
+     "after.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "before.json": {
+      "tables": {
+       "orders": {
+        "columns": {
+         "id": {
+          "type": "bigint",
+          "nullable": false
+         },
+         "note": {
+          "type": "varchar(100)"
+         },
+         "price": {
+          "type": "decimal(10,2)"
+         },
+         "old_code": {
+          "type": "varchar",
+          "length": 20
+         }
+        },
+        "constraints": {
+         "primary_key": [
+          "id"
+         ]
+        }
+       },
+       "clients": {
+        "columns": {
+         "id": {
+          "type": "bigint",
+          "nullable": false
+         },
+         "city": {
+          "type": "varchar",
+          "length": 50
+         }
+        }
+       }
+      }
+     },
+     "after.json": {
+      "tables": {
+       "orders": {
+        "columns": {
+         "id": {
+          "type": "bigint",
+          "nullable": false
+         },
+         "note": {
+          "type": "varchar(255)"
+         },
+         "price": {
+          "type": "decimal(10,4)"
+         },
+         "status": {
+          "type": "varchar",
+          "length": 10,
+          "nullable": false,
+          "default": "new"
+         }
+        },
+        "constraints": {
+         "primary_key": [
+          "id"
+         ]
+        }
+       },
+       "clients": {
+        "columns": {
+         "id": {
+          "type": "bigint",
+          "nullable": false
+         },
+         "city": {
+          "type": "varchar",
+          "length": 50,
+          "nullable": false
+         }
+        }
+       },
+       "labels": {
+        "columns": {
+         "id": {
+          "type": "bigint",
+          "nullable": false
+         }
+        },
+        "constraints": {
+         "primary_key": [
+          "id"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "overall_compatibility": "breaking_changes",
+     "breaking_changes_count": 2,
+     "potentially_breaking_count": 1,
+     "non_breaking_changes_count": 1,
+     "additive_changes_count": 2,
+     "issues.#": 4,
+     "issues[].type": [
+      "nullability_restriction",
+      "column_removed",
+      "length_change",
+      "length_reduction"
+     ]
+    },
+    "says": [
+     "ADD COLUMN status varchar(10) NOT NULL DEFAULT 'new'",
+     "ALTER COLUMN note TYPE varchar(255)",
+     "SET city = <CHOOSE A VALUE>"
+    ],
+    "never": [
+     "DEFAULT_VALUE"
+    ]
+   },
+   {
+    "why": "The same schema twice, but with the length written in two ways. Nothing changed.",
+    "args": [
+     "--before",
+     "before.json",
+     "--after",
+     "after.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "before.json": {
+      "tables": {
+       "t": {
+        "columns": {
+         "a": {
+          "type": "varchar(50)"
+         },
+         "b": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     },
+     "after.json": {
+      "tables": {
+       "t": {
+        "columns": {
+         "a": {
+          "type": "VARCHAR",
+          "length": 50
+         },
+         "b": {
+          "type": "int"
+         }
+        }
+       }
+      }
+     }
+    },
+    "exit": 0,
+    "gives": {
+     "overall_compatibility": "fully_compatible",
+     "issues.#": 0,
+     "migration_scripts.#": 0,
+     "additive_changes_count": 0
+    }
+   },
+   {
+    "why": "A key of one column becomes a key of two: that is one key removed and one added, and the SQL names both columns together.",
+    "args": [
+     "--before",
+     "before.json",
+     "--after",
+     "after.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "before.json": {
+      "tables": {
+       "t": {
+        "columns": {},
+        "constraints": {
+         "primary_key": [
+          "a"
+         ]
+        }
+       }
+      }
+     },
+     "after.json": {
+      "tables": {
+       "t": {
+        "columns": {},
+        "constraints": {
+         "primary_key": [
+          "a",
+          "b"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "issues[].type": [
+      "primary_key_removed",
+      "primary_key_added"
+     ],
+     "breaking_changes_count": 2
+    },
+    "says": [
+     "PRIMARY KEY (a, b);"
+    ]
+   },
+   {
+    "why": "API with three planted breaks: DELETE removed, page now required, total changed from number to string. POST is new (1 added). The shared header is not a method.",
+    "args": [
+     "--before",
+     "before.json",
+     "--after",
+     "after.json",
+     "--format",
+     "json",
+     "--type",
+     "api"
+    ],
+    "files": {
+     "before.json": {
+      "paths": {
+       "/orders": {
+        "parameters": [
+         {
+          "name": "tenant",
+          "in": "header"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         },
+         "parameters": [
+          {
+           "name": "page",
+           "in": "query"
+          }
+         ]
+        },
+        "delete": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         }
+        }
+       }
+      },
+      "components": {
+       "schemas": {
+        "Order": {
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "total": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     },
+     "after.json": {
+      "paths": {
+       "/orders": {
+        "parameters": [
+         {
+          "name": "tenant",
+          "in": "header"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         },
+         "parameters": [
+          {
+           "name": "page",
+           "in": "query",
+           "required": true
+          }
+         ]
+        },
+        "post": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         }
+        }
+       }
+      },
+      "components": {
+       "schemas": {
+        "Order": {
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "total": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "breaking_changes_count": 3,
+     "potentially_breaking_count": 0,
+     "additive_changes_count": 1,
+     "issues[].type": [
+      "endpoint_removed",
+      "parameter_made_required",
+      "property_type_changed"
+     ]
+    }
+   },
+   {
+    "why": "API files checked as a database have no tables. That is an error, not a pass.",
+    "args": [
+     "--before",
+     "before.json",
+     "--after",
+     "after.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "before.json": {
+      "paths": {
+       "/orders": {
+        "parameters": [
+         {
+          "name": "tenant",
+          "in": "header"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         },
+         "parameters": [
+          {
+           "name": "page",
+           "in": "query"
+          }
+         ]
+        },
+        "delete": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         }
+        }
+       }
+      },
+      "components": {
+       "schemas": {
+        "Order": {
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "total": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     },
+     "after.json": {
+      "paths": {
+       "/orders": {
+        "parameters": [
+         {
+          "name": "tenant",
+          "in": "header"
+         }
+        ],
+        "get": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         },
+         "parameters": [
+          {
+           "name": "page",
+           "in": "query",
+           "required": true
+          }
+         ]
+        },
+        "post": {
+         "responses": {
+          "200": {
+           "description": "ok"
+          }
+         }
+        }
+       }
+      },
+      "components": {
+       "schemas": {
+        "Order": {
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "total": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "exit": 3,
+    "says": [
+     "has no tables"
+    ]
+   }
+  ]
+ },
+ "migration_planner.py": {
+  "title": "Migration plan draft",
+  "about": "Turns a short description of a migration into phases with tasks, checks, risks and rough hours.",
+  "needs": "JSON with type, source and target. Data size, downtime and dependencies if known",
+  "problems": [
+   "The hours come from a fixed table in the script, not from your data or team. Treat them as placeholders",
+   "Expand, migrate, contract and several other phases have only one general task",
+   "The types data and api get general phases and no risks: add your own",
+   "Tables and schema changes in the file are not read"
+  ],
+  "cases": [
+   {
+    "why": "No constraints: 0 points, so low. 24 hours times 1.0 in five phases: 24 = 4*5 + 4, so four phases get 5 hours and one gets 4. Undoing is put at 15 minutes per hour, last phase first: 4*15 = 60.",
+    "args": [
+     "--input",
+     "spec.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "spec.json": {
+      "type": "database",
+      "pattern": "schema_change",
+      "source": "Shop database 14",
+      "target": "Shop database 16"
+     }
+    },
+    "gives": {
+     "complexity": "low",
+     "estimated_duration_hours": 24,
+     "phases[].name": [
+      "preparation",
+      "expand",
+      "migrate",
+      "contract",
+      "cleanup"
+     ],
+     "phases[].duration_hours": [
+      5,
+      5,
+      5,
+      5,
+      4
+     ],
+     "rollback_plan.rollback_phases[0].phase": "cleanup",
+     "rollback_plan.rollback_phases[0].estimated_time_minutes": 60,
+     "risks.#": 4
+    }
+   },
+   {
+    "why": "2500 GB gives 2 points, 3 dependencies 1, 30 minutes of downtime 3, one special demand 1: 7, which is high. 24*2.5 = 60 hours, 12 for each phase. Two risks are added, for downtime under an hour and for compliance.",
+    "args": [
+     "--input",
+     "spec.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "spec.json": {
+      "type": "database",
+      "pattern": "schema_change",
+      "source": "Shop database 14",
+      "target": "Shop database 16",
+      "constraints": {
+       "data_volume_gb": 2500,
+       "dependencies": [
+        "billing",
+        "mail",
+        "reports"
+       ],
+       "max_downtime_minutes": 30,
+       "special_requirements": [
+        "no data loss"
+       ],
+       "compliance_requirements": [
+        "GDPR"
+       ]
+      }
+     }
+    },
+    "gives": {
+     "complexity": "high",
+     "estimated_duration_hours": 60,
+     "phases[].duration_hours": [
+      12,
+      12,
+      12,
+      12,
+      12
+     ],
+     "risks.#": 6
+    }
+   },
+   {
+    "why": "A misspelled pattern must be refused, also when only checking.",
+    "args": [
+     "--input",
+     "spec.json",
+     "--validate"
+    ],
+    "files": {
+     "spec.json": {
+      "type": "database",
+      "pattern": "schema_chnage",
+      "source": "Shop database 14",
+      "target": "Shop database 16"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "Unknown pattern"
+    ],
+    "never": [
+     "is valid"
+    ]
+   },
+   {
+    "why": "No target named.",
+    "args": [
+     "--input",
+     "spec.json"
+    ],
+    "files": {
+     "spec.json": {
+      "type": "database",
+      "source": "a"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "'target'"
+    ]
+   }
+  ]
+ },
+ "rollback_generator.py": {
+  "title": "Rollback runbook draft",
+  "about": "Writes the outline of a rollback runbook from a migration plan, last phase first.",
+  "needs": "The JSON plan that the migration planner wrote",
+  "status": "STRUCTURALLY_VALIDATED",
+  "problems": [
+   "An outline, not a tested rollback: names in curly brackets must be filled in, and the commands were never run on a real system",
+   "Only database (migration, cutover, preparation), service (cutover) and infrastructure phases have commands. Others say NOT WRITTEN YET",
+   "Restoring the backup loses everything written after it",
+   "Times are half of the planned hours, while the planner itself says a quarter. Both are guesses",
+   "Triggers marked Auto-Execute are suggestions. Nothing here watches or runs anything",
+   "Thresholds such as 95% availability are fixed defaults"
+  ],
+  "cases": [
+   {
+    "why": "Phases come back in reverse order. Half of 10, 30 and 20 hours is 300, 900 and 600 minutes. Critical risk means emergency. Cutover has two commands and the final check.",
+    "args": [
+     "--input",
+     "plan.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "migration_id": "example01",
+      "migration_type": "database",
+      "phases": [
+       {
+        "name": "preparation",
+        "duration_hours": 20,
+        "risk_level": "medium"
+       },
+       {
+        "name": "migration",
+        "duration_hours": 30,
+        "risk_level": "high"
+       },
+       {
+        "name": "cutover",
+        "duration_hours": 10,
+        "risk_level": "critical"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "migration_id": "example01",
+     "rollback_phases[].phase_name": [
+      "rollback_cutover",
+      "rollback_migration",
+      "rollback_preparation"
+     ],
+     "rollback_phases[].estimated_duration_minutes": [
+      300,
+      900,
+      600
+     ],
+     "rollback_phases[].urgency_level": [
+      "emergency",
+      "high",
+      "medium"
+     ],
+     "rollback_phases[0].steps.#": 3,
+     "rollback_phases[2].steps.#": 2,
+     "emergency_contacts[0].email": "TO FILL IN"
+    },
+    "never": [
+     "@company.com",
+     "NOT WRITTEN YET"
+    ]
+   },
+   {
+    "why": "No commands are known for the phase contract, and the runbook has to say so.",
+    "args": [
+     "--input",
+     "plan.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "plan.json": {
+      "migration_id": "example01",
+      "migration_type": "database",
+      "phases": [
+       {
+        "name": "contract",
+        "duration_hours": 2
+       }
+      ]
+     }
+    },
+    "gives": {
+     "rollback_phases[0].steps.#": 2,
+     "rollback_phases[0].steps[0].name": "NOT WRITTEN YET: how to undo contract"
+    }
+   },
+   {
+    "why": "Both formats with a name without .json: the JSON must survive next to the text.",
+    "args": [
+     "--input",
+     "plan.json",
+     "--format",
+     "both",
+     "-o",
+     "runbook"
+    ],
+    "files": {
+     "plan.json": {
+      "migration_id": "example01",
+      "migration_type": "database",
+      "phases": [
+       {
+        "name": "preparation",
+        "duration_hours": 20,
+        "risk_level": "medium"
+       },
+       {
+        "name": "migration",
+        "duration_hours": 30,
+        "risk_level": "high"
+       },
+       {
+        "name": "cutover",
+        "duration_hours": 10,
+        "risk_level": "critical"
+       }
+      ]
+     }
+    },
+    "reads": "runbook",
+    "gives": {
+     "migration_id": "example01",
+     "rollback_phases.#": 3
+    }
+   },
+   {
+    "why": "A specification has no phases, so there is nothing to undo.",
+    "args": [
+     "--input",
+     "plan.json"
+    ],
+    "files": {
+     "plan.json": {
+      "type": "database",
+      "pattern": "schema_change",
+      "source": "Shop database 14",
+      "target": "Shop database 16"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "no phases"
+    ]
+   }
+  ]
+ }
+}

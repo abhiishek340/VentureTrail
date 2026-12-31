@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Tech Debt Dashboard
 
@@ -283,7 +284,7 @@ class DebtDashboard:
         
         categories = {
             "code_quality": ["large_function", "high_complexity", "duplicate_code", 
-                           "long_line", "missing_docstring"],
+                           "long_line"],
             "architecture": ["architecture_debt", "large_file"],
             "security": ["security_risk", "hardcoded_secrets", "sql_injection_risk"],
             "testing": ["test_debt", "missing_tests", "low_coverage"],
@@ -360,10 +361,9 @@ class DebtDashboard:
         description = item.get("description", "").lower()
         
         security_types = ["security_risk", "hardcoded_secrets", "sql_injection_risk"]
-        security_keywords = ["password", "token", "key", "secret", "auth", "security"]
-        
-        return (debt_type in security_types or 
-                any(keyword in description for keyword in security_keywords))
+        security_words = r"(?<![a-z])(passwords?|tokens?|keys?|secrets?|auth|authentication|authorization|security)(?![a-z])"
+
+        return debt_type in security_types or bool(re.search(security_words, description))
     
     def _calculate_health_metrics(self):
         """Calculate health metrics for each snapshot."""
@@ -576,19 +576,27 @@ class DebtDashboard:
             return {}
         
         forecasts = {}
-        
+
+        # Snapshots are not always a month apart, so the pace comes from their dates
+        days = [datetime.strptime(s["date"][:10], "%Y-%m-%d") for s in self.processed_snapshots]
+        months = lambda i: (days[-1] - days[i]).days / 30.4375
+        if not months(0):
+            return {}
+        pace = (len(days) - 1) / months(0)
+
         # Overall health forecast
         health_trend = self.trend_analyses.get("overall_score")
         if health_trend:
             current_score = self.health_history[-1]["overall_score"]
             forecasts["health_score_3_months"] = max(0, min(100, 
-                current_score + (health_trend.change_rate * 3)))
+                current_score + (health_trend.change_rate * pace * 3)))
             forecasts["health_score_6_months"] = max(0, min(100,
-                current_score + (health_trend.change_rate * 6)))
+                current_score + (health_trend.change_rate * pace * 6)))
         
         # Debt accumulation forecast
-        if self.velocity_history:
-            avg_net_change = mean([v.net_change for v in self.velocity_history[-3:]])  # Last 3 periods
+        recent = self.velocity_history[-3:]  # Last 3 periods
+        if recent and months(-len(recent) - 1):
+            avg_net_change = sum(v.net_change for v in recent) / months(-len(recent) - 1)
             current_debt = self.processed_snapshots[-1]["total_debt_items"]
             
             forecasts["debt_count_3_months"] = max(0, current_debt + (avg_net_change * 3))
@@ -599,7 +607,7 @@ class DebtDashboard:
         if risk_trend:
             current_risk = self.health_history[-1]["technical_risk_score"]
             forecasts["risk_score_3_months"] = max(0, min(100,
-                current_risk + (risk_trend.change_rate * 3)))
+                current_risk + (risk_trend.change_rate * pace * 3)))
         
         return forecasts
     

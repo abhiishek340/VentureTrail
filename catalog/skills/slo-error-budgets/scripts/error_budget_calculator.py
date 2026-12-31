@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Compute error budget and multi-window burn-rate alert thresholds.
 
 Per Google SRE Workbook (Chapter 5: Alerting on SLOs), reliable burn-rate
@@ -27,7 +28,7 @@ DEFAULT_BURN_RATE_RULES = [
         "long_window_hours": 1,
         "short_window_hours": 1 / 12,
         "budget_pct_consumed": 2.0,
-        "rationale": "2% of monthly budget burned in 1h => system on fire",
+        "rationale": "2% of the budget burned in 1h => system on fire",
     },
     {
         "name": "slow_burn",
@@ -35,7 +36,7 @@ DEFAULT_BURN_RATE_RULES = [
         "long_window_hours": 6,
         "short_window_hours": 0.5,
         "budget_pct_consumed": 5.0,
-        "rationale": "5% of monthly budget burned in 6h => sustained degradation",
+        "rationale": "5% of the budget burned in 6h => sustained degradation",
     },
     {
         "name": "ticket_burn",
@@ -43,7 +44,7 @@ DEFAULT_BURN_RATE_RULES = [
         "long_window_hours": 72,
         "short_window_hours": 6,
         "budget_pct_consumed": 10.0,
-        "rationale": "10% of monthly budget burned in 3d => trending bad",
+        "rationale": "10% of the budget burned in 3d => trending bad",
     },
 ]
 
@@ -68,6 +69,7 @@ def compute(target_percent, window_days):
             "burn_rate_threshold": round(burn_rate_threshold, 3),
             "rationale": rule["rationale"],
             "promql": _promql_rule(rule, burn_rate_threshold, target_percent),
+            "warning": _useless(burn_rate_threshold, bad_fraction),
         })
     return {
         "target_percent": target_percent,
@@ -77,6 +79,15 @@ def compute(target_percent, window_days):
         "budget_hours": round(budget_minutes / 60, 4),
         "alert_rules": rules,
     }
+
+
+def _useless(burn_rate, bad_fraction):
+    """Why a rule makes no sense for this target and window, or None."""
+    if burn_rate * bad_fraction >= 1:
+        return "Can never fire: it needs more than 100% bad events. Leave it out, or use a stricter target."
+    if burn_rate < 0.9:
+        return "Fires while the service is within its budget. Leave it out, or use a longer SLO window."
+    return None
 
 
 def _fmt_hours(hours):
@@ -92,11 +103,11 @@ def _promql_rule(rule, burn_rate, target_pct):
     short_w = _fmt_hours(rule["short_window_hours"])
     return (
         f"# {rule['name']} ({rule['severity']})\n"
-        f"# Burn rate threshold: {round(burn_rate, 3)}\n"
+        f"# Burn rate threshold: {round(burn_rate, 3)}. sli:rate... are your own recording rules for the share of BAD events\n"
         f"(\n"
-        f"  sli:rate{long_w} > {round(burn_rate, 3)} * (1 - {target_pct / 100})\n"
+        f"  sli:rate{long_w} > {round(burn_rate, 3)} * {round(1 - target_pct / 100, 8)}\n"
         f"  AND\n"
-        f"  sli:rate{short_w} > {round(burn_rate, 3)} * (1 - {target_pct / 100})\n"
+        f"  sli:rate{short_w} > {round(burn_rate, 3)} * {round(1 - target_pct / 100, 8)}\n"
         f")"
     )
 
@@ -113,8 +124,10 @@ def render_text(result):
         print(f"  [{r['severity'].upper():6}]  {r['name']}")
         print(f"           windows:        {r['long_window']} long / {r['short_window']} short")
         print(f"           burn rate:      {r['burn_rate_threshold']}")
-        print(f"           consumed:       {r['budget_pct_consumed']}% of monthly budget")
+        print(f"           consumed:       {r['budget_pct_consumed']}% of the {result['window_days']}-day budget")
         print(f"           rationale:      {r['rationale']}")
+        if r["warning"]:
+            print(f"           WARNING:        {r['warning']}")
         print("")
     print("PromQL-shaped rules:")
     print("")

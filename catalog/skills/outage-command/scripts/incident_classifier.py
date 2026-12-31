@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Incident Classifier
 
@@ -20,6 +21,11 @@ import sys
 import re
 from datetime import datetime, timezone
 from typing import Dict, List, Tuple, Optional, Any
+
+
+def mentions(text: str, words: str) -> bool:
+    """Whole words only, so 'download' is not 'down' and 'non-critical' is not 'critical'."""
+    return re.search(r"(?<![\w-])" + re.escape(words) + r"(?!\w)", text) is not None
 
 
 class IncidentClassifier:
@@ -368,7 +374,7 @@ Target Resolution: {target_date}
         """
         # Extract key information from incident data
         description = incident_data.get('description', '').lower()
-        affected_users = incident_data.get('affected_users', '0%')
+        affected_users = str(incident_data.get('affected_users', 'unknown'))
         business_impact = incident_data.get('business_impact', 'unknown')
         service = incident_data.get('service', 'unknown service')
         duration = incident_data.get('duration_minutes', 0)
@@ -425,11 +431,11 @@ Target Resolution: {target_date}
         # Keyword analysis
         for severity, rules in self.severity_rules.items():
             for keyword in rules["keywords"]:
-                if keyword in description:
+                if mentions(description, keyword):
                     scores[severity] += 2
             
             for indicator in rules["impact_indicators"]:
-                if indicator.lower() in description or indicator.lower() in affected_users.lower():
+                if mentions(description, indicator.lower()) or mentions(affected_users.lower(), indicator.lower()):
                     scores[severity] += 3
         
         # Business impact weighting
@@ -446,7 +452,7 @@ Target Resolution: {target_date}
         # User impact analysis
         if '%' in affected_users:
             try:
-                percentage = float(re.findall(r'\d+', affected_users)[0])
+                percentage = float(re.findall(r'(\d+(?:\.\d+)?)\s*%', affected_users)[0])
                 if percentage >= 75:
                     scores["sev1"] += 4
                 elif percentage >= 25:
@@ -460,30 +466,31 @@ Target Resolution: {target_date}
         
         # Duration consideration
         if duration > 0:
-            if duration >= 3600:  # 1 hour
+            if duration >= 60:  # 1 hour
                 scores["sev1"] += 2
                 scores["sev2"] += 1
-            elif duration >= 1800:  # 30 minutes
+            elif duration >= 30:  # 30 minutes
                 scores["sev2"] += 2
                 scores["sev3"] += 1
         
         # Return highest scoring severity
+        self.nothing_found = not any(scores.values())
         return max(scores, key=scores.get)
     
     def _determine_teams(self, description: str, service: str) -> List[str]:
         """Determine which teams should respond based on affected systems."""
-        teams = set()
+        teams = []
         text_to_analyze = f"{description} {service}".lower()
         
         for component, team_list in self.team_mappings.items():
-            if component in text_to_analyze:
-                teams.update(team_list)
+            if re.search(r"(?<![^\W_])" + component + r"s?(?![^\W_])", text_to_analyze):
+                teams.extend(t for t in team_list if t not in teams)
         
         # Default teams if no specific match
         if not teams:
-            teams = {"General Engineering", "SRE"}
+            teams = ["General Engineering", "SRE"]
         
-        return list(teams)
+        return teams
     
     def _generate_initial_actions(self, severity: str, incident_data: Dict) -> List[Dict]:
         """Generate prioritized initial actions based on severity."""
@@ -512,7 +519,7 @@ Target Resolution: {target_date}
                 service=service,
                 brief_description=description[:50] + "..." if len(description) > 50 else description
             ),
-            "body": template["body"],
+            "body": re.sub(r"\{(\w+)\}", lambda m: service if m.group(1) == "service" else f"[fill in: {m.group(1).replace('_', ' ')}]", template["body"]),
             "urgency": severity,
             "recipients": self._determine_recipients(severity),
             "channels": self._determine_channels(severity),
@@ -616,6 +623,8 @@ Target Resolution: {target_date}
     
     def _calculate_confidence(self, description: str, affected_users: str, business_impact: str) -> float:
         """Calculate confidence score for the classification."""
+        if self.nothing_found:
+            return 0.0
         confidence = 0.5  # Base confidence
         
         # Higher confidence with more specific information
@@ -636,7 +645,7 @@ Target Resolution: {target_date}
         
         matched_keywords = []
         for keyword in rules["keywords"]:
-            if keyword in description.lower():
+            if mentions(description.lower(), keyword):
                 matched_keywords.append(keyword)
         
         explanation = f"Classified as {severity.upper()} based on: "
@@ -649,7 +658,9 @@ Target Resolution: {target_date}
             reasons.append(f"user impact: {affected_users}")
         
         if not reasons:
-            reasons.append("default classification based on available information")
+            reasons.append("the business impact or duration given")
+        if self.nothing_found:
+            reasons = ["nothing that was recognised. The highest level is only a precaution, a person must decide"]
         
         return explanation + "; ".join(reasons)
 
@@ -690,7 +701,7 @@ def format_text_output(result: Dict) -> str:
     
     # Actions section
     output.append("INITIAL ACTIONS:")
-    for i, action in enumerate(actions[:5], 1):  # Show first 5 actions
+    for i, action in enumerate(actions, 1):
         output.append(f"  {i}. {action['action']} (Priority {action['priority']})")
         output.append(f"     Timeout: {action['timeout_minutes']} minutes")
         output.append(f"     {action['description']}")
@@ -723,7 +734,7 @@ def parse_input_text(text: str) -> Dict[str, Any]:
     
     # Try to extract service name
     service_patterns = [
-        r'(?:service|api|database|server|application)\s+(\w+)',
+        r'(?:service|api|database|server|application)\s+(?!(?:is|are|was|were|has|have|down|failed|broken|and|or|not)\b)(\w+)',
         r'(\w+)(?:\s+(?:is|has|service|api|database))',
         r'(?:^|\s)(\w+)\s+(?:down|failed|broken)'
     ]
@@ -744,11 +755,11 @@ def parse_input_text(text: str) -> Dict[str, Any]:
     for pattern in impact_patterns:
         match = re.search(pattern, text.lower())
         if match:
-            incident_data["affected_users"] = match.group(1) if match.group(1) else match.group(0)
+            incident_data["affected_users"] = match.group(1) if match.re.groups else match.group(0)
             break
     
     # Try to infer business impact
-    if any(word in text.lower() for word in ['critical', 'urgent', 'emergency', 'down', 'outage']):
+    if any(mentions(text.lower(), word) for word in ['critical', 'urgent', 'emergency', 'down', 'outage']):
         incident_data["business_impact"] = "high"
     elif any(word in text.lower() for word in ['slow', 'degraded', 'performance']):
         incident_data["business_impact"] = "medium"

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 PIR (Post-Incident Review) Generator
 
@@ -274,7 +275,7 @@ class PIRGenerator:
                 "owners": ["training_coordinator", "subject_matter_expert"]
             },
             "architectural": {
-                "priority": "P1-P3",
+                "priority": "P2",
                 "timeline": "1-3 months",
                 "description": "System design or architecture improvements",
                 "template": "Redesign {system_component} to improve {quality_attribute}",
@@ -390,7 +391,7 @@ class PIRGenerator:
             "business_impact": incident_data.get("business_impact", "Unknown business impact"),
             "incident_commander": incident_data.get("incident_commander", "TBD"),
             "responders": incident_data.get("responders", []),
-            "status": incident_data.get("status", "resolved")
+            "status": incident_data.get("status", "unknown")
         }
     
     def _parse_timestamp(self, timestamp_str: str) -> Optional[datetime]:
@@ -405,6 +406,11 @@ class PIRGenerator:
             "%m/%d/%Y %H:%M:%S"
         ]
         
+        try:  # ISO format with a time zone, such as +02:00
+            dt = datetime.fromisoformat(str(timestamp_str).replace("Z", "+00:00"))
+            return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+        except ValueError:
+            pass
         for fmt in formats:
             try:
                 dt = datetime.strptime(timestamp_str, fmt)
@@ -423,6 +429,8 @@ class PIRGenerator:
         
         if start_time and end_time:
             duration = end_time - start_time
+            if end_time < start_time:
+                raise ValueError("end_time is before start_time")
             total_minutes = int(duration.total_seconds() / 60)
             
             if total_minutes < 60:
@@ -461,7 +469,7 @@ class PIRGenerator:
         
         # Generate systematic why questions
         why_patterns = [
-            f"Why did {current_issue}?",
+            f"Why did this happen: {current_issue}?",
             "Why wasn't this detected earlier?",
             "Why didn't existing safeguards prevent this?",
             "Why wasn't there a backup mechanism?",
@@ -481,6 +489,9 @@ class PIRGenerator:
         
         # Identify root causes from the analysis
         root_causes = self._extract_root_causes(whys)
+        stated = incident_data.get("root_cause") or (incident_data.get("technical_details") or {}).get("root_cause")
+        if stated:
+            root_causes = [{"cause": stated, "category": self._categorize_root_cause(stated), "evidence": [], "confidence": "stated by the team"}]
         
         return {
             "method": "five_whys",
@@ -525,7 +536,7 @@ class PIRGenerator:
     def _timeline_analysis(self, incident_data: Dict, timeline_data: Optional[Dict]) -> Dict[str, Any]:
         """Perform timeline-based root cause analysis."""
         if not timeline_data:
-            return {"method": "timeline", "error": "No timeline data provided"}
+            raise ValueError("The timeline method needs --timeline")
         
         # Extract key decision points
         decision_points = self._extract_decision_points(timeline_data)
@@ -578,36 +589,8 @@ class PIRGenerator:
         }
     
     def _infer_why_answers(self, incident_data: Dict, timeline_data: Optional[Dict]) -> List[str]:
-        """Infer potential answers to why questions from available data."""
-        answers = []
-        
-        # Look for clues in incident description
-        description = incident_data.get("description", "").lower()
-        
-        # Common patterns and their inferred answers
-        if "database" in description and ("timeout" in description or "slow" in description):
-            answers.append("Database connection pool was exhausted")
-            answers.append("Connection pool configuration was insufficient for peak load")
-            answers.append("Load testing didn't include realistic database scenarios")
-        elif "deployment" in description or "release" in description:
-            answers.append("New deployment introduced a regression")
-            answers.append("Code review process missed the issue")
-            answers.append("Testing environment didn't match production")
-        elif "network" in description or "connectivity" in description:
-            answers.append("Network infrastructure had unexpected load")
-            answers.append("Network monitoring wasn't comprehensive enough")
-            answers.append("Redundancy mechanisms failed simultaneously")
-        else:
-            # Generic answers based on common root causes
-            answers.extend([
-                "System couldn't handle the load/request volume",
-                "Monitoring didn't detect the issue early enough",
-                "Error handling mechanisms were insufficient",
-                "Dependencies failed without proper circuit breakers",
-                "System lacked sufficient redundancy/resilience"
-            ])
-        
-        return answers[:5]  # Return up to 5 answers
+        """Only the answers that the team gave in "why_answers". A program cannot know them."""
+        return [str(answer) for answer in incident_data.get("why_answers") or []][:5]
     
     def _find_supporting_evidence(self, answer: str, incident_data: Dict, timeline_data: Optional[Dict]) -> List[str]:
         """Find supporting evidence for RCA answers."""
@@ -618,13 +601,13 @@ class PIRGenerator:
             events = timeline_data["timeline"].get("events", [])
             for event in events:
                 event_message = event.get("message", "").lower()
-                if any(keyword in event_message for keyword in answer.lower().split()):
+                if any(keyword in event_message for keyword in answer.lower().split() if len(keyword) > 4):
                     evidence.append(f"Timeline event: {event['message']}")
         
         # Check incident metadata for supporting info
         metadata = incident_data.get("metadata", {})
         for key, value in metadata.items():
-            if isinstance(value, str) and any(keyword in value.lower() for keyword in answer.lower().split()):
+            if isinstance(value, str) and any(keyword in value.lower() for keyword in answer.lower().split() if len(keyword) > 4):
                 evidence.append(f"Incident metadata: {key} = {value}")
         
         return evidence[:3]  # Return top 3 pieces of evidence
@@ -633,15 +616,16 @@ class PIRGenerator:
         """Extract root causes from 5 Whys analysis."""
         root_causes = []
         
-        # The deepest "why" answers are typically closest to root causes
-        if len(whys) >= 3:
-            for i, why in enumerate(whys[-2:]):  # Look at last 2 whys
+        # The deepest answer given is typically closest to the root cause
+        answered = [w for w in whys if "further investigation needed" not in w["answer"].lower()]
+        if answered:
+            for why in answered[-1:]:
                 if "further investigation needed" not in why["answer"].lower():
                     root_causes.append({
                         "cause": why["answer"],
                         "category": self._categorize_root_cause(why["answer"]),
                         "evidence": why["evidence"],
-                        "confidence": "high" if len(why["evidence"]) > 1 else "medium"
+                        "confidence": "stated by the team"
                     })
         
         return root_causes
@@ -792,15 +776,19 @@ class PIRGenerator:
             duration_metrics = metrics.get("duration_metrics", {})
             
             # Analyze response times
-            time_to_mitigation = duration_metrics.get("time_to_mitigation_minutes", 0)
-            time_to_resolution = duration_metrics.get("time_to_resolution_minutes", 0)
+            time_to_mitigation = duration_metrics.get("time_to_mitigation_minutes")
+            time_to_resolution = duration_metrics.get("time_to_resolution_minutes")
             
-            if time_to_mitigation <= 30:
+            if time_to_mitigation is None:
+                effectiveness["weaknesses"].append("No mitigation found in the timeline")
+            elif time_to_mitigation <= 30:
                 effectiveness["strengths"].append("Quick mitigation response")
             else:
                 effectiveness["weaknesses"].append("Slow mitigation response")
             
-            if time_to_resolution <= 120:
+            if time_to_resolution is None:
+                effectiveness["weaknesses"].append("No resolution found in the timeline")
+            elif time_to_resolution <= 120:
                 effectiveness["strengths"].append("Fast resolution")
             else:
                 effectiveness["weaknesses"].append("Extended resolution time")
@@ -959,7 +947,7 @@ class PIRGenerator:
             category = root_cause.get("category", "technical_systems").lower()
             category_key = self._map_to_lessons_category(category)
             
-            lesson = f"Identified: {root_cause['cause']}"
+            lesson = f"To check: {root_cause['cause']}"
             lessons[category_key].append(lesson)
         
         # Lessons from timeline analysis
@@ -1087,8 +1075,8 @@ class PIRGenerator:
             timeline_content.append("### Key Metrics")
             timeline_content.append("")
             timeline_content.append(f"- Total Duration: {duration_metrics.get('total_duration_minutes', 'N/A')} minutes")
-            timeline_content.append(f"- Time to Mitigation: {duration_metrics.get('time_to_mitigation_minutes', 'N/A')} minutes")
-            timeline_content.append(f"- Time to Resolution: {duration_metrics.get('time_to_resolution_minutes', 'N/A')} minutes")
+            timeline_content.append(f"- Time to Mitigation: {'not found in the events' if duration_metrics.get('time_to_mitigation_minutes') is None else str(duration_metrics['time_to_mitigation_minutes']) + ' minutes'}")
+            timeline_content.append(f"- Time to Resolution: {'not found in the events' if duration_metrics.get('time_to_resolution_minutes') is None else str(duration_metrics['time_to_resolution_minutes']) + ' minutes'}")
             timeline_content.append("")
         
         return "\n".join(timeline_content)
@@ -1144,7 +1132,7 @@ class PIRGenerator:
         summary_parts = []
         
         # Incident description
-        summary_parts.append(f"On {incident_info['start_time'].strftime('%B %d, %Y') if incident_info['start_time'] else 'an unknown date'}, we experienced a {incident_info['severity']} incident affecting {incident_info.get('affected_services', ['our services'])}.")
+        summary_parts.append(f"On {incident_info['start_time'].strftime('%B %d, %Y') if incident_info['start_time'] else 'an unknown date'}, we experienced a {incident_info['severity']} incident affecting {', '.join(incident_info['affected_services']) or 'our services'}.")
         
         # Duration and impact
         summary_parts.append(f"The incident lasted {incident_info['duration']} and had the following impact: {incident_info['customer_impact']}")
@@ -1153,10 +1141,10 @@ class PIRGenerator:
         root_causes = rca_results.get("root_causes", [])
         if root_causes:
             primary_cause = root_causes[0]["cause"]
-            summary_parts.append(f"Root cause analysis identified the primary issue as: {primary_cause}")
+            summary_parts.append(f"{'Root cause according to the team' if root_causes[0].get('confidence') == 'stated by the team' else 'Possible cause, not confirmed'}: {primary_cause}")
         
         # Resolution
-        summary_parts.append(f"The incident has been {incident_info['status']} and we have identified specific actions to prevent recurrence.")
+        summary_parts.append(f"Status: {incident_info['status']}.")
         
         return " ".join(summary_parts)
     
@@ -1193,7 +1181,7 @@ class PIRGenerator:
         # Root causes summary
         root_causes = rca_results.get("root_causes", [])
         if root_causes:
-            rca_content.append("#### Identified Root Causes")
+            rca_content.append("#### Root Causes to Check")
             rca_content.append("")
             
             for i, cause in enumerate(root_causes, 1):
@@ -1225,7 +1213,7 @@ class PIRGenerator:
             positives.append("Root cause analysis provided clear insights")
         
         if not positives:
-            positives.append("Incident response process was followed")
+            positives.append("To be filled in by the team")
         
         return "\n".join([f"- {positive}" for positive in positives])
     
@@ -1310,7 +1298,7 @@ class PIRGenerator:
         
         content.append("### Prevention Measures")
         content.append("")
-        content.append("Based on the root cause analysis, the following preventive measures have been identified:")
+        content.append("Ideas to discuss. General ones are not based on your data:")
         content.append("")
         
         # Extract prevention-focused action items
@@ -1379,13 +1367,13 @@ class PIRGenerator:
             timeline = item.get("timeline", "")
             if "week" in timeline:
                 try:
-                    weeks = int(re.findall(r'\d+', timeline)[0])
+                    weeks = int(re.findall(r'\d+', timeline)[-1])
                     max_weeks = max(max_weeks, weeks)
                 except (IndexError, ValueError):
                     pass
             elif "month" in timeline:
                 try:
-                    months = int(re.findall(r'\d+', timeline)[0])
+                    months = int(re.findall(r'\d+', timeline)[-1])
                     max_weeks = max(max_weeks, months * 4)
                 except (IndexError, ValueError):
                     pass
@@ -1432,7 +1420,7 @@ class PIRGenerator:
 
 def format_json_output(result: Dict) -> str:
     """Format result as pretty JSON."""
-    return json.dumps(result, indent=2, ensure_ascii=False)
+    return json.dumps(result, indent=2, ensure_ascii=False, default=lambda v: v.isoformat())
 
 
 def format_markdown_output(result: Dict) -> str:
@@ -1564,7 +1552,7 @@ Incident JSON format:
     parser.add_argument(
         "--action-items",
         action="store_true",
-        help="Generate detailed action items"
+        help="Has no effect: action items are always included"
     )
     
     args = parser.parse_args()

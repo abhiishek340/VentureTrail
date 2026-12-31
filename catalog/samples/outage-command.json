@@ -1,0 +1,483 @@
+{
+ "incident_classifier.py": {
+  "title": "Incident severity",
+  "about": "Suggests how serious an outage is, who should be called and what to do first.",
+  "needs": "A short description, or a JSON file with description, share of users, business impact and minutes",
+  "problems": [
+   "It counts known English words. The point system and the confidence figure are the author's choice, not a probability.",
+   "Team names, contacts, times and message texts are examples. Replace them with your own.",
+   "The suggested message has parts to fill in by hand. Nothing is sent.",
+   "A person must confirm the level. When it recognises nothing it says so and gives the highest level as a precaution."
+  ],
+  "cases": [
+   {
+    "why": "Three words of level 2 (slow, intermittent, errors: 6 points), medium impact (3) and 30% of users (4) = 13 points for level 2; level 3 gets 2, the others 0. The word payment calls the payments teams, always in the same order.",
+    "args": [
+     "--input",
+     "i.json"
+    ],
+    "files": {
+     "i.json": {
+      "description": "Checkout is slow with intermittent errors",
+      "service": "payment-service",
+      "affected_users": "30%",
+      "business_impact": "medium",
+      "duration_minutes": 20
+     }
+    },
+    "gives": {
+     "classification.severity": "SEV2",
+     "response.primary_team": "Payments Team",
+     "response.supporting_teams": [
+      "Finance Engineering",
+      "Compliance Team"
+     ],
+     "response.response_time_minutes": 15
+    }
+   },
+   {
+    "why": "No known word, but 45 minutes long. Over 30 minutes gives 2 points for level 2 and 1 for level 3, so level 2. The original compared the minutes with seconds and ignored them.",
+    "args": [
+     "--input",
+     "i.json"
+    ],
+    "files": {
+     "i.json": {
+      "description": "Strange colours on the report page",
+      "duration_minutes": 45
+     }
+    },
+    "gives": {
+     "classification.severity": "SEV2"
+    }
+   },
+   {
+    "why": "The text 'all users' used to stop the program. 'downloads' is not 'down', so the business impact stays unknown. No raw {placeholder} may be left in the message.",
+    "stdin": "All users report that downloads are unavailable",
+    "args": [
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "classification.severity": "SEV1",
+     "incident_data.affected_users": "all users",
+     "incident_data.business_impact": "unknown"
+    },
+    "never": [
+     "{timestamp}",
+     "{impact_description}"
+    ]
+   },
+   {
+    "why": "The affected service is the database, not 'is'. Only the three teams for databases are called, not the data team.",
+    "stdin": "Database is down",
+    "args": [
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "classification.severity": "SEV1",
+     "incident_data.service": "database",
+     "response.all_teams": [
+      "Database Team",
+      "SRE",
+      "Backend Engineering"
+     ]
+    }
+   },
+   {
+    "why": "Nothing here is a known word. It must say that it does not know.",
+    "stdin": "Printer ink is low",
+    "args": [
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "classification.confidence": 0.0
+    },
+    "says": [
+     "a person must decide"
+    ]
+   },
+   {
+    "why": "Without a description it must refuse.",
+    "args": [
+     "--input",
+     "i.json"
+    ],
+    "files": {
+     "i.json": {
+      "service": "shop"
+     }
+    },
+    "exit": 2,
+    "says": [
+     "description"
+    ]
+   }
+  ]
+ },
+ "timeline_reconstructor.py": {
+  "title": "Incident timeline",
+  "about": "Puts events of an outage in order, guesses the phases and shows how long each step took.",
+  "needs": "A JSON list of events with time, source and message",
+  "problems": [
+   "The phases are guessed from English words and event types. Check them before you use the times.",
+   "A phase lasts from its first to its last event, so a phase with one event shows 0 minutes. The wait between phases is shown as a gap only when it is long.",
+   "Dates such as 03/04/2024 are read as month first. Use the form 2024-04-03.",
+   "Times without a zone are taken as UTC.",
+   "The complexity score and the limits for gaps are the author's choice."
+  ],
+  "cases": [
+   {
+    "why": "Four events: found 12:00, looked into 12:05, rolled back 12:25, restored 14:40 at +02:00 = 12:40 UTC. So 25 minutes to the fix, 40 to the end. The fifth has no readable time and must be reported as left out.",
+    "args": [
+     "--input",
+     "e.json"
+    ],
+    "files": {
+     "e.json": [
+      {
+       "timestamp": "2024-05-06T14:40:00+02:00",
+       "source": "slack",
+       "type": "resolution",
+       "message": "Service restored, all healthy"
+      },
+      {
+       "timestamp": "2024-05-06T12:00:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "High error rate detected"
+      },
+      {
+       "timestamp": "2024-05-06T12:05:00Z",
+       "source": "slack",
+       "type": "communication",
+       "message": "Investigating the cause"
+      },
+      {
+       "timestamp": "2024-05-06T12:25:00Z",
+       "source": "jenkins",
+       "type": "deployment",
+       "message": "Rolling back the release"
+      },
+      {
+       "timestamp": "yesterday",
+       "source": "slack",
+       "type": "communication",
+       "message": "Someone called"
+      }
+     ]
+    },
+    "gives": {
+     "timeline.total_events": 4,
+     "timeline.skipped_events": 1,
+     "metrics.phase_metrics.phase_sequence": [
+      "detection",
+      "triage",
+      "mitigation",
+      "resolution"
+     ],
+     "metrics.duration_metrics.total_duration_minutes": 40.0,
+     "metrics.duration_metrics.time_to_mitigation_minutes": 25.0,
+     "metrics.duration_metrics.time_to_resolution_minutes": 40.0,
+     "gap_analysis.gap_summary.total_gaps": 0,
+     "summary.event_sources.slack": 2
+    }
+   },
+   {
+    "why": "Never fixed: 'unstable' and 'not resolved' are not a resolution, and 'never' must not become 0 minutes. Between the messages at 10:10 and 11:30 lie 80 minutes, more than twice the limit of 30, so one critical gap. Two phases are missing.",
+    "args": [
+     "--input",
+     "e.json"
+    ],
+    "files": {
+     "e.json": [
+      {
+       "timestamp": "2024-05-06T10:00:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "Disk alert fired"
+      },
+      {
+       "timestamp": "2024-05-06T10:10:00Z",
+       "source": "slack",
+       "type": "communication",
+       "message": "Looking into it, still unstable"
+      },
+      {
+       "timestamp": "2024-05-06T11:30:00Z",
+       "source": "slack",
+       "type": "communication",
+       "message": "Still not resolved"
+      }
+     ]
+    },
+    "gives": {
+     "metrics.duration_metrics.time_to_mitigation_minutes": null,
+     "metrics.duration_metrics.time_to_resolution_minutes": null,
+     "gap_analysis.gaps[].gap_minutes": [
+      80.0
+     ],
+     "gap_analysis.gap_summary.critical_gaps": 1,
+     "gap_analysis.gap_summary.missing_phases": 2
+    }
+   },
+   {
+    "why": "Detection comes twice, 4 minutes and 6 minutes, with a check in between: 10 minutes together. The original kept only the last 6.",
+    "args": [
+     "--input",
+     "e.json"
+    ],
+    "files": {
+     "e.json": [
+      {
+       "timestamp": "2024-05-06T10:00:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "Alert fired"
+      },
+      {
+       "timestamp": "2024-05-06T10:04:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "Alert fired"
+      },
+      {
+       "timestamp": "2024-05-06T10:05:00Z",
+       "source": "slack",
+       "type": "communication",
+       "message": "Investigating"
+      },
+      {
+       "timestamp": "2024-05-06T10:06:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "Alert fired"
+      },
+      {
+       "timestamp": "2024-05-06T10:12:00Z",
+       "source": "monitoring",
+       "type": "alert",
+       "message": "Alert fired"
+      }
+     ]
+    },
+    "gives": {
+     "metrics.duration_metrics.phase_durations.detection": 10.0,
+     "summary.phase_analysis.detection.event_count": 4
+    }
+   },
+   {
+    "why": "When no event has a readable time it must fail.",
+    "args": [
+     "--input",
+     "e.json"
+    ],
+    "files": {
+     "e.json": [
+      {
+       "timestamp": "yesterday",
+       "source": "slack",
+       "type": "communication",
+       "message": "Someone called"
+      }
+     ]
+    },
+    "exit": 1,
+    "says": [
+     "No valid events"
+    ]
+   }
+  ]
+ },
+ "pir_generator.py": {
+  "title": "Incident review draft",
+  "about": "Writes the draft of a review after an outage from the facts you give it.",
+  "needs": "A JSON file with the incident; root_cause and why_answers if the team knows them",
+  "problems": [
+   "It cannot find a cause. The cause and the answers to the five whys come from you (root_cause, why_answers).",
+   "The fishbone and bow tie methods suggest possible causes from single words in the description. They are ideas to check.",
+   "Priorities, deadlines, the general prevention advice and the completeness figure are fixed examples.",
+   "The draft has open points such as links and owners. A person must finish and check it."
+  ],
+  "cases": [
+   {
+    "why": "From 14:00 at +02:00 (12:00 UTC) to 13:30 UTC = 90 minutes. The cause given by the team must be used. The word 'slow' next to 'database' must not make it invent a connection pool. One cause gives one action.",
+    "args": [
+     "--incident",
+     "i.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "i.json": {
+      "incident_id": "INC-7",
+      "title": "Shop slow",
+      "severity": "sev2",
+      "start_time": "2024-05-06T14:00:00+02:00",
+      "end_time": "2024-05-06T13:30:00Z",
+      "customer_impact": "Pages took long",
+      "affected_services": [
+       "shop"
+      ],
+      "description": "Database slow after a change",
+      "root_cause": "An index was missing"
+     }
+    },
+    "gives": {
+     "incident_info.duration": "1h 30m",
+     "incident_info.start_time": "2024-05-06T12:00:00+00:00",
+     "rca_results.root_causes[].cause": [
+      "An index was missing"
+     ],
+     "rca_results.root_causes[].confidence": [
+      "stated by the team"
+     ],
+     "metadata.total_action_items": 1
+    },
+    "never": [
+     "connection pool"
+    ]
+   },
+   {
+    "why": "Without a known cause the draft must leave it open: no cause, no action, no claim that it is resolved.",
+    "args": [
+     "--incident",
+     "i.json"
+    ],
+    "files": {
+     "i.json": {
+      "incident_id": "INC-7",
+      "title": "Shop slow",
+      "severity": "sev2",
+      "start_time": "2024-05-06T14:00:00+02:00",
+      "end_time": "2024-05-06T13:30:00Z",
+      "customer_impact": "Pages took long",
+      "affected_services": [
+       "shop"
+      ],
+      "description": "Database slow after a change"
+     }
+    },
+    "says": [
+     "Further investigation needed",
+     "Action items to be defined",
+     "Status: unknown"
+    ],
+    "never": [
+     "connection pool",
+     "Root Causes to Check",
+     "successfully resolved"
+    ]
+   },
+   {
+    "why": "The last answer the team gave is the deepest cause. It names a design problem, so the action has the middle priority P2 and must appear in the document. The original left such actions out.",
+    "args": [
+     "--incident",
+     "i.json"
+    ],
+    "files": {
+     "i.json": {
+      "incident_id": "INC-7",
+      "title": "Shop slow",
+      "severity": "sev2",
+      "start_time": "2024-05-06T14:00:00+02:00",
+      "end_time": "2024-05-06T13:30:00Z",
+      "customer_impact": "Pages took long",
+      "affected_services": [
+       "shop"
+      ],
+      "description": "Database slow after a change",
+      "why_answers": [
+       "The server was full",
+       "The design has a single server"
+      ]
+     }
+    },
+    "says": [
+     "1. **The design has a single server**",
+     "### P2"
+    ],
+    "never": [
+     "1. **The server was full**"
+    ]
+   },
+   {
+    "why": "A timeline without any mitigation must not be praised as quick. 45 minutes to the end is under the limit of 120: one good point, one bad point, so mixed.",
+    "args": [
+     "--incident",
+     "i.json",
+     "--timeline",
+     "t.json",
+     "--rca-method",
+     "timeline",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "i.json": {
+      "incident_id": "INC-7",
+      "title": "Shop slow",
+      "severity": "sev2",
+      "start_time": "2024-05-06T14:00:00+02:00",
+      "end_time": "2024-05-06T13:30:00Z",
+      "customer_impact": "Pages took long",
+      "affected_services": [
+       "shop"
+      ],
+      "description": "Database slow after a change"
+     },
+     "t.json": {
+      "metrics": {
+       "duration_metrics": {
+        "total_duration_minutes": 45,
+        "time_to_mitigation_minutes": null,
+        "time_to_resolution_minutes": 45
+       }
+      }
+     }
+    },
+    "gives": {
+     "rca_results.response_analysis.strengths": [
+      "Fast resolution"
+     ],
+     "rca_results.response_analysis.weaknesses": [
+      "No mitigation found in the timeline"
+     ],
+     "rca_results.response_analysis.overall_rating": "mixed"
+    },
+    "never": [
+     "None minutes"
+    ]
+   },
+   {
+    "why": "The timeline method without a timeline must fail, not give an empty review.",
+    "args": [
+     "--incident",
+     "i.json",
+     "--rca-method",
+     "timeline"
+    ],
+    "files": {
+     "i.json": {
+      "incident_id": "INC-7",
+      "title": "Shop slow",
+      "severity": "sev2",
+      "start_time": "2024-05-06T14:00:00+02:00",
+      "end_time": "2024-05-06T13:30:00Z",
+      "customer_impact": "Pages took long",
+      "affected_services": [
+       "shop"
+      ],
+      "description": "Database slow after a change"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "--timeline"
+    ]
+   }
+  ]
+ }
+}

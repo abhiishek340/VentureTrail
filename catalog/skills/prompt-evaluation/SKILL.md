@@ -36,7 +36,7 @@ python3 scripts/prompt_optimizer.py prompt.txt --analyze --json --output baselin
 # Token estimate; cost only if you supply your provider's current rate
 python3 scripts/prompt_optimizer.py prompt.txt --tokens --model claude --price-per-mtok 3.00
 
-# Whitespace/redundancy-trimmed version
+# Version without extra spaces and empty lines. The wording stays
 python3 scripts/prompt_optimizer.py prompt.txt --optimize --output optimized.txt
 
 # Extract Input/Output few-shot pairs to JSON
@@ -59,7 +59,7 @@ python3 scripts/rag_evaluator.py --contexts ctx.json --questions q.json --output
 python3 scripts/rag_evaluator.py --contexts ctx.json --questions q.json --compare baseline_report.json
 ```
 
-Reports context relevance, precision@k, coverage, answer faithfulness, groundedness. Treat relevance < 0.80 as a retrieval problem (chunking/embedding/filtering), not a prompt problem — fix retrieval before rewriting the generation prompt.
+Compares words, not meaning, so read a sample yourself: a sentence with one wrong number can still count as backed. Reports context relevance, precision@k (share of contexts that look relevant), coverage, answer faithfulness, groundedness. Treat relevance < 0.80 as a retrieval problem (chunking/embedding/filtering), not a prompt problem — fix retrieval before rewriting the generation prompt.
 
 ### 3. Agent Orchestrator — `scripts/agent_orchestrator.py`
 
@@ -118,7 +118,7 @@ Without the two price flags, `--estimate-cost` reports token estimates only. The
 
 ### RAG Tuning Loop
 
-1. Build `questions.json` (id, question, reference answer) and capture current retrievals to `contexts.json`.
+1. Build `questions.json` (id, question, `answer` of your system; compare with a reference answer by hand) and capture current retrievals to `contexts.json`.
 2. `python3 scripts/rag_evaluator.py --contexts contexts.json --questions questions.json --output rag_baseline.json`
 3. Fix the **lowest metric first**: relevance → chunking/embeddings/metadata filters; faithfulness → grounding instructions + "answer only from context" + citation requirement; coverage → retrieval k / query expansion.
 4. Gate: `python3 scripts/rag_evaluator.py --contexts new_contexts.json --questions questions.json --compare rag_baseline.json` — every metric must be ≥ baseline; any regression blocks the change.

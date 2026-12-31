@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Breaking Change Detector - Compares API specification versions to identify breaking changes.
 
@@ -17,6 +18,7 @@ Generates detailed reports with migration guides for each breaking change.
 
 import argparse
 import json
+import re
 import sys
 from typing import Any, Dict, List, Set, Optional, Tuple, Union
 from dataclasses import dataclass, field
@@ -30,6 +32,52 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+
+
+def inlined(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Copy a spec with references to shared parameters, bodies and responses filled in, and path-level parameters given to each operation."""
+    spec = json.loads(json.dumps(spec))
+
+    def follow(value):
+        for _ in range(20):
+            ref = value.get('$ref') if isinstance(value, dict) else None
+            if not isinstance(ref, str) or not ref.startswith('#/'):
+                return value
+            target = spec
+            for part in ref[2:].split('/'):
+                target = target.get(part.replace('~1', '/').replace('~0', '~')) if isinstance(target, dict) else None
+            if target is None:
+                return value
+            value = target
+        return value
+
+    methods = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'}
+    for path, item in list(spec.get('paths', {}).items()):
+        item = spec['paths'][path] = follow(item)
+        if not isinstance(item, dict):
+            continue
+        for method, operation in item.items():
+            if method.lower() not in methods or not isinstance(operation, dict):
+                continue
+            merged = {}
+            for param in map(follow, item.get('parameters', []) + operation.get('parameters', [])):
+                merged[(param.get('name') or param.get('$ref'), param.get('in'))] = param
+            operation['parameters'] = list(merged.values())
+            if 'requestBody' in operation:
+                operation['requestBody'] = follow(operation['requestBody'])
+            operation['responses'] = {code: follow(r) for code, r in (operation.get('responses') or {}).items()}
+    return spec
+
+
+def unusable(spec: Any) -> str:
+    """Why a file cannot be judged, or an empty text."""
+    if not isinstance(spec, dict) or not str(spec.get('openapi', '')).startswith('3'):
+        return "is not an OpenAPI 3 file. Convert Swagger 2 files to OpenAPI 3 first"
+    if not isinstance(spec.get('paths'), dict) or not spec['paths']:
+        return "has no paths, so there is nothing to judge"
+    if re.search(r'"\$ref": "(?!#)', json.dumps(spec)):
+        print("Warning: references to other files are not followed. Bundle the spec into one file first.", file=sys.stderr)
+    return ""
 
 
 class ChangeType(Enum):
@@ -118,8 +166,8 @@ class BreakingChangeDetector:
     
     def compare_specs(self, old_spec: Dict[str, Any], new_spec: Dict[str, Any]) -> ComparisonReport:
         """Compare two API specifications and detect changes."""
-        self.old_spec = old_spec
-        self.new_spec = new_spec
+        self.old_spec = inlined(old_spec)
+        self.new_spec = inlined(new_spec)
         self.report = ComparisonReport()
         
         # Compare different sections of the API specification
@@ -129,7 +177,8 @@ class BreakingChangeDetector:
         self._compare_components_section()
         self._compare_security_section()
         
-        # Calculate summary statistics
+        # The same order on every run
+        self.report.changes.sort(key=lambda c: (c.path, c.message))
         self.report.calculate_summary()
         
         return self.report
@@ -314,7 +363,7 @@ class BreakingChangeDetector:
         self._compare_responses(operation_path, old_op.get('responses', {}), new_op.get('responses', {}))
         
         # Compare security requirements
-        self._compare_security_requirements(operation_path, old_op.get('security'), new_op.get('security'))
+        self._compare_security_requirements(operation_path, old_op.get('security', self.old_spec.get('security')), new_op.get('security', self.new_spec.get('security')))
     
     def _compare_parameters(self, base_path: str, old_params: List[Dict], new_params: List[Dict]) -> None:
         """Compare operation parameters."""
@@ -607,6 +656,22 @@ class BreakingChangeDetector:
     
     def _compare_schemas(self, base_path: str, old_schema: Dict, new_schema: Dict, context: str) -> None:
         """Compare schema definitions."""
+        # Everything that is not compared in detail below is still reported
+        detailed = {'type', 'properties', 'required', 'items', 'title', 'description', 'example', 'examples', 'externalDocs', 'xml', 'deprecated'}
+        for key in sorted((set(old_schema) | set(new_schema)) - detailed):
+            if old_schema.get(key) != new_schema.get(key) and not key.startswith('x-'):
+                self.report.add_change(Change(
+                    change_type=ChangeType.POTENTIALLY_BREAKING,
+                    severity=ChangeSeverity.MEDIUM,
+                    category="schema",
+                    path=base_path,
+                    message=f"'{key}' changed for {context}",
+                    old_value=old_schema.get(key),
+                    new_value=new_schema.get(key),
+                    migration_guide=f"Compare the old and new '{key}' by hand",
+                    impact_description="Values that were valid before may be refused, or clients may get values they do not know"
+                ))
+
         # Type changes
         old_type = old_schema.get('type')
         new_type = new_schema.get('type')
@@ -625,7 +690,7 @@ class BreakingChangeDetector:
             ))
         
         # Property changes for object types
-        if old_schema.get('type') == 'object' and new_schema.get('type') == 'object':
+        if all(s.get('type') == 'object' or 'properties' in s for s in (old_schema, new_schema)):
             self._compare_object_properties(base_path, old_schema, new_schema, context)
         
         # Array item changes
@@ -683,6 +748,36 @@ class BreakingChangeDetector:
         added_required = new_required - old_required
         removed_required = old_required - new_required
         
+        # A field that a response now always has is harmless. One that it may now leave out is not.
+        if context.startswith('response '):
+            for prop_name in sorted(added_required):
+                self.report.add_change(Change(
+                    change_type=ChangeType.NON_BREAKING,
+                    severity=ChangeSeverity.INFO,
+                    category="schema",
+                    path=f"{base_path}/properties",
+                    message=f"Property '{prop_name}' is now always present in {context}",
+                    old_value=False,
+                    new_value=True,
+                    impact_description="Clients can rely on this property"
+                ))
+            added_required = set()
+        if not context.startswith(('request body', 'parameter ')):
+            in_response = context.startswith('response ')
+            for prop_name in sorted(removed_required & new_prop_names):
+                self.report.add_change(Change(
+                    change_type=ChangeType.BREAKING if in_response else ChangeType.POTENTIALLY_BREAKING,
+                    severity=ChangeSeverity.HIGH if in_response else ChangeSeverity.MEDIUM,
+                    category="schema",
+                    path=f"{base_path}/properties",
+                    message=f"Property '{prop_name}' is no longer always present in {context}",
+                    old_value=True,
+                    new_value=False,
+                    migration_guide=f"Handle answers without '{prop_name}'",
+                    impact_description="Clients that rely on this property in a response can fail when it is missing"
+                ))
+            removed_required = set()
+
         for prop_name in added_required:
             self.report.add_change(Change(
                 change_type=ChangeType.BREAKING,
@@ -720,7 +815,8 @@ class BreakingChangeDetector:
     def _compare_security_requirements(self, base_path: str, old_security: Optional[List], 
                                      new_security: Optional[List]) -> None:
         """Compare security requirements."""
-        # Simplified security comparison - could be expanded
+        # An empty list means no login, the same as none at all
+        old_security, new_security = old_security or None, new_security or None
         if old_security != new_security:
             severity = ChangeSeverity.HIGH if new_security else ChangeSeverity.CRITICAL
             change_type = ChangeType.BREAKING
@@ -734,6 +830,7 @@ class BreakingChangeDetector:
                 migration_guide = "Authentication is no longer required for this endpoint"
                 impact = "Endpoint is now publicly accessible"
                 severity = ChangeSeverity.MEDIUM  # Less severe, more permissive
+                change_type = ChangeType.POTENTIALLY_BREAKING
             else:
                 message = "Security requirements modified"
                 migration_guide = "Update authentication/authorization method for this endpoint"
@@ -967,16 +1064,17 @@ class BreakingChangeDetector:
                 ])
             elif potentially_breaking_count > 0:
                 lines.extend([
-                    f"⚠️  MINOR VERSION BUMP RECOMMENDED",
+                    f"⚠️  CHECK BEFORE CHOOSING THE VERSION",
                     f"   This API version contains {potentially_breaking_count} potentially breaking",
-                    f"   changes. Consider a minor version bump and communicate changes to clients.",
+                    f"   changes. If one of them breaks a client, a major version bump is required.",
                     ""
                 ])
         else:
+            added = any(c.change_type == ChangeType.ENHANCEMENT or c.message.startswith("New ") for c in self.report.changes)
             lines.extend([
-                "✅ PATCH VERSION BUMP ACCEPTABLE",
-                "   No breaking changes detected. This version is backward compatible",
-                "   with existing clients.",
+                "✅ MINOR VERSION BUMP: something was added" if added else "✅ PATCH VERSION BUMP ACCEPTABLE",
+                "   No breaking changes were found in the specification. Changes in",
+                "   behavior that the specification does not show are not checked.",
                 ""
             ])
         
@@ -1072,6 +1170,11 @@ Examples:
     except json.JSONDecodeError as e:
         print(f"Error: Invalid JSON in '{args.new_spec}': {e}", file=sys.stderr)
         return 1
+    
+    for name, spec in ((args.old_spec, old_spec), (args.new_spec, new_spec)):
+        if unusable(spec):
+            print(f"Error: '{name}' {unusable(spec)}.", file=sys.stderr)
+            return 1
     
     # Initialize detector and compare specifications
     detector = BreakingChangeDetector()

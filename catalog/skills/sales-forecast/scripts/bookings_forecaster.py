@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """bookings_forecaster.py — 3-tier bookings forecast (commit / best-case / pipe-only) with explicit assumption block.
 
 Input: JSON describing opportunities (stage, amount, close_date, age_days, last_activity_days),
@@ -106,7 +107,7 @@ def parse_date(s: str | None) -> date | None:
     if not s:
         return None
     try:
-        return datetime.fromisoformat(str(s)).date()
+        return datetime.fromisoformat(str(s)[:10]).date()
     except ValueError:
         return None
 
@@ -122,6 +123,9 @@ def blend_conversion(
 
     r4 = last4.get(stage)
     r12 = last12.get(stage)
+    for given in (r4, r12):
+        if given is not None and not 0 <= float(given) <= 1:
+            raise SystemExit(f"Conversion for {stage} is {given}. Give it as a share between 0 and 1, such as 0.84, not as 84.")
 
     if r4 is not None and r12 is not None:
         rate = W_LAST_4Q * float(r4) + W_LAST_12Q * float(r12)
@@ -179,6 +183,8 @@ def time_to_close_probability(
     if close_date < (target_start or close_date):
         return 0.40  # close-date already past → CRM hygiene issue
     days_late = (close_date - target_end).days
+    if days_late <= 0:
+        return 1.0
     if days_late <= 30:
         return 0.70
     if days_late <= 60:
@@ -261,14 +267,21 @@ def compute_forecast(ctx: dict[str, Any], profile: str) -> ForecastResult:
             contribution_pipe_only=contrib_pipe,
         ))
 
+    guessed = [sc.stage for sc in stage_conversions if sc.window == "fallback"]
+    if guessed:
+        warnings.append(f"No conversion rate is known for: {', '.join(guessed)}. 20% was used, also for closed or lost deals. Give a rate, or take these deals out.")
+    undated = [str(o.get("opp_id") or o.get("id") or "?") for o in opps if parse_date(o.get("close_date")) is None]
+    if undated:
+        warnings.append(f"No readable close date (use YYYY-MM-DD) for: {', '.join(undated)}. A 50% chance of closing in time was used.")
+
     # Pipeline coverage ratio = total pipeline $ / commit number
     total_pipeline = sum(float(o.get("amount") or 0) for o in opps)
     coverage = (total_pipeline / commit_total) if commit_total > 0 else 0.0
 
     if coverage > 0 and coverage < 3.0:
         warnings.append(
-            f"Pipeline coverage ratio is {coverage:.2f}x — below the 3.0x SaaS-industry floor. "
-            f"Commit is structurally unsupported (Pacific Crest / KeyBanc SaaS Survey)."
+            f"Open pipeline is {coverage:.2f}x the commit number, below the common 3x rule of thumb. "
+            f"That rule compares pipeline with the sales target, which this tool does not ask for."
         )
 
     pipeline_risk = 0.0
@@ -279,13 +292,13 @@ def compute_forecast(ctx: dict[str, Any], profile: str) -> ForecastResult:
         bc_pipe_ratio = best_case_total / pipe_only_total
         if bc_pipe_ratio < 0.5:
             warnings.append(
-                f"Best-case is {bc_pipe_ratio:.1%} of pipe-only — likely sandbagging "
-                f"(McKinsey forecast-bias research)."
+                f"Best-case is {bc_pipe_ratio:.1%} of pipe-only . Many deals are early or close outside the period. "
+                f"Check whether the forecast is too careful."
             )
         elif bc_pipe_ratio > 0.8:
             warnings.append(
-                f"Best-case is {bc_pipe_ratio:.1%} of pipe-only — likely hockey-sticking "
-                f"(OpenView SaaS forecasting benchmarks)."
+                f"Best-case is {bc_pipe_ratio:.1%} of pipe-only . Almost every deal is expected to close in time. "
+                f"Check the close dates."
             )
 
     # ASSUMPTION BLOCK — non-optional
@@ -294,7 +307,7 @@ def compute_forecast(ctx: dict[str, Any], profile: str) -> ForecastResult:
         "industry_profile": profile,
         "commit_grade_stages": sorted(COMMIT_GRADE_STAGES),
         "best_case_stages": sorted(BEST_CASE_STAGES),
-        "time_to_close_model": "linear decay; 1.0 inside window, 0.7 within 30 days late, 0.5 within 60, 0.3 within 90, 0.15 thereafter",
+        "time_to_close_model": "steps, guessed by the tool's author; 1.0 inside window, 0.4 if the close date has passed, 0.5 if unknown, 0.7 within 30 days late, 0.5 within 60, 0.3 within 90, 0.15 thereafter",
         "stall_rule": f"opp age > {AGE_STALL_MULTIPLIER}x median stage age AND last_activity > 45 days → contribution * {STALL_DOWNWEIGHT}",
         "stage_conversions_applied": [
             {"stage": sc.stage, "rate": round(sc.rate, 4), "window": sc.window, "rationale": sc.rationale}

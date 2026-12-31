@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Churn Risk Analyzer
 
@@ -111,7 +112,7 @@ def days_until(date_str: Optional[str]) -> Optional[int]:
         return None
     try:
         target = datetime.strptime(date_str[:10], "%Y-%m-%d")
-        delta = (target - datetime.now()).days
+        delta = (target.date() - datetime.now().date()).days
         return max(delta, 0)
     except (ValueError, TypeError):
         return None
@@ -138,7 +139,7 @@ def renewal_urgency_multiplier(days_remaining: Optional[int]) -> float:
 def get_risk_tier(score: float) -> Dict[str, Any]:
     """Return the risk tier dict matching the score."""
     for tier in RISK_TIERS:
-        if tier["min"] <= score <= tier["max"]:
+        if score >= tier["min"]:
             return tier
     return RISK_TIERS[-1]  # default to low
 

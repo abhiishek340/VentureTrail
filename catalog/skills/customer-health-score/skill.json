@@ -70,7 +70,7 @@
   }
  },
  "files": {
-  "SKILL.md": "d109cdaa163634ec4bccc673ceafa0aefdc7aec657eb61c5a37741a9d420b084",
+  "SKILL.md": "92d4410850ad7f4c896f23907a89792cafb6b7140e56cb15975f27bbf23e3b8a",
   "assets/executive_business_review_template.md": "6db74584eff31aa9056b58538f4d4fc31c56a2070c30f1425b45bd8cee1cc54c",
   "assets/onboarding_checklist_template.md": "238ed39d71afdc5f7db53d50f179c821f81e6c4664be13134a87ca40d01e92c3",
   "assets/qbr_template.md": "09f70ccd3e245cb576f2fc51846f7d65b781e3758b2f2285d65191a04d18111c",
@@ -79,8 +79,8 @@
   "references/cs-metrics-benchmarks.md": "74a62c14567280334abe48230d8e1aed5463da34dab3b9264750c88edd5a919a",
   "references/cs-playbooks.md": "2cbc6f6caa69ce752a067cef4ff1366edceaba237079ea77d4f0f09ff60db670",
   "references/health-scoring-framework.md": "b1029b9b89cc1d7c309404b288463c295601e376d74e5fa4fb5505cf99e66916",
-  "scripts/churn_risk_analyzer.py": "28f1220ce71076d7b688ba54a084f74c49dbc9c4071caad97913dcf59ea59102",
-  "scripts/expansion_opportunity_scorer.py": "849b133c3d6f11366ee2942f9a1a5095721e8eccc4f00ba3e55a672e2a5d9b90",
-  "scripts/health_score_calculator.py": "930cbf75994fe0a9050908b19293a00a26daaaef0520149d56f25c673dda6f82"
+  "scripts/churn_risk_analyzer.py": "7328069a8e79dd5a914ccef635b192ce115ef0ca7cfd5103c81652b0306110fc",
+  "scripts/expansion_opportunity_scorer.py": "661ccfcab5a704eaa4e934a66383f31a95b12fa9d109d7c1582b1d54c842e168",
+  "scripts/health_score_calculator.py": "97f7f79ffa5ab1887bd0ca11c75f960a0668812ad996f623feeb45d6310af2b3"
  }
 }

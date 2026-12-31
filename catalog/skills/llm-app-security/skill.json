@@ -65,6 +65,6 @@
  "files": {
   "SKILL.md": "3bd3465c130dd32b90e59cc33bf01428fad9e5154dda8a250e53d35854699698",
   "references/atlas-coverage.md": "3807ef4d5d03137aa0cacba9c3ccfc880b80ab2f6824e2bddaf126367719e24f",
-  "scripts/ai_threat_scanner.py": "8daccd1d8ffc35d8b6d18acffee5c7b3f80bdb3e7145c07ea9fed76312d43473"
+  "scripts/ai_threat_scanner.py": "a1cb269b6b8871e121d694778745a7b905d8c569e1861852408a270e018107f1"
  }
 }

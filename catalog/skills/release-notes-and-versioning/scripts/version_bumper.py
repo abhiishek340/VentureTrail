@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Version Bumper
 
@@ -111,50 +112,23 @@ class Version:
         new_prerelease_type = None
         new_prerelease_number = None
         
-        # Handle pre-release versions
-        if prerelease_type:
+        # A pre-release whose numbers already cover the bump keeps them: 1.3.0-beta.1 with a feature stays 1.3.0
+        covered = self.prerelease_type and (bump_type == BumpType.PATCH or self.patch == 0 and (bump_type == BumpType.MINOR or self.minor == 0))
+        if not covered:
             if bump_type == BumpType.MAJOR:
-                new_major += 1
-                new_minor = 0
-                new_patch = 0
+                new_major, new_minor, new_patch = self.major + 1, 0, 0
             elif bump_type == BumpType.MINOR:
-                new_minor += 1
-                new_patch = 0
-            elif bump_type == BumpType.PATCH:
+                new_minor, new_patch = self.minor + 1, 0
+            else:
                 new_patch += 1
-            
+        
+        if prerelease_type:
             new_prerelease_type = prerelease_type
             new_prerelease_number = 1
-        
-        # Handle existing pre-release -> next pre-release
-        elif self.prerelease_type:
-            # If we're already in pre-release, increment or promote
-            if prerelease_type is None:
-                # Promote to stable release
-                # Don't change version numbers, just remove pre-release
-                pass
-            else:
-                # Move to next pre-release type or increment
-                if prerelease_type == self.prerelease_type:
-                    # Same pre-release type, increment number
-                    new_prerelease_type = self.prerelease_type
-                    new_prerelease_number = (self.prerelease_number or 0) + 1
-                else:
-                    # Different pre-release type
-                    new_prerelease_type = prerelease_type
-                    new_prerelease_number = 1
-        
-        # Handle stable version bumps
-        else:
-            if bump_type == BumpType.MAJOR:
-                new_major += 1
-                new_minor = 0
-                new_patch = 0
-            elif bump_type == BumpType.MINOR:
-                new_minor += 1
-                new_patch = 0
-            elif bump_type == BumpType.PATCH:
-                new_patch += 1
+            if covered and prerelease_type == self.prerelease_type:
+                new_prerelease_number = (self.prerelease_number or 0) + 1
+            elif covered and prerelease_type.value < self.prerelease_type.value:
+                raise ValueError(f"{prerelease_type.value} would be older than the current {self.to_string()}")
         
         return Version(new_major, new_minor, new_patch, new_prerelease_type, new_prerelease_number)
 
@@ -198,9 +172,9 @@ class ConventionalCommit:
         # Check for breaking change in body/footers
         if len(lines) > 1:
             body_text = '\n'.join(lines[1:])
-            if 'BREAKING CHANGE:' in body_text:
+            if re.search(r'BREAKING[ -]CHANGE:', body_text):
                 is_breaking = True
-                breaking_match = re.search(r'BREAKING CHANGE:\s*(.+)', body_text)
+                breaking_match = re.search(r'BREAKING[ -]CHANGE:\s*(.+)', body_text)
                 if breaking_match:
                     breaking_description = breaking_match.group(1).strip()
         
@@ -252,7 +226,7 @@ class VersionBumper:
         # Simple oneline format (hash message)
         oneline_pattern = r'^([a-f0-9]{7,40})\s+(.+)$'
         
-        self.commits = []
+        found = []
         for line in lines:
             line = line.strip()
             if not line:
@@ -260,10 +234,12 @@ class VersionBumper:
                 
             match = re.match(oneline_pattern, line)
             if match:
-                commit_hash = match.group(1)
-                message = match.group(2)
-                commit = ConventionalCommit.parse_message(message, commit_hash)
-                self.commits.append(commit)
+                found.append([match.group(1), match.group(2)])
+            elif found:
+                found[-1][1] += '\n' + line  # Body of the commit above, from --pretty=format:'%h %s%n%b'
+        if not found:
+            raise ValueError("no line starts with a commit hash. Use git log --oneline or --pretty=format:'%h %s%n%b'")
+        self.commits = [ConventionalCommit.parse_message(message, commit_hash) for commit_hash, message in found]
     
     def determine_bump_type(self) -> BumpType:
         """Determine version bump type based on commits."""
@@ -289,6 +265,9 @@ class VersionBumper:
                     has_feature = True
                 elif bump_type == BumpType.PATCH:
                     has_fix = True
+                continue
+            
+            if commit.type in self.ignore_types:
                 continue
             
             # Standard rules
@@ -440,6 +419,13 @@ __email__ = "your.email@example.com"
                     'breaking_description': commit.breaking_description,
                     'hash': commit.hash
                 })
+            elif commit.type in self.ignore_types and commit.type not in self.custom_rules:
+                analysis['ignored'].append({
+                    'type': commit.type,
+                    'scope': commit.scope,
+                    'description': commit.description,
+                    'hash': commit.hash
+                })
             elif commit.type in ['feat', 'add']:
                 analysis['features'].append({
                     'scope': commit.scope,
@@ -449,13 +435,6 @@ __email__ = "your.email@example.com"
             elif commit.type in ['fix', 'security', 'perf', 'bugfix']:
                 analysis['fixes'].append({
                     'scope': commit.scope, 
-                    'description': commit.description,
-                    'hash': commit.hash
-                })
-            elif commit.type in self.ignore_types:
-                analysis['ignored'].append({
-                    'type': commit.type,
-                    'scope': commit.scope,
                     'description': commit.description,
                     'hash': commit.hash
                 })

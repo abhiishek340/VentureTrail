@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Generate a structured chaos experiment postmortem.
 
 Takes an experiment plan (JSON from experiment_designer.py) plus a results
@@ -128,6 +129,9 @@ def main():
 
     if not os.path.isfile(args.plan):
         print(f"ERROR: plan not found: {args.plan}", file=sys.stderr)
+        return 2
+    if not os.path.isfile(args.result_log):
+        print(f"ERROR: result log not found: {args.result_log}", file=sys.stderr)
         return 2
     with open(args.plan, "r", encoding="utf-8") as f:
         plan = json.load(f)

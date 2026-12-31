@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """market_sizer.py - Compute TAM / SAM / SOM by BOTH top-down and bottoms-up methods.
 
 Stdlib-only. Deterministic. NO LLM calls. NEVER returns a single number: it computes both
@@ -56,21 +57,33 @@ SAMPLE = {
 }
 
 
+def _figure(part: dict, where: str, key: str, share: bool = False) -> float:
+    """One input figure. A missing one is an error, and a share lies between 0 and 1."""
+    try:
+        value = float(part[key])
+    except (KeyError, TypeError, ValueError):
+        raise ValueError(f"{where} needs a number for {key}") from None
+    if not 0 <= value < float("inf") or share and value > 1:
+        raise ValueError(f"{where}: {key} must be " + ("between 0 and 1, for example 0.35 for 35%" if share else "0 or more"))
+    return value
+
+
 def top_down(td: dict) -> dict:
-    tam = float(td.get("total_market_value", 0.0))
-    sam = tam * float(td.get("serviceable_fraction", 0.0))
-    som = sam * float(td.get("reachable_share", 0.0))
+    tam = _figure(td, "top_down", "total_market_value")
+    sam = tam * _figure(td, "top_down", "serviceable_fraction", True)
+    som = sam * _figure(td, "top_down", "reachable_share", True)
     return {"method": "top-down", "TAM": round(tam, 0), "SAM": round(sam, 0), "SOM": round(som, 0)}
 
 
 def bottoms_up(bu: dict) -> dict:
-    customers = float(bu.get("total_potential_customers", 0.0))
-    price = float(bu.get("annual_price", 0.0))
+    customers = _figure(bu, "bottoms_up", "total_potential_customers")
+    price = _figure(bu, "bottoms_up", "annual_price")
     tam = customers * price
-    sam = tam * float(bu.get("serviceable_fraction", 0.0))
-    som = sam * float(bu.get("realistic_adoption", 0.0))
+    sam = tam * _figure(bu, "bottoms_up", "serviceable_fraction", True)
+    adoption = _figure(bu, "bottoms_up", "realistic_adoption", True)
+    som = sam * adoption
     return {"method": "bottoms-up", "TAM": round(tam, 0), "SAM": round(sam, 0),
-            "SOM": round(som, 0), "implied_customers_at_SOM": round((sam / price) * float(bu.get("realistic_adoption", 0.0))) if price else None}
+            "SOM": round(som, 0), "implied_customers_at_SOM": round((sam / price) * adoption) if price else None}
 
 
 def size_market(data: dict, method: str, profile: str) -> dict:
@@ -144,10 +157,12 @@ def main(argv: list[str] | None = None) -> int:
     conf = _cfg.load_config() if _cfg else {}
     method = args.method or conf.get("sizing_method", "both")
     profile = args.profile or conf.get("default_profile", "b2b-saas")
-    data = SAMPLE if (args.sample or not args.input) else json.load(open(args.input))
+    if not (args.sample or args.input):
+        p.error("name your data with --input FILE, or use --sample to see the made-up example")
     try:
+        data = SAMPLE if args.sample else json.load(open(args.input, encoding="utf-8"))
         result = size_market(data, method, profile)
-    except ValueError as e:
+    except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 

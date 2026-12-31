@@ -68,14 +68,14 @@
   }
  },
  "files": {
-  "SKILL.md": "8b113c17f89558fa91a77d4694a88e96432711df5de30bf0611fe03bb057295f",
+  "SKILL.md": "438924ce59f4cc3704abd37a256d1acc1dc8a14c210925200ed86e3bc8002b5c",
   "assets/error_budget_policy.md": "14ad5e7d47c71b54e92f74ddf6b37e0f8ee7c8c3768631e3da06fd7106688cad",
   "references/composition.md": "c7512a43de6508b941d7dbd49cefdd5d798e2bc252bd7964fb637aa75a067fd0",
   "references/error_budget.md": "c8ea82b0da087c95e5b230b06e2fb79fbc34598ad1ceec21400e0a985f75e121",
-  "references/sli_design.md": "9a3015a3e4e1499bbff56e29aec39fcbc94628453d076295a16445899ac92a47",
+  "references/sli_design.md": "69176f11be3371c701c8818f2a7c882256ee22aed3cf37122e2df47209272b32",
   "references/slo_principles.md": "5a99f431d9d62bee701c60bf4d2968ec4bb183455a4a1bc4c3a354af24640cf7",
-  "scripts/error_budget_calculator.py": "d21930618cee371cbc5c13153e09bc69a7222b9c7eea626810b5c2a13fd6351f",
-  "scripts/slo_designer.py": "c38b441e43839cfbc862de4f40d99c5a25b9efa9960f6a32f74a3e91503b9f25",
-  "scripts/slo_review.py": "edcda8a19e081baff6b2e47cca850d7ba964f8b8874d51982e7ef45395b253ac"
+  "scripts/error_budget_calculator.py": "fb530468c7d32015be4ea06a8c00088f189b57ed0fcac39d4857b00a8da441b7",
+  "scripts/slo_designer.py": "565953407e960dd204ac5fed6e2861b0eb7da301c24268737c1c634fa02aae3d",
+  "scripts/slo_review.py": "66de079b33a4ed84339c8c04a94db3398e7fdfabbb57df3d0f76da60cd517a78"
  }
 }

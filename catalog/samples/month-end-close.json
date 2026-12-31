@@ -1,0 +1,616 @@
+{
+ "reconciliation_matcher.py": {
+  "title": "Bank reconciliation",
+  "about": "Matches a bank statement with the books, proves the balances and lists what is open.",
+  "needs": "Two CSV files with date, amount, ref and description, and both closing balances",
+  "problems": [
+   "A payment that was booked twice looks like an open item that will clear, and the proof still closes. Check open items yourself.",
+   "Two unrelated amounts with the same digits, such as 120 and 210, can be reported as a typing error.",
+   "The limits of 60 and 90 days are your policy, not a law.",
+   "It works in one currency."
+  ],
+  "cases": [
+   {
+    "why": "Both sides opened with 5000. Books: 5000+1000-200-789-350=4661. Bank: 5000+1000-200-798-15=4987. Bank less the open payment is 4637, books less the fee and the 9 of swapped digits are 4637. The open items add up to -350-15-9=-374.",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "4661",
+     "--source-balance",
+     "4987",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "Lee",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref,description\n2026-10-03,\"1,000.00\",INV-1,Customer receipt\n2026-10-10,-200.00,CHK-12,Rent\n2026-10-15,-789.00,,Laptop\n2026-10-28,(350.00),CHK-13,Contractor\n",
+     "bank.csv": "date,amount,ref,description\n2026-10-04,1000.00,INV-1,WIRE\n2026-10-12,-200.00,12,CHECK 12\n2026-10-16,-798.00,,CARD\n2026-10-31,-15.00,,SERVICE FEE\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "RECONCILED_WITH_ITEMS",
+     "matched": 2,
+     "proof.adjusted_source": 4637.0,
+     "proof.adjusted_gl": 4637.0,
+     "proof.unexplained_difference": 0.0,
+     "aging.0-30": -374.0,
+     "reconciling_items[].amount": [
+      -350.0,
+      -15.0,
+      -9.0
+     ],
+     "reconciling_items[].age_days": [
+      3,
+      0,
+      16
+     ]
+    }
+   },
+   {
+    "why": "The bank balance is 90 higher than its lines explain",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "4661",
+     "--source-balance",
+     "5077",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "Lee",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref,description\n2026-10-03,\"1,000.00\",INV-1,Customer receipt\n2026-10-10,-200.00,CHK-12,Rent\n2026-10-15,-789.00,,Laptop\n2026-10-28,(350.00),CHK-13,Contractor\n",
+     "bank.csv": "date,amount,ref,description\n2026-10-04,1000.00,INV-1,WIRE\n2026-10-12,-200.00,12,CHECK 12\n2026-10-16,-798.00,,CARD\n2026-10-31,-15.00,,SERVICE FEE\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "UNRECONCILED",
+     "proof.unexplained_difference": 90.0
+    }
+   },
+   {
+    "why": "Everything matches: books and bank at 5800",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "5800",
+     "--source-balance",
+     "5800",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "Lee",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref\n2026-10-03,1000,A-1\n2026-10-10,-200,A-2\n",
+     "bank.csv": "date,amount,ref\n2026-10-04,1000,A-1\n2026-10-12,-200,A-2\n"
+    },
+    "gives": {
+     "verdict": "RECONCILED",
+     "matched": 2,
+     "findings": []
+    }
+   },
+   {
+    "why": "A payment of July 14 is 17+31+30+31=109 days open on October 31, over the limit of 90",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "4760",
+     "--source-balance",
+     "5000",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "Lee",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref\n2026-07-14,-240,C-1\n",
+     "bank.csv": "date,amount,ref\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "reconciling_items[0].bucket": ">90"
+    },
+    "says": [
+     "109 days old"
+    ]
+   },
+   {
+    "why": "The same person prepared and reviewed it",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "4661",
+     "--source-balance",
+     "4987",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "sam",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref,description\n2026-10-03,\"1,000.00\",INV-1,Customer receipt\n2026-10-10,-200.00,CHK-12,Rent\n2026-10-15,-789.00,,Laptop\n2026-10-28,(350.00),CHK-13,Contractor\n",
+     "bank.csv": "date,amount,ref,description\n2026-10-04,1000.00,INV-1,WIRE\n2026-10-12,-200.00,12,CHECK 12\n2026-10-16,-798.00,,CARD\n2026-10-31,-15.00,,SERVICE FEE\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED"
+    }
+   },
+   {
+    "why": "Without balances nothing is proved",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--preparer",
+     "Sam",
+     "--reviewer",
+     "Lee",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref,description\n2026-10-03,\"1,000.00\",INV-1,Customer receipt\n2026-10-10,-200.00,CHK-12,Rent\n2026-10-15,-789.00,,Laptop\n2026-10-28,(350.00),CHK-13,Contractor\n",
+     "bank.csv": "date,amount,ref,description\n2026-10-04,1000.00,INV-1,WIRE\n2026-10-12,-200.00,12,CHECK 12\n2026-10-16,-798.00,,CARD\n2026-10-31,-15.00,,SERVICE FEE\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "MATCHING_ONLY",
+     "proof": null
+    }
+   },
+   {
+    "why": "1,250.00 without quotes breaks the columns and must not become 1",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "1",
+     "--source-balance",
+     "1",
+     "--preparer",
+     "Sam",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref\n2026-10-03,1,250.00,A-1\n",
+     "bank.csv": "date,amount,ref\n"
+    },
+    "exit": 3,
+    "says": [
+     "Put amounts and texts that contain a comma in quotes"
+    ]
+   },
+   {
+    "why": "1.234,56 is written the European way and must not become 1.23",
+    "args": [
+     "--gl",
+     "gl.csv",
+     "--source",
+     "bank.csv",
+     "--as-of",
+     "2026-10-31",
+     "--gl-balance",
+     "1",
+     "--source-balance",
+     "1",
+     "--preparer",
+     "Sam",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "gl.csv": "date,amount,ref\n2026-10-03,\"1.234,56\",A-1\n",
+     "bank.csv": "date,amount,ref\n"
+    },
+    "exit": 3,
+    "says": [
+     "not written like 1,234.56"
+    ]
+   }
+  ]
+ },
+ "flux_analyzer.py": {
+  "title": "Explain changes between months",
+  "about": "Finds accounts that changed a lot and checks that each change has a real explanation.",
+  "needs": "A CSV file with account, current and prior, and if possible explanation, evidence and owner",
+  "problems": [
+   "It checks that an explanation has a number in it, not that it is true. Any digit is enough, such as Q4.",
+   "An empty amount counts as 0.",
+   "10% and 10,000 are only the default. Set your own limits.",
+   "The auditing rule named in its help text was not checked against the current version."
+  ],
+  "cases": [
+   {
+    "why": "Limits 10% and 10,000. Subscriptions +130,000 (11.6%) is explained with a source. Hosting +41,000 (29.1%) only says timing. Contractors +3,000 is small. Travel +26,500 (28.8%) has no number. Prepaid goes from 22,000 to -4,000 with no words. Accruals +54,000 (36%) lacks a source.",
+    "args": [
+     "--input",
+     "t.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "account,name,current,prior,explanation,evidence,owner\n4000,Subscriptions,\"1,250,000\",1120000,Six new contracts worth 130k,crm-oct.xlsx,Sam\n5100,Hosting,182000,141000,timing,,Priya\n6200,Contractors,64000,61000,,,Dana\n6300,Travel,118500,92000,More trips than usual,,Dana\n1500,Prepaid,(4000),22000,,,Lee\n2100,Accruals,-96000,-150000,Released 54k after the settlement,,Lee\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "INCOMPLETE",
+     "material": 5,
+     "failing": 3,
+     "unevidenced": 1,
+     "not_material": [
+      "6200"
+     ],
+     "material_lines[].account": [
+      "4000",
+      "2100",
+      "5100",
+      "6300",
+      "1500"
+     ],
+     "material_lines[].explanation_status": [
+      "OK",
+      "NO_EVIDENCE",
+      "BOILERPLATE",
+      "NO_DRIVER",
+      "MISSING"
+     ],
+     "material_lines[].pct": [
+      11.6,
+      36.0,
+      29.1,
+      28.8,
+      -118.2
+     ]
+    }
+   },
+   {
+    "why": "Exactly 10% and 10,000 counts, 9,999 does not",
+    "args": [
+     "--input",
+     "t.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "account,name,current,prior,explanation,evidence,owner\n1,A,110000,100000,New lease from 1 October for 10k,lease.pdf,Sam\n2,B,19999,10000,,,Sam\n"
+    },
+    "gives": {
+     "verdict": "COMPLETE",
+     "material": 1,
+     "not_material": [
+      "2"
+     ]
+    }
+   },
+   {
+    "why": "The reviewer owns the changed account",
+    "args": [
+     "--input",
+     "t.csv",
+     "--reviewer",
+     "sam",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "account,name,current,prior,explanation,evidence,owner\n1,A,110000,100000,New lease for 10k,lease.pdf,Sam\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "INCOMPLETE",
+     "self_review": [
+      "1"
+     ]
+    }
+   },
+   {
+    "why": "1,250,000 without quotes must not become 1",
+    "args": [
+     "--input",
+     "t.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "t.csv": "account,current,prior\n1,1,250,000\n"
+    },
+    "exit": 3,
+    "says": [
+     "more values than columns"
+    ]
+   }
+  ]
+ },
+ "close_calendar_planner.py": {
+  "title": "Month-end calendar",
+  "about": "Orders the tasks of a month-end close, gives each a date and shows which chain sets the end.",
+  "needs": "A JSON file with tasks, owners, days of work and what each waits for",
+  "problems": [
+   "Each task starts as soon as it can, also when its owner is busy. If it reports an over-booked owner, the real end is later.",
+   "Weekends are Saturday and Sunday. Public holidays must be listed."
+  ],
+  "cases": [
+   {
+    "why": "b takes 2 days, then c 1.5, so the end is after 3.5 days, on workday 4. d ends after 1.5 and could wait 2 days, a could wait 1. From Monday November 2 with a holiday on Wednesday, workday 4 is Friday November 6. Sam has 2 of 3.5 days, 57%, of the chain.",
+    "args": [
+     "--plan",
+     "p.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "close_start": "2026-11-02",
+      "target_wd": 4,
+      "holidays": [
+       "2026-11-04"
+      ],
+      "tasks": [
+       {
+        "id": "a",
+        "owner": "Dana",
+        "duration_days": 1,
+        "depends_on": []
+       },
+       {
+        "id": "b",
+        "owner": "Sam",
+        "duration_days": 2,
+        "depends_on": []
+       },
+       {
+        "id": "c",
+        "owner": "Lee",
+        "duration_days": 1.5,
+        "depends_on": [
+         "a",
+         "b"
+        ]
+       },
+       {
+        "id": "d",
+        "owner": "Dana",
+        "duration_days": 0.5,
+        "depends_on": [
+         "a"
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "AT_RISK",
+     "close_wd": 4,
+     "close_date": "2026-11-06",
+     "critical_path": [
+      "b",
+      "c"
+     ],
+     "schedule[].id": [
+      "a",
+      "b",
+      "d",
+      "c"
+     ],
+     "schedule[].slack_days": [
+      1.0,
+      0.0,
+      2.0,
+      0.0
+     ],
+     "schedule[].finish_wd": [
+      1,
+      2,
+      2,
+      4
+     ],
+     "findings[].id": [
+      "C6"
+     ]
+    },
+    "says": [
+     "57%"
+    ]
+   },
+   {
+    "why": "The chain needs 3 days, the target is 2. b has no owner, and Dana checks her own key task.",
+    "args": [
+     "--plan",
+     "p.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "target_wd": 2,
+      "tasks": [
+       {
+        "id": "a",
+        "owner": "Dana",
+        "duration_days": 1,
+        "depends_on": [],
+        "key_control": true,
+        "reviewer": "dana"
+       },
+       {
+        "id": "b",
+        "owner": "",
+        "duration_days": 1,
+        "depends_on": [
+         "a"
+        ]
+       },
+       {
+        "id": "c",
+        "owner": "Lee",
+        "duration_days": 1,
+        "depends_on": [
+         "b"
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "close_wd": 3,
+     "findings[].id": [
+      "C1",
+      "C2",
+      "C5"
+     ]
+    }
+   },
+   {
+    "why": "Dana has two whole days of work on the first day",
+    "args": [
+     "--plan",
+     "p.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "tasks": [
+       {
+        "id": "a",
+        "owner": "Dana",
+        "duration_days": 1,
+        "depends_on": []
+       },
+       {
+        "id": "b",
+        "owner": "Dana",
+        "duration_days": 1,
+        "depends_on": []
+       },
+       {
+        "id": "c",
+        "owner": "Lee",
+        "duration_days": 1,
+        "depends_on": [
+         "a",
+         "b"
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "findings[].id": [
+      "C4"
+     ]
+    },
+    "says": [
+     "WD1 (2.0d)"
+    ]
+   },
+   {
+    "why": "a waits for b and b for a",
+    "args": [
+     "--plan",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "tasks": [
+       {
+        "id": "a",
+        "owner": "Dana",
+        "duration_days": 1,
+        "depends_on": [
+         "b"
+        ]
+       },
+       {
+        "id": "b",
+        "owner": "Sam",
+        "duration_days": 1,
+        "depends_on": [
+         "a"
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 3,
+    "says": [
+     "cycle among: a, b"
+    ]
+   },
+   {
+    "why": "A task without days of work must not count as 0",
+    "args": [
+     "--plan",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "tasks": [
+       {
+        "id": "a",
+        "owner": "Dana"
+       }
+      ]
+     }
+    },
+    "exit": 3,
+    "says": [
+     "duration_days is needed"
+    ]
+   }
+  ]
+ }
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """discount_approval_router.py - Route a discount request to the right human(s).
 
 Stdlib-only. Outputs the NAMED APPROVER CHAIN, the hop where this deal lands,
@@ -145,6 +146,9 @@ def route_discount(deal: dict, profile_name: str = "saas") -> RoutingResult:
             landing = b
             break
 
+    if pct > landing["max_pct"]:
+        raise SystemExit(f"error: policy_thresholds end at {landing['max_pct']:g}%, but the discount is {pct:g}%")
+
     chain: list[str] = []
     days = 0
     for b in bands:
@@ -195,8 +199,8 @@ def route_discount(deal: dict, profile_name: str = "saas") -> RoutingResult:
         f"Discount {pct:.1f}% landed in the '{landing['approver']}' band "
         f"(<= {landing['max_pct']:.1f}%).",
     ]
-    if pct > 50.0:
-        notes.append("Discount > 50%: CFO/CRO MUST sign and Finance should re-run unit economics.")
+    if landing is bands[-1]:
+        notes.append(f"Highest discount band: {landing['approver']} must sign and Finance should re-run unit economics.")
 
     return RoutingResult(
         deal_id=str(deal.get("deal_id", "UNSPECIFIED")),
@@ -245,11 +249,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if not args.sample and not args.input:
+        parser.error("give --input FILE, or --sample for the built-in example")
+    if args.sample:
         deal = SAMPLE_INPUT
     else:
-        with open(args.input) as f:
+        with open(args.input, encoding="utf-8") as f:
             deal = json.load(f)
+        if not isinstance(deal, dict):
+            parser.error("--input must hold one JSON object")
+        if "deal_size_arr" not in deal and "arr" in deal:
+            deal["deal_size_arr"] = deal["arr"]
+        for key, low, high in (("discount_pct", 0, 100), ("deal_size_arr", 0, 10**12)):
+            value = deal.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+                parser.error(f"{key} must be a number from {low} to {high}, not {value!r}")
 
     result = route_discount(deal, args.profile)
     if args.output == "json":

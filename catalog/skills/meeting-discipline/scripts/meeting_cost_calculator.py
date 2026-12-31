@@ -151,6 +151,12 @@ def main(argv: List[str]) -> int:
                    help="A named meeting owner is accountable for outcome + follow-through")
     p.add_argument("--sample", action="store_true", help="Run the embedded sample (a MEET scenario)")
     p.add_argument("--json", action="store_true", help="Emit machine-readable JSON instead of text")
+
+    def wrong_use(message: str) -> None:
+        print(f"error: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+    p.error = wrong_use
     args = p.parse_args(argv)
 
     if args.sample:
@@ -158,6 +164,9 @@ def main(argv: List[str]) -> int:
     elif args.attendees is not None and args.minutes is not None:
         if args.attendees < 1 or args.minutes < 1:
             print("error: --attendees and --minutes must both be >= 1", file=sys.stderr)
+            return 1
+        if not 0 <= args.avg_rate < float("inf"):
+            print("error: --avg-rate must be 0 or more", file=sys.stderr)
             return 1
         vals = dict(attendees=args.attendees, minutes=args.minutes, avg_rate=args.avg_rate,
                     include_refocus=args.include_refocus, has_decision=args.has_decision,

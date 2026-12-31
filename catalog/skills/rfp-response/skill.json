@@ -65,13 +65,13 @@
   }
  },
  "files": {
-  "SKILL.md": "3be2331e9bd6697661fcf51ef098fd9f6c514827ee0d7d04b5b05215161884ad",
+  "SKILL.md": "eacfa9e29ad61f3e742cdf53fce67003264fc292d35117e448804b45c56d1c05",
   "assets/rfp_intake_template.md": "e530f70ebddac245394f351cfe2c1f6a06d2365497350ed4f2efc86d41352704",
   "references/rfp_anti_patterns.md": "482ace936ca2fa53f182045ca22aa2decc70fd668a0c1c5b5835f3553b687d49",
   "references/rfp_strategy_canon.md": "977e2ebe7b21bb27a35f935b169a610d7b600f82788638d5749adcab16a0671e",
   "references/shipley_method_canon.md": "0b8c07aa16df5d14fd62f110b60b9b8b587a94e056237bd06b2d58d5c6552709",
-  "scripts/response_drafter.py": "cf2a34884b86f7e1d97961ed9847f739cbd53f67a6e1ded04adae4df34cb3d6f",
-  "scripts/rfp_parser.py": "cc6dca6cdddcc9f0d083fb44bd600e4a9e2bd82de17373bd4afb647faa81e568",
-  "scripts/winrate_predictor.py": "e494d317a491c7609e4afcb7b1c293b23ea5fcb4d0e2c3b112016c7dc568de6a"
+  "scripts/response_drafter.py": "86d04b2c0551a6434f084ea098c0d302d4128dc008ac08436a71025c2caef56e",
+  "scripts/rfp_parser.py": "4b01fc8d22b75c937a6d048090d88b1126f5d1e63c08ac202442cd35ac96147f",
+  "scripts/winrate_predictor.py": "76605f5eeaefb528a63636ba807d8173c5b1b189b3bd4f61a637cda198b38631"
  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """locale_sync.py - check translation files against the source locale before a release.
 
 Reads JSON / ARB (nested or flat, i18next or ICU), Java .properties, Apple
@@ -676,7 +677,7 @@ def discover(paths):
         elif os.path.isfile(p):
             files.append(p)
         else:
-            raise SystemExit(f'error: {p} not found')
+            raise ValueError(f'{p} not found')
     return sorted(set(files))
 
 

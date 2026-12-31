@@ -8,15 +8,11 @@ QPS, tenancy, data sensitivity, pattern preference) against profile JSON
 files in ../profiles/ and returns a ranked recommendation with SLO floor,
 anti-patterns, named approvers, and kill criteria.
 
-Karpathy discipline:
-  - #1 Think Before Coding: requires the seven forcing-question answers as
-    inputs. Refuses to recommend without read/write ratio + QPS.
-  - #4 Goal-Driven Execution: every recommendation prints the SLO floor
-    (p50/p95/p99 latency + uptime + RPO/RTO).
-
-Matt Pocock discipline:
-  - Never auto-approves. Production schema changes always name the human
-    chain (tech-lead + on-call + DBA).
+Rules:
+  - The answers to the questions are inputs. Without read/write ratio and QPS
+    there is no recommendation.
+  - Every recommendation prints its targets for latency and uptime.
+  - It approves nothing. It names who should.
 
 Usage:
     python backend_decision_engine.py --help
@@ -58,7 +54,7 @@ class Inputs:
         # Microservices threshold (Newman, MonolithFirst)
         if self.pattern_preference == "microservices" and self.team_size < 30:
             kills.append(
-                f"microservices with team size {self.team_size}: Sam Newman's MonolithFirst rule — "
+                f"microservices with team size {self.team_size}: a common rule of thumb says to "
                 "extract a service only when (a) team >= 30 AND (b) bounded context proven independent "
                 "AND (c) platform team exists. Reduce to modular monolith."
             )
@@ -71,7 +67,7 @@ class Inputs:
         if self.data_sensitivity in ("phi", "pci") and self.team_size < 4:
             kills.append(
                 f"data sensitivity {self.data_sensitivity!r} with team size {self.team_size}: regulated workloads "
-                "require named compliance owner + DBA + security review. Escalate to ra-qm-team or cs-ciso-advisor."
+                "require named compliance owner + DBA + security review. Ask someone who knows these rules before you go on."
             )
         # QPS realism
         if self.qps_p99 > 5000 and self.pattern_preference == "modular-monolith":
@@ -107,6 +103,11 @@ def load_profiles() -> dict[str, dict[str, Any]]:
     return profiles
 
 
+def fits(value: str, target: str) -> bool:
+    """Is a choice one of those that a profile names, such as `a-or-b`?"""
+    return any(value == one or value.startswith(one) or one.endswith(value) for one in target.split("-or-"))
+
+
 def score_profile(profile: dict[str, Any], inputs: Inputs) -> Match:
     name = profile.get("profile_name", "unknown")
     c = profile.get("constraints", {})
@@ -130,7 +131,7 @@ def score_profile(profile: dict[str, Any], inputs: Inputs) -> Match:
         check(f"team_size <= {c['team_size_max']}", inputs.team_size <= c["team_size_max"], weight=2.0)
     if "tenancy" in c:
         target = c["tenancy"]
-        ok = inputs.tenancy in target or target in inputs.tenancy
+        ok = fits(inputs.tenancy, target)
         check(f"tenancy ~ {target}", ok, weight=1.5)
     if "data_sensitivity_tier_max" in c:
         tier_order = {"public": 0, "internal": 1, "pii-only": 2, "pii": 2, "phi": 3, "pci": 3, "regulated": 4}
@@ -138,7 +139,7 @@ def score_profile(profile: dict[str, Any], inputs: Inputs) -> Match:
         check(f"data_sensitivity <= {c['data_sensitivity_tier_max']}", ok, weight=1.0)
     if "pattern" in c:
         target = c["pattern"]
-        ok = inputs.pattern_preference in target or target in inputs.pattern_preference
+        ok = fits(inputs.pattern_preference, target)
         check(f"pattern ~ {target}", ok, weight=2.0)
     if "qps_p99_min" in c:
         check(f"qps_p99 >= {c['qps_p99_min']}", inputs.qps_p99 >= c["qps_p99_min"], weight=1.5)
@@ -170,8 +171,7 @@ def score_profile(profile: dict[str, Any], inputs: Inputs) -> Match:
         tokens: set[str] = set()
         for field in language_fields:
             tokens.update(field.replace("_", "-").split("-"))
-        if lang in tokens:
-            check(f"stack-language matches '{inputs.language_preference}'", True, weight=1.0)
+        check(f"stack-language matches '{inputs.language_preference}'", lang in tokens, weight=1.0)
 
     score = w_matched / w_total if w_total > 0 else 0.0
     return Match(
@@ -193,7 +193,7 @@ def render_markdown(inputs: Inputs, matches: list[Match], kills: list[str]) -> s
     L: list[str] = []
     L.append("# Backend Stack Decision")
     L.append("")
-    L.append("## Inputs (your assumptions, Karpathy #1)")
+    L.append("## Inputs (your assumptions)")
     L.append("")
     for k, v in asdict(inputs).items():
         L.append(f"- **{k}**: `{v}`")
@@ -246,7 +246,7 @@ def render_markdown(inputs: Inputs, matches: list[Match], kills: list[str]) -> s
         L.append("")
     thresh = top.profile_data.get("success_thresholds", {})
     if thresh:
-        L.append("## Verifiable SLO floor (Karpathy #4)")
+        L.append("## Targets to check (rules of thumb)")
         L.append("")
         for k, v in thresh.items():
             L.append(f"- `{k}` = {v}")
@@ -257,13 +257,6 @@ def render_markdown(inputs: Inputs, matches: list[Match], kills: list[str]) -> s
         L.append("")
         for k, v in approvers.items():
             L.append(f"- **{k}**: {v}")
-        L.append("")
-    canon = top.profile_data.get("canon_references", [])
-    if canon:
-        L.append("## Canon")
-        L.append("")
-        for c in canon:
-            L.append(f"- {c}")
         L.append("")
     L.append("---")
     L.append("")

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """directional_recommendation_validator.py — Verify reflect output ends with discipline.
 
 Stdlib-only. Validates that a reflect-skill output:
@@ -36,12 +37,14 @@ RECOMMENDATION_PATTERNS = {
         r"\bproceed\b",
     ],
     "pivot": [
+        r"\bpivot\b\.?\s*$",
         r"\bpivot\s+(to|toward|away from)\b",
         r"\bchange\s+(direction|course|approach)\b",
         r"\bredirect\b",
         r"\bswitch\s+to\b",
     ],
     "pause": [
+        r"\bpause\b\.?\s*$",
         r"\bpause\s+(for|to|until)\b",
         r"\bstop\s+(to|and)\s+(answer|consider|address)\b",
         r"\bhalt\s+(for|to|until)\b",
@@ -80,8 +83,6 @@ BULLET_PATTERNS = [
 
 EVIDENCE_PATTERNS = [
     r"\b(turn|message|line)\s+\d+\b",
-    r"\bat\s+turn\s+\d+\b",
-    r"\bin\s+(turn|message)\s+\d+\b",
     r"\bin\s+the\s+(first|second|third|fourth|fifth|earlier|later)\s+(turn|message|exchange)\b",
     r"\boriginal\s+(goal|frame|framing)\b",
     r"\bat\s+the\s+(start|beginning|outset)\b",
@@ -97,15 +98,11 @@ def validate(output: str) -> Dict[str, Any]:
     # Rule 1: Closing recommendation present
     output_lower = output.lower()
     last_chunk = output[-400:]
-    last_chunk_lower = last_chunk.lower()
-    detected_recommendation = None
-    for rec_type, patterns in RECOMMENDATION_PATTERNS.items():
-        for p in patterns:
-            if re.search(p, last_chunk_lower, re.IGNORECASE):
-                detected_recommendation = rec_type
-                break
-        if detected_recommendation:
-            break
+    # Negated verbs are no recommendation, and the last recommendation in the text is the closing one.
+    last_chunk_lower = re.sub(r"\b(do not|don'?t|cannot|can'?t|should not|shouldn'?t|never|before you)\s+(continue|proceed|keep going|pivot|pause)\b", " ", last_chunk.lower())
+    found = [(m.start(), rec_type) for rec_type, patterns in RECOMMENDATION_PATTERNS.items()
+             for p in patterns for m in re.finditer(p, last_chunk_lower)]
+    detected_recommendation = max(found)[1] if found else None
 
     if detected_recommendation:
         add("closing-recommendation", "PASS", f"Detected '{detected_recommendation}' recommendation in closing.")

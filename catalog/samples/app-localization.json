@@ -1,0 +1,254 @@
+{
+ "hardcoded_strings.py": {
+  "title": "Untranslated text",
+  "about": "Finds text in web pages and components that was written directly and cannot be translated.",
+  "needs": "Source folder",
+  "problems": [
+   "Reads the text of the files, not the program, so it can miss texts and report wrong ones. Look at each finding",
+   "Texts in plain variables, in other file types and from the server are not found"
+  ],
+  "cases": [
+   {
+    "why": "Planted: one text (line 6), one placeholder (line 7), one date without a language (line 8). The translated title, the code sample and the line marked i18n-ignore must not be reported. Two errors, so exit 4.",
+    "args": [
+     "src",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "src/Cart.tsx": "export function Cart({ total }) {\n  const { t } = useTranslation();\n  return (\n    <section>\n      <h2>{t('cart.title')}</h2>\n      <p>Your cart is empty</p>\n      <input placeholder=\"Search products\" />\n      <time>{new Date().toLocaleDateString()}</time>\n      <code>npm run build</code>\n      <b>Beta only</b> {/* i18n-ignore */}\n    </section>\n  );\n}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "errors": 2,
+     "warnings": 1,
+     "by_code": {
+      "TEXT": 1,
+      "ATTR": 1,
+      "LOCALE_DEFAULT": 1
+     }
+    },
+    "says": [
+     "Your cart is empty",
+     "Search products"
+    ],
+    "never": [
+     "npm run build",
+     "Beta only"
+    ]
+   },
+   {
+    "why": "Only translated text.",
+    "args": [
+     "src",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "src/A.tsx": "export const A = () => {\n  return <h1>{t('a.title')}</h1>;\n};\n"
+    },
+    "gives": {
+     "verdict": "PASS",
+     "files_scanned": 1,
+     "findings": []
+    }
+   },
+   {
+    "why": "Nothing to check is not a pass.",
+    "args": [
+     "src"
+    ],
+    "files": {
+     "src/a.txt": "Hello there"
+    },
+    "exit": 3,
+    "never": [
+     "PASS"
+    ],
+    "says": [
+     "error: no .jsx"
+    ]
+   }
+  ]
+ },
+ "locale_sync.py": {
+  "title": "Translation check",
+  "about": "Compares translation files with the source language: missing texts, wrong placeholders, missing plural forms.",
+  "needs": "Folder with one file per language",
+  "problems": [
+   "Checks form, not whether a translation is good",
+   "If several folders hold files with the same name, all are compared with the first source file found, so check one feature folder at a time",
+   "A text that is the same as the source is only a warning"
+  ],
+  "cases": [
+   {
+    "why": "German lacks checkout and has {{nam}} instead of {{name}}: two errors and nothing else. German needs only one and other, which are there.",
+    "args": [
+     "loc",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "loc/en.json": {
+      "title": "Your cart",
+      "checkout": "Check out",
+      "welcome": "Hello {{name}}",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items"
+     },
+     "loc/de.json": {
+      "title": "Dein Warenkorb",
+      "welcome": "Hallo {{nam}}",
+      "items_one": "{{count}} Artikel",
+      "items_other": "{{count}} Artikel"
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "errors": 2,
+     "warnings": 0,
+     "findings[].code": [
+      "MISSING_KEY",
+      "PLACEHOLDER_MISMATCH"
+     ],
+     "findings[].key": [
+      "checkout",
+      "welcome"
+     ]
+    }
+   },
+   {
+    "why": "Polish counts 1 (one), 2 to 4 (few) and 5 or more (many). Only one and other are there, so few and many are missing.",
+    "args": [
+     "loc",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "loc/en.json": {
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items"
+     },
+     "loc/pl.json": {
+      "items_one": "{{count}} rzecz",
+      "items_other": "{{count}} rzeczy"
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "errors": 2,
+     "findings[].code": [
+      "PLURAL_MISSING",
+      "PLURAL_MISSING"
+     ]
+    },
+    "says": [
+     "items_few",
+     "items_many"
+    ]
+   },
+   {
+    "why": "Everything there and different: pass.",
+    "args": [
+     "loc",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "loc/en.json": {
+      "title": "Your cart"
+     },
+     "loc/fr.json": {
+      "title": "Votre panier"
+     }
+    },
+    "gives": {
+     "verdict": "PASS",
+     "compared.#": 1
+    }
+   },
+   {
+    "why": "The folder does not exist.",
+    "args": [
+     "nowhere"
+    ],
+    "exit": 3,
+    "says": [
+     "nowhere not found"
+    ]
+   }
+  ]
+ },
+ "pseudo_localize.py": {
+  "title": "Test language",
+  "about": "Makes a made-up language from your texts, so you see untranslated or cut-off text before you pay for translation.",
+  "needs": "The source language file",
+  "problems": [
+   "In .properties files, lines without = or : stay as they are",
+   "A percent sign followed by a word, as in 50% discount, is taken for a placeholder and stays partly plain",
+   "It only writes the file. You have to look at the app yourself"
+  ],
+  "cases": [
+   {
+    "why": "'Save {{n}} files' has 5+6 = 11 letters and spaces outside the placeholder. Up to 20 the text grows by 80%: 8.8, so 9 filler signs. Letters get accents, {{n}} stays, brackets around.",
+    "args": [
+     "en.json"
+    ],
+    "files": {
+     "en.json": {
+      "a": {
+       "b": "Save {{n}} files"
+      },
+      "n": 3
+     }
+    },
+    "gives": {
+     "a.b": "[[Şȧṽḗ {{n}} ƒīŀḗş ~·~·~·~·~]]",
+     "n": 3
+    }
+   },
+   {
+    "why": "In a plural text only the words change, not the control words plural, one and other.",
+    "args": [
+     "en.json",
+     "--no-expand",
+     "--no-brackets"
+    ],
+    "files": {
+     "en.json": {
+      "m": "{n, plural, one {# file} other {# files}}"
+     }
+    },
+    "gives": {
+     "m": "{n, plural, one {# ƒīŀḗ} other {# ƒīŀḗş}}"
+    }
+   },
+   {
+    "why": "Cafe with an accent written as \\u00e9 must stay the same sign: C, a, f become U+0187, U+0227, U+0192 and \\u00e9 stays.",
+    "args": [
+     "m.properties",
+     "--no-expand",
+     "--no-brackets"
+    ],
+    "files": {
+     "m.properties": "name=Caf\\u00e9\n"
+    },
+    "says": [
+     "name=\\u0187\\u0227\\u0192\\u00e9\n"
+    ]
+   },
+   {
+    "why": "No file.",
+    "args": [
+     "none.json"
+    ],
+    "exit": 3,
+    "says": [
+     "error: give a source locale file"
+    ]
+   }
+  ]
+ }
+}

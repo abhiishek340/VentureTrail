@@ -60,8 +60,8 @@
   }
  },
  "files": {
-  "SKILL.md": "1c8af91021fac0594e7806c9610b64ad405e7ceaf17f0fe2bb2c3061ee88c9e6",
+  "SKILL.md": "0bfe98d488d86702863cefef74994eb6d379b9a93d75ccd4c07d46b158886b20",
   "references/scenario-planning.md": "36666ee887908386fb6b835749e98ffe16ea7989c4189128b99de3f4354e6944",
-  "scripts/scenario_modeler.py": "7fcaf02add160d8edebf2f1af857afa2fde05a5b7aad599bba0f4294fa57729a"
+  "scripts/scenario_modeler.py": "7c4e134a68752e0e0c68a00fb7a9991229c69c26e6e27882a3a91aba1b478544"
  }
 }

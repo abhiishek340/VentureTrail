@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Block a merge when the candidate agent is measurably worse than baseline.
 
 "The pass rate went from 82% to 79%" is not a finding until you know whether
@@ -44,11 +45,16 @@ import math
 import sys
 from collections import defaultdict
 
-# Two-sided 95% t critical values by degrees of freedom; z beyond 30.
+# Two-sided 95% t critical values by degrees of freedom; a series around z beyond 30.
 T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306,
        9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
        16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074,
        23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042}
+
+
+def t95(df):
+    z = 1.959964
+    return T95.get(df) or z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2)
 
 
 def _sample():
@@ -81,6 +87,8 @@ def load_jsonl(path):
                         rows.append(json.loads(line))
                     except json.JSONDecodeError as exc:
                         _fail(f"{path}:{n}: not valid JSON ({exc.msg})")
+                    if not isinstance(rows[-1], dict):
+                        _fail(f"{path}:{n}: every line must be a JSON object")
     except OSError as exc:
         _fail(f"cannot read {path}: {exc.strerror}")
     return rows
@@ -123,7 +131,7 @@ def check_quarantine(entries, critical, today):
         if cid in critical:
             problems.append(f"{cid}: critical cases cannot be quarantined")
             continue
-        if not str(e.get("owner", "")).strip() or not str(e.get("expires", "")).strip():
+        if not str(e.get("owner") or "").strip() or not str(e.get("expires") or "").strip():
             problems.append(f"{cid}: quarantine needs an owner and an expiry date")
             continue
         try:
@@ -174,7 +182,7 @@ def gate(base_rows, cand_rows, quarantine, tolerance, max_cost_increase, allow_m
     mean = sum(diffs) / n
     sd = math.sqrt(sum((d - mean) ** 2 for d in diffs) / (n - 1)) if n > 1 else 0.0
     se = sd / math.sqrt(n) if n else 0.0
-    tcrit = T95.get(n - 1, 1.96) if n > 1 else float("inf")
+    tcrit = t95(n - 1) if n > 1 else float("inf")
     ci = (mean - tcrit * se, mean + tcrit * se) if n > 1 else (float("-inf"), float("inf"))
     mcnemar_p = mcnemar_one_sided(flips_bad, flips_good)
 
@@ -186,15 +194,17 @@ def gate(base_rows, cand_rows, quarantine, tolerance, max_cost_increase, allow_m
         blocks.append(f"significant drop: mean per-case delta {mean:+.3f}, 95% CI [{ci[0]:+.3f}, {ci[1]:+.3f}]")
     elif mean <= -tolerance:
         needed = math.ceil(((1.96 + 0.84) * sd / abs(mean)) ** 2) if sd > 0 else n
-        warns.append(f"drop of {mean:+.3f} exceeds tolerance {tolerance} but CI [{ci[0]:+.3f}, {ci[1]:+.3f}] "
+        warns.append(f"drop of {mean:+.3f} exceeds tolerance {tolerance}, but one case says nothing about the spread; add cases" if n == 1 else
+                     f"drop of {mean:+.3f} exceeds tolerance {tolerance} but CI [{ci[0]:+.3f}, {ci[1]:+.3f}] "
                      f"includes 0; about {needed} cases needed to detect it at 80% power")
     if ci[0] > 0:
         notes.append(f"significant improvement: mean delta {mean:+.3f}")
     if n < 10:
         notes.append(f"only {n} gated cases; small samples detect only large regressions")
 
-    bc = [base[c]["cost"] / base[c]["cost_n"] for c in gated if base[c]["cost_n"]]
-    cc = [cand[c]["cost"] / cand[c]["cost_n"] for c in gated if cand[c]["cost_n"]]
+    priced = [c for c in gated if base[c]["cost_n"] and cand[c]["cost_n"]]
+    bc = [base[c]["cost"] / base[c]["cost_n"] for c in priced]
+    cc = [cand[c]["cost"] / cand[c]["cost_n"] for c in priced]
     cost = None
     if bc and cc and sum(bc) > 0:
         change = (sum(cc) / len(cc)) / (sum(bc) / len(bc)) - 1

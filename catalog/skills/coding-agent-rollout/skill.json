@@ -75,6 +75,6 @@
   "references/mcp_and_plugin_governance.md": "011997e17c702e9871fd78a871bb05e65446b378e9dbbcd59c0cab5fa31f8267",
   "references/memory_and_adoption.md": "cc4a8a08ddeb2e7b3bf48db0a30863f4ddc2a4b77315166b0c2dec89857c0797",
   "references/settings_and_permissions.md": "e064615b9ccb7bed02d2538f1d1e1cd3e1433647208a9be3abb0a5042e222fcf",
-  "scripts/adoption_tracker.py": "29ae372baf554e6921f9375e2d2073d52b9c224a5f8461bd6ba47af4f1219e2f"
+  "scripts/adoption_tracker.py": "ebe862cb01bda2dad4dfd9151b149917bf140b9876333f3fac0adb5fe3f1cf05"
  }
 }

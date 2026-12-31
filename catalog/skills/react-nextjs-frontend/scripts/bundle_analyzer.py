@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Frontend Bundle Analyzer
 
@@ -49,7 +50,7 @@ HEAVY_PACKAGES = {
     },
     "chart.js": {
         "size": "180KB",
-        "alternative": "recharts (bundled with React) or lightweight-charts",
+        "alternative": "Register only the chart parts you use, or a small library such as uPlot",
         "reason": "Consider if you need all chart types"
     },
     "three": {
@@ -134,7 +135,8 @@ def analyze_dependencies(package_json: Dict) -> Dict:
     # Check for dev dependencies in production
     for pkg in deps.keys():
         for dev_pattern in DEV_ONLY_PACKAGES:
-            if dev_pattern in pkg:
+            base = dev_pattern.rstrip("/")
+            if pkg == base or pkg.startswith(base + "/"):
                 warnings.append({
                     "package": pkg,
                     "type": "dev_in_production",
@@ -144,7 +146,7 @@ def analyze_dependencies(package_json: Dict) -> Dict:
     # Check for optimization opportunities
     for pkg in deps.keys():
         for opt_pkg, opt_tip in PACKAGE_OPTIMIZATIONS.items():
-            if opt_pkg in pkg:
+            if pkg == opt_pkg:
                 optimizations.append({
                     "package": pkg,
                     "tip": opt_tip
@@ -297,7 +299,7 @@ def print_report(analysis: Dict) -> None:
     print("=" * 60)
     print("FRONTEND BUNDLE ANALYSIS REPORT")
     print("=" * 60)
-    print(f"\nBundle Health Score: {score}/100 ({grade})")
+    print(f"\nDependency Score: {score}/100 ({grade}), a rule of thumb from package names")
 
     deps = analysis["dependencies"]
     print(f"\nDependencies: {deps['total_dependencies']} production, {deps['total_dev_dependencies']} dev")
@@ -342,7 +344,7 @@ def print_report(analysis: Dict) -> None:
     # Summary
     print("\n--- RECOMMENDATIONS ---")
     if score >= 90:
-        print("  Bundle is well-optimized!")
+        print("  Nothing on the known list stands out. The real bundle was not measured.")
     elif deps["issues"]:
         print("  1. Replace heavy dependencies with lighter alternatives")
     if deps["warnings"]:
@@ -389,8 +391,9 @@ def main():
     analysis = {
         "project": str(project_dir),
         "dependencies": analyze_dependencies(package_json),
-        "nextjs": check_nextjs_config(project_dir)
     }
+    if "next" in {**package_json.get("dependencies", {}), **package_json.get("devDependencies", {})}:
+        analysis["nextjs"] = check_nextjs_config(project_dir)
 
     if args.verbose:
         analysis["imports"] = analyze_imports(project_dir)

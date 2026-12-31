@@ -658,7 +658,7 @@
 "I need a service that takes orders and stores them"
 ],
 "origin": "adapted",
-"terms": "200m 500m 600m 800m async authenticat backend burst canon consumer crud customizat databas ddia django eng erd fastapi forc grill harden index karpathy kleppman latency library matt microservic middlewar migrat modular monolith openapi owasp p95 p99 pci phi pii pocock postgr qps query ratio rpo rto scaffold schema security sensitivity seven sli slo sql summaris tenancy tenant threat verifiabl workbook"
+"terms": "200m 500m 600m 800m approver async authenticat backend burst canon consumer crud customizat databas ddia django eng engin erd express fastapi forc grill harden index karpathy kleppman latency library matt microservic middlewar migrat modular monolith openapi owasp p99 pci phi pii pocock postgr profil qps query ratio rpo rto scaffold schema security sensitivity slo sql tenancy tenant threat verifiabl workbook"
 },
 {
 "id": "beachhead-segment",
@@ -1589,7 +1589,7 @@
 "Prospects keep saying the other vendor is cheaper. What do we reply?"
 ],
 "origin": "adapted",
-"terms": "advantag approach area battlecard bold bullet capability capterra cheaper competitiv competitor concis confluenc counter deal differentiator easy excel featur fund hidden highlight icp important innovat lack landmin lose loss mark mitigat notion objection offering ownership plant position pric print proof prospect recent reddit rep research respond roi sale scannabl search sentiment spe strength tend tie tip weakness web win winner"
+"terms": "advantag approach area battlecard bold bullet capability capterra cheaper competitiv competitor concis confluenc counter deal differentiator easy establish excel featur fund hidden highlight icp important innovat lack landmin lose loss mitigat notion objection offering ownership plant position pric print proof prospect recent reddit rep research respond roi sale scannabl search sentiment spe strength tend tie tip weakness web win winner"
 },
 {
 "id": "competitor-monitoring",
@@ -1981,7 +1981,7 @@
 "Prepare a quarterly review for our biggest customer."
 ],
 "origin": "adapted",
-"terms": "adoption algorithmic arr attendanc avg calculator calibrat churn commercial crm csat csm dau declin department deterministic dimension dimensional engagement escalat estimat executiv expansion february grr health intervention limitat login mau modul nest nps object onboard positional predictiv python qbr relationship renewal resolution scor scorer seat segment sell sentiment snapshot sponsor subsequent threshold ticket tier trend upsell urgent usag weight yellow"
+"terms": "adoption algorithmic analyzer arr attendanc avg calculator calibrat churn commercial crm csat csm dau declin department deterministic dimension dimensional engagement escalat estimat executiv expansion february grr health intervention limitat login mau modul nest nps object onboard positional predictiv python qbr relationship renewal resolution scor scorer seat segment sell sentiment snapshot sponsor subsequent ticket tier trend upsell urgent usag weight yellow"
 },
 {
 "id": "customer-journey-map",
@@ -2169,7 +2169,7 @@
 "Check this export for gaps and weird values"
 ],
 "origin": "adapted",
-"terms": "alert analytical brok cardinality categorical cautious col column completeness conformanc correlat corrupt dataset detector dimension distribution downstream dqs dtyp duplicat encod etl explosion extrem financial hoaglin iglewicz imput imputat ingestion iqr join lag leaky legitimat like mar mcar median missingness mnar null occurrenc outlier parametric pks profiler random remediat robust row std suspect timeliness timestamp transform uniformity uniqu uniqueness validity"
+"terms": "alert analytical brok cardinality categorical cautious col column completeness conformanc correlat corrupt dataset detector distribution downstream dqs dtyp duplicat encod etl explosion extrem financial freshness hoaglin iglewicz imput imputat ingestion iqr join lag leaky legitimat like mar mcar median missingness mnar most null outlier parametric pks profiler random remediat robust row std suspect timeliness timestamp transform uniformity uniqu uniqueness validity"
 },
 {
 "id": "deal-desk",
@@ -2390,7 +2390,7 @@
 "Help me work out what this feature should be"
 ],
 "origin": "adapted",
-"terms": "approach approv arrangement art bakery brainstorm bring builder built choic chunk come conversat cornflower doc found further gate goe ground hat haven human itself join lay lov messag opt ound parenthes part partner pile plain playback printout proposal recon said screen sensibl settl short sketch socratical spec spik subagent talk taught their throwaway told trad unsettl vot way whol yes"
+"terms": "approach approv arrangement art bakery brainstorm bring builder built choic chunk concret conversat cornflower doc found further gate goe ground hat haven human itself join lay lov messag opt ound parenthes part partner pile plain playback printout proposal recon said screen sensibl settl short sketch socratical spec spik subagent talk taught their throwaway told trad unsettl vot way whol yes"
 },
 {
 "id": "design-system-tokens",
@@ -2500,7 +2500,7 @@
 "Design a home page for my ceramics studio"
 ],
 "origin": "adapted",
-"terms": "0b0b0b accent aesthetical aged apologiz black boldness border brief broadsheet careful chanel chop cliché cohesion color commonest cream critiqu d97757 decorat deliberat distinctiv divider emptiness eyebrow f4f1ea freedom girl gradient grey hairlin harmoniou intentionality italic jot justifi layout minimalism mistaken motion near palett radiu restraint revis selector serif signpost slight subject tak terracotta trait treatment typefac typographic typography vermilion visual"
+"terms": "0b0b0b accent aesthetical aged apologiz black boldness border brief broadsheet careful chanel chop cliché cohesion color commonest cream critiqu d97757 decorat deliberat distinctiv divider emptiness eyebrow f4f1ea freedom girl gradient grey hairlin harmoniou intentionality italic jot justifi minimalism mistaken motion near palett radiu restraint revis selector serif signpost slight subject tak terracotta trait treatment typefac typographic typography vermilion vernacular visual"
 },
 {
 "id": "docker-container-setup",
@@ -2573,7 +2573,7 @@
 "Help me tell customers our price is going up in May."
 ],
 "origin": "adapted",
-"terms": "accurat apart believ bill bounc campaign cta dunn educational email engagement enroll esp fwd gmail googl grab grandfather greet guidelin inactivity intrigu january length lifecycl mailbox new nurtur objection onboard overcom personalizat polariz preview proof provider reconnect relationship relevanc reminder roundup scanability segmentat send sent sequenc smtp stock story subject teas tell tim tone unsubscrib upgrad usefulness weekend welcom workspac"
+"terms": "accurat apart authenticat believ bill bounc campaign cta dunn educational email engagement enroll esp fwd gmail googl grab grandfather greet guidelin inactivity intrigu january length lifecycl mailbox new nurtur objection onboard overcom personalizat polariz preview proof provider reconnect relevanc reminder roundup scanability segmentat send sent sequenc smtp stock story subject teas tell tim tone unsubscrib upgrad usefulness weekend welcom workspac"
 },
 {
 "id": "employer-brand",
@@ -2685,7 +2685,7 @@
 "Test the staging app like a picky customer"
 ],
 "origin": "adapted",
-"terms": "accessibility activeelement addscripttoevaluateonnewdocument among applicat assistant browser bug captur cdp centr click consol dir dispatchkeyevent dogfood dom element enter error exec extraction getfullaxtr goto helper hook idiom imag info interaction interactiv invalid issu keydown keyup login navigat outerhtml phas print python queryselector register reproduc sav screenshot scroll scrollby sel severity submit systematic tab taxonomy thrown url visual wait window windowsvirtualkeycod"
+"terms": "accessibility activeelement addscripttoevaluateonnewdocument among applicat assistant behavior browser bug captur cdp centr click consol dir dispatchkeyevent dogfood dom element enter error exec extraction getfullaxtr goto helper hook idiom imag info interaction interactiv invalid issu keydown keyup login navigat outerhtml phas python queryselector register reproduc sav screenshot scroll scrollby sel severity submit systematic tab taxonomy thrown url visual wait window windowsvirtualkeycod"
 },
 {
 "id": "failing-ci-repair",
@@ -3049,7 +3049,7 @@
 "If I took 30 days off, what would break first?"
 ],
 "origin": "adapted",
-"terms": "activity appear assessment band biggest bottleneck buri busy capacity capp center certainty client company dependency diagnostic dimension disagr enablement evidenc external face founder front grad growth handover health hir hour judgment lower manageabl mean mode operat personal phon pitch process prompt proposal prospect public reactiv replacement revenu room scor self signal sop stand testimonial thin tied tomorrow unreachabl visibl writer"
+"terms": "activity appear assessment band biggest bottleneck buri busy capacity capp center certainty client company dependency diagnostic dimension disagr enablement evidenc external face founder front grad growth handover health hir hour judgment manageabl mean mode operat percentag personal phon pitch process prompt proposal prospect public reactiv replacement revenu room scor self signal sop stand testimonial thin tied tomorrow unreachabl visibl writer"
 },
 {
 "id": "founder-coaching",
@@ -4232,7 +4232,7 @@
 "Make an agenda for a 45-minute pricing discussion."
 ],
 "origin": "adapted",
-"terms": "afterward agenda aloud announcement asset async attend brain builder canon checkbox clarify clos cost date desir disciplin discuss dollar due empty exit extract extractor fillabl gate hasn invit item meet meeting memo min minut orphan outcom overag overflow overhead own owner plu raw recap refocu refus send slot sort sprint survivor testabl theater timebox todo topic trim unstat verdict worksheet"
+"terms": "afterward agenda aloud announcement asset async attend brain builder canon checkbox clarify clos cost desir disciplin discuss dollar due empty exit extract extractor fillabl gate hasn invit item meet meeting memo min minut orphan outcom overag overflow overhead own owner plu raw ready recap refocu refus send slot sort sprint survivor testabl theater timebox todo topic trim unstat verdict worksheet"
 },
 {
 "id": "meeting-summary",
@@ -4558,7 +4558,7 @@
 "What is wrong with this function?"
 ],
 "origin": "adapted",
-"terms": "additional analyz analyzer annotat approv branch checker class code cpp csharp cshtml csx cxx dart detector dispatch extension fixm function gemspec god hardcod hpp hxx idiom issu java jsx kotlin kts languag lint login mjs nest param password php phtml python rake razor regardless regex reviewer ruby rust smell solid sql string suppression swift threshold todo tsx typescript universal verdict"
+"terms": "analyz analyzer annotat approv branch checker class code complexity cpp csharp cshtml csx cxx dart detector dispatch extension fixm function gemspec god hpp hxx idiom issu java jsx kotlin kts languag lint login mjs nest param password php phtml python rake razor regardless regex reviewer ruby rust smell solid sql string suggestion suppression swift threshold todo tsx typescript universal verdict"
 },
 {
 "id": "mvp-scoping",
@@ -4770,7 +4770,7 @@
 "Connect our interview findings to the goal of better retention."
 ],
 "origin": "adapted",
-"terms": "address alberto analytic articulat backbon brainstorm come continuou contrast dan designer desir discover discovery engineer experiment feasibility fram game habit hierarchical idea ideat importanc interview jump linear measurabl modern normaliz okr olsen opportunity ost outcom pain periodic perspectiv possibl prioritiz promis pursu qualitativ satisfaction savoia skin solution solv specify substantial teresa torr trap tree trio usability viability visualiz way wish"
+"terms": "address alberto analytic articulat backbon brainstorm come continuou contrast dan designer desir discover discovery engineer experiment feasibility fram game habit hierarchical idea ideat importanc interview jump linear measurabl modern normaliz okr olsen opportunity ost outcom pain periodic perspectiv possibl prioritiz pursu qualitativ satisfaction savoia skin solution solv specify struggl substantial teresa torr trap tree trio usability viability visualiz way wish"
 },
 {
 "id": "outage-command",
@@ -4809,7 +4809,7 @@
 "Write the update for customers about this outage"
 ],
 "origin": "adapted",
-"terms": "15min 1hr 2hr 30min 4hr affect alert allocat availability blameless breach characteristic checkpoint classificat classifier commander communicat conduct controversial coordinat cosmetic decisiv degradat elk emergency escalat executiv frequency impact incident ioc leadership minut nist notificat opsgeni outag pir preventiv rca reconstruction reconstructor regular resolution respons rollback runbook sev1 sev2 sev3 sev4 severity shield stakeholder statuspag timelin triag unavailabl war workaround"
+"terms": "15min 1hr 2hr 30min 4hr affect alert allocat availability blameless breach characteristic checkpoint classificat classifier commander communicat conduct controversial coordinat cosmetic degradat elk emergency escalat executiv frequency impact incident ioc leadership minut nist notificat opsgeni outag pir preventiv rca reconstruction reconstructor regular resolution respons rollback runbook sev1 sev2 sev3 sev4 severity shield stakeholder statuspag timelin triag unavailabl war within workaround"
 },
 {
 "id": "paid-ads",
@@ -5066,7 +5066,7 @@
 "How far off were our sales forecasts last year?"
 ],
 "origin": "adapted",
-"terms": "accuracy adjust aging analyzer arpa arr asset avg begin benchmark bia breakdown burn cac calculat calculator concentrat contraction conversion coverag crm dashboard deal efficiency fcf financ forecast formula gross gtm healthy improv improvement inspection interpretat ltv magic mape margin materiality ndr net payback period pipelin qbr quota rat rating ratio redistribut reliant rep revop spend systematic tendency tracker trend velocity"
+"terms": "accuracy adjust aging analyzer arpa arr asset avg begin benchmark bia breakdown burn cac calculat calculator concentrat contraction coverag crm dashboard deal efficiency fcf financ forecast formula gross gtm healthy improv improvement inspection interpretat ltv magic mape margin materiality ndr net payback period pipelin qbr quarter quota rat rating ratio redistribut reliant rep revop spend systematic tendency tracker trend velocity"
 },
 {
 "id": "pitch-deck",
@@ -5326,7 +5326,7 @@
 "Turn these messy meeting notes into a spec the developers can use."
 ],
 "origin": "adapted",
-"terms": "aatir abdul able adjectiv align alternativ anyth assumption contact curv cut deliver demographic gave goe graduat have hurt huryn initiativ jtbd later lean let littl longer mark measur objectiv okr pad part paweł possibl prd problem proposition prototyp rauf regulat rep rest school section segment sentenc sharpen short shortest solution spin stakeholder stay tbd timefram two version wasn whom wirefram"
+"terms": "aatir abdul able adjectiv ahead align alternativ anyth assumption contact curv cut deliver demographic gave goe graduat have hurt huryn initiativ jtbd later lean let littl longer mark objectiv okr pad part paweł possibl prd problem proposition prototyp rauf regulat rep rest school section segment sentenc sharpen short shortest solution spin stakeholder stay tbd timefram two version wasn whom wirefram"
 },
 {
 "id": "pre-deploy-gate",
@@ -5831,7 +5831,7 @@
 "How do I test whether this prompt is any good?"
 ],
 "origin": "adapted",
-"terms": "agent baselin boilerplat cach chunk config contrastiv downgrad edge embedding enforcement enum estimat eval evaluator faithfulness fallback few gate ground groundedness incantat instruct iterat json malform maxlength mtok nativ optimizer orchestrator pars previous prompt provider python3 rag redundancy redundant reflexiv regression relevanc resembl retrieval revis scaffold schema shap shot stabl stdin stepwis sys token tokenizer txt unparseabl vibe vllm yaml"
+"terms": "agent baselin boilerplat cach chunk compar config contrastiv downgrad edge embedding enforcement estimat eval evaluator faithfulness fallback few gate ground groundedness incantat instruct iterat json malform maxlength mtok nativ optimizer orchestrator pars previous prompt provider python3 rag redundancy redundant reflexiv regression relevanc resembl retrieval revis scaffold schema shap shot stabl stdin stepwis sys token tokenizer txt unparseabl vibe vllm yaml"
 },
 {
 "id": "prompt-release-process",
@@ -5981,7 +5981,7 @@
 "Our doc bot keeps pulling the wrong page"
 ],
 "origin": "adapted",
-"terms": "accuracy architect avg benchmark bge char chroma chunk codebert config corpora corpu dbs deliverabl diagram dim durabl embed emit eval evaluat evaluator exce faithfulness fami figur host intuition json larg maintenanc mermaid minilm mpnet ndcg optimizer pgvector pinecon poor postgr precision pric priority qdrant query rag recall relevant requirement rerank retrieval rot sanity staleness tier tune vector verify voyag weaviat"
+"terms": "accuracy architect avg benchmark bge char chroma chunk codebert config corpora corpu dbs deliverabl diagram dim durabl embed emit eval evaluat evaluator exce faithfulness fami figur host intuition json larg maintenanc mermaid minilm mpnet mrr ndcg optimizer pgvector pinecon poor postgr precision pric priority qdrant query rag recall requirement rerank retrieval rot sanity staleness tier tune vector verify voyag weaviat"
 },
 {
 "id": "react-nextjs-frontend",
@@ -6020,7 +6020,7 @@
 "Why is our JavaScript download so huge?"
 ],
 "origin": "adapted",
-"terms": "1200m 12kb 14kb 1500m 2000m 2500m 290kb 2kb 3kb 71kb 87kb a11y accessibility astro auth axio bundl client cls component dayj desktop devic dry fiber fns focusabl frontend gzip hook inp jquery lcp lodash millisecond mui nextj p75 perf radix react remix router rsc scaffold scaffolder seo server shadcn shak spa ssg ssr storybook sveltekit tailwind typescript vite wall wcag"
+"terms": "1200m 12kb 14kb 1500m 2000m 2500m 290kb 2kb 3kb 71kb 87kb a11y accessibility astro auth axio bundl cls component dayj desktop devic dry fiber fns focusabl frontend gzip heavy hook inp jquery lcp lodash millisecond mui nextj p75 perf radix react remix render router rsc scaffold scaffolder seo server shadcn shak spa ssg ssr storybook tailwind typescript vite wall wcag"
 },
 {
 "id": "react-test-suite",
@@ -6348,7 +6348,7 @@
 "This reviewer wants a rewrite and I think they are wrong"
 ],
 "origin": "adapted",
-"terms": "absolut acknowledg acknowledgment agreement anyway appreciat architectural assum back blind careful clarify comfort comment compatibility correct correction correctness defensiveness emotional excellent external factual feedback forbidden functionality github graceful great heard honesty human implement implementat incorrect limitat loud mistak partner performativ prais push pushback reception reply repo restat reviewer seen skeptical suggestion technical tension thank thread unclear uncomfortabl unus verificat yagni"
+"terms": "absolut acknowledg acknowledgment agreement anyway appreciat architectural assum blind careful clarify comfort comment compatibility correct correction correctness defensiveness emotional excellent external factual feedback forbidden functionality github graceful great heard honesty human implement implementat incorrect limitat loud mistak partner performativ prais professional push pushback reception reply repo restat reviewer seen skeptical suggestion technical tension thank thread unclear uncomfortabl unus verificat yagni"
 },
 {
 "id": "review-mining",
@@ -6455,7 +6455,7 @@
 "List everything that has to be true for this feature to work."
 ],
 "origin": "adapted",
-"terms": "assumption buy cagan category channel cognitiv compliant concept confidenc considerat convinc critical damag debt demand designer economic efficient enough entir environmental especial ethic ethical extend factor feasibility figur financ hop idea identificat increas inspir landscap manager market marty might monetiz objectiv onboard peopl perform perspectiv political pose product risk scal scalability sell strategy succ technological technology together usability viability willingness"
+"terms": "assumption buy cagan category channel cognitiv compliant concept confidenc considerat convinc critical damag debt demand designer economic efficient enough entir environmental especial ethic ethical extend factor feasibility financ hop idea identificat increas inspir landscap legal manager market marty might monetiz objectiv onboard peopl perform perspectiv political pose product risk scal scalability sell strategy succ technological technology together usability viability willingness"
 },
 {
 "id": "roadmap-planning",
@@ -6633,7 +6633,7 @@
 "Give me a safe number and an optimistic number for the board."
 ],
 "origin": "adapted",
-"terms": "12q age arr band blend board booking callout campbell canon cfo coefficient cohort commercial consolidat cov crest david decomposition desk disclos earning forecast forecaster funnel grr hid historical hockey horizon keybanc leak leaky mckinsey nrr openview opp overfit pacific patrick pipe profitwell projection projector qbr regim sandbag scorer sibl skok slid sloan slowdown stall stdev theatr toplin tunguz varianc verbal"
+"terms": "12q age arr band blend board booking callout campbell canon cfo coefficient cohort commercial consolidat cov crest david decomposition desk disclos earning forecast forecaster funnel grr heatmap hid historical hockey horizon keybanc leak leaky mckinsey nrr openview opp overfit pacific patrick pipe profitwell projection projector qbr regim sandbag scorer sibl skok slid sloan slowdown stdev theatr toplin tunguz varianc verbal"
 },
 {
 "id": "scenario-war-room",
@@ -6743,7 +6743,7 @@
 "Give me a security report on this Express server"
 ],
 "origin": "adapted",
-"terms": "able advic agnostic although applicat avoid backend bit bunch bypass careful certain codex configur consider cooky dangerou delineat deployment directory documentat fight finding fixe frontend futur general guidanc hst ids impact important increment insecur internet languag lockout major may normal not notify numeric onlin overrid passiv perhap practic quantity random regression reli secur security slapdash tls told uuid4 verbos vulnerability"
+"terms": "able advic agnostic although applicat avoid backend bit bunch bypass careful certain codex configur consider cooky dangerou delineat deployment directory documentat fight finding fixe frontend futur general guidanc hex hst ids impact important increment insecur internet languag lockout major may normal not notify numeric onlin overrid passiv perhap practic quantity random regression reli secur security slapdash tls uuid4 verbos vulnerability"
 },
 {
 "id": "security-breach-response",
@@ -6820,7 +6820,7 @@
 "Check our website for search problems and tell me what to fix first."
 ],
 "origin": "adapted",
-"terms": "aeo aioseo authoritativeness backlink bing blog bulk button cannibalizat canonical canonicalizat citat commerc consol crawl crawlability crawler ctr curl drag fallback favorit fetch frog geo googl hid hijack hreflang http index indexat inject international javascript keyword lighthous llmo local markup multilingual organic pack pagesp ranking redirect rich robot schema scream seo site sitemap suppress tag thin titl validator vital wide"
+"terms": "aeo aioseo backlink bing blog bulk button cannibalizat canonical canonicalizat citat commerc consol crawl crawlability crawler ctr curl drag fallback favorit fetch frog geo googl hid hijack hreflang http index indexat inject international javascript keyword lighthous llmo local markup multilingual organic pack pagesp ranking redirect render rich robot schema scream seo site sitemap suppress tag thin titl validator vital wide"
 },
 {
 "id": "service-observability",
@@ -6856,7 +6856,7 @@
 "Our alerts go off all night for nothing"
 ],
 "origin": "adapted",
-"terms": "alert archival automatic burn capacity cardinality centraliz cloud collection compression configurat consumption cookbook correlat dashboard deployment designer disk distribut drill effectiveness escalat evolution fir golden grafana historical http incident ingestion instrumentat intelligent inter latency monitor nois observability optimizer panel pillar pool prometheu propagat query queu resolution runbook saturat sla sli slo span statistical storag suppression threshold throughput trac utilizat visualizat"
+"terms": "actionability alert archival automatic burn capacity cardinality centraliz cloud collection compression configurat cookbook correlat dashboard deployment designer disk distribut drill effectiveness escalat evolution fir golden grafana historical http incident ingestion instrumentat intelligent inter latency monitor nois observability optimizer panel pillar pool prometheu propagat query queu resolution runbook saturat sla sli slo span statistical storag suppression threshold throughput trac utilizat visualizat"
 },
 {
 "id": "session-handoff",
@@ -7182,7 +7182,7 @@
 "Give me acceptance criteria for file upload"
 ],
 "origin": "adapted",
-"terms": "500m absolut acceptanc accessibility ambiguity approv autonomous autonomy begin bound built cod completeness conformant contract correspond creep criteria criterion crud discretion driven edge escalat exclusion extractor fly forgotten functional given implement implementabl implementat junit keyword nfr password phas plat prohibition pytest refactor relabel requirement reset responsiv reviewer rfc spec specificat strict stub subjectiv symptom tdd testabl typescript unknown untestabl validator"
+"terms": "500m absolut acceptanc accessibility ambiguity approv autonomous autonomy begin bound cod completeness conformant contract correspond creep criteria criterion crud discretion driven edge escalat exclusion extractor fly forgotten functional given implement implementabl implementat junit keyword nfr password phas plat prohibition pytest refactor relabel requirement reset responsiv reviewer rfc spec specificat strict stub subjectiv symptom tdd testabl traceability typescript unknown untestabl validator"
 },
 {
 "id": "sprint-analytics",
@@ -7660,7 +7660,7 @@
 "Will this setup cope with ten times the traffic?"
 ],
 "origin": "adapted",
-"terms": "100m acceptabl acid analyzer angular architect architectur architectural boundary cassandra characteristic circleci circular cockroachdb consistency coupl cqr databas dbs dependency deployment developer diagram dynamodb flutter generator hexagonal independent jenkin kotlin matric mermaid microservic modul modular mongodb monolith mvc mysql nosql npm orient outdat plantuml postgresql rapid react replica rust scylladb selection spanner sql swift tech technology toml transitiv understood yarn"
+"terms": "100m acceptabl acid analyzer angular architect architectur architectural boundary cassandra characteristic circleci circular cockroachdb consistency coupl cqr databas dbs dependency deployment developer diagram dynamodb flutter generator hexagonal hybrid independent jenkin kotlin matric mermaid microservic modul modular mongodb monolith mvc mysql nosql npm orient outdat plantuml postgresql rapid react replica rust scylladb selection spanner sql swift tech technology toml understood yarn"
 },
 {
 "id": "systematic-debugging",
@@ -7845,7 +7845,7 @@
 "Convince my boss we need refactoring time"
 ],
 "origin": "adapted",
-"terms": "accru adopt architectural assert backlog balanc classificat cleanup codebas compromis dashboard dat debt delay development eleganc eliminat encompass engineer executiv expertis feed historical inconsistent increas insidiou interconnect inventory item json maintenanc management messy outdat paralysi paydown perfectionism prioritiz prioritizer reduc reduction remediat rework rice scan scanner shortcut snapshot softwar solution sprint statistic sustainabl tech technical tie tracker trend velocity wsjf"
+"terms": "accru adopt architectural assert backlog balanc classificat cleanup codebas compromis dashboard dat debt delay development eleganc eliminat encompass engineer executiv expertis feed historical hour inconsistent increas insidiou interconnect inventory item maintenanc management messy outdat paralysi paydown perfectionism prioritiz prioritizer reduc reduction remediat rework rice scan scanner shortcut snapshot softwar solution sprint statistic sustainabl tech technical tie tracker trend velocity wsjf"
 },
 {
 "id": "terraform-infrastructure",
@@ -7882,7 +7882,7 @@
 "How should I share state between teammates?"
 ],
 "origin": "adapted",
-"terms": "accessibl accidental alias aws backend bastion blob bucket catalog cidr cloud cloudtrail configurat convention destroy directory dynamodb encrypt encryption flat gcs hardcod hcl iam infracost infrastructur kms lifecycl lock lockfil management migrat modul mono nest opentofu prevent provider public rdp rds remot resourc restrict secret security sensitiv severity sprawl sse ssh ssm stateful storag tag terraform terragrunt true variabl vault"
+"terms": "accessibl alias aws backend bastion bucket catalog checkov cidr cloud cloudtrail configurat destroy directory dynamodb encrypt encryption flat gcs hardcod hcl iam infracost infrastructur kms lifecycl lock lockfil management migrat modul mono nest opentofu prevent provider public rdp rds remot restrict scanner secret security sensitiv severity sprawl sse ssh ssm stateful storag tag terraform terragrunt tfsec trivy true variabl vault"
 },
 {
 "id": "test-driven-development",
@@ -8364,7 +8364,7 @@
 "Don't tell me it passes unless you ran it"
 ],
 "origin": "adapted",
-"terms": "agent claim command commit compiler completion confident correctness delegat diff exception excus exhaustion express expression extrapolat great green haven implicat imply iron law letter linter met once paraphras partial pass perfect positiv prevention previou probab prov rationalizat reality red regression rely requirement said satisfaction seem spirit succeed success sufficient symptom synonym tdd think tir variat vcs verificat violat want word"
+"terms": "agent claim command commit compiler completion confident correctness delegat diff evidenc exception excus exhaustion express expression extrapolat great green haven implicat imply iron law letter linter met once paraphras partial pass perfect positiv prevention previou probab prov rationalizat reality red regression rely requirement said satisfaction seem spirit succeed success sufficient symptom synonym tdd think tir variat vcs verificat violat want"
 },
 {
 "id": "vllm-model-serving",
@@ -8518,7 +8518,7 @@
 "Move us off the old database without going offline"
 ],
 "origin": "adapted",
-"terms": "alert aris automat backup blue catalog cdc checker checkpoint checksum cloud compatibility compatibl consistency continuous correction cutover databas decommission degrad disaster downtim dual environment evolution execut fig gradual hash implement incremental infrastructur maintain met microservic migrat mitigat monitor old parallel performanc phas potential premis procedur reconciliat recovery replay rollback rollout runbook schema stakeholder strangler synchronizat techniqu throughout traffic transition workload"
+"terms": "alert aris automat backup blue catalog cdc checker checkpoint checksum cloud compatibility compatibl consistency continuous correction cur cutover databas decommission degrad disaster downtim dual environment evolution execut fig gradual hash implement incremental infrastructur maintain met migrat mitigat monitor old parallel performanc phas premis procedur reconciliat recovery replay rollback rollout runbook schema stakeholder strangler synchronizat techniqu throughout traffic transition troubl workload"
 }
 ]
 }

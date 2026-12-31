@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Audit a rendered-page snapshot for defects that only show up in the browser: contrast, target size, focus, clipping and reflow.
 
 Source linters guess at what the page will look like; this reads what it did
-look like. The input is a JSON snapshot taken by assets/collect_snapshot.js
-(DevTools console) or assets/capture_snapshot.mjs (Playwright, with a real
-keyboard focus pass), so contrast is measured on the actual background, targets
+look like. The input is a JSON snapshot in the form of
+assets/snapshot.example.json, with a real keyboard focus pass if possible (the
+original collectors are not part of this package), so contrast is measured on the actual background, targets
 on their actual box, and focus on the actual focused style.
 
 Findings (WCAG 2.2 Level AA unless noted)
@@ -50,6 +51,12 @@ def _rgb(s):
     return tuple(float(x) for x in m.groups())
 
 
+def _alpha(s):
+    """Opacity of a colour written rgba(r, g, b, a) or rgb(r g b / a)."""
+    m = re.match(r"rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+\s*[,/]\s*([\d.]+)(%?)", s or "")
+    return min(1.0, float(m.group(1)) / (100 if m.group(2) else 1)) if m else 1.0
+
+
 def luminance(c):
     def ch(v):
         v /= 255.0
@@ -87,14 +94,14 @@ def spacing_ok(t, targets):
             ox, oy = r["x"] + r["w"] / 2, r["y"] + r["h"] / 2
             if math.hypot(cx - ox, cy - oy) < MIN_TARGET:
                 return False
-        elif _dist_point_rect(cx, cy, r) < MIN_TARGET / 2:
+        if _dist_point_rect(cx, cy, r) < MIN_TARGET / 2:
             return False
     return True
 
 
 def analyse(snap, waivers=None):
     if not isinstance(snap, dict) or not isinstance(snap.get("elements"), list):
-        raise ValueError("not a design-qa snapshot (no 'elements' list); capture it with assets/collect_snapshot.js")
+        raise ValueError("not a design-qa snapshot (no 'elements' list); see assets/snapshot.example.json for the form")
     els = snap["elements"]
     if not els:
         raise ValueError("snapshot has no elements; was the page rendered when it was captured?")
@@ -133,10 +140,13 @@ def analyse(snap, waivers=None):
         eid = e.get("id", "?")
         if e.get("text"):
             fg, bg = _rgb(e.get("color")), _rgb(e.get("bg"))
-            if e.get("bg_unknown") or not bg:
-                add(eid, "CONTRAST_UNVERIFIED", "WARN", f"text '{e['text'][:40]}' sits on {e.get('bg_unknown') or 'an unknown background'}",
+            if fg and bg:
+                fg = tuple(_alpha(e["color"]) * f + (1 - _alpha(e["color"])) * b for f, b in zip(fg, bg))
+            if e.get("bg_unknown") or not bg or not fg or _alpha(e.get("bg")) < 1:
+                unclear = "an unknown background" if not bg else "a see-through background" if fg else f"a known background, but its color {e.get('color')!r} cannot be read"
+                add(eid, "CONTRAST_UNVERIFIED", "WARN", f"text '{e['text'][:40]}' sits on {e.get('bg_unknown') or unclear}",
                     "Check the lightest and darkest point under the text with a color picker; add a scrim if it dips below the threshold.")
-            elif fg and not e.get("disabled"):
+            elif not e.get("disabled"):
                 ratio = contrast(fg, bg)
                 need = 3.0 if is_large(e.get("fontSize", 16), e.get("fontWeight", 400)) else 4.5
                 if ratio + 1e-9 < need:
@@ -163,7 +173,7 @@ def analyse(snap, waivers=None):
         f = e.get("focus")
         if f is None:
             add(eid, "FOCUS_UNVERIFIED", "WARN", "no focus data in the snapshot",
-                "Capture with assets/capture_snapshot.mjs for a real keyboard pass.")
+                "Tab through the page with the keyboard and record what the focus looks like.")
             continue
         if f.get("how") == "not reached by Tab":
             if pass_info.get("wrapped"):
@@ -171,14 +181,14 @@ def analyse(snap, waivers=None):
                     "Remove tabindex=-1 or make it a native control; mouse-only controls fail WCAG 2.1.1.")
             else:
                 add(eid, "FOCUS_UNVERIFIED", "WARN", "the Tab pass stopped before reaching this control",
-                    "Re-run capture_snapshot.mjs with a higher --tabs.")
+                    "Press Tab until the focus returns to the start, then record again.")
             continue
         if f.get("indicator") is False:
             add(eid, "NO_FOCUS_INDICATOR", "BLOCKER", f"focused <{e.get('tag')}> '{(e.get('name') or '')[:30]}' shows no visible change",
                 "Add a :focus-visible outline or ring with at least 3:1 contrast against its surroundings.")
         elif f.get("indicator") is None:
             add(eid, "FOCUS_UNVERIFIED", "WARN", f"focus indicator not proven ({f.get('how', 'unknown')})",
-                "Capture with assets/capture_snapshot.mjs for a real keyboard pass.")
+                "Tab through the page with the keyboard and record what the focus looks like.")
         if f.get("obscured") is True:
             add(eid, "FOCUS_OBSCURED", "BLOCKER", "when focused, this control is entirely covered by other content",
                 "Check sticky headers, cookie banners and chat widgets; add scroll-padding-top equal to the sticky header height.")
@@ -274,7 +284,7 @@ SAMPLE = {
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 epilog="Exit codes: 0 clean, 2 findings, 3 invalid input, 4 blocked.")
-    p.add_argument("--snapshot", help="snapshot JSON from assets/collect_snapshot.js or capture_snapshot.mjs")
+    p.add_argument("--snapshot", help="snapshot JSON in the form of assets/snapshot.example.json")
     p.add_argument("--waivers", help="CSV of allowed exceptions: id, code, reason")
     p.add_argument("--sample", action="store_true", help="run on a built-in example")
     p.add_argument("--output", choices=["text", "json"], default="text")

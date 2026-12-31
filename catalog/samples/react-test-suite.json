@@ -1,0 +1,398 @@
+{
+ "test_suite_generator.py": {
+  "title": "Test templates for React",
+  "about": "Finds the components in a folder and writes a test file with gaps for each one.",
+  "needs": "Folder with React files",
+  "problems": [
+   "The files are a start. Most tests check nothing until you fill in the TODO lines, so passing tests prove little",
+   "The written tests were not run here, because Jest is not part of this check",
+   "Files that are already there are kept, so the second of two components with the same name gets no test",
+   "Finds components by patterns in the text, not every way to write one. --template has no effect"
+  ],
+  "cases": [
+   {
+    "why": "Five planted components in four files: default function, React.FC, class, memo and a normal function next to it. formatDate is no component and test files are left out.",
+    "args": [
+     "app",
+     "--scan-only",
+     "--json"
+    ],
+    "files": {
+     "app/Counter.tsx": "import { useState } from 'react';\nexport default function Counter() {\n  const [n] = useState(0);\n  return <p>{n}</p>;\n}\n",
+     "app/Card.tsx": "export const Card: React.FC<CardProps> = ({ title }) => {\n  return <h2>{title}</h2>;\n};\n",
+     "app/Old.jsx": "export class Old extends React.Component {\n  render() { return <b>old</b>; }\n}\n",
+     "app/Pair.tsx": "export const Left = memo(({ a }) => {\n  return <i>{a}</i>;\n});\nexport function Right() {\n  return <i>right</i>;\n}\nfunction formatDate() { return 1; }\n",
+     "app/Card.test.tsx": "export function Fake() { return <a/>; }"
+    },
+    "gives": {
+     "components[].name": [
+      "Card",
+      "Counter",
+      "Old",
+      "Right",
+      "Left"
+     ],
+     "components[].component_type": [
+      "functional",
+      "functional",
+      "class",
+      "functional",
+      "memo"
+     ],
+     "components[1].has_state": true,
+     "components[1].default_export": true,
+     "components[0].has_state": false
+    }
+   },
+   {
+    "why": "Counter is a default export with state in app. From the folder written the path is ../app/Counter, without braces. The state test needs userEvent.",
+    "args": [
+     "app",
+     "-o",
+     "written"
+    ],
+    "files": {
+     "app/Counter.tsx": "import { useState } from 'react';\nexport default function Counter() {\n  const [n] = useState(0);\n  return <p>{n}</p>;\n}\n",
+     "app/Card.tsx": "export const Card: React.FC<CardProps> = ({ title }) => {\n  return <h2>{title}</h2>;\n};\n",
+     "app/Old.jsx": "export class Old extends React.Component {\n  render() { return <b>old</b>; }\n}\n",
+     "app/Pair.tsx": "export const Left = memo(({ a }) => {\n  return <i>{a}</i>;\n});\nexport function Right() {\n  return <i>right</i>;\n}\nfunction formatDate() { return 1; }\n",
+     "app/Card.test.tsx": "export function Fake() { return <a/>; }"
+    },
+    "reads": "written/Counter.test.tsx",
+    "says": [
+     "import Counter from '../app/Counter';",
+     "import userEvent from '@testing-library/user-event';",
+     "describe('Counter'",
+     "updates state correctly"
+    ],
+    "never": [
+     "{ Counter }"
+    ]
+   },
+   {
+    "why": "No component in the folder.",
+    "args": [
+     "app"
+    ],
+    "files": {
+     "app/a.ts": "export const a = 1;"
+    },
+    "exit": 1,
+    "says": [
+     "No React components found"
+    ]
+   }
+  ]
+ },
+ "coverage_analyzer.py": {
+  "title": "Test coverage",
+  "about": "Reads a coverage report and lists the files with too few tests, important ones first.",
+  "needs": "coverage-final.json or lcov.info",
+  "problems": [
+   "Important files are guessed from words in the path, such as payment or login. The goals of 95% and 85% for them are fixed",
+   "A file without branches or functions counts as 100% there",
+   "Pass or fail looks only at lines, not at branches",
+   "Covered means the line ran, not that a test checked the result"
+  ],
+  "cases": [
+   {
+    "why": "First file: statements start on lines 1 to 4, two of them ran = 2 of 4, although statement 1 spans all lines. Second file 0 of 1. Lines 2/5 = 40%, branches 1/2, functions 1/2. border is no order: gaps for lines and branches. pay.js: gap for lines (critical, 0%) and functions.",
+    "args": [
+     "c.json",
+     "--format",
+     "json",
+     "--strict"
+    ],
+    "files": {
+     "c.json": {
+      "src/border.js": {
+       "path": "src/border.js",
+       "statementMap": {
+        "0": {
+         "start": {
+          "line": 1,
+          "column": 0
+         },
+         "end": {
+          "line": 10,
+          "column": 9
+         }
+        },
+        "1": {
+         "start": {
+          "line": 2,
+          "column": 0
+         },
+         "end": {
+          "line": 2,
+          "column": 9
+         }
+        },
+        "2": {
+         "start": {
+          "line": 3,
+          "column": 0
+         },
+         "end": {
+          "line": 3,
+          "column": 9
+         }
+        },
+        "3": {
+         "start": {
+          "line": 4,
+          "column": 0
+         },
+         "end": {
+          "line": 4,
+          "column": 9
+         }
+        }
+       },
+       "s": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 1
+       },
+       "branchMap": {
+        "0": {
+         "locations": [
+          {
+           "start": {
+            "line": 4,
+            "column": 0
+           },
+           "end": {
+            "line": 4,
+            "column": 9
+           }
+          },
+          {
+           "start": {
+            "line": 4,
+            "column": 0
+           },
+           "end": {
+            "line": 4,
+            "column": 9
+           }
+          }
+         ]
+        }
+       },
+       "b": {
+        "0": [
+         1,
+         0
+        ]
+       },
+       "fnMap": {
+        "0": {
+         "name": "a"
+        }
+       },
+       "f": {
+        "0": 1
+       }
+      },
+      "src/checkout/pay.js": {
+       "path": "src/checkout/pay.js",
+       "statementMap": {
+        "0": {
+         "start": {
+          "line": 1,
+          "column": 0
+         },
+         "end": {
+          "line": 1,
+          "column": 9
+         }
+        }
+       },
+       "s": {
+        "0": 0
+       },
+       "branchMap": {},
+       "b": {},
+       "fnMap": {
+        "0": {
+         "name": "b"
+        }
+       },
+       "f": {
+        "0": 0
+       }
+      }
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "status": "fail",
+     "coverage.lines": 40,
+     "coverage.statements": 40,
+     "coverage.branches": 50,
+     "coverage.functions": 50,
+     "files_below_threshold": 2,
+     "total_gaps": 4,
+     "critical_gaps": 1
+    }
+   },
+   {
+    "why": "lcov: 3 of 4 lines = 75%, exactly the limit. 1 of 2 branches is open.",
+    "args": [
+     "lcov.info",
+     "--threshold",
+     "75"
+    ],
+    "files": {
+     "lcov.info": "SF:src/api/list.js\nFN:1,go\nFNDA:3,go\nDA:1,1\nDA:2,1\nDA:3,0\nDA:4,2\nBRDA:2,0,0,1\nBRDA:2,0,1,-\nend_of_record\n"
+    },
+    "says": [
+     "Lines:      75.0%",
+     "Branches:   50.0%",
+     "Functions:  100.0%",
+     "Threshold (75%): PASS",
+     "1 uncovered branches"
+    ]
+   },
+   {
+    "why": "The summary file has another form and must not give 100%.",
+    "args": [
+     "coverage-summary.json"
+    ],
+    "files": {
+     "coverage-summary.json": {
+      "total": {
+       "lines": {
+        "total": 10,
+        "covered": 1,
+        "pct": 10
+       }
+      }
+     }
+    },
+    "exit": 1,
+    "says": [
+     "cannot be used"
+    ],
+    "never": [
+     "PASS"
+    ]
+   }
+  ]
+ },
+ "e2e_test_scaffolder.py": {
+  "title": "Browser test templates",
+  "about": "Finds the pages of a Next.js project and writes a Playwright test file with gaps for each one.",
+  "needs": "The app or pages folder",
+  "problems": [
+   "The files are a start. Most tests check nothing until you fill in the TODO lines",
+   "The written tests were not run here, because Playwright is not part of this check",
+   "If a project has app and pages, only app is read",
+   "Files that are already there are kept. / and /home share one name, so the second gets no file",
+   "Pages with a changing part are opened with test-id, which your site may not know"
+  ],
+  "cases": [
+   {
+    "why": "Four planted pages. (shop) is not part of the address, _parts is private and api is no page. Two files per page, settings and login helper = 10.",
+    "args": [
+     "site",
+     "--include-pom",
+     "--json",
+     "-o",
+     "written"
+    ],
+    "files": {
+     "site/app/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/(shop)/login/page.tsx": "export default function L() { return <form><input/></form>; }",
+     "site/app/users/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/users/[id]/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/_parts/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/api/x/route.ts": "export const a = 1;"
+    },
+    "gives": {
+     "routes[].path": [
+      "/login",
+      "/",
+      "/users/[id]",
+      "/users"
+     ],
+     "routes[].has_form": [
+      true,
+      false,
+      false,
+      false
+     ],
+     "routes[2].params": [
+      "id"
+     ],
+     "summary.total_files": 10
+    }
+   },
+   {
+    "why": "/users/[id] needs its own class, and goto must build /users/ plus the id.",
+    "args": [
+     "site",
+     "--include-pom",
+     "-o",
+     "written"
+    ],
+    "files": {
+     "site/app/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/(shop)/login/page.tsx": "export default function L() { return <form><input/></form>; }",
+     "site/app/users/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/users/[id]/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/_parts/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/api/x/route.ts": "export const a = 1;"
+    },
+    "reads": "written/pages/UsersIdPage.ts",
+    "says": [
+     "export class UsersIdPage {",
+     "async goto(id: string)",
+     "goto(`/users/${id}`)"
+    ]
+   },
+   {
+    "why": "Pages Router: the file name is the address. In a pattern the slash needs a backslash, and the name of the class has no hyphen.",
+    "args": [
+     "myapp/pages",
+     "--include-pom",
+     "-o",
+     "written"
+    ],
+    "files": {
+     "myapp/pages/index.tsx": "export default function P() { return <main>Hello</main>; }",
+     "myapp/pages/_app.tsx": "export default function P() { return <main>Hello</main>; }",
+     "myapp/pages/forgot-password.tsx": "export default function P() { return <main>Hello</main>; }"
+    },
+    "reads": "written/forgot-password.spec.ts",
+    "says": [
+     "import { ForgotPasswordPage } from './pages/ForgotPasswordPage';",
+     "goto('/forgot-password')",
+     "toHaveURL(/\\/forgot-password(?:[?#]|$)/)"
+    ]
+   },
+   {
+    "why": "The settings must point to the folder that was asked for.",
+    "args": [
+     "site",
+     "-o",
+     "written"
+    ],
+    "files": {
+     "site/app/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/(shop)/login/page.tsx": "export default function L() { return <form><input/></form>; }",
+     "site/app/users/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/users/[id]/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/_parts/page.tsx": "export default function P() { return <main>Hello</main>; }",
+     "site/app/api/x/route.ts": "export const a = 1;"
+    },
+    "reads": "playwright.config.ts",
+    "says": [
+     "testDir: './written'"
+    ]
+   }
+  ]
+ }
+}

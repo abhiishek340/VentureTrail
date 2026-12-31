@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 React Component Generator
 
@@ -22,7 +23,6 @@ from datetime import datetime
 TEMPLATES = {
     "client": '''\'use client\';
 
-import {{ useState }} from 'react';
 import {{ cn }} from '@/lib/utils';
 
 interface {name}Props {{
@@ -55,7 +55,7 @@ export async function {name}({{ className, children }}: {name}Props) {{
 }}
 ''',
 
-    "hook": '''import {{ useState, useEffect, useCallback }} from 'react';
+    "hook": '''import {{ useState, useEffect }} from 'react';
 
 interface Use{name}Options {{
   // Add options here
@@ -83,7 +83,6 @@ export function use{name}(options: Use{name}Options = {{}}): Use{name}Return {{
 ''',
 
     "test": '''import {{ render, screen }} from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import {{ {name} }} from './{name}';
 
 describe('{name}', () => {{
@@ -94,7 +93,7 @@ describe('{name}', () => {{
 
   it('applies custom className', () => {{
     render(<{name} className="custom-class">Content</{name}>);
-    expect(screen.getByText('Content').parentElement).toHaveClass('custom-class');
+    expect(screen.getByText('Content')).toHaveClass('custom-class');
   }});
 
   // Add more tests here
@@ -143,7 +142,7 @@ def to_pascal_case(name: str) -> str:
     """Convert string to PascalCase."""
     # Handle kebab-case and snake_case
     words = name.replace('-', '_').split('_')
-    return ''.join(word.capitalize() for word in words)
+    return ''.join(word[:1].upper() + word[1:] for word in words)
 
 
 def to_kebab_case(name: str) -> str:
@@ -176,6 +175,10 @@ def generate_component(
         component_dir = output_dir / pascal_name
 
     files_created = []
+
+    main_name = f"use{pascal_name}.ts" if component_type == "hook" else f"{pascal_name}.tsx"
+    if (component_dir / main_name).exists():
+        raise FileExistsError(f"{component_dir / main_name} exists already and was left alone")
 
     # Create directory
     component_dir.mkdir(parents=True, exist_ok=True)
@@ -210,6 +213,8 @@ def generate_component(
     if with_index and not flat:
         index_file = component_dir / "index.ts"
         index_content = TEMPLATES["index"].format(name=pascal_name)
+        if component_type == "hook":
+            index_content = f"export {{ use{pascal_name} }} from './use{pascal_name}';\n"
         index_file.write_text(index_content)
         files_created.append(str(index_file))
 
@@ -298,6 +303,8 @@ def main():
 
     output_dir = Path(args.dir)
     pascal_name = to_pascal_case(args.name)
+    if not pascal_name.isidentifier():
+        parser.error("The name may only have letters, digits, - and _, and must not start with a digit")
 
     if args.dry_run:
         print(f"\nDry run - would generate:")

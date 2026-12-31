@@ -1,0 +1,84 @@
+{
+ "incident_triage.py": {
+  "title": "Security incident",
+  "about": "Sorts a security event into a type and severity and says who to call and how fast.",
+  "needs": "The event as JSON",
+  "problems": [
+   "It compares words. Without --classify the event_type you give decides",
+   "An event it does not know becomes the lowest level (SEV4, exit 0). Never read that as safe",
+   "Who to call and the answer times are examples. Put in your own",
+   "Times it cannot read count as no dwell time",
+   "It gives no legal advice. Reporting duties can run from the moment you know"
+  ],
+  "cases": [
+   {
+    "why": "A phishing report from a laptop. 'siem_disabled': false must not raise it, and laptop must not count as apt. Phishing is SEV3, 240 minutes, exit 0.",
+    "args": [
+     "--input",
+     "e.json",
+     "--classify",
+     "--false-positive-check",
+     "--json"
+    ],
+    "files": {
+     "e.json": {
+      "event_type": "phishing",
+      "device": "laptop-14",
+      "user": "k.berg",
+      "siem_disabled": false,
+      "note": "A lure asked for a login"
+     }
+    },
+    "gives": {
+     "incident_type": "phishing",
+     "severity": "sev3",
+     "escalation_trigger_fired": null,
+     "false_positive_indicators": [],
+     "escalation_path.response_sla_minutes": 240
+    }
+   },
+   {
+    "why": "From 1 to 9 March 08:00 are 8 days = 192 hours, high. The logging system is off, which makes it SEV1 with 15 minutes and exit 2. The host name has 'test' in it, but the urgent instruction must stay.",
+    "args": [
+     "--input",
+     "e.json",
+     "--false-positive-check",
+     "--json"
+    ],
+    "files": {
+     "e.json": {
+      "event_type": "credential_compromise",
+      "first_seen": "2026-03-01T08:00:00+00:00",
+      "detected_at": "2026-03-09T08:00:00Z",
+      "siem_disabled": true,
+      "hostname": "test-web-1"
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "severity": "sev1",
+     "forensic_analysis.dwell_hours": 192,
+     "forensic_analysis.dwell_severity": "high",
+     "escalation_path.response_sla_minutes": 15,
+     "false_positive_indicators": [
+      "test_environment"
+     ]
+    },
+    "says": [
+     "IMMEDIATE: Declare SEV1"
+    ]
+   },
+   {
+    "why": "Broken input must not look like a severity.",
+    "args": [
+     "--json"
+    ],
+    "stdin": "{not json",
+    "exit": 3,
+    "says": [
+     "Invalid JSON input"
+    ]
+   }
+  ]
+ }
+}

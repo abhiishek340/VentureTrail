@@ -68,12 +68,12 @@
   }
  },
  "files": {
-  "SKILL.md": "55326ba904f3eaab55cae44ae178e33fec6f9f0a7076166e5bc984f75e25d5a5",
+  "SKILL.md": "143cc97b642588d3cdac9469621381caa0acf0761079c832335e44d192a11be3",
   "references/architecture_patterns.md": "29f2f8549551551da428181a3e728df6fb076f52760b6f82236b8b9ed7292ded",
   "references/system_design_workflows.md": "aa88778dd7ef7a18eb71943310c348b97bf044cbd62bc7251941c8716feae260",
   "references/tech_decision_guide.md": "a6a322d7199aa534640d0ede61431fce0e8232a4bd19a3d9a93c30920b58d51f",
-  "scripts/architecture_diagram_generator.py": "53b8b0c24065f34b4f21ce15eaf551679670bf5d9e4f4d201c3253e0fabd7b2b",
-  "scripts/dependency_analyzer.py": "bce84d2dd0a2b6d6034356f01c30ee5fec51a1fa13e7c617bde53eb1d61c2145",
-  "scripts/project_architect.py": "f421cd71f7ee790e292c44a29656b9b3f38bc93126a894e2faf2fed6f8aa1aab"
+  "scripts/architecture_diagram_generator.py": "0db022f4ef0e6137167c379669ec8b6f110f7975de203d31587045ae1bad1db7",
+  "scripts/dependency_analyzer.py": "14c297914f96036961b92c32000c137a3f3e1146cde4971d46211d4e79ee3d79",
+  "scripts/project_architect.py": "f59ad57710ea18d0a039c78724e1e9cbc67604ab66a5e6f979c6961672c6e7e4"
  }
 }

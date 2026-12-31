@@ -73,8 +73,8 @@
   "references/deflection_and_kcs.md": "b1b9c990489add05744d9f2a5bef7844c1d50f98345ab1694daa6d62749fc4de",
   "references/sla_design_and_measurement.md": "168dd20681913f765f3326b845e808989662199d289f37d44432e38c88a786db",
   "references/staffing_and_erlang_c.md": "2bff16782dd2c0e4edd519c786a70cab4dedd616a0ec5a48bb18e9f14dea04e7",
-  "scripts/deflection_finder.py": "f7f687a6058c336e5f38ebabb9fc809a5f8b87203e097d39412781b329910a2e",
-  "scripts/sla_check.py": "dd8ab7e96cec36a89d99793ebc36b159c27375418385efbb0e2ac8256b87d84c",
-  "scripts/staffing_plan.py": "00c7376d814600a86b4a65bea8acd1dded884460797c11bf5af2552c95650b83"
+  "scripts/deflection_finder.py": "b42f2d9e2a48c3228944b3891821fce1eb41caeb64a609dbe60057412f48e3b4",
+  "scripts/sla_check.py": "548da8dab32a0ee081cbdf3f4dd794aec9ee6c9433a6b1c6032df67710ab3172",
+  "scripts/staffing_plan.py": "b0455d84c3e29e765ba6771cc18c154a5b0be8d483905277ed455ddce34debb5"
  }
 }

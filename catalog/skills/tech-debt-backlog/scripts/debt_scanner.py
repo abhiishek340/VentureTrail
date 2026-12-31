@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Tech Debt Scanner
 
@@ -13,6 +14,7 @@ Usage:
 """
 
 import ast
+import fnmatch
 import json
 import argparse
 import os
@@ -64,7 +66,7 @@ class DebtScanner:
                 "kotlin": [".kt"]
             },
             "comment_patterns": {
-                "todo": r"(?i)(TODO|FIXME|HACK|XXX|BUG)[\s:]*(.+)",
+                "todo": r"(?i)\b(TODO|FIXME|HACK|XXX|BUG)\b[\s:]*(.*)",
                 "commented_code": r"^\s*#.*[=(){}\[\];].*",
                 "magic_numbers": r"\b\d{2,}\b",
                 "long_strings": r'["\'](.{100,})["\']'
@@ -132,6 +134,9 @@ class DebtScanner:
                     print(f"Error scanning {relative_path}: {e}")
                     self.stats["scan_errors"] += 1
         
+        if not self.stats["files_scanned"]:
+            raise ValueError(f"no text files to scan in {directory}")
+
         # Post-process results
         self._detect_duplicates(directory)
         self._calculate_priorities()
@@ -141,10 +146,7 @@ class DebtScanner:
     def _should_ignore(self, name: str) -> bool:
         """Check if file/directory should be ignored."""
         for pattern in self.config["ignore_patterns"]:
-            if "*" in pattern:
-                if re.match(pattern.replace("*", ".*"), name):
-                    return True
-            elif pattern in name:
+            if fnmatch.fnmatchcase(name, pattern):
                 return True
         return False
     
@@ -158,6 +160,9 @@ class DebtScanner:
             print(f"Cannot read {relative_path}: {e}")
             return
         
+        if "\0" in content:
+            return  # a picture, archive or other binary file
+
         file_ext = Path(file_path).suffix.lower()
         file_info = {
             "path": relative_path,
@@ -229,15 +234,13 @@ class DebtScanner:
                     {"line_number": i + 1, "length": len(line)}
                 )
         
-        # Detect deep nesting (approximate)
+        # Detect deep nesting (approximate), once for each place where it starts
+        brace_level = 0
         for i, line in enumerate(lines):
-            indent_level = len(line) - len(line.lstrip())
-            if language in ["python"]:
-                indent_level = indent_level // 4  # Python uses 4-space indents
-            elif language in ["javascript", "java", "csharp", "cpp"]:
-                # Count braces for brace-based languages
-                brace_level = content[:content.find('\n'.join(lines[:i+1]))].count('{') - content[:content.find('\n'.join(lines[:i+1]))].count('}')
-                if brace_level > self.config["max_nesting_depth"]:
+            if language in ["javascript", "java", "csharp", "cpp"]:
+                before = brace_level
+                brace_level += line.count('{') - line.count('}')
+                if brace_level > self.config["max_nesting_depth"] >= before:
                     self._add_debt_item(
                         "deep_nesting",
                         f"Deep nesting detected: {brace_level} levels",
@@ -294,13 +297,16 @@ class DebtScanner:
             except Exception:
                 continue
         
-        # Report duplicates
+        # Report duplicates, once for each run of repeated lines
+        repeated = {o[:2] for group in line_hashes.values() if len(group) > 1 for o in group}
         for block_hash, occurrences in line_hashes.items():
             if len(occurrences) > 1:
                 for file_path, line_num, block in occurrences:
+                    if (file_path, line_num - 1) in repeated:
+                        continue
                     self._add_debt_item(
                         "duplicate_code",
-                        f"Duplicate code block found in {len(occurrences)} files",
+                        f"Duplicate code block found in {len(occurrences)} places",
                         file_path,
                         "medium",
                         {
@@ -314,7 +320,8 @@ class DebtScanner:
         """Calculate priority scores for debt items."""
         severity_weights = self.config["severity_weights"]
         
-        for item in self.debt_items:
+        for number, item in enumerate(self.debt_items, 1):
+            item["id"] = f"DEBT-{number:04d}"  # findings of each Python file were numbered from 1 again
             base_score = severity_weights.get(item["severity"], 1)
             
             # Adjust based on debt type
@@ -366,6 +373,10 @@ class DebtScanner:
         # Sort debt items by priority score
         self.debt_items.sort(key=lambda x: x.get("priority_score", 0), reverse=True)
         
+        found_in = Counter(item["file_path"] for item in self.debt_items)
+        for path, info in self.file_stats.items():
+            info["debt_count"] = found_in[path]
+
         # Calculate summary statistics
         priority_counts = Counter(item["priority"] for item in self.debt_items)
         type_counts = Counter(item["type"] for item in self.debt_items)
@@ -517,6 +528,8 @@ class PythonASTAnalyzer(ast.NodeVisitor):
         self.generic_visit(node)
         self.function_stack.pop()
     
+    visit_AsyncFunctionDef = visit_FunctionDef
+
     def visit_ClassDef(self, node: ast.ClassDef):
         """Analyze class definitions."""
         # Check for missing docstring
@@ -530,7 +543,7 @@ class PythonASTAnalyzer(ast.NodeVisitor):
             )
         
         # Check for too many methods
-        methods = [n for n in node.body if isinstance(n, ast.FunctionDef)]
+        methods = [n for n in node.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
         if len(methods) > 20:
             self._add_debt(
                 "large_class",

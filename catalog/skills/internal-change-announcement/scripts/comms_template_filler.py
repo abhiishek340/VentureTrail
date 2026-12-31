@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """comms_template_filler.py
 
 Fill a 4-artifact internal-comms package — pre-comm, primary announcement, FAQ,
@@ -106,10 +107,10 @@ def _pick_channel(channels: list[str], preferred: list[str]) -> str:
 
 def _segment_voice(segment: str) -> str:
     s = segment.lower()
-    if "manager" in s or "lead" in s:
-        return "manager"
     if "exec" in s or "leadership" in s:
         return "exec"
+    if "manager" in s or "lead" in s:
+        return "manager"
     if "affected" in s and "un" not in s:
         return "affected"
     if "unaffected" in s or "rest" in s:
@@ -248,6 +249,9 @@ def build(raw: dict) -> CommsPackage:
             body=_followup_body(ct, eff, seg),
         ))
 
+    if ct == "layoff":  # nobody else may learn of job cuts from a heads-up two days early
+        pkg.touchpoints = [t for t in pkg.touchpoints if t.artifact != "pre-comm" or _segment_voice(t.audience_segment) in ("manager", "exec")]
+        pkg.notes.append("Only managers and executives get the pre-brief. Affected people hear it first in person from their manager.")
     # Notes / anti-pattern guards
     if mag == "disruptive" and "town_hall" not in chans and "allhands" not in chans:
         pkg.notes.append(

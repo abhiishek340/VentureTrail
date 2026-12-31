@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """rfp_parser.py - Parse an RFP / RFI / RFQ / security questionnaire into structured requirements.
 
 Stdlib only. Regex + cue-word heuristics. No NLP libraries, no LLM calls.
@@ -86,13 +87,14 @@ MANDATORY_CUES = re.compile(
     re.IGNORECASE,
 )
 WEIGHTED_CUES = re.compile(
-    r"\b(should|evaluation criteria|scored|weighted|preferred)\b",
+    r"\b(should|evaluation criteria|scored|weighted)\b",
     re.IGNORECASE,
 )
 NICE_CUES = re.compile(
-    r"\b(may|preferred but not required|desired|nice[- ]to[- ]have|optional|is desired)\b",
+    r"\b((?-i:may|MAY)|preferred|desired|desirable|nice[- ]to[- ]have|optional|not (?:be )?(?:required|mandatory))\b",
     re.IGNORECASE,
 )
+FIRM_CUES = re.compile(r"\b(must|shall|is required to|are required to|will be required)\b", re.IGNORECASE)
 POINTS_PATTERN = re.compile(r"\[(\d+)\s*(?:points?|pts?|%)\]", re.IGNORECASE)
 DEADLINE_PATTERN = re.compile(
     r"(deadline|due|submission|submit by|responses? (?:are )?due)\s*[:\-]?\s*"
@@ -108,12 +110,17 @@ REQ_LINE_PATTERN = re.compile(r"^\s*(\d+\.\d+|\d+\)|-|\*)\s+(.+?)\s*$")
 
 
 def classify_requirement(text: str) -> tuple[str, dict[str, Any]]:
-    """Return (tag, evidence_dict). Precedence: NICE > MANDATORY > WEIGHTED.
+    """Return (tag, evidence_dict). Precedence: must/shall > NICE > other MANDATORY > WEIGHTED.
 
-    NICE-TO-HAVE is checked first because phrases like "preferred but not required"
+    NICE-TO-HAVE is checked before the word "required" because phrases like "preferred but not required"
     contain the word "required" but are NOT mandatory.
     """
     evidence: dict[str, Any] = {"matched_cues": []}
+
+    firm_match = FIRM_CUES.search(text)
+    if firm_match:
+        evidence["matched_cues"].append(firm_match.group(0).lower())
+        return "MANDATORY", evidence
 
     nice_match = NICE_CUES.search(text)
     if nice_match:

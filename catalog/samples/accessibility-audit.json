@@ -1,0 +1,288 @@
+{
+ "a11y_scanner.py": {
+  "title": "Accessibility check of page code",
+  "about": "Looks through page code for common accessibility mistakes and lists them with file, line and a way to fix them.",
+  "needs": "A file or folder with HTML, JSX, TSX, Vue, Svelte or CSS",
+  "problems": [
+   "It reads code and does not open the page. It finds only part of the problems, so also test with a keyboard and a screen reader.",
+   "A field with an id counts as labelled, even when no label names that id.",
+   "Notes about an empty alt text, a background image or a page without nav are points to look at, not certain failures.",
+   "Main area, skip link and h1 are only checked in files with html or body tags. Pages put together from components need a check in the browser.",
+   "If there is no file it can read, it says so but ends as passed."
+  ],
+  "cases": [
+   {
+    "why": "Planted: an image without alt text written over two lines (line 8), a field without a label (line 11), a table whose thead holds no header cell and which has no caption (line 12), a link that says click here (line 13). Not to be reported: the image in the comment, the field inside its label, the button More, the status message.",
+    "args": [
+     "page.html",
+     "--json"
+    ],
+    "files": {
+     "page.html": "<!DOCTYPE html>\n<html lang=\"en\">\n<body>\n<a href=\"#main\">Skip to main content</a>\n<nav><a href=\"/prices\">Prices</a></nav>\n<main id=\"main\"><h1>Orders</h1>\n<!-- <img src=\"old.png\"> -->\n<img\n  src=\"map.png\">\n<label>Name <input type=\"text\"></label>\n<input type=\"text\">\n<table><thead><tr><td>Day</td></tr></thead><tr><td>Mon</td></tr></table>\n<button>More</button> <a href=\"/help\">click here</a>\n<div role=\"status\">Saved</div>\n</main>\n</body>\n</html>\n"
+    },
+    "exit": 1,
+    "gives": {
+     "summary.by_severity": {
+      "critical": 2,
+      "serious": 2,
+      "moderate": 1
+     },
+     "findings[].rule_id": [
+      "img-alt-missing",
+      "form-input-no-label",
+      "link-bad-text",
+      "table-no-headers",
+      "table-no-caption"
+     ],
+     "findings[].line": [
+      8,
+      11,
+      13,
+      12,
+      12
+     ]
+    }
+   },
+   {
+    "why": "React: the div has a click but no key handler and tabIndex 5 (line 5), a hidden button can still get the focus (line 9). Not to be reported: missing page parts, since this is a component; the component Input; the hidden button with tabIndex -1.",
+    "args": [
+     "Card.jsx",
+     "--json"
+    ],
+    "files": {
+     "Card.jsx": "export function Card({ open, name }) {\n  return (\n    <section>\n      <h2>{name}</h2>\n      <div onClick={() => open(name)} tabIndex={5}>\n        <Input type=\"text\" />\n        <img src=\"a.png\" alt={name} />\n      </div>\n      <button aria-hidden={true}>x</button>\n      <button aria-hidden=\"true\" tabIndex={-1}>y</button>\n    </section>\n  );\n}\n"
+    },
+    "exit": 1,
+    "gives": {
+     "findings[].rule_id": [
+      "keyboard-tabindex-positive",
+      "keyboard-click-no-key",
+      "aria-hidden-focusable"
+     ],
+     "findings[].line": [
+      5,
+      5,
+      9
+     ]
+    }
+   },
+   {
+    "why": "A folder with a Vue file and a stylesheet. Only the div with a click is wrong: role=button gives it no keys. The stylesheet has no page parts to miss.",
+    "args": [
+     "src",
+     "--json"
+    ],
+    "files": {
+     "src/Menu.vue": "<template>\n  <div @click.prevent=\"open\" role=\"button\">Menu</div>\n  <button @click=\"close\">Close</button>\n</template>\n",
+     "src/site.css": "p { margin: 0 }\n"
+    },
+    "exit": 1,
+    "gives": {
+     "summary.files_scanned": 2,
+     "findings[].rule_id": [
+      "keyboard-click-no-key"
+     ],
+     "findings[].line": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "Planted: a video over four lines that starts by itself, without captions or controls (line 3); an image without alt text inside another value (line 9); an empty link (line 11). Not to be reported: the muted video, the video with captions, the image whose attributes come from elsewhere, border-color.",
+    "args": [
+     "Clip.jsx",
+     "--json"
+    ],
+    "files": {
+     "Clip.jsx": "export const Clip = (props) => (\n  <div>\n    <video\n      src=\"a.mp4\"\n      autoPlay\n    />\n    <video muted autoPlay src=\"b.mp4\"></video>\n    <video src=\"c.mp4\" controls><track kind=\"captions\" src=\"c.vtt\" /></video>\n    <Card icon={<img src=\"x.png\" />} onClick={() => { if (props.on) { go({ to: { id: 1 } }) } }} />\n    <img {...props} />\n    <a href=\"/y\"></a>\n    <p style={{ borderColor: \"red\" }}>Text</p><p style=\"border-color: red\">Text</p>\n  </div>\n);\n"
+    },
+    "exit": 1,
+    "gives": {
+     "findings[].rule_id": [
+      "img-alt-missing",
+      "link-empty",
+      "media-no-captions",
+      "media-autoplay-no-controls"
+     ],
+     "findings[].line": [
+      9,
+      11,
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "why": "Angular: a click without keys (line 1), a misspelled ARIA name and tabindex 3 (line 2), two choices without a group (line 3).",
+    "args": [
+     "shop.html",
+     "--json"
+    ],
+    "files": {
+     "shop.html": "<div (click)=\"open()\">Open</div>\n<span [attr.aria-labl]=\"name\" [tabindex]=\"3\">Name</span>\n<input type=\"radio\" id=\"a\"><input type=\"radio\" id=\"b\">\n"
+    },
+    "exit": 1,
+    "gives": {
+     "findings[].rule_id": [
+      "keyboard-click-no-key",
+      "keyboard-tabindex-positive",
+      "aria-invalid-attr",
+      "form-missing-fieldset"
+     ],
+     "findings[].line": [
+      1,
+      2,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "why": "A page without planted mistakes. The text must not promise that the page is accessible.",
+    "args": [
+     "page.html"
+    ],
+    "files": {
+     "page.html": "<html lang=\"en\"><body><a href=\"#main\">Skip to content</a><nav><a href=\"/\">Start</a></nav>\n<main id=\"main\"><h1>Orders</h1><img src=\"map.png\" alt=\"Map of the shop\"></main></body></html>\n"
+    },
+    "says": [
+     "no accessibility issues found",
+     "only part of WCAG"
+    ],
+    "never": [
+     "All checks passed"
+    ]
+   },
+   {
+    "why": "A mistyped severity must not hide the findings and pass.",
+    "args": [
+     "page.html",
+     "--severity",
+     "critcal"
+    ],
+    "files": {
+     "page.html": "<!DOCTYPE html>\n<html lang=\"en\">\n<body>\n<a href=\"#main\">Skip to main content</a>\n<nav><a href=\"/prices\">Prices</a></nav>\n<main id=\"main\"><h1>Orders</h1>\n<!-- <img src=\"old.png\"> -->\n<img\n  src=\"map.png\">\n<label>Name <input type=\"text\"></label>\n<input type=\"text\">\n<table><thead><tr><td>Day</td></tr></thead><tr><td>Mon</td></tr></table>\n<button>More</button> <a href=\"/help\">click here</a>\n<div role=\"status\">Saved</div>\n</main>\n</body>\n</html>\n"
+    },
+    "exit": 1,
+    "says": [
+     "--severity takes"
+    ]
+   }
+  ]
+ },
+ "contrast_checker.py": {
+  "title": "Colour contrast",
+  "about": "Tells whether text can be read on its background by the WCAG 2.2 rules, for two colours or a whole CSS file.",
+  "needs": "Two colours, or a CSS file",
+  "problems": [
+   "In a CSS file it compares only colours set in the same rule. A colour that comes from a parent element is not seen.",
+   "Variables, transparent colours and names outside its list of 25 are reported as not read. The exit code does not show that.",
+   "For a gradient it takes the first colour."
+  ],
+  "cases": [
+   {
+    "why": "#777777 has brightness ((119/255 + 0.055)/1.055)^2.4 = 0.18447, so 1.05/0.23447 = 4.48 on white. Just too low for normal text (4.5), enough for large text (3).",
+    "args": [
+     "#777",
+     "#ffffff",
+     "--json"
+    ],
+    "exit": 1,
+    "gives": {
+     "ratio": 4.48,
+     "foreground_hex": "#777777",
+     "results[].pass": [
+      false,
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   {
+    "why": "Black on white is 1.05/0.05 = 21, the highest there is.",
+    "args": [
+     "black",
+     "rgb(255, 255, 255)",
+     "--json"
+    ],
+    "gives": {
+     "ratio": 21,
+     "results[].pass": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "why": "Three rules, one of them inside @media, none with a semicolon at the end of its last colour except the third. The commented rule does not count. 4.48, 21, and one variable that cannot be read and must be named.",
+    "args": [
+     "--batch",
+     "site.css",
+     "--json"
+    ],
+    "files": {
+     "site.css": "/* .old { color: #fff; background: #fff } */\n.note { color: #777; background: #fff }\n@media (max-width: 600px) { .title { background-color: white; color: #000000 !important } }\n.link { color: var(--text); background: #fff; }\n"
+    },
+    "exit": 1,
+    "gives": {
+     "pairs[].selector": [
+      ".note",
+      ".title",
+      ".link"
+     ],
+     "pairs[0].ratio": 4.48,
+     "pairs[1].ratio": 21,
+     "pairs[2].foreground": "var(--text)"
+    },
+    "says": [
+     "Invalid color format"
+    ]
+   },
+   {
+    "why": "The same file as text: one of two pairs passes and one was not checked.",
+    "args": [
+     "--batch",
+     "site.css"
+    ],
+    "files": {
+     "site.css": "/* .old { color: #fff; background: #fff } */\n.note { color: #777; background: #fff }\n@media (max-width: 600px) { .title { background-color: white; color: #000000 !important } }\n.link { color: var(--text); background: #fff; }\n"
+    },
+    "exit": 1,
+    "says": [
+     "1/2 pairs pass",
+     "Not checked: 1"
+    ]
+   },
+   {
+    "why": "Backgrounds for #757575: #020202 gives 4.503 and is close to the limit, #030303 gives 4.476 and #fcfcfc 4.491, both too low.",
+    "args": [
+     "--suggest",
+     "#757575"
+    ],
+    "says": [
+     "#020202  ratio=4.5:1"
+    ],
+    "never": [
+     "#030303",
+     "#fcfcfc"
+    ]
+   },
+   {
+    "why": "Not a colour.",
+    "args": [
+     "#12",
+     "white"
+    ],
+    "exit": 1,
+    "says": [
+     "Invalid color format"
+    ]
+   }
+  ]
+ }
+}

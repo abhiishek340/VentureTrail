@@ -44,8 +44,10 @@ Emits `debt_inventory.json` with `scan_metadata`, `summary`, `debt_items[]`, `fi
 ### 2. Prioritize the backlog
 
 ```bash
-python3 scripts/debt_prioritizer.py debt_inventory.json --framework wsjf --team-size 6 --sprint-capacity 20 --format json --output debt_priorities.json
+python3 scripts/debt_prioritizer.py debt_inventory.json --framework wsjf --team-size 6 --sprint-capacity 480 --format json --output debt_priorities.json
 ```
+
+Sprint capacity is the hours of the whole team in one sprint, here 6 people with 80 hours each. Hours and impact come from fixed tables, so replace them with your own before you promise a date.
 
 Frameworks: `cost_of_delay` (default), `wsjf`, `rice`. Output contains `prioritized_backlog` (work top-down), `sprint_allocation` (paste into sprint planning), and `insights`.
 

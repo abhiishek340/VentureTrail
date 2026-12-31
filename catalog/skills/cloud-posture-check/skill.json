@@ -61,8 +61,8 @@
   }
  },
  "files": {
-  "SKILL.md": "a3100c9074224dd8df3b9a717915f4e354b2ac9b6012688d233bf6b8f80daaea",
+  "SKILL.md": "d61c077d0f6a80dc0ce28154880b21c895fee5615a465c1bd2c2afc66ddbdb98",
   "references/cspm-checks.md": "9b2155014f00bc99f3c53ad9360ae38a4d6ae875e8128afd31e9a6d3cba15c38",
-  "scripts/cloud_posture_check.py": "81b1c5adc7083c0ffc1574e966441d8a0fe4434a3859a8bf667c9b6746376096"
+  "scripts/cloud_posture_check.py": "ed462fd9ac604a5a516ada00117b86baf985e246b094822c1f727412a258447a"
  }
 }

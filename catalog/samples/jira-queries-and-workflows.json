@@ -1,0 +1,339 @@
+{
+ "jql_query_builder.py": {
+  "title": "Jira search builder",
+  "about": "Turns a plain description into a Jira search (JQL) and names the words it left out.",
+  "needs": "A short description in English",
+  "problems": [
+   "It knows a fixed list of phrases. Read not_understood and check the query before you use it.",
+   "In the phrases \"my tasks\" and \"overdue tasks\", tasks means every kind of issue.",
+   "Words in capitals are taken for a project key, also QA or API.",
+   "Status and priority names are the usual English ones. Yours may differ, for example \"Story point estimate\" instead of \"Story Points\".",
+   "Jira is not asked whether the query is valid. \"not\", \"or\" and \"without\" are mostly not understood and then listed."
+  ],
+  "cases": [
+   {
+    "why": "Four conditions were asked for: project, priority, kind and person. All must be in the query.",
+    "args": [
+     "high priority bugs in PROJ assigned to me",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "project = PROJ AND type = Bug AND priority in (Highest, High) AND status != Done AND assignee = currentUser() ORDER BY priority DESC",
+     "not_understood": [],
+     "validation.valid": true
+    }
+   },
+   {
+    "why": "One word about the kind says nothing about a person.",
+    "args": [
+     "bug",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "type = Bug AND status != Done"
+    },
+    "never": [
+     "currentUser"
+    ]
+   },
+   {
+    "why": "A phrase from the list, whole and alone.",
+    "args": [
+     "my open bugs",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "assignee = currentUser() AND type = Bug AND status != Done",
+     "pattern_name": "my_open_bugs",
+     "match_type": "exact_pattern"
+    }
+   },
+   {
+    "why": "Both statuses must stay inside the project: AND binds before OR in JQL.",
+    "args": [
+     "blocked issues in CORE",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "project = CORE AND status in (Blocked, Impediment)"
+    }
+   },
+   {
+    "why": "Three months are 90 days, because m means minutes in JQL. The date is about updates. Berlin has no place in the query and must be named.",
+    "args": [
+     "tasks updated in the last 3 months from Berlin",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "updated >= -90d AND type = Task AND status != Done",
+     "not_understood": [
+      "Berlin"
+     ]
+    }
+   },
+   {
+    "why": "\"Show me\" is not a person. A due date is a day, so it lies between the start and the end of today.",
+    "args": [
+     "show me stories and bugs due today",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "duedate >= startOfDay() AND duedate <= endOfDay() AND type in (Story, Bug) AND status != Done",
+     "not_understood": []
+    }
+   },
+   {
+    "why": "The sprint name ends at the quote.",
+    "args": [
+     "bugs in sprint \"Blue Whale\" assigned to Ana",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "sprint = \"Blue Whale\" AND assignee = \"Ana\" AND type = Bug AND status != Done"
+    }
+   },
+   {
+    "why": "A value that contains the word order is no ORDER BY.",
+    "args": [
+     "bugs component: order",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "jql": "component = \"order\" AND type = Bug AND status != Done",
+     "validation.valid": true,
+     "validation.issues": []
+    }
+   },
+   {
+    "why": "Nothing in it can be a condition, so there must be no query.",
+    "args": [
+     "purple elephants",
+     "--format",
+     "json"
+    ],
+    "exit": 1,
+    "gives": {
+     "jql": "",
+     "not_understood": [
+      "purple",
+      "elephants"
+     ]
+    }
+   }
+  ]
+ },
+ "workflow_validator.py": {
+  "title": "Workflow check",
+  "about": "Finds states in a Jira workflow where work gets stuck or that nothing leads to.",
+  "needs": "JSON file with states and transitions (from, to, name)",
+  "problems": [
+   "Only done, closed, resolved and completed count as end states. Name others, such as Cancelled, under terminal_states.",
+   "Transitions from any state are not understood. List them one by one.",
+   "A dead end counts twice, as dead end and as state without a way out. The score is a rough guide.",
+   "It ends with code 0 also when it finds errors."
+  ],
+  "cases": [
+   {
+    "why": "Planted: Parking is cut off (1 warning, dead end, no way out), Blocked is a dead end without a way out. 4 errors x 20 + 1 warning x 10 = 90, 100 - 90 = 10.",
+    "args": [
+     "flow.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "flow.json": {
+      "states": [
+       "To Do",
+       "In Progress",
+       "Review",
+       "Done",
+       "Blocked",
+       "Parking"
+      ],
+      "transitions": [
+       {
+        "from": "To Do",
+        "to": "In Progress",
+        "name": "Start"
+       },
+       {
+        "from": "In Progress",
+        "to": "Review",
+        "name": "Send"
+       },
+       {
+        "from": "Review",
+        "to": "Done",
+        "name": "Approve"
+       },
+       {
+        "from": "In Progress",
+        "to": "Blocked",
+        "name": "Block"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "health_score": 10,
+     "grade": "poor",
+     "summary.errors": 4,
+     "summary.warnings": 1,
+     "findings[].rule": [
+      "dead_end_state",
+      "dead_end_state",
+      "orphan_state",
+      "circular_no_exit",
+      "circular_no_exit"
+     ]
+    }
+   },
+   {
+    "why": "A sound workflow whose own end state is named. Nothing is wrong, so 100.",
+    "args": [
+     "flow.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "flow.json": {
+      "states": [
+       "New",
+       "Packing",
+       "Shipped"
+      ],
+      "terminal_states": [
+       "Shipped"
+      ],
+      "transitions": [
+       {
+        "from": "New",
+        "to": "Packing",
+        "name": "Pack"
+       },
+       {
+        "from": "Packing",
+        "to": "Shipped",
+        "name": "Ship"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "health_score": 100,
+     "summary.errors": 0,
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "Rework and Recheck lead to each other and on to Done, but nothing leads to them from the start. 2 warnings: 100 - 20 = 80.",
+    "args": [
+     "flow.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "flow.json": {
+      "states": [
+       "Open",
+       "Done",
+       "Rework",
+       "Recheck"
+      ],
+      "transitions": [
+       {
+        "from": "Open",
+        "to": "Done",
+        "name": "Finish"
+       },
+       {
+        "from": "Rework",
+        "to": "Recheck",
+        "name": "Check"
+       },
+       {
+        "from": "Recheck",
+        "to": "Rework",
+        "name": "Back"
+       },
+       {
+        "from": "Recheck",
+        "to": "Done",
+        "name": "Accept"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "health_score": 80,
+     "grade": "good",
+     "summary.warnings": 2,
+     "findings[].rule": [
+      "orphan_state",
+      "orphan_state"
+     ]
+    },
+    "says": [
+     "'Rework' cannot be reached",
+     "'Recheck' cannot be reached"
+    ]
+   },
+   {
+    "why": "A transition to a state that does not exist and a second transition with the same name.",
+    "args": [
+     "flow.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "flow.json": {
+      "states": [
+       "Open",
+       "Done"
+      ],
+      "transitions": [
+       {
+        "from": "Open",
+        "to": "Done",
+        "name": "Finish"
+       },
+       {
+        "from": "Open",
+        "to": "Archive",
+        "name": "Finish"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "health_score": 70,
+     "findings[].rule": [
+      "duplicate_transition",
+      "undefined_state_reference"
+     ]
+    }
+   },
+   {
+    "why": "Text that is not JSON.",
+    "args": [
+     "flow.json"
+    ],
+    "files": {
+     "flow.json": "states: Open"
+    },
+    "exit": 1,
+    "says": [
+     "Invalid JSON"
+    ]
+   }
+  ]
+ }
+}

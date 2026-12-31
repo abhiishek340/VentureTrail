@@ -79,8 +79,8 @@
   "references/generic_ui_defaults.md": "6412f69eea135388ba2a37c2ffcf2e1d593b4cd03124aff42aee931e396bdf90",
   "references/interaction_states.md": "b23a0cfaaa933d69e0a42980ca8f0d79639a164ff82b6e5a02d818dd65e8a5a0",
   "references/rendered_checks_wcag22.md": "f1e21a1db2195dab64623223d284d304a9c566dd4c74c4b417d6cbf0c51158f8",
-  "scripts/finish_lint.py": "45f3dd9dedc26cfef562657a46b0d88f98888410a04cb09f19ba0b3c1fd7e297",
-  "scripts/rendered_audit.py": "7927f4869fb2ca929e89ce3ca1aa47f7ce94cfe982213d98aa8ebe702b30eee5",
-  "scripts/state_matrix_checker.py": "9a227e7f3e8031faf71a56f2f46f7afc3c08ff72a34ef6c4bf297175c9377256"
+  "scripts/finish_lint.py": "5f2123dedaa2266c5517535f5377d95b5a88b019d1483d03f3ca5ef32e5bc53b",
+  "scripts/rendered_audit.py": "600dfc49373dc8e0f0c71e6bbad4372339a22ad53d9e65d53d370f989152b93c",
+  "scripts/state_matrix_checker.py": "fc63bd457148979bb56cf01b5fc7cc42ef7bf954cfd16303f0a7edb626415e16"
  }
 }

@@ -70,8 +70,8 @@
   "references/layout_rtl_pseudo.md": "b6adef41da2f9a0ecf98363fc8ed179c1872734b1c0c00bbb397d7d5bc985d29",
   "references/plurals_and_messages.md": "7d14d3f9b2454e0b01dea9d04142f6788b7d471ee9b7627b5f38cc5f6e020f3e",
   "references/string_routing_and_formatting.md": "ed40d2b42b420f73f999861e550e711f75c3124da0ea8a01f9da7f49f6914b6f",
-  "scripts/hardcoded_strings.py": "ed5a12a69d9a9c35976172b693192202e628a753a02878aa8a845a50fca142e1",
-  "scripts/locale_sync.py": "088952e6dce25e280ebf812b878a4bd670ec27b0b5ce457392a087e71b76cfe0",
-  "scripts/pseudo_localize.py": "bc3c52e341280fe7ecac770111c8046c73573803a59bbaa34f79859148f8cbdf"
+  "scripts/hardcoded_strings.py": "a66395a92597082d14b75ca1e1b73f23ec652eb7c00140c49b2291035adf10e4",
+  "scripts/locale_sync.py": "69b2ae9a7acefeab392210e40345a03122edce74e07f688d0d0c2929a1fa64a0",
+  "scripts/pseudo_localize.py": "d57086fa15cebbce041aff42ac0eb21c327139221945612b8263ffa9676f38a9"
  }
 }

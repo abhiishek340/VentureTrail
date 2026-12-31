@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 SLO Designer - Generate comprehensive SLI/SLO frameworks for services
 
@@ -111,6 +112,8 @@ class SLODesigner:
             sli = self._create_sli_definition(sli_name, service_def)
             if sli:
                 slis.append(sli)
+            else:
+                print(f"No ready definition for {sli_name}. Define it yourself", file=sys.stderr)
         
         # Add user-facing specific SLIs
         if service_def.get('user_facing', False):
@@ -128,8 +131,8 @@ class SLODesigner:
                 'name': 'Availability',
                 'description': 'Percentage of successful requests',
                 'type': 'ratio',
-                'good_events': f'sum(rate(http_requests_total{{service="{service_name}",code!~"5.."}}))',
-                'total_events': f'sum(rate(http_requests_total{{service="{service_name}"}}))',
+                'good_events': f'sum(rate(http_requests_total{{service="{service_name}",code!~"5.."}}[5m]))',
+                'total_events': f'sum(rate(http_requests_total{{service="{service_name}"}}[5m]))',
                 'unit': 'percentage'
             },
             'latency': {
@@ -143,8 +146,8 @@ class SLODesigner:
                 'name': 'Error Rate',
                 'description': 'Rate of 5xx errors',
                 'type': 'ratio',
-                'good_events': f'sum(rate(http_requests_total{{service="{service_name}",code!~"5.."}}))',
-                'total_events': f'sum(rate(http_requests_total{{service="{service_name}"}}))',
+                'bad_events': f'sum(rate(http_requests_total{{service="{service_name}",code=~"5.."}}[5m]))',
+                'total_events': f'sum(rate(http_requests_total{{service="{service_name}"}}[5m]))',
                 'unit': 'percentage'
             },
             'throughput': {
@@ -243,16 +246,16 @@ class SLODesigner:
             return None
             
         # Determine comparison operator and format target
-        if 'latency' in sli_name or 'duration' in sli_name:
+        if target_key.startswith('latency'):
             operator = '<='
-            target_display = f"{target_value}ms" if target_value < 10 else f"{target_value/1000}s"
+            target_value = target_value / 1000  # The queries give seconds
+            target_display = f"{target_value:g}s"
         elif 'rate' in sli_name and 'error' in sli_name:
             operator = '<='
-            target_display = f"{target_value * 100}%"
-            target_value = target_value  # Keep as decimal
+            target_display = f"{target_value * 100:g}%"
         else:
             operator = '>='
-            target_display = f"{target_value * 100}%"
+            target_display = f"{target_value * 100:g}%"
         
         # Calculate time windows
         time_windows = ['1h', '1d', '7d', '30d']
@@ -269,6 +272,8 @@ class SLODesigner:
             'service': service_def.get('name', 'service'),
             'criticality': service_def.get('criticality', 'medium')
         }
+        if 'good_events' in sli:
+            slo.update(good_events=sli['good_events'], total_events=sli['total_events'])
         
         return slo
 
@@ -314,8 +319,6 @@ class SLODesigner:
     def _generate_burn_rate_alerts(self, slo: Dict[str, Any], error_budget_rate: float) -> List[Dict[str, Any]]:
         """Generate multi-window burn rate alerts."""
         alerts = []
-        service_name = slo['service']
-        sli_query = self._get_sli_query_for_burn_rate(slo)
         
         for window_config in self.BURN_RATE_WINDOWS:
             alert = {
@@ -326,7 +329,7 @@ class SLODesigner:
                 'long_window': window_config['long'],
                 'burn_rate_threshold': window_config['burn_rate'],
                 'budget_consumed': window_config['budget_consumed'],
-                'condition': f"({sli_query}_short > {window_config['burn_rate']}) and ({sli_query}_long > {window_config['burn_rate']})",
+                'condition': ' and '.join(self._burn_rate_condition(slo, window_config[k], window_config['burn_rate'] * error_budget_rate) for k in ('short', 'long')),
                 'annotations': {
                     'summary': f"High burn rate detected for {slo['sli_name']}",
                     'description': f"Error budget consumption rate is {window_config['burn_rate']}x normal, will exhaust {window_config['budget_consumed']} of monthly budget"
@@ -336,17 +339,10 @@ class SLODesigner:
             
         return alerts
 
-    def _get_sli_query_for_burn_rate(self, slo: Dict[str, Any]) -> str:
-        """Generate SLI query fragment for burn rate calculation."""
-        service_name = slo['service']
-        sli_name = slo['sli_name'].lower().replace(' ', '_')
-        
-        if 'availability' in sli_name or 'success' in sli_name:
-            return f"(1 - (sum(rate(http_requests_total{{service='{service_name}',code!~'5..'}})) / sum(rate(http_requests_total{{service='{service_name}'}}))))"
-        elif 'error' in sli_name:
-            return f"(sum(rate(http_requests_total{{service='{service_name}',code=~'5..'}})) / sum(rate(http_requests_total{{service='{service_name}'}})))"
-        else:
-            return f"sli_burn_rate_{sli_name}"
+    def _burn_rate_condition(self, slo: Dict[str, Any], window: str, limit: float) -> str:
+        """Share of bad events in one window, compared with burn rate times error budget."""
+        good, total = (slo[k].replace('[5m]', f'[{window}]') for k in ('good_events', 'total_events'))
+        return f"((1 - ({good}) / ({total})) > {limit:g})"
 
     def _determine_alert_severity(self, budget_consumed_percent: float) -> str:
         """Determine alert severity based on budget consumption rate."""

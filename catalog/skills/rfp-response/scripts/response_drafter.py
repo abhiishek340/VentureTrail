@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """response_drafter.py - Build a Shipley-method proof-point matrix + GAP audit + win-theme injection.
 
 Stdlib only. Deterministic logic. NEVER invents claims to fill GAP requirements.
@@ -114,24 +115,28 @@ SAMPLE_INPUT = {
 
 
 def tokenize(text: str) -> set[str]:
-    tokens = re.findall(r"[a-zA-Z0-9./]+", text.lower())
+    tokens = [t.strip("./") for t in re.findall(r"[a-zA-Z0-9./]+", text.lower())]
     return {t for t in tokens if t not in STOPWORDS and len(t) > 1}
 
 
 def score_match(requirement: dict[str, Any], proof: dict[str, Any]) -> tuple[int, list[str]]:
     """Return (match_count, matched_tags)."""
-    req_tokens = tokenize(requirement["text"])
-    matched = [tag for tag in proof.get("requirement_match_tags", []) if tag.lower() in req_tokens]
+    text = requirement["text"].lower()
+    matched = [tag for tag in proof.get("requirement_match_tags", []) if tag.strip() and tag.lower() not in STOPWORDS
+               and re.search(r"(?<![a-z0-9])(?<!\d\.)" + re.escape(tag.strip().lower()) + r"(?![a-z0-9]|\.\d)", text)]
     return len(matched), matched
 
 
 def assign_proof(requirement: dict[str, Any], library: list[dict[str, Any]]) -> dict[str, Any]:
     best_count = 0
+    best_rank = (False, 0)
     best_proof: dict[str, Any] | None = None
     best_matched: list[str] = []
     for proof in library:
         count, matched = score_match(requirement, proof)
-        if count > best_count:
+        rank = (count >= 2 and proof["type"] in STRONG_PROOF_TYPES, count)
+        if rank > best_rank:
+            best_rank = rank
             best_count = count
             best_proof = proof
             best_matched = matched
@@ -171,7 +176,7 @@ def build_matrix(payload: dict[str, Any]) -> dict[str, Any]:
     if "rfp_requirements_path" in payload and "rfp_requirements" not in payload:
         p = Path(payload["rfp_requirements_path"])
         loaded = json.loads(p.read_text(encoding="utf-8"))
-        requirements = loaded.get("requirements", loaded if isinstance(loaded, list) else [])
+        requirements = loaded if isinstance(loaded, list) else loaded.get("requirements", [])
     else:
         requirements = payload.get("rfp_requirements", [])
     library = payload.get("proof_points_library", [])

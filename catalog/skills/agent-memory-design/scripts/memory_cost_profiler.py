@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Price the write path of an agent memory system, not just the query path.
 
 The Stanford characterization (arXiv:2606.06448) found that for LLM-mediated
@@ -120,6 +121,8 @@ def profile(spec: dict) -> dict:
 
     records = _number(construction, "records_per_day", "construction")
     queries = _number(query, "queries_per_day", "query")
+    if queries == 0:
+        _fail("'queries_per_day' must be above 0, or there is no cost per answer to report")
 
     build = _phase_cost(
         records * _number(construction, "prompt_tokens_per_record", "construction"),

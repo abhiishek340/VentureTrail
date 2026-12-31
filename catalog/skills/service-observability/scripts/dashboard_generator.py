@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Dashboard Generator - Generate comprehensive dashboard specifications
 
@@ -293,7 +294,7 @@ class DashboardGenerator:
                 'grid_pos': {'x': 6, 'y': 0, 'w': 9, 'h': 4},
                 'targets': [
                     {
-                        'expr': f'(1 - (increase(http_requests_total{{service="{service_name}",code=~"5.."}}[30d]) / increase(http_requests_total{{service="{service_name}"}}[30d]))) * 100',
+                        'expr': f'(1 - (sum(increase(http_requests_total{{service="{service_name}",code=~"5.."}}[30d])) / sum(increase(http_requests_total{{service="{service_name}"}}[30d])))) * 100',
                         'legendFormat': 'Availability'
                     },
                     {
@@ -325,7 +326,7 @@ class DashboardGenerator:
                 'grid_pos': {'x': 15, 'y': 0, 'w': 9, 'h': 4},
                 'targets': [
                     {
-                        'expr': f'(1 - (increase(http_requests_total{{service="{service_name}",code=~"5.."}}[30d]) / increase(http_requests_total{{service="{service_name}"}}[30d])) - 0.999) / 0.001 * 100',
+                        'expr': f'(1 - (sum(increase(http_requests_total{{service="{service_name}",code=~"5.."}}[30d])) / sum(increase(http_requests_total{{service="{service_name}"}}[30d]))) - 0.999) / 0.001 * 100',
                         'legendFormat': 'Error Budget %'
                     }
                 ],
@@ -548,8 +549,8 @@ class DashboardGenerator:
                 'grid_pos': {'x': 6, 'y': 20, 'w': 6, 'h': 4},
                 'targets': [
                     {
-                        'expr': f'process_resident_memory_bytes{{service="{service_name}"}} / 1024 / 1024',
-                        'legendFormat': 'Memory MB'
+                        'expr': f'process_resident_memory_bytes{{service="{service_name}"}}',
+                        'legendFormat': 'Memory'
                     }
                 ],
                 'field_config': {
@@ -790,15 +791,15 @@ class DashboardGenerator:
                 'grid_pos': {'x': 0, 'y': 30, 'w': 24, 'h': 4},
                 'targets': [
                     {
-                        'expr': f'rate(business_transactions_total{{service="{service_name}"}}[1h])',
+                        'expr': f'increase(business_transactions_total{{service="{service_name}"}}[1h])',
                         'legendFormat': 'Transactions/hour'
                     },
                     {
-                        'expr': f'avg(business_transaction_value{{service="{service_name}"}}) * rate(business_transactions_total{{service="{service_name}"}}[1h])',
+                        'expr': f'avg(business_transaction_value{{service="{service_name}"}}) * sum(increase(business_transactions_total{{service="{service_name}"}}[1h]))',
                         'legendFormat': 'Revenue/hour'
                     },
                     {
-                        'expr': f'rate(user_registrations_total{{service="{service_name}"}}[1h])',
+                        'expr': f'increase(user_registrations_total{{service="{service_name}"}}[1h])',
                         'legendFormat': 'New Users/hour'
                     }
                 ],
@@ -829,11 +830,11 @@ class DashboardGenerator:
                 'grid_pos': {'x': 0, 'y': 34, 'w': 24, 'h': 6},
                 'targets': [
                     {
-                        'expr': f'predict_linear(avg_over_time(rate(http_requests_total{{service="{service_name}"}}[5m])[7d:1h]), 7*24*3600)',
+                        'expr': f'predict_linear(rate(http_requests_total{{service="{service_name}"}}[5m])[7d:1h], 7*24*3600)',
                         'legendFormat': 'Predicted Traffic (7d)'
                     },
                     {
-                        'expr': f'predict_linear(avg_over_time(process_resident_memory_bytes{{service="{service_name}"}}[7d:1h]), 7*24*3600)',
+                        'expr': f'predict_linear(process_resident_memory_bytes{{service="{service_name}"}}[7d:1h], 7*24*3600)',
                         'legendFormat': 'Predicted Memory Usage (7d)'
                     }
                 ],
@@ -944,11 +945,11 @@ class DashboardGenerator:
                 'timezone': config['timezone'],
                 'refresh': config['refresh_interval'],
                 'time': {
-                    'from': 'now-1h',
+                    'from': f"now-{config['default_time_range']}",
                     'to': 'now'
                 },
                 'templating': {
-                    'list': dashboard_spec['variables']
+                    'list': [dict(v, refresh={'on_dashboard_load': 1, 'on_time_range_change': 2}[v['refresh']]) for v in dashboard_spec['variables']]
                 },
                 'panels': self._convert_panels_to_grafana_format(dashboard_spec['panels']),
                 'version': 1,
@@ -963,9 +964,9 @@ class DashboardGenerator:
         """Convert panel specifications to Grafana format."""
         grafana_panels = []
         
-        for panel in panels:
+        for number, panel in enumerate(panels, 1):
             grafana_panel = {
-                'id': hash(panel['id']) % 1000,  # Generate numeric ID
+                'id': number,
                 'title': panel['title'],
                 'type': panel['type'],
                 'gridPos': panel['grid_pos'],
@@ -1024,9 +1025,7 @@ This dashboard provides comprehensive monitoring for {service['name']}, a {servi
         
         doc_content += f"""
 ## Alert Integration
-- Active alerts are displayed in context with relevant panels
-- Alert annotations show on time series charts
-- Click-through to alert management system available
+- Queries for active alerts are in the JSON specification. The Grafana file does not contain them
 
 ## Drill-Down Paths
 """
@@ -1058,7 +1057,7 @@ Use appropriate time ranges for different investigation types:
   - Executive: 5m for high-level monitoring
 
 ## Maintenance
-- Dashboard panels automatically adapt to service changes
+- Generate the dashboard again when the service changes
 - Template variables refresh based on actual metric labels
 - Review and update business metrics quarterly
 """

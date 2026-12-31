@@ -72,7 +72,7 @@
   "references/open_loop_psychology.md": "54b9acc9c8643435792386b8e814520251cfed1cebe77779e712d1b01c643d3d",
   "references/review_cadence_design.md": "b87e5c673eff3f853127719ad0d3655650858c273702cf78919bafa8c65518ca",
   "scripts/commitment_auditor.py": "98521736ad3c392ba4b89057b715bf94195a83d7b7c28d6b88ce57f1442ac47a",
-  "scripts/open_loop_scanner.py": "3c2be20fd34536e83971cb4abbd1a2114ad3725d267fea0120e1e08e4e01b24d",
+  "scripts/open_loop_scanner.py": "c17204699b4230f06a8fdd3ce9917ce9c79fc4619db60f4da645a4b16da54d50",
   "scripts/weekly_review_gate.py": "5847089a2a0f1077b0b11dc09be50978adeaf47ed22c0ab950b1881789690ace"
  }
 }

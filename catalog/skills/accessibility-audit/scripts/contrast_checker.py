@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """WCAG 2.2 Color Contrast Checker.
 
 Checks foreground/background color pairs against WCAG 2.2 contrast ratio
@@ -183,7 +184,7 @@ def suggest_backgrounds(fg_rgb: tuple, target_ratio: float = 4.5, count: int = 8
 # Batch CSS parsing
 # ---------------------------------------------------------------------------
 _COLOR_RE = re.compile(
-    r"(#[0-9a-fA-F]{3,6}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))"
+    r"(#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))"
 )
 
 
@@ -193,8 +194,9 @@ def extract_css_pairs(css_text: str) -> list:
     Returns a list of dicts with selector, foreground, and background strings.
     """
     pairs = []
+    css_text = re.sub(r"/\*.*?\*/", "", css_text, flags=re.DOTALL)
     # Split into rule blocks
-    block_re = re.compile(r"([^{}]+)\{([^}]+)\}", re.DOTALL)
+    block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
     for m in block_re.finditer(css_text):
         selector = m.group(1).strip()
         body = m.group(2)
@@ -202,27 +204,21 @@ def extract_css_pairs(css_text: str) -> list:
         fg = bg = None
         # Match color: ... (but not background-color)
         fg_match = re.search(
-            r"(?<![-])color\s*:\s*([^;]+);", body, re.IGNORECASE
+            r".*(?<![-\w])color\s*:\s*([^;]+)", body, re.IGNORECASE | re.DOTALL
         )
         bg_match = re.search(
-            r"background(?:-color)?\s*:\s*([^;]+);", body, re.IGNORECASE
+            r".*(?<![-\w])background(?:-color)?\s*:\s*([^;]+)", body, re.IGNORECASE | re.DOTALL
         )
 
         if fg_match:
-            val = fg_match.group(1).strip()
+            val = re.sub(r"\s*!important$", "", fg_match.group(1).strip(), flags=re.IGNORECASE)
             c = _COLOR_RE.search(val)
-            if c:
-                fg = c.group(1)
-            elif val.lower() in NAMED_COLORS:
-                fg = val.lower()
+            fg = c.group(1) if c else val  # an unreadable value is reported later, not dropped
 
         if bg_match:
-            val = bg_match.group(1).strip()
+            val = re.sub(r"\s*!important$", "", bg_match.group(1).strip(), flags=re.IGNORECASE)
             c = _COLOR_RE.search(val)
-            if c:
-                bg = c.group(1)
-            elif val.lower() in NAMED_COLORS:
-                bg = val.lower()
+            bg = c.group(1) if c else val
 
         if fg and bg:
             pairs.append({"selector": selector, "foreground": fg, "background": bg})
@@ -461,6 +457,8 @@ def main() -> int:
             summary_pass = sum(1 for e in all_results if "ratio" in e and e["results"][0]["pass"])
             summary_total = sum(1 for e in all_results if "ratio" in e)
             print(f"Summary: {summary_pass}/{summary_total} pairs pass AA Normal Text")
+            if summary_total < len(all_results):
+                print(f"Not checked: {len(all_results) - summary_total} pairs with colors that could not be read")
 
         return 1 if has_failure else 0
 

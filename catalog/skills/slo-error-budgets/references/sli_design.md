@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # SLI design
 
 The SLI is the foundation. Get it wrong and the SLO is meaningless — green dashboard, angry users.
@@ -160,7 +162,7 @@ Every SLI must specify:
 4. **Where it's measured** (LB? service edge? client side?)
 
 Bad: "request success rate"
-Good: `count(http_requests_total{job="checkout-api", status_code=~"2..|3.."}) / count(http_requests_total{job="checkout-api", source!="bot"})`
+Good: `sum(rate(http_requests_total{job="checkout-api", source!="bot", status_code=~"2..|3.."}[5m])) / sum(rate(http_requests_total{job="checkout-api", source!="bot"}[5m]))`
 
 The second one is testable, debuggable, and unambiguous.
 

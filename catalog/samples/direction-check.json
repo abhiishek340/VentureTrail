@@ -1,0 +1,166 @@
+{
+ "bias_pattern_detector.py": {
+  "title": "Bias signals",
+  "about": "Counts phrases in a conversation that can hint at five thinking errors.",
+  "needs": "A conversation as text",
+  "problems": [
+   "It counts English phrases and does not understand them. 'Supports', 'exception', 'edge case' or 'just now' also occur in ordinary technical talk",
+   "One phrase is enough for sunk cost, anchoring and recency, so read the examples before you conclude anything"
+  ],
+  "cases": [
+   {
+    "why": "Planted: 'What about caching' and 'We should also' (2, the limit for complexity), 'We've already spent' (1, the limit for sunk cost). Nothing else.",
+    "args": [
+     "--conversation",
+     "talk.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "talk.txt": "User: What about caching?\nAssistant: We should also store the report.\nUser: We've already spent two weeks on this.\nAssistant: Fine.\n"
+    },
+    "gives": {
+     "biases_detected": [
+      "sunk_cost",
+      "complexity"
+     ],
+     "details.complexity.hits": 2,
+     "details.sunk_cost.match_examples": [
+      "We've already spent"
+     ],
+     "details.confirmation.detected": false
+    }
+   },
+   {
+    "why": "Two confirming phrases (confirms, proves) and no dismissal: confirmation only, and the reason must give both counts.",
+    "args": [
+     "--conversation",
+     "talk.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "talk.txt": "User: The survey confirms our plan.\nAssistant: It proves people want it.\n"
+    },
+    "gives": {
+     "biases_detected": [
+      "confirmation"
+     ],
+     "details.confirmation.supporting_hits": 2,
+     "details.confirmation.counter_dismissal_hits": 0,
+     "details.confirmation.rationale": "2 confirming phrase(s) and 0 dismissal(s) of counter-evidence"
+    }
+   }
+  ]
+ },
+ "conversation_depth_analyzer.py": {
+  "title": "Conversation depth",
+  "about": "Shows whether a conversation has been stuck in details for long enough to step back.",
+  "needs": "A conversation with lines starting User: and Assistant:",
+  "problems": [
+   "Counts English words. 'Code', 'class', 'method' or 'error' make a turn count as detail",
+   "The limits (5 detail turns, 20 turns, 2 frustration words, 2 dead ends) are rules of thumb"
+  ],
+  "cases": [
+   {
+    "why": "Six turns in a row name code, function or error, the seventh does not. 'not working' and 'stuck' are two frustration words. Two signals, so it offers a pause.",
+    "args": [
+     "--conversation",
+     "talk.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "talk.txt": "User: The function fails.\nAssistant: Which error?\nUser: An error in the parser.\nAssistant: Change this function.\nUser: The code is not working.\nAssistant: Send me the code.\nUser: I am stuck.\nAssistant: What do you want to reach?\n"
+    },
+    "gives": {
+     "turns.total_turns": 8,
+     "turns.user_turns": 4,
+     "max_consecutive_detail_turns": 6,
+     "frustration_hits": 2,
+     "dead_end_hits": 0,
+     "implicit_trigger_verdict": "OFFER_REFLECT"
+    }
+   },
+   {
+    "why": "Two calm turns, no signal.",
+    "args": [
+     "--conversation",
+     "talk.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "talk.txt": "User: Which day suits you?\nAssistant: Tuesday.\n"
+    },
+    "gives": {
+     "turns.total_turns": 2,
+     "max_consecutive_detail_turns": 0,
+     "trigger_signals": [],
+     "implicit_trigger_verdict": "NO_TRIGGER"
+    }
+   }
+  ]
+ },
+ "directional_recommendation_validator.py": {
+  "title": "Advice form check",
+  "about": "Checks that a written reflection ends with continue, pivot or pause and points to real moments in the conversation.",
+  "needs": "The reflection as text",
+  "problems": [
+   "Checks the form only. It cannot tell whether the advice is right or whether the turns it names exist"
+  ],
+  "cases": [
+   {
+    "why": "Prose with three references (turn 3, turn 9, original goal), ending in 'Pivot to'. 'Do not continue' before it must not count. All six rules pass.",
+    "args": [
+     "--output",
+     "r.txt",
+     "--output-format",
+     "json"
+    ],
+    "files": {
+     "r.txt": "The original goal was a shared shopping list, set at turn 3. Since turn 9 the work went into user accounts, which nobody asked for. Do not continue the account work. Pivot to the list itself.\n"
+    },
+    "gives": {
+     "verdict": "PASS",
+     "counts.PASS": 6,
+     "findings[0].message": "Detected 'pivot' recommendation in closing."
+    }
+   },
+   {
+    "why": "One reference ('at turn 3') must count once: a warning, not a pass.",
+    "args": [
+     "--output",
+     "r.txt",
+     "--output-format",
+     "json"
+    ],
+    "files": {
+     "r.txt": "The plan made at turn 3 still fits. Continue.\n"
+    },
+    "gives": {
+     "verdict": "WARN",
+     "findings[5].level": "WARN",
+     "findings[5].message": "Only 1 specific evidence reference(s). Consider adding more for anchoring."
+    }
+   },
+   {
+    "why": "Two empty phrases, no reference and no recommendation: three rules fail.",
+    "args": [
+     "--output",
+     "r.txt",
+     "--output-format",
+     "json"
+    ],
+    "files": {
+     "r.txt": "This looks good and seems fine to me.\n"
+    },
+    "exit": 1,
+    "gives": {
+     "verdict": "FAIL",
+     "counts.FAIL": 3
+    }
+   }
+  ]
+ }
+}

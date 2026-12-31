@@ -72,7 +72,7 @@ All stdlib-only.
 
 ### `slo_designer.py`
 
-Generates a structured SLO definition with required fields. Refuses to render if any required field is missing (`exit 1`).
+Generates a structured SLO definition with required fields. A required field that is missing is marked `<must define>`; look for these marks before you use the result.
 
 ```bash
 python scripts/slo_designer.py \

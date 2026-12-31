@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 ETL Performance Optimizer
 Comprehensive ETL/ELT performance analysis and optimization tool.
@@ -134,7 +135,7 @@ class SQLParser:
         'group_by': re.compile(r'\bGROUP\s+BY\b', re.IGNORECASE),
         'order_by': re.compile(r'\bORDER\s+BY\b', re.IGNORECASE),
         'having': re.compile(r'\bHAVING\b', re.IGNORECASE),
-        'distinct': re.compile(r'\bDISTINCT\b', re.IGNORECASE),
+        'distinct': re.compile(r'\bSELECT\s+DISTINCT\b', re.IGNORECASE),
         'limit': re.compile(r'\bLIMIT\s+(\d+)', re.IGNORECASE),
         'cte': re.compile(r'\bWITH\b', re.IGNORECASE),
         'subquery': re.compile(r'\(\s*SELECT\b', re.IGNORECASE),
@@ -220,7 +221,7 @@ class SQLParser:
         sql = re.sub(r'--.*$', '', sql, flags=re.MULTILINE)
         sql = re.sub(r'/\*.*?\*/', '', sql, flags=re.DOTALL)
         # Normalize whitespace
-        sql = ' '.join(sql.split())
+        sql = ' '.join(sql.split()).rstrip('; ')
         return sql
 
     def _detect_query_type(self, sql: str) -> str:
@@ -245,6 +246,7 @@ class SQLParser:
     def _extract_tables(self, sql: str) -> List[str]:
         """Extract table names from SQL"""
         tables = []
+        sql = re.sub(r'\b(?:EXTRACT|TRIM|SUBSTRING)\s*\([^()]*\)', '', sql, flags=re.IGNORECASE)  # they hold a FROM too
 
         # FROM clause tables
         from_pattern = re.compile(
@@ -274,7 +276,8 @@ class SQLParser:
         )
         tables.extend(update_pattern.findall(sql))
 
-        return list(set(tables))
+        ctes = {name.lower() for name in self._extract_ctes(sql)}
+        return sorted({t for t in tables if t.lower() not in ctes})
 
     def _extract_columns(self, sql: str) -> List[str]:
         """Extract column references from SELECT clause"""
@@ -286,7 +289,7 @@ class SQLParser:
         select_clause = match.group(1)
 
         # Handle SELECT *
-        if '*' in select_clause and 'COUNT(*)' not in select_clause.upper():
+        if re.search(r'(?:^|,)\s*(?:DISTINCT\s+)?(?:\w+\.)?\*\s*(?:,|$)', select_clause, re.IGNORECASE):
             return ['*']
 
         # Extract column names (simplified)
@@ -309,23 +312,25 @@ class SQLParser:
         """Extract join information"""
         joins = []
 
+        next_join = r'(?:(?:INNER|CROSS|NATURAL|(?:LEFT|RIGHT|FULL)(?:\s+OUTER)?)\s+)?JOIN\b'
         join_pattern = re.compile(
-            r'\b(INNER|LEFT\s+OUTER?|RIGHT\s+OUTER?|FULL\s+OUTER?|CROSS)?\s*JOIN\s+'
-            r'([a-zA-Z_][a-zA-Z0-9_.]*)\s*(?:AS\s+)?(\w+)?\s*'
-            r'(?:ON\s+(.+?))?(?=\s+(?:INNER|LEFT|RIGHT|FULL|CROSS|WHERE|GROUP|ORDER|HAVING|LIMIT|$))',
-            re.IGNORECASE | re.DOTALL
+            r'\b(?:(INNER|CROSS|(?:LEFT|RIGHT|FULL)(?:\s+OUTER)?)\s+)?JOIN\s+([a-zA-Z_][\w.]*)'
+            r'(?:\s+(?:AS\s+)?(?!(?:ON|USING|INNER|LEFT|RIGHT|FULL|CROSS|NATURAL|JOIN|WHERE|GROUP|ORDER|HAVING|LIMIT|UNION)\b)(\w+))?'
+            r'(?:\s+ON\s+(.+?)(?=\s+' + next_join + r'|\s+(?:WHERE|GROUP\s+BY|ORDER\s+BY|HAVING|LIMIT|UNION|QUALIFY)\b|\)\s*(?:,|SELECT\b)|$)'
+            r'|\s+USING\s*\(([^)]+)\))?',
+            re.IGNORECASE
         )
 
         for match in join_pattern.finditer(sql):
-            join_type = match.group(1) or 'INNER'
-            table = match.group(2)
-            alias = match.group(3)
-            condition = match.group(4)
+            join_type = ' '.join((match.group(1) or 'INNER').upper().split())
+            if join_type in ('LEFT', 'RIGHT', 'FULL'):
+                join_type += ' OUTER'
+            condition = match.group(4) or (f"USING ({match.group(5)})" if match.group(5) else None)
 
             joins.append({
-                'type': join_type.strip().upper(),
-                'table': table,
-                'alias': alias,
+                'type': join_type,
+                'table': match.group(2),
+                'alias': match.group(3),
                 'condition': condition.strip() if condition else None
             })
 
@@ -344,8 +349,9 @@ class SQLParser:
         where_clause = match.group(1).strip()
 
         # Split by AND/OR (simplified)
+        where_clause = re.sub(r'(\bBETWEEN\s+\S+)\s+AND\s+', '\\1\x00', where_clause, flags=re.IGNORECASE)
         conditions = re.split(r'\s+AND\s+|\s+OR\s+', where_clause, flags=re.IGNORECASE)
-        return [c.strip() for c in conditions if c.strip()]
+        return [c.strip().replace('\x00', ' AND ') for c in conditions if c.strip()]
 
     def _extract_group_by(self, sql: str) -> List[str]:
         """Extract GROUP BY columns"""
@@ -379,7 +385,10 @@ class SQLParser:
             r'\b(COUNT|SUM|AVG|MIN|MAX|STDDEV|VARIANCE|MEDIAN|PERCENTILE_CONT|PERCENTILE_DISC)\s*\(',
             re.IGNORECASE
         )
-        return list(set(m.upper() for m in agg_pattern.findall(sql)))
+        found = {m.upper() for m in agg_pattern.findall(sql)}
+        if re.search(r'\bCOUNT\s*\(\s*DISTINCT\b', sql, re.IGNORECASE):
+            found.add('COUNT DISTINCT')
+        return sorted(found)
 
     def _extract_ctes(self, sql: str) -> List[str]:
         """Extract CTE names"""
@@ -400,7 +409,7 @@ class SQLParser:
             r'\b(\w+)\s*\([^)]*\)\s+OVER\s*\(',
             re.IGNORECASE
         )
-        return list(set(m.upper() for m in window_pattern.findall(sql)))
+        return sorted({m.upper() for m in window_pattern.findall(sql)})
 
     def _estimate_complexity(self, tables: List[str], joins: List[Dict],
                             subqueries: int, aggregations: List[str],
@@ -538,7 +547,7 @@ class SQLOptimizer:
                 ))
 
             # Check for missing join condition
-            if not join.get('condition'):
+            if not join.get('condition') and join['type'] != 'CROSS':
                 recommendations.append(OptimizationRecommendation(
                     category="join",
                     severity="high",
@@ -614,9 +623,10 @@ class SQLOptimizer:
         where_columns = set()
         for condition in query_info.where_conditions:
             # Extract column names from conditions
-            col_pattern = re.compile(r'\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:=|>|<|>=|<=|<>|!=|LIKE|IN|BETWEEN)', re.IGNORECASE)
+            col_pattern = re.compile(r'\b([a-zA-Z_]\w*)(?:\s*(?:<=|>=|<>|!=|=|<|>)|\s+(?:NOT\s+)?(?:LIKE|IN|BETWEEN)\b)', re.IGNORECASE)
             where_columns.update(col_pattern.findall(condition))
 
+        where_columns = sorted(where_columns)
         if where_columns:
             recommendations.append(OptimizationRecommendation(
                 category="index",
@@ -626,7 +636,7 @@ class SQLOptimizer:
                 current_issue=f"Filter columns detected: {', '.join(where_columns)}",
                 recommendation="Create indexes on frequently filtered columns",
                 expected_improvement="Orders of magnitude faster for selective queries",
-                implementation=f"CREATE INDEX idx_name ON table ({', '.join(list(where_columns)[:3])})",
+                implementation=f"CREATE INDEX idx_name ON table ({', '.join(where_columns[:3])})",
                 priority=2
             ))
 
@@ -634,8 +644,9 @@ class SQLOptimizer:
         join_columns = set()
         for join in query_info.joins:
             if join.get('condition'):
-                col_pattern = re.compile(r'\.([a-zA-Z_][a-zA-Z0-9_]*)\s*=', re.IGNORECASE)
-                join_columns.update(col_pattern.findall(join['condition']))
+                for left, right, using in re.findall(r'\.(\w+)(?=\s*=)|(?<==)\s*\w+\.(\w+)|USING \(([^)]+)\)', join['condition']):
+                    join_columns.update(c.strip() for c in (left or right or using).split(','))
+        join_columns = sorted(join_columns)
 
         if join_columns:
             recommendations.append(OptimizationRecommendation(
@@ -646,7 +657,7 @@ class SQLOptimizer:
                 current_issue=f"Join columns detected: {', '.join(join_columns)}",
                 recommendation="Ensure indexes exist on join key columns",
                 expected_improvement="Dramatic improvement in join performance",
-                implementation=f"CREATE INDEX idx_join ON table ({list(join_columns)[0]})",
+                implementation=f"CREATE INDEX idx_join ON table ({join_columns[0]})",
                 priority=1
             ))
 
@@ -658,11 +669,11 @@ class SQLOptimizer:
 
         # Look for date/time columns in WHERE clause
         date_pattern = re.compile(
-            r'\b(date|time|timestamp|created|updated|modified)_?\w*\s*(?:=|>|<|>=|<=|BETWEEN)',
+            r'\b(?:\w+_)?(?:date|day|time|timestamp|created|updated|modified)(?:_\w+)?\s*(?:=|>|<|BETWEEN\b)',
             re.IGNORECASE
         )
 
-        if date_pattern.search(sql):
+        if any(date_pattern.search(c) for c in query_info.where_conditions):
             recommendations.append(OptimizationRecommendation(
                 category="partition",
                 severity="medium",
@@ -696,7 +707,7 @@ class SQLOptimizer:
             ))
 
         # COUNT DISTINCT optimization
-        if 'COUNT' in query_info.aggregations and query_info.distinct:
+        if 'COUNT DISTINCT' in query_info.aggregations:
             recommendations.append(OptimizationRecommendation(
                 category="aggregation",
                 severity="medium",
@@ -913,6 +924,8 @@ class PartitionAdvisor:
         """Generate partition recommendations from data statistics"""
         recommendations = []
 
+        if not data_stats.get('columns') or not data_stats.get('total_size_bytes'):
+            raise ValueError("columns and total_size_bytes are needed (see: template data_stats)")
         columns = data_stats.get('columns', {})
         total_size_bytes = data_stats.get('total_size_bytes', 0)
         row_count = data_stats.get('row_count', 0)
@@ -1056,7 +1069,7 @@ class CostEstimator:
             'storage_per_tb_month': 23.00,
         },
         'bigquery': {
-            'on_demand_per_tb': 5.00,  # USD per TB scanned
+            'on_demand_per_tb': 6.25,  # USD per TiB scanned (US, since July 2023)
             'storage_per_tb_month': 20.00,
             'streaming_insert_per_gb': 0.01,
         },
@@ -1132,7 +1145,7 @@ class CostEstimator:
             total_cost=compute_cost,
             assumptions=[
                 f"Estimated {data_scanned_tb * 1024:.2f} GB data scanned",
-                "Using on-demand pricing ($5/TB)",
+                "Using on-demand pricing ($6.25/TiB, US)",
                 "Assumes no slot reservations",
                 "Actual cost depends on partitioning and clustering"
             ]
@@ -1331,15 +1344,19 @@ class ReportGenerator:
 # CLI Commands
 # =============================================================================
 
+def load_sql(text):
+    """Read the SQL file, or take the text itself as SQL"""
+    if text.lower().endswith('.sql'):
+        with open(text, 'r') as f:
+            text = f.read()
+    if not re.search(r'\b(SELECT|INSERT|UPDATE|DELETE|MERGE|CREATE)\b', text, re.IGNORECASE):
+        raise ValueError("No SQL statement found. Give a file that ends in .sql, or the statement itself")
+    return text
+
+
 def cmd_analyze_sql(args):
     """Analyze SQL query for optimization opportunities"""
-    # Load SQL
-    sql_path = Path(args.input)
-    if sql_path.exists():
-        with open(sql_path, 'r') as f:
-            sql = f.read()
-    else:
-        sql = args.input  # Treat as inline SQL
+    sql = load_sql(args.input)
 
     # Parse and analyze
     parser = SQLParser()
@@ -1390,6 +1407,9 @@ def cmd_analyze_spark(args):
     analyzer = SparkJobAnalyzer()
 
     for job_data in jobs:
+        missing = [k for k in ('duration', 'numTasks', 'inputBytes', 'shuffleWriteBytes', 'gcTime') if k not in job_data]
+        if missing:
+            raise ValueError(f"Missing in the Spark numbers: {', '.join(missing)} (see: template spark_metrics)")
         metrics = SparkJobMetrics(
             job_id=job_data.get('jobId', 'unknown'),
             duration_ms=job_data.get('duration', 0),
@@ -1483,13 +1503,7 @@ def cmd_optimize_partition(args):
 
 def cmd_estimate_cost(args):
     """Estimate query cost"""
-    # Load SQL
-    sql_path = Path(args.input)
-    if sql_path.exists():
-        with open(sql_path, 'r') as f:
-            sql = f.read()
-    else:
-        sql = args.input
+    sql = load_sql(args.input)
 
     # Parse
     parser = SQLParser()

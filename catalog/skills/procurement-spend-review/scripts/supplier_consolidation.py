@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 supplier_consolidation.py — Duplicate-function clustering + risk-flagged consolidation plan.
 
@@ -69,15 +70,15 @@ class Supplier:
         return cls(
             name=str(d.get("name", "")),
             category=str(d.get("category", "Uncategorized")),
-            annual_spend=float(d.get("annual_spend", 0.0)),
+            annual_spend=float(d["annual_spend"]),
             criticality=str(d.get("criticality", "tier-3")).lower(),
             contract_term_months=int(d.get("contract_term_months", 12)),
             integration_count_with_other_systems=int(
                 d.get("integration_count_with_other_systems", 0)
             ),
-            switching_cost_estimate=float(d.get("switching_cost_estimate", 0.0)),
+            switching_cost_estimate=float(d["switching_cost_estimate"]),
             renewal_date=cls._parse_date(d.get("renewal_date")),
-            break_glass_documented=bool(d.get("break_glass_documented", False)),
+            break_glass_documented=d.get("break_glass_documented") is True,
         )
 
 
@@ -100,7 +101,8 @@ def cluster_by_category(suppliers: list[Supplier]) -> dict[str, list[Supplier]]:
     """Group suppliers by category; only categories with >= 2 suppliers are candidate clusters."""
     by_cat: dict[str, list[Supplier]] = {}
     for s in suppliers:
-        by_cat.setdefault(s.category, []).append(s)
+        if s.category.strip().lower() not in ("", "uncategorized"):
+            by_cat.setdefault(s.category, []).append(s)
     return {cat: members for cat, members in by_cat.items() if len(members) >= 2}
 
 
@@ -131,7 +133,7 @@ def assess_risk(
     members: list[Supplier],
     winner: Supplier,
     profile: str,
-    annual_savings: float,
+    net_savings: float,
 ) -> str:
     """
     Risk classification:
@@ -146,7 +148,7 @@ def assess_risk(
     if (has_tier1_member or is_tier1_category) and not winner.break_glass_documented:
         return "TIER1_NO_BREAKGLASS"
 
-    if annual_savings < 10000:
+    if net_savings < 10000:
         return "LOW_SAVINGS"
 
     return "OK"
@@ -170,7 +172,7 @@ def build_recommendations(
         annual_savings = sum(m.annual_spend for m in losers)
         migration_cost = sum(m.switching_cost_estimate for m in losers)
         net_y1 = annual_savings - migration_cost
-        risk = assess_risk(cat, members, winner, profile, annual_savings)
+        risk = assess_risk(cat, members, winner, profile, net_y1)
 
         if risk == "TIER1_NO_BREAKGLASS":
             rationale = (
@@ -256,7 +258,7 @@ def render_markdown(
                              f"(integrations={r.winner.integration_count_with_other_systems}, "
                              f"break-glass={'yes' if r.winner.break_glass_documented else 'no'})")
             lines.append(f"\n**Offboard:** " + (", ".join(m.name for m in r.losers) or "—"))
-            lines.append(f"\n- Gross annual savings: ${r.annual_savings:,.0f}")
+            lines.append(f"\n- Gross annual savings: ${r.annual_savings:,.0f} (at most: assumes {r.winner.name} costs no more than today)")
             lines.append(f"- Migration cost: ${r.migration_cost:,.0f}")
             lines.append(f"- **Net Y1 savings: ${r.net_year1_savings:,.0f}**")
             lines.append(f"- Risk flag: `{r.risk_flag}`")
@@ -382,7 +384,13 @@ def main(argv: list[str] | None = None) -> int:
         p.print_help()
         return 0
 
-    suppliers = [Supplier.from_dict(d) for d in data]
+    suppliers = []
+    for number, d in enumerate(data, 1):
+        try:
+            suppliers.append(Supplier.from_dict(d))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            print(f"error: supplier {number} needs numbers for annual_spend and switching_cost_estimate. Write 0 if switching is free", file=sys.stderr)
+            return 2
     recs = build_recommendations(suppliers, args.profile)
     renewals = renewal_clusters(suppliers)
     md = render_markdown(args.profile, suppliers, recs, renewals)

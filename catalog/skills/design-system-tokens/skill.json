@@ -70,6 +70,6 @@
   "references/developer-handoff.md": "14087541aa4b8f897391c88737629dff403a6565463bdf3f5e27f5860f29a875",
   "references/responsive-calculations.md": "f15fcf793ef2147c9470f0b8b8b712321cd4a5bcd2f64bed3d942f30fbc20eb7",
   "references/token-generation.md": "4a96787e57c40d7bf1a05b1f3348e3b7221cff4d4e11e0f9650f0a1681b29aa1",
-  "scripts/design_token_generator.py": "db3632fda4a1c6979262df989ab3a729e29c8f47a1423820e9579e14320b4a67"
+  "scripts/design_token_generator.py": "5bfb5416dd48e43e85fbfe3af8f0dfdf1e6b804baa57a0b7aef8fbea5affec11"
  }
 }

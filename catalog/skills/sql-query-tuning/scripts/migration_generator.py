@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Migration Generator
 
@@ -7,9 +8,8 @@ schema change descriptions.
 
 Supported operations:
 - Add column, drop column, rename column
-- Add table, drop table, rename table
-- Add index, drop index
-- Add constraint, drop constraint
+- Add table, drop table
+- Add index
 - Change column type
 
 Usage:
@@ -51,7 +51,7 @@ class Migration:
 def parse_add_column(desc: str) -> Optional[dict]:
     """Parse: add <column> <type> to <table>"""
     m = re.match(
-        r'add\s+(?:column\s+)?(\w+)\s+(\w[\w(),.]*)\s+(?:to|on)\s+(\w+)',
+        r'add\s+(?:column\s+)?(?!column\s)(\w+)\s+(\w[\w(),.]*)\s+(?:to|on)\s+(\w+)\s*;?\s*$',
         desc, re.IGNORECASE,
     )
     if m:
@@ -62,7 +62,7 @@ def parse_add_column(desc: str) -> Optional[dict]:
 def parse_drop_column(desc: str) -> Optional[dict]:
     """Parse: drop/remove <column> from <table>"""
     m = re.match(
-        r'(?:drop|remove)\s+(?:column\s+)?(\w+)\s+from\s+(\w+)',
+        r'(?:drop|remove)\s+(?:column\s+)?(\w+)\s+from\s+(\w+)\s*;?\s*$',
         desc, re.IGNORECASE,
     )
     if m:
@@ -73,7 +73,7 @@ def parse_drop_column(desc: str) -> Optional[dict]:
 def parse_rename_column(desc: str) -> Optional[dict]:
     """Parse: rename column <old> to <new> in <table>"""
     m = re.match(
-        r'rename\s+column\s+(\w+)\s+to\s+(\w+)\s+in\s+(\w+)',
+        r'rename\s+column\s+(\w+)\s+to\s+(\w+)\s+in\s+(\w+)\s*;?\s*$',
         desc, re.IGNORECASE,
     )
     if m:
@@ -88,14 +88,14 @@ def parse_add_table(desc: str) -> Optional[dict]:
         desc, re.IGNORECASE,
     )
     if m:
-        cols = [c.strip() for c in m.group(2).split(",")]
+        cols = [c.strip() for c in re.split(r",(?![^()]*\))", m.group(2).strip().rstrip(";")) if c.strip()]
         return {"op": "add_table", "table": m.group(1), "columns": cols}
     return None
 
 
 def parse_drop_table(desc: str) -> Optional[dict]:
     """Parse: drop table <name>"""
-    m = re.match(r'drop\s+table\s+(\w+)', desc, re.IGNORECASE)
+    m = re.match(r'drop\s+table\s+(\w+)\s*;?\s*$', desc, re.IGNORECASE)
     if m:
         return {"op": "drop_table", "table": m.group(1)}
     return None
@@ -104,11 +104,11 @@ def parse_drop_table(desc: str) -> Optional[dict]:
 def parse_add_index(desc: str) -> Optional[dict]:
     """Parse: add index on <table>(<col1>, <col2>)"""
     m = re.match(
-        r'add\s+(?:unique\s+)?index\s+(?:on\s+)?(\w+)\s*\(([^)]+)\)',
+        r'add\s+(?:unique\s+)?index\s+(?:on\s+)?(\w+)\s*\(([^)]+)\)\s*;?\s*$',
         desc, re.IGNORECASE,
     )
     if m:
-        unique = "unique" in desc.lower()
+        unique = bool(re.match(r"add\s+unique\b", desc, re.IGNORECASE))
         cols = [c.strip() for c in m.group(2).split(",")]
         return {"op": "add_index", "table": m.group(1), "columns": cols, "unique": unique}
     return None
@@ -117,7 +117,7 @@ def parse_add_index(desc: str) -> Optional[dict]:
 def parse_change_type(desc: str) -> Optional[dict]:
     """Parse: change <column> type to <type> in <table>"""
     m = re.match(
-        r'change\s+(?:column\s+)?(\w+)\s+type\s+to\s+(\w[\w(),.]*)\s+in\s+(\w+)',
+        r'change\s+(?:column\s+)?(\w+)\s+type\s+to\s+(\w[\w(),.]*)\s+in\s+(\w+)\s*;?\s*$',
         desc, re.IGNORECASE,
     )
     if m:
@@ -175,7 +175,7 @@ def gen_add_column(change: dict, dialect: str) -> Tuple[str, str, List[str]]:
     col_type = map_type(change["type"], dialect)
     table = change["table"]
     col = change["column"]
-    up = f"ALTER TABLE {table} ADD COLUMN {col} {col_type};"
+    up = f"ALTER TABLE {table} ADD {'' if dialect == 'sqlserver' else 'COLUMN '}{col} {col_type};"
     down = f"ALTER TABLE {table} DROP COLUMN {col};"
     return up, down, []
 
@@ -184,7 +184,7 @@ def gen_drop_column(change: dict, dialect: str) -> Tuple[str, str, List[str]]:
     table = change["table"]
     col = change["column"]
     up = f"ALTER TABLE {table} DROP COLUMN {col};"
-    down = f"-- WARNING: Cannot fully reverse DROP COLUMN. Provide the original type.\nALTER TABLE {table} ADD COLUMN {col} TEXT;"
+    down = f"-- WARNING: Cannot fully reverse DROP COLUMN. Provide the original type.\nALTER TABLE {table} ADD {col + ' NVARCHAR(MAX)' if dialect == 'sqlserver' else 'COLUMN ' + col + ' TEXT'};"
     return up, down, ["Down migration uses TEXT as placeholder. Replace with the original column type."]
 
 
@@ -232,7 +232,7 @@ def gen_add_table(change: dict, dialect: str) -> Tuple[str, str, List[str]]:
             # Check if type is specified (e.g., "rating int")
             parts = col.split()
             if len(parts) >= 2:
-                col_defs.append(f"    {parts[0]} {map_type(parts[1], dialect)}")
+                col_defs.append(f"    {parts[0]} {' '.join([map_type(parts[1], dialect)] + parts[2:])}")
             else:
                 col_defs.append(f"    {col} TEXT")
 
@@ -256,12 +256,12 @@ def gen_add_index(change: dict, dialect: str) -> Tuple[str, str, List[str]]:
     table = change["table"]
     cols = change["columns"]
     unique = "UNIQUE " if change.get("unique") else ""
-    idx_name = f"idx_{table}_{'_'.join(cols)}"
+    idx_name = re.sub(r"\W+", "_", f"idx_{table}_{'_'.join(cols)}")
     if dialect == "postgres":
         up = f"CREATE {unique}INDEX CONCURRENTLY {idx_name} ON {table} ({', '.join(cols)});"
     else:
         up = f"CREATE {unique}INDEX {idx_name} ON {table} ({', '.join(cols)});"
-    down = f"DROP INDEX {idx_name};" if dialect != "mysql" else f"DROP INDEX {idx_name} ON {table};"
+    down = f"DROP INDEX {idx_name};" if dialect not in ("mysql", "sqlserver") else f"DROP INDEX {idx_name} ON {table};"
     warnings = []
     if dialect == "postgres":
         warnings.append("CONCURRENTLY cannot run inside a transaction. Run outside migration transaction.")
@@ -377,7 +377,7 @@ Supported change descriptions:
 Examples:
   %(prog)s --change "add phone varchar to users" --dialect postgres
   %(prog)s --change "create table reviews with id, user_id, rating int, body" --format prisma
-  %(prog)s --change "add index on orders(status)" --output migrations/001.sql --json
+  %(prog)s --change "add index on orders(status)" --output migrations/001.sql
         """,
     )
     parser.add_argument("--change", required=True, help="Natural-language description of the schema change")
@@ -389,7 +389,10 @@ Examples:
     parser.add_argument("--json", action="store_true", dest="json_output", help="Output as JSON")
     args = parser.parse_args()
 
-    change = parse_change(args.change)
+    if args.json_output and args.output:
+        parser.error("--json prints both scripts, --output writes them to files. Choose one")
+
+    change = parse_change(args.change.strip())
     if not change:
         print(f"Error: Could not parse change description: '{args.change}'", file=sys.stderr)
         print("Run with --help to see supported patterns.", file=sys.stderr)
@@ -422,7 +425,7 @@ Examples:
                 f.write(migration.up)
             print(f"Migration written to {args.output}")
             if migration.down:
-                down_path = args.output.replace(".sql", "_down.sql")
+                down_path = "_down".join(os.path.splitext(args.output))
                 with open(down_path, "w") as f:
                     f.write(migration.down)
                 print(f"Rollback written to {down_path}")

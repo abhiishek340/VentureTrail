@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Audit existing SLO definitions for the common bugs.
 
 Reads markdown or JSON SLO docs and reports:
@@ -36,7 +37,7 @@ def _read(path):
 
 
 def _parse_target(text):
-    m = re.search(r"\btarget(?:[_-]percent)?[:\s\"]+(\d+(?:\.\d+)?)\s*%?", text, re.IGNORECASE)
+    m = re.search(r"\btarget(?:[_-]percent)?[:\s\"*]+(\d+(?:\.\d+)?)\s*%?", text, re.IGNORECASE)
     if m:
         return float(m.group(1))
     return None
@@ -46,7 +47,7 @@ def _parse_window_days(text):
     m = re.search(r"window[_\-\s]?days?[:\s\"]+(\d+)", text, re.IGNORECASE)
     if m:
         return int(m.group(1))
-    m = re.search(r"window[:\s\"]+(\d+)\s*days?", text, re.IGNORECASE)
+    m = re.search(r"window[:\s\"*]+(\d+)[\s-]*d(?:ays?)?\b", text, re.IGNORECASE) or re.search(r"\b(\d+)[\s-]*d(?:ays?)?[\s-]+(?:rolling[\s-]+)?window", text, re.IGNORECASE)
     if m:
         return int(m.group(1))
     return None
@@ -104,6 +105,10 @@ def audit_text(text):
     if not _has_any(text, POLICY_KEYWORDS):
         findings.append(("FAIL", "no_error_budget_policy",
                          "no error budget policy reference found"))
+    blanks = re.findall(r"<(?:must define|link to)[^>]*>", text, re.IGNORECASE)
+    if blanks:
+        findings.append(("FAIL", "not_filled_in",
+                         f"{len(blanks)} required field(s) still hold a placeholder: {', '.join(sorted(set(blanks)))}"))
     if _has_cpu_as_sli(text):
         findings.append(("FAIL", "cpu_as_sli",
                          "CPU/memory/disk-usage referenced — system metrics aren't user experience; pick a request-level SLI"))
@@ -164,6 +169,9 @@ def main():
             ap.error("--slo-doc is required (or use --sample)")
         if not os.path.exists(args.slo_doc):
             print(f"ERROR: not found: {args.slo_doc}", file=sys.stderr)
+            return 2
+        if not any(_walk(args.slo_doc)):
+            print(f"ERROR: no .md, .json or .yaml file in {args.slo_doc}", file=sys.stderr)
             return 2
         results = audit(args.slo_doc)
     if args.format == "json":

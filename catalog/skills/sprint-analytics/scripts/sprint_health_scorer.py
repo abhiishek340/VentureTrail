@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Sprint Health Scorer
 
@@ -266,7 +267,7 @@ def score_blocker_resolution(sprints: List[SprintHealthData]) -> Dict[str, Any]:
     # Calculate average resolution time
     resolution_times = []
     for blocker in all_blockers:
-        resolution_time = blocker.get("resolution_days", 0)
+        resolution_time = blocker.get("resolution_days") or 0
         if resolution_time > 0:
             resolution_times.append(resolution_time)
     
@@ -312,7 +313,7 @@ def score_ceremony_engagement(sprints: List[SprintHealthData]) -> Dict[str, Any]
         for ceremony_name, ceremony_data in ceremonies.items():
             if isinstance(ceremony_data, dict):
                 attendance_rate = ceremony_data.get("attendance_rate", 0)
-                engagement_score = ceremony_data.get("engagement_score", 0)
+                engagement_score = ceremony_data.get("engagement_score", attendance_rate)
                 
                 # Weight attendance more heavily than engagement
                 ceremony_score = (attendance_rate * 0.7) + (engagement_score * 0.3)
@@ -559,7 +560,7 @@ def _generate_detailed_metrics(sprints: List[SprintHealthData]) -> Dict[str, Any
         all_blockers.extend(sprint.blockers)
     
     if all_blockers:
-        resolution_times = [b.get("resolution_days", 0) for b in all_blockers if b.get("resolution_days", 0) > 0]
+        resolution_times = [b["resolution_days"] for b in all_blockers if (b.get("resolution_days") or 0) > 0]
         metrics["blocker_metrics"] = {
             "total_blockers": len(all_blockers),
             "resolved_blockers": len(resolution_times),
@@ -727,7 +728,7 @@ def main() -> int:
             output = format_text_output(result)
             print(output)
         
-        return 0
+        return 1 if "error" in result.dimension_scores else 0
         
     except FileNotFoundError:
         print(f"Error: File '{args.data_file}' not found", file=sys.stderr)

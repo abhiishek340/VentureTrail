@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """dump_classifier.py — Heuristic classifier for brain-dump lines.
 
-Stdlib-only. Reads a dump file (or stdin) and labels each line as one of:
+Stdlib-only. Reads a dump file and labels each line as one of:
   - task            (action-oriented, imperative or 'I should X')
   - decision        ('decide between X and Y', 'should we X or Y')
   - question        (ends in '?')
@@ -33,7 +34,7 @@ from typing import Any, Dict, List, Tuple
 # Each pattern is a compiled regex.
 PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bdecide\s+(?:between|on|whether)\b", re.IGNORECASE), "decision"),
-    (re.compile(r"^\s*decide\s*:", re.IGNORECASE), "decision"),
+    (re.compile(r"^\s*decide\b", re.IGNORECASE), "decision"),
     (re.compile(r"\b(?:should we|do we|are we)\b.*\b(?:or|vs|versus)\b", re.IGNORECASE), "decision"),
     (re.compile(r"\?\s*$"), "question"),
     (re.compile(r"^\s*(?:resolve|q)\s*:", re.IGNORECASE), "question"),
@@ -41,7 +42,7 @@ PATTERNS: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:maybe|might|could)\s+(?:we|i)\s+(?:should\s+)?", re.IGNORECASE), "idea"),
     (re.compile(r"\bidea\s*:", re.IGNORECASE), "idea"),
     (re.compile(r"^\s*(?:i\s+(?:should|need\s+to|gotta|have\s+to))\b", re.IGNORECASE), "task"),
-    (re.compile(r"^\s*(?:fix|build|write|draft|email|send|talk to|finish|investigate|research|sketch|scaffold|deploy|push|merge|review|read|call|schedule)\b", re.IGNORECASE), "task"),
+    (re.compile(r"^\s*(?:fix|build|write|draft|email|send|talk to|finish|investigate|research|sketch|scaffold|deploy|push|merge|review|read|call|schedule|add|ask|book|brief|buy|cancel|check|clean|create|install|pay|prepare|publish|remove|rename|renew|reply|rewrite|set up|update)\b", re.IGNORECASE), "task"),
     (re.compile(r"^\s*todo\s*:", re.IGNORECASE), "task"),
     (re.compile(r"^\s*-\s*(?:fix|build|write|draft|email|send|talk to|finish|investigate)\b", re.IGNORECASE), "task"),
 ]
@@ -79,7 +80,7 @@ def classify_line(raw: str) -> str:
         return "blank"
 
     # Strip leading bullet markers for matching, but keep original for output
-    stripped = re.sub(r"^[-*+]\s+", "", line)
+    stripped = re.sub(r"^(?:[-*+•]\s+|\d+[.)]\s+)?(?:\[[ xX]?\]\s+)?", "", line)
 
     for pattern, label in PATTERNS:
         if pattern.search(stripped):

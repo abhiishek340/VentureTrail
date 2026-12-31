@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """GTM Efficiency Calculator - Calculates go-to-market efficiency metrics for SaaS.
 
 Computes Magic Number, LTV:CAC, CAC Payback, Burn Multiple, Rule of 40,
@@ -82,6 +83,9 @@ def rate_metric(metric_name: str, value: float) -> dict[str, str]:
     Returns:
         Dict with rating color, label, and percentile guidance.
     """
+    if value is None:
+        return {"rating": "n/a", "label": "Cannot be calculated from this input", "level": "n/a"}
+
     bench = BENCHMARKS.get(metric_name)
     if not bench:
         return {"rating": "Unknown", "label": "No benchmark available"}
@@ -122,34 +126,25 @@ def rate_metric(metric_name: str, value: float) -> dict[str, str]:
     elite = bench.get("elite", 0)
     if lower_is_better:
         if elite > 0 and value > 0:
-            if value <= elite:
-                percentile = "Top 10%"
-            elif rating == "Green":
-                percentile = "Top 25%"
-            elif rating == "Yellow":
-                percentile = "Median"
-            else:
-                percentile = "Below median"
+            percentile = "Past the best mark" if value <= elite else rating
         else:
             percentile = "N/A"
     else:
         if elite > 0:
-            if value >= elite:
-                percentile = "Top 10%"
-            elif rating == "Green":
-                percentile = "Top 25%"
-            elif rating == "Yellow":
-                percentile = "Median"
-            else:
-                percentile = "Below median"
+            percentile = "Past the best mark" if value >= elite else rating
         else:
             percentile = "N/A"
 
     return {
         "rating": rating,
         "label": label,
-        "percentile": percentile,
+        "level": percentile,
     }
+
+
+def shown(value, digits: int):
+    """Round a value for the report, and keep a missing one missing."""
+    return None if value is None else round(value, digits)
 
 
 def calculate_magic_number(net_new_arr: float, sm_spend: float) -> dict[str, Any]:
@@ -165,11 +160,11 @@ def calculate_magic_number(net_new_arr: float, sm_spend: float) -> dict[str, Any
     Returns:
         Magic number value with rating and benchmark.
     """
-    value = safe_divide(net_new_arr, sm_spend)
+    value = safe_divide(net_new_arr, sm_spend, None)
     benchmark = rate_metric("magic_number", value)
 
     return {
-        "value": round(value, 2),
+        "value": shown(value, 2),
         "net_new_arr": net_new_arr,
         "sm_spend": sm_spend,
         "formula": "Net New ARR / Prior Period S&M Spend",
@@ -203,14 +198,14 @@ def calculate_ltv_cac(
     churn_rate = annual_churn_rate_pct / 100
 
     arpa_annual = arpa_monthly * 12
-    ltv = safe_divide(arpa_annual * gross_margin, churn_rate)
-    ratio = safe_divide(ltv, cac)
+    ltv = safe_divide(arpa_annual * gross_margin, churn_rate, None)
+    ratio = None if ltv is None else safe_divide(ltv, cac, None)
 
     benchmark = rate_metric("ltv_cac_ratio", ratio)
 
     return {
-        "ratio": round(ratio, 1),
-        "ltv": round(ltv, 2),
+        "ratio": shown(ratio, 1),
+        "ltv": shown(ltv, 2),
         "cac": cac,
         "arpa_monthly": arpa_monthly,
         "arpa_annual": arpa_annual,
@@ -240,12 +235,12 @@ def calculate_cac_payback(
     """
     gross_margin = gross_margin_pct / 100
     monthly_contribution = arpa_monthly * gross_margin
-    payback_months = safe_divide(cac, monthly_contribution)
+    payback_months = cac / monthly_contribution if monthly_contribution > 0 else None
 
     benchmark = rate_metric("cac_payback_months", payback_months)
 
     return {
-        "months": round(payback_months, 1),
+        "months": shown(payback_months, 1),
         "cac": cac,
         "arpa_monthly": arpa_monthly,
         "gross_margin_pct": gross_margin_pct,
@@ -269,11 +264,11 @@ def calculate_burn_multiple(net_burn: float, net_new_arr: float) -> dict[str, An
     Returns:
         Burn multiple with rating and benchmark.
     """
-    value = safe_divide(net_burn, net_new_arr)
+    value = net_burn / net_new_arr if net_burn > 0 and net_new_arr > 0 else None
     benchmark = rate_metric("burn_multiple", value)
 
     return {
-        "value": round(value, 2),
+        "value": shown(value, 2),
         "net_burn": net_burn,
         "net_new_arr": net_new_arr,
         "formula": "Net Burn / Net New ARR",
@@ -331,12 +326,12 @@ def calculate_ndr(
         NDR percentage with rating and benchmark.
     """
     ending_arr = beginning_arr + expansion_arr - contraction_arr - churned_arr
-    ndr_pct = safe_divide(ending_arr, beginning_arr) * 100
+    ndr_pct = ending_arr / beginning_arr * 100 if beginning_arr else None
 
     benchmark = rate_metric("ndr_pct", ndr_pct)
 
     return {
-        "ndr_pct": round(ndr_pct, 1),
+        "ndr_pct": shown(ndr_pct, 1),
         "beginning_arr": beginning_arr,
         "expansion_arr": expansion_arr,
         "contraction_arr": contraction_arr,
@@ -424,6 +419,11 @@ def generate_recommendations(metrics: dict) -> list[str]:
             "Invest in cross-sell/upsell motions and customer success capacity."
         )
 
+    if bm["value"] is None and bm["net_burn"] > 0:
+        recs.append("Cash was burned while recurring revenue did not grow, so there is no burn multiple. Treat this as a warning.")
+    if cp["months"] is None:
+        recs.append("A customer brings no gross profit, so acquisition cost is never paid back.")
+
     # Positive summary if everything is green
     green_count = sum(
         1 for m in metrics.values()
@@ -435,7 +435,7 @@ def generate_recommendations(metrics: dict) -> list[str]:
             "All GTM efficiency metrics are in healthy ranges. Maintain current "
             "trajectory and optimize for best-in-class performance."
         )
-    elif green_count >= 4:
+    elif green_count >= 4 and not any(m.get("rating") == "n/a" for m in metrics.values() if isinstance(m, dict)):
         recs.append(
             f"{green_count}/{total_metrics} metrics are green. GTM efficiency is generally "
             "healthy. Address the yellow/red areas for continuous improvement."
@@ -496,6 +496,8 @@ def calculate_all_metrics(data: dict) -> dict[str, Any]:
 
 def format_currency(value: float) -> str:
     """Format a number as currency."""
+    if value is None:
+        return "n/a"
     if abs(value) >= 1_000_000:
         return f"${value / 1_000_000:,.1f}M"
     elif abs(value) >= 1_000:
@@ -528,8 +530,9 @@ def format_text_report(results: dict) -> str:
 
     for key, name, fmt_fn in metrics_order:
         m = results[key]
+        value = "n/a" if m["rating"] == "n/a" else fmt_fn(m)
         lines.append(
-            f"  {name:25s} {fmt_fn(m):>12s} {m['rating']:>8s} {m['target']:>15s}"
+            f"  {name:25s} {value:>12s} {m['rating']:>8s} {m['target']:>15s}"
         )
 
     # Detailed breakdown
@@ -540,41 +543,41 @@ def format_text_report(results: dict) -> str:
     # Magic Number
     mn = results["magic_number"]
     lines.append("")
-    lines.append(f"  MAGIC NUMBER: {mn['value']}")
+    lines.append(f"  MAGIC NUMBER: " + ("n/a" if mn['value'] is None else f"{mn['value']}"))
     lines.append(f"    Net New ARR:         {format_currency(mn['net_new_arr'])}")
     lines.append(f"    S&M Spend:           {format_currency(mn['sm_spend'])}")
     lines.append(f"    Rating:              {mn['rating']} - {mn['label']}")
-    lines.append(f"    Percentile:          {mn['percentile']}")
+    lines.append(f"    Level:               {mn['level']}")
 
     # LTV:CAC
     lc = results["ltv_cac"]
     lines.append("")
-    lines.append(f"  LTV:CAC RATIO: {lc['ratio']}:1")
+    lines.append(f"  LTV:CAC RATIO: " + ("n/a" if lc['ratio'] is None else f"{lc['ratio']}:1"))
     lines.append(f"    Customer LTV:        {format_currency(lc['ltv'])}")
     lines.append(f"    CAC:                 {format_currency(lc['cac'])}")
     lines.append(f"    ARPA (Monthly):      {format_currency(lc['arpa_monthly'])}")
     lines.append(f"    Gross Margin:        {lc['gross_margin_pct']}%")
     lines.append(f"    Churn Rate:          {lc['annual_churn_rate_pct']}%")
     lines.append(f"    Rating:              {lc['rating']} - {lc['label']}")
-    lines.append(f"    Percentile:          {lc['percentile']}")
+    lines.append(f"    Level:               {lc['level']}")
 
     # CAC Payback
     cp = results["cac_payback"]
     lines.append("")
-    lines.append(f"  CAC PAYBACK: {cp['months']} months")
+    lines.append(f"  CAC PAYBACK: " + ("n/a" if cp['months'] is None else f"{cp['months']} months"))
     lines.append(f"    CAC:                 {format_currency(cp['cac'])}")
     lines.append(f"    Monthly Contribution:{format_currency(cp['monthly_contribution'])}")
     lines.append(f"    Rating:              {cp['rating']} - {cp['label']}")
-    lines.append(f"    Percentile:          {cp['percentile']}")
+    lines.append(f"    Level:               {cp['level']}")
 
     # Burn Multiple
     bm = results["burn_multiple"]
     lines.append("")
-    lines.append(f"  BURN MULTIPLE: {bm['value']}x")
+    lines.append(f"  BURN MULTIPLE: " + ("n/a" if bm['value'] is None else f"{bm['value']}x"))
     lines.append(f"    Net Burn:            {format_currency(bm['net_burn'])}")
     lines.append(f"    Net New ARR:         {format_currency(bm['net_new_arr'])}")
     lines.append(f"    Rating:              {bm['rating']} - {bm['label']}")
-    lines.append(f"    Percentile:          {bm['percentile']}")
+    lines.append(f"    Level:               {bm['level']}")
 
     # Rule of 40
     r40 = results["rule_of_40"]
@@ -583,19 +586,19 @@ def format_text_report(results: dict) -> str:
     lines.append(f"    Revenue Growth:      {r40['revenue_growth_pct']}%")
     lines.append(f"    FCF Margin:          {r40['fcf_margin_pct']}%")
     lines.append(f"    Rating:              {r40['rating']} - {r40['label']}")
-    lines.append(f"    Percentile:          {r40['percentile']}")
+    lines.append(f"    Level:               {r40['level']}")
 
     # NDR
     ndr = results["ndr"]
     lines.append("")
-    lines.append(f"  NET DOLLAR RETENTION: {ndr['ndr_pct']}%")
+    lines.append(f"  NET DOLLAR RETENTION: " + ("n/a" if ndr['ndr_pct'] is None else f"{ndr['ndr_pct']}%"))
     lines.append(f"    Beginning ARR:       {format_currency(ndr['beginning_arr'])}")
     lines.append(f"    Expansion:           +{format_currency(ndr['expansion_arr'])}")
     lines.append(f"    Contraction:         -{format_currency(ndr['contraction_arr'])}")
     lines.append(f"    Churn:               -{format_currency(ndr['churned_arr'])}")
     lines.append(f"    Ending ARR:          {format_currency(ndr['ending_arr'])}")
     lines.append(f"    Rating:              {ndr['rating']} - {ndr['label']}")
-    lines.append(f"    Percentile:          {ndr['percentile']}")
+    lines.append(f"    Level:               {ndr['level']}")
 
     # Recommendations
     lines.append("")

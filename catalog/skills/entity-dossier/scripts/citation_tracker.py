@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """citation_tracker.py — Hypothesis-testing three-count audit + tier tagging.
 
 Stdlib-only. Extended for dossier's hypothesis-testing discipline:
@@ -12,7 +13,7 @@ Stdlib-only. Extended for dossier's hypothesis-testing discipline:
 Enables the ≥30% disconfirming rule via `disconfirming_evidence_balance.py`.
 Enables verdict determination via tier-weighted balance.
 
-Sessions persist at ~/.dossier_sessions/<session>.json.
+Sessions persist at ~/.dossier_sessions/<session>.json. A session name that ends in .json is taken as a file instead.
 
 Usage:
     python citation_tracker.py --action start --session dossier-MS-20260515 --subject "Microsoft" --hypothesis "consolidating AI on Foundry"
@@ -46,6 +47,8 @@ VALID_TIERS = ["primary", "secondary", "tertiary"]
 
 
 def session_path(name: str) -> Path:
+    if name.endswith(".json"):
+        return Path(name)
     return SESSIONS_DIR / f"{name}.json"
 
 
@@ -57,8 +60,15 @@ def load_session(name: str) -> Dict[str, Any]:
 
 
 def save_session(name: str, data: Dict[str, Any]) -> None:
-    SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
-    session_path(name).write_text(json.dumps(data, indent=2), encoding="utf-8")
+    path, text = session_path(name), json.dumps(data, indent=2)
+    if not name.endswith(".json"):
+        SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        path.write_text(text, encoding="utf-8")
+    except PermissionError:
+        if not name.endswith(".json"):
+            raise
+        Path(path.name).write_text(text, encoding="utf-8")  # the file may only be read: put the new state in the working folder
 
 
 def now_iso() -> str:
@@ -163,15 +173,12 @@ def action_close(name: str) -> Dict[str, Any]:
 
 def compute_verdict(data: Dict[str, Any]) -> str:
     """Tier-weighted verdict from cited evidence."""
-    c = data["counts"]
     # Tier weights: primary=3, secondary=2, tertiary=1
-    # But we only have per-tier totals + per-classification totals (not crossed)
-    # Approximate: assume tier distribution is uniform across classifications
-    # For exact: would need full per-citation iteration
-    support = c["cited_supporting"]
-    disconfirm = c["cited_disconfirming"]
-    total = support + disconfirm
-    if total < 3:
+    weight = {"primary": 3, "secondary": 2, "tertiary": 1}
+    judged = [c for c in data["cited"] if c["classification"] != "inconclusive"]
+    support = sum(weight[c["tier"]] for c in judged if c["classification"] == "supporting")
+    disconfirm = sum(weight[c["tier"]] for c in judged if c["classification"] == "disconfirming")
+    if len(judged) < 3:
         return "INCONCLUSIVE"
     if support >= 2 * disconfirm:
         return "SUPPORTED"
@@ -253,6 +260,11 @@ def main(argv: List[str]) -> int:
     parser.add_argument("--mcp", help="(record_byok only) MCP name")
     parser.add_argument("--output", choices=["human", "json"], default="human")
     args = parser.parse_args(argv)
+    needed = {"list": [], "record_search": ["query", "classification"], "record_received": ["count"],
+              "record_cited": ["url", "tier", "classification"], "record_byok": ["mcp"]}.get(args.action, [])
+    absent = [n for n in ([] if args.action == "list" else ["session"]) + needed if getattr(args, n) is None]
+    if absent:
+        parser.error(f"--action {args.action} also needs {', '.join('--' + n for n in absent)}")
 
     try:
         if args.action == "start":
@@ -272,12 +284,11 @@ def main(argv: List[str]) -> int:
         elif args.action == "close":
             result = action_close(args.session)
         else:
-            SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
             result = [
                 {"session": p.stem, **{k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if k in ("subject", "started_at", "ended_at", "counts")}}
                 for p in sorted(SESSIONS_DIR.glob("*.json"))
             ]
-    except (FileNotFoundError, FileExistsError, ValueError) as e:
+    except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr); return 2
 
     if args.output == "json":

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Dependency Analyzer
 
 Analyzes project dependencies for:
-- Dependency tree (direct and transitive)
+- Direct dependencies as written in the project file
 - Circular dependencies between modules
 - Coupling score (0-100)
-- Outdated packages (basic detection)
 
 Supports:
 - npm/yarn (package.json)
@@ -23,6 +23,50 @@ import re
 from pathlib import Path
 from typing import Dict, List, Set, Tuple, Optional
 from collections import defaultdict
+
+
+def imports_of(file_path: Path, root: Path) -> List[Tuple[str, str]]:
+    """What a file imports, as (text as written, top-level folder it leads to). Packages from outside are among them."""
+    content = file_path.read_text(encoding='utf-8', errors='ignore')
+    folder, found = file_path.relative_to(root).parent, []
+
+    def beside(path):
+        parts = Path(os.path.normpath(folder / path)).parts
+        return parts[0] if parts and parts[0] not in ('.', '..') else ''
+
+    if file_path.suffix == '.py':
+        for dots, name in re.findall(r'^[ \t]*from\s+(\.*)([\w.]*)\s+import\b', content, re.MULTILINE):
+            leads = beside('../' * (len(dots) - 1) + name.replace('.', '/')) if dots else name.split('.')[0]
+            found.append((dots + name, leads))
+        for names in re.findall(r'^[ \t]*import[ \t]+([\w., \t]+)', content, re.MULTILINE):
+            found += [(name.split()[0], name.split()[0].split('.')[0]) for name in names.split(',') if name.strip()]
+    elif file_path.suffix == '.go':
+        mod = root / 'go.mod'
+        module = re.search(r'^module\s+(\S+)', mod.read_text(encoding='utf-8', errors='ignore'), re.MULTILINE) if mod.is_file() else None
+        blocks = re.findall(r'^import\s*\((.*?)^\)', content, re.MULTILINE | re.DOTALL)
+        blocks += re.findall(r'^import\s+[^(\n]*$', content, re.MULTILINE)
+        for name in re.findall(r'"([^"]+)"', '\n'.join(blocks)):
+            own = module and name.startswith(module.group(1) + '/')
+            found.append((name, name[len(module.group(1)) + 1:].split('/')[0] if own else ''))
+    elif file_path.suffix == '.java':
+        for name in re.findall(r'^import\s+(?:static\s+)?([\w.]+)', content, re.MULTILINE):
+            found += [(name, part) for part in name.split('.')]
+    elif file_path.suffix != '.rs':
+        for name in re.findall(r'(?:\bfrom|\bimport|\brequire)\s*\(?\s*[\'"]([^\'"\s]+)[\'"]', content):
+            found.append((name, beside(name) if name.startswith('.') else re.sub(r'^[@~]/', '', name).split('/')[0]))
+    return found
+
+
+def toml_version(value: str) -> str:
+    """The version in one line of a TOML dependency table"""
+    named = re.search(r'version\s*=\s*["\']([^"\']+)', value) if value.startswith('{') else re.match(r'["\']([^"\']+)', value)
+    return named.group(1) if named else 'no version given'
+
+
+def requirement(line: str) -> Optional[Tuple[str, str]]:
+    """Name and version of one Python requirement"""
+    match = re.match(r'([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(.*)', re.split(r'\s#|;', line)[0].strip())
+    return (match.group(1), re.sub(r'^==\s*', '', match.group(2)) or 'any') if match else None
 
 
 class DependencyAnalyzer:
@@ -69,7 +113,7 @@ class DependencyAnalyzer:
             self.package_manager = 'unknown'
 
         if self.verbose:
-            print(f"Detected package manager: {self.package_manager}")
+            print(f"Detected package manager: {self.package_manager}", file=sys.stderr)
 
     def _parse_dependencies(self):
         """Parse dependencies based on detected package manager."""
@@ -101,7 +145,7 @@ class DependencyAnalyzer:
 
             if self.verbose:
                 print(f"Found {len(self.direct_deps)} direct deps, "
-                      f"{len(self.dev_deps)} dev deps")
+                      f"{len(self.dev_deps)} dev deps", file=sys.stderr)
 
         except Exception as e:
             self.issues.append({
@@ -121,14 +165,12 @@ class DependencyAnalyzer:
                     continue
 
                 # Parse name and version
-                match = re.match(r'^([a-zA-Z0-9_-]+)(?:[=<>!~]+(.+))?', line)
-                if match:
-                    name = match.group(1)
-                    version = match.group(2) or 'any'
-                    self.direct_deps[name] = version
+                found = requirement(line)
+                if found:
+                    self.direct_deps[found[0]] = found[1]
 
             if self.verbose:
-                print(f"Found {len(self.direct_deps)} dependencies")
+                print(f"Found {len(self.direct_deps)} dependencies", file=sys.stderr)
 
         except Exception as e:
             self.issues.append({
@@ -146,9 +188,25 @@ class DependencyAnalyzer:
             # Simple TOML parsing for dependencies section
             in_deps = False
             in_dev_deps = False
+            section, in_list = '', False
+            if '[tool.poetry' not in content:
+                self.package_manager = 'pyproject'
 
             for line in content.split('\n'):
                 line = line.strip()
+                section = line if line.startswith('[') and not in_list else section
+                if section == '[project]':
+                    # The standard list: dependencies = ["name>=1", ...]
+                    start = re.match(r'dependencies\s*=\s*\[', line)
+                    in_list = in_list or bool(start)
+                    if in_list:
+                        rest = line[start.end():] if start else line
+                        for one, two in re.findall(r'"([^"]*)"|\'([^\']*)\'', rest.split(' #')[0]):
+                            found = requirement(one or two)
+                            if found:
+                                self.direct_deps[found[0]] = found[1]
+                        in_list = ']' not in re.sub(r'"[^"]*"|\'[^\']*\'|#.*', '', rest)
+                        continue
 
                 if line == '[tool.poetry.dependencies]':
                     in_deps = True
@@ -165,10 +223,10 @@ class DependencyAnalyzer:
                     continue
 
                 if (in_deps or in_dev_deps) and '=' in line:
-                    match = re.match(r'^([a-zA-Z0-9_-]+)\s*=\s*["\']?([^"\']+)', line)
+                    match = re.match(r'^["\']?([a-zA-Z0-9._-]+?)["\']?(?:\.workspace)?\s*=\s*(.+)', line)
                     if match:
                         name = match.group(1)
-                        version = match.group(2)
+                        version = toml_version(match.group(2))
                         if name != 'python':
                             if in_deps:
                                 self.direct_deps[name] = version
@@ -177,7 +235,7 @@ class DependencyAnalyzer:
 
             if self.verbose:
                 print(f"Found {len(self.direct_deps)} direct deps, "
-                      f"{len(self.dev_deps)} dev deps")
+                      f"{len(self.dev_deps)} dev deps", file=sys.stderr)
 
         except Exception as e:
             self.issues.append({
@@ -196,6 +254,8 @@ class DependencyAnalyzer:
             in_require = False
             for line in content.split('\n'):
                 line = line.strip()
+                if '// indirect' in line or line.startswith('//'):
+                    continue  # needed only by other packages
 
                 if line.startswith('require ('):
                     in_require = True
@@ -216,7 +276,7 @@ class DependencyAnalyzer:
                         self.direct_deps[match.group(1)] = match.group(2)
 
             if self.verbose:
-                print(f"Found {len(self.direct_deps)} dependencies")
+                print(f"Found {len(self.direct_deps)} dependencies", file=sys.stderr)
 
         except Exception as e:
             self.issues.append({
@@ -251,10 +311,10 @@ class DependencyAnalyzer:
                     continue
 
                 if (in_deps or in_dev_deps) and '=' in line:
-                    match = re.match(r'^([a-zA-Z0-9_-]+)\s*=\s*["\']?([^"\']+)', line)
+                    match = re.match(r'^["\']?([a-zA-Z0-9._-]+?)["\']?(?:\.workspace)?\s*=\s*(.+)', line)
                     if match:
                         name = match.group(1)
-                        version = match.group(2)
+                        version = toml_version(match.group(2))
                         if in_deps:
                             self.direct_deps[name] = version
                         else:
@@ -262,7 +322,7 @@ class DependencyAnalyzer:
 
             if self.verbose:
                 print(f"Found {len(self.direct_deps)} direct deps, "
-                      f"{len(self.dev_deps)} dev deps")
+                      f"{len(self.dev_deps)} dev deps", file=sys.stderr)
 
         except Exception as e:
             self.issues.append({
@@ -286,7 +346,7 @@ class DependencyAnalyzer:
         for ext in extensions:
             for file_path in self.project_path.rglob(f'*{ext}'):
                 # Skip ignored directories
-                if any(ignored in file_path.parts for ignored in ignore_dirs):
+                if ignore_dirs & set(file_path.relative_to(self.project_path).parts):
                     continue
 
                 # Get module name (directory relative to project root)
@@ -302,44 +362,21 @@ class DependencyAnalyzer:
                     continue
 
         if self.verbose:
-            print(f"Scanned {len(self.internal_modules)} internal modules")
+            print(f"Scanned {len(self.internal_modules)} internal modules", file=sys.stderr)
 
     def _extract_imports(self, file_path: Path) -> Set[str]:
-        """Extract import statements from a file."""
-        imports = set()
-        try:
-            content = file_path.read_text(encoding='utf-8', errors='ignore')
+        """Names of the folders and packages a file imports."""
+        return {folder.lower() for _, folder in imports_of(file_path, self.project_path) if folder}
 
-            # Python imports
-            for match in re.finditer(r'^(?:from|import)\s+([\w.]+)', content, re.MULTILINE):
-                imports.add(match.group(1).split('.')[0])
-
-            # JS/TS imports
-            for match in re.finditer(r'(?:import|require)\s*\(?[\'"]([^\'"\s]+)[\'"]', content):
-                imp = match.group(1)
-                if imp.startswith('.') or imp.startswith('@/') or imp.startswith('~/'):
-                    # Relative import - extract first path component
-                    parts = imp.lstrip('./~@').split('/')
-                    if parts:
-                        imports.add(parts[0])
-
-        except Exception:
-            pass
-
-        return imports
+    def _connections(self) -> Dict[str, List[str]]:
+        """For each internal module the other internal modules it imports."""
+        return {module: sorted(other for other in self.internal_modules if other != module and other.lower() in imports)
+                for module, imports in sorted(self.internal_modules.items())}
 
     def _detect_circular_dependencies(self):
         """Detect circular dependencies between internal modules."""
         # Build dependency graph
-        graph = defaultdict(set)
-        modules = set(self.internal_modules.keys())
-
-        for module, imports in self.internal_modules.items():
-            for imp in imports:
-                # Check if import is an internal module
-                for internal_module in modules:
-                    if internal_module.lower() in imp.lower() and internal_module != module:
-                        graph[module].add(internal_module)
+        graph = self._connections()
 
         # Find cycles using DFS
         visited = set()
@@ -364,7 +401,7 @@ class DependencyAnalyzer:
             path.pop()
             rec_stack.remove(node)
 
-        for module in modules:
+        for module in graph:
             if module not in visited:
                 find_cycles(module, [])
 
@@ -379,7 +416,7 @@ class DependencyAnalyzer:
                 })
 
         if self.verbose:
-            print(f"Found {len(self.circular_deps)} circular dependencies")
+            print(f"Found {len(self.circular_deps)} circular dependencies", file=sys.stderr)
 
     def _calculate_coupling_score(self):
         """Calculate coupling score (0-100, lower is better)."""
@@ -389,14 +426,7 @@ class DependencyAnalyzer:
 
         # Count connections between modules
         total_modules = len(self.internal_modules)
-        total_connections = 0
-        modules = set(self.internal_modules.keys())
-
-        for module, imports in self.internal_modules.items():
-            for imp in imports:
-                for internal_module in modules:
-                    if internal_module.lower() in imp.lower() and internal_module != module:
-                        total_connections += 1
+        total_connections = sum(len(others) for others in self._connections().values())
 
         # Max possible connections (complete graph)
         max_connections = total_modules * (total_modules - 1) if total_modules > 1 else 1
@@ -408,7 +438,7 @@ class DependencyAnalyzer:
         self.coupling_score = min(100, self.coupling_score + len(self.circular_deps) * 10)
 
         if self.verbose:
-            print(f"Coupling score: {self.coupling_score}/100")
+            print(f"Coupling score: {self.coupling_score}/100", file=sys.stderr)
 
     def _generate_recommendations(self):
         """Generate actionable recommendations."""
@@ -460,7 +490,7 @@ class DependencyAnalyzer:
                 'direct': self.direct_deps,
                 'dev': self.dev_deps,
             },
-            'internal_modules': {k: list(v) for k, v in self.internal_modules.items()},
+            'internal_modules': {k: sorted(v) for k, v in sorted(self.internal_modules.items())},
             'circular_dependencies': self.circular_deps,
             'issues': self.issues,
             'recommendations': self.recommendations,

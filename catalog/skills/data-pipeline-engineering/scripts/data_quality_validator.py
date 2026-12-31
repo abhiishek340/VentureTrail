@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Data Quality Validator
 Comprehensive data quality validation tool for data engineering workflows.
@@ -144,12 +145,18 @@ class TypeDetector:
     PATTERNS = {
         'email': r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
         'uuid': r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-        'phone': r'^\+?[\d\s\-\(\)]{10,}$',
         'url': r'^https?://[^\s]+$',
         'ipv4': r'^(\d{1,3}\.){3}\d{1,3}$',
         'date_iso': r'^\d{4}-\d{2}-\d{2}$',
         'datetime_iso': r'^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}',
         'credit_card': r'^\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}$',
+        'phone': r'^(?=[+0(]|\d+[\s\-(])\+?[\d\s\-\(\)]{10,}$',
+    }
+
+    ALIASES = {
+        'int': 'integer', 'bigint': 'integer', 'smallint': 'integer', 'double': 'float', 'decimal': 'float',
+        'number': 'float', 'numeric': 'float', 'bool': 'boolean', 'varchar': 'string', 'char': 'string',
+        'text': 'string', 'date': 'date_iso', 'datetime': 'datetime_iso', 'timestamp': 'datetime_iso',
     }
 
     @classmethod
@@ -312,6 +319,7 @@ class SchemaValidator(BaseValidator):
             ))
 
         non_null_values = [v for v in values if v is not None and v != '']
+        rows = [i for i, v in enumerate(values) if v is not None and v != '']
 
         # Uniqueness check
         if col_schema.unique and non_null_values:
@@ -339,7 +347,7 @@ class SchemaValidator(BaseValidator):
                 actual=f"{len(type_failures)} invalid values",
                 severity="error",
                 message=f"Column '{col_name}' has {len(type_failures)} values not matching type {col_schema.data_type}",
-                failed_rows=type_failures[:100]
+                failed_rows=[rows[i] for i in type_failures[:100]]
             ))
 
         # Range validation for numeric columns
@@ -354,7 +362,7 @@ class SchemaValidator(BaseValidator):
                     actual=f"{len(range_failures)} out of range",
                     severity="error",
                     message=f"Column '{col_name}' has values outside range",
-                    failed_rows=range_failures[:100]
+                    failed_rows=[rows[i] for i in range_failures[:100]]
                 ))
 
         # Length validation for string columns
@@ -369,7 +377,7 @@ class SchemaValidator(BaseValidator):
                     actual=f"{len(length_failures)} out of range",
                     severity="warning",
                     message=f"Column '{col_name}' has values with invalid length",
-                    failed_rows=length_failures[:100]
+                    failed_rows=[rows[i] for i in length_failures[:100]]
                 ))
 
         # Pattern validation
@@ -384,12 +392,12 @@ class SchemaValidator(BaseValidator):
                     actual=f"{len(pattern_failures)} non-matching",
                     severity="error",
                     message=f"Column '{col_name}' has values not matching pattern",
-                    failed_rows=pattern_failures[:100]
+                    failed_rows=[rows[i] for i in pattern_failures[:100]]
                 ))
 
         # Allowed values validation
         if col_schema.allowed_values:
-            allowed_set = set(col_schema.allowed_values)
+            allowed_set = {str(a) for a in col_schema.allowed_values}
             invalid = [i for i, v in enumerate(non_null_values) if str(v) not in allowed_set]
             if invalid:
                 results.append(ValidationResult(
@@ -400,7 +408,7 @@ class SchemaValidator(BaseValidator):
                     actual=f"{len(invalid)} invalid values",
                     severity="error",
                     message=f"Column '{col_name}' has values not in allowed list",
-                    failed_rows=invalid[:100]
+                    failed_rows=[rows[i] for i in invalid[:100]]
                 ))
 
         return results
@@ -408,6 +416,10 @@ class SchemaValidator(BaseValidator):
     def _validate_type(self, values: List[Any], expected_type: str) -> List[int]:
         """Return indices of values that don't match expected type"""
         failures = []
+        name = str(expected_type).lower().split('(')[0].strip()
+        expected_type = TypeDetector.ALIASES.get(name, name)
+        if expected_type not in ('string', 'integer', 'float', 'boolean') and expected_type not in TypeDetector.PATTERNS:
+            raise ValueError(f"Unknown type '{name}' in the schema")
 
         for i, v in enumerate(values):
             v_str = str(v)
@@ -427,16 +439,9 @@ class SchemaValidator(BaseValidator):
                     pass
             elif expected_type == "boolean":
                 valid = v_str.lower() in ('true', 'false', 'yes', 'no', '1', '0')
-            elif expected_type == "email":
-                valid = bool(re.match(TypeDetector.PATTERNS['email'], v_str, re.IGNORECASE))
-            elif expected_type == "uuid":
-                valid = bool(re.match(TypeDetector.PATTERNS['uuid'], v_str, re.IGNORECASE))
-            elif expected_type in ("date", "date_iso"):
-                valid = bool(re.match(TypeDetector.PATTERNS['date_iso'], v_str))
-            elif expected_type in ("datetime", "datetime_iso"):
-                valid = bool(re.match(TypeDetector.PATTERNS['datetime_iso'], v_str))
             else:
-                valid = True  # string accepts anything
+                valid = expected_type == "string" or bool(
+                    re.match(TypeDetector.PATTERNS[expected_type], v_str, re.IGNORECASE))
 
             if not valid:
                 failures.append(i)
@@ -533,11 +538,13 @@ class AnomalyDetector(BaseValidator):
         results = []
 
         values = []
-        for row in data:
+        rows = []
+        for n, row in enumerate(data):
             v = row.get(column)
             if v is not None and v != '':
                 try:
                     values.append(float(v))
+                    rows.append(n)
                 except (ValueError, TypeError):
                     pass
 
@@ -564,7 +571,7 @@ class AnomalyDetector(BaseValidator):
                     actual=f"{len(z_outliers)} outliers",
                     severity="warning",
                     message=f"Column '{column}' has {len(z_outliers)} statistical outliers (z-score method)",
-                    failed_rows=[o[0] for o in z_outliers[:100]]
+                    failed_rows=[rows[o[0]] for o in z_outliers[:100]]
                 ))
 
         # IQR method
@@ -589,7 +596,7 @@ class AnomalyDetector(BaseValidator):
                 actual=f"{len(iqr_outliers)} outliers",
                 severity="warning",
                 message=f"Column '{column}' has {len(iqr_outliers)} outliers (IQR method)",
-                failed_rows=[o[0] for o in iqr_outliers[:100]]
+                failed_rows=[rows[o[0]] for o in iqr_outliers[:100]]
             ))
 
         return results
@@ -623,7 +630,7 @@ class DataProfiler:
             column_profiles.append(profile)
 
         # Count duplicates
-        row_tuples = [tuple(sorted(row.items())) for row in data]
+        row_tuples = [repr(sorted(row.items(), key=str)) for row in data]
         duplicate_count = len(row_tuples) - len(set(row_tuples))
 
         # Estimate memory size
@@ -762,7 +769,7 @@ class GreatExpectationsGenerator:
         })
 
         # Null percentage
-        if col_profile.null_percentage < 1:
+        if col_profile.null_percentage == 0:
             expectations.append({
                 "expectation_type": "expect_column_values_to_not_be_null",
                 "kwargs": {"column": col_name}
@@ -777,7 +784,7 @@ class GreatExpectationsGenerator:
             })
 
         # Uniqueness
-        if col_profile.unique_percentage > 99:
+        if col_profile.unique_percentage == 100:
             expectations.append({
                 "expectation_type": "expect_column_values_to_be_unique",
                 "kwargs": {"column": col_name}
@@ -850,7 +857,7 @@ class GreatExpectationsGenerator:
             })
 
         # Categorical (low cardinality) columns
-        if col_profile.unique_count <= 20 and col_profile.unique_percentage < 10:
+        if col_profile.unique_count <= 10 and col_profile.unique_percentage < 10:
             top_values = [v[0] for v in col_profile.top_values if v[1] > col_profile.total_count * 0.01]
             if top_values:
                 expectations.append({
@@ -881,14 +888,15 @@ class QualityScoreCalculator:
         unique_cols = [c for c in profile.columns if c.unique_percentage > 90]
         uniqueness = statistics.mean([c.unique_percentage for c in unique_cols]) if unique_cols else 100
 
-        # Validity: percentage of passed checks
-        total_checks = len(validation_results)
-        passed_checks = sum(1 for r in validation_results if r.passed)
-        validity = (passed_checks / total_checks * 100) if total_checks > 0 else 100
+        # Validity and consistency: share of columns without any problem, and without an error.
+        # Only problems are recorded, so a share of passed checks cannot be worked out.
+        def share(problems):
+            columns = {c.name for c in profile.columns}
+            return 100 * (1 - len(columns & {r.column for r in problems}) / len(columns)) if columns else 0
 
-        # Consistency: percentage of non-error results
-        error_checks = sum(1 for r in validation_results if not r.passed and r.severity == "error")
-        consistency = ((total_checks - error_checks) / total_checks * 100) if total_checks > 0 else 100
+        problems = [r for r in validation_results if not r.passed]
+        validity = share(problems)
+        consistency = share([r for r in problems if r.severity == "error"])
 
         # Accuracy: based on pattern matching and type detection
         pattern_detected = sum(1 for c in profile.columns if c.detected_pattern)
@@ -928,6 +936,8 @@ class DataContractValidator:
         # Support both YAML and JSON
         if contract_path.endswith('.yaml') or contract_path.endswith('.yml'):
             # Simple YAML parsing (for basic contracts)
+            if any(line.strip().startswith('- ') for line in content.split('\n')):
+                raise ValueError("A YAML contract with a list cannot be read. Write the contract as JSON")
             contract = self._parse_simple_yaml(content)
         else:
             contract = json.loads(content)
@@ -990,6 +1000,8 @@ class DataContractValidator:
     def validate_contract(self, data: List[Dict], contract: Dict) -> List[ValidationResult]:
         """Validate data against contract"""
         results = []
+        if 'schema' not in contract and 'sla' not in contract:
+            raise ValueError("The contract has neither 'schema' nor 'sla', so there is nothing to check")
 
         # Validate schema section
         if 'schema' in contract:
@@ -1020,18 +1032,17 @@ class DataContractValidator:
                 non_null = [str(v) for v in values if v is not None and v != '']
 
                 if non_null:
-                    detected_type = TypeDetector.detect_type(non_null[:1000])
-                    type_compatible = self._types_compatible(detected_type, expected_type)
+                    failures = SchemaValidator()._validate_type(non_null, expected_type)
 
-                    if not type_compatible:
+                    if failures:
                         results.append(ValidationResult(
                             check_name="contract_data_type",
                             column=col_name,
                             passed=False,
                             expected=expected_type,
-                            actual=detected_type,
+                            actual=f"{len(failures)} other values",
                             severity="error",
-                            message=f"Contract expects type '{expected_type}' but detected '{detected_type}'"
+                            message=f"Contract expects type '{expected_type}' but {len(failures)} values do not fit"
                         ))
 
                 # Check nullable
@@ -1081,25 +1092,6 @@ class DataContractValidator:
 
         return results
 
-    def _types_compatible(self, detected: str, expected: str) -> bool:
-        """Check if detected type is compatible with expected type"""
-        expected = expected.lower()
-        detected = detected.lower()
-
-        type_groups = {
-            'numeric': ['integer', 'int', 'float', 'double', 'decimal', 'number'],
-            'string': ['string', 'varchar', 'char', 'text'],
-            'boolean': ['boolean', 'bool'],
-            'date': ['date', 'date_iso'],
-            'datetime': ['datetime', 'datetime_iso', 'timestamp'],
-        }
-
-        for group, types in type_groups.items():
-            if expected in types and detected in types:
-                return True
-
-        return detected == expected
-
 
 # =============================================================================
 # Report Generator
@@ -1135,17 +1127,14 @@ class ReportGenerator:
         lines.append(f"  Accuracy:     {score.accuracy:>6.1f}%")
 
         # Validation Results Summary
-        passed = sum(1 for r in results if r.passed)
-        failed = len(results) - passed
+        failed = sum(1 for r in results if not r.passed)
         errors = sum(1 for r in results if not r.passed and r.severity == "error")
         warnings = sum(1 for r in results if not r.passed and r.severity == "warning")
 
         lines.append("\n" + "-" * 40)
         lines.append("VALIDATION SUMMARY")
         lines.append("-" * 40)
-        lines.append(f"  Total Checks: {len(results)}")
-        lines.append(f"  Passed:       {passed} ✓")
-        lines.append(f"  Failed:       {failed} ✗")
+        lines.append(f"  Problems:     {failed}")
         lines.append(f"    Errors:     {errors}")
         lines.append(f"    Warnings:   {warnings}")
 
@@ -1225,7 +1214,8 @@ class ReportGenerator:
                     "severity": r.severity,
                     "expected": str(r.expected),
                     "actual": str(r.actual),
-                    "message": r.message
+                    "message": r.message,
+                    "failed_rows": r.failed_rows
                 }
                 for r in results
             ],
@@ -1263,7 +1253,7 @@ class DataLoader:
     def _load_csv(file_path: str) -> List[Dict]:
         """Load CSV file"""
         data = []
-        with open(file_path, 'r', newline='', encoding='utf-8') as f:
+        with open(file_path, 'r', newline='', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
             for row in reader:
                 data.append(dict(row))
@@ -1347,6 +1337,8 @@ def cmd_validate(args):
     data = DataLoader.load(args.input)
 
     results = []
+    if not args.schema and not args.detect_anomalies:
+        raise ValueError("Nothing to check. Give --schema or --detect-anomalies")
 
     if args.schema:
         logger.info(f"Loading schema from {args.schema}")
@@ -1519,7 +1511,7 @@ def cmd_schema(args):
             "description": ""
         }
 
-        if col.unique_percentage > 99:
+        if col.unique_percentage == 100:
             col_schema["unique"] = True
 
         if col.min_value is not None:
@@ -1531,10 +1523,10 @@ def cmd_schema(args):
             col_schema["max_length"] = col.max_length
 
         if col.detected_pattern:
-            col_schema["pattern"] = col.detected_pattern
+            col_schema["pattern"] = "(?i)" + TypeDetector.PATTERNS[col.detected_pattern]
 
         # Add allowed values for low-cardinality columns
-        if col.unique_count <= 20 and col.unique_percentage < 10:
+        if col.unique_count <= 10 and col.unique_percentage < 10:
             col_schema["allowed_values"] = [v[0] for v in col.top_values]
 
         schema["columns"].append(col_schema)

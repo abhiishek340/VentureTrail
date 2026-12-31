@@ -1,0 +1,500 @@
+{
+ "debt_scanner.py": {
+  "title": "Code debt scan",
+  "about": "Lists places in a code folder that may need cleaning up, such as long functions, copied blocks and TODO notes.",
+  "needs": "A folder with code. Give --output and a file name to get clean JSON",
+  "problems": [
+   "Findings are hints from simple patterns. The word bug in ordinary text counts as a note, and web addresses such as '/api/users/' count as hardcoded paths.",
+   "It does not find security problems. Its one SQL pattern misses the usual unsafe forms and can flag safe ones.",
+   "Only Python is really parsed. Other languages get long lines, notes, copied blocks and, for JavaScript, Java, C# and C, rough nesting.",
+   "The settings commented_code, magic_numbers and long_strings are listed but never reported.",
+   "The health score is 100 minus ten times the findings per file. It is made up, so only compare it with earlier scans of the same code.",
+   "Priority critical is never given, and only syntax errors reach high."
+  ],
+  "cases": [
+   {
+    "why": "Planted: one TODO, one async function with 6 parameters, one function without docstring in builder.py, one place five braces deep. A variable called debug is no BUG note. 4 findings in 3 files: 100 - 13.3 = 86.7.",
+    "args": [
+     "code",
+     "--format",
+     "json",
+     "--output",
+     "out.json"
+    ],
+    "reads": "out.json",
+    "files": {
+     "code/app.py": "\"\"\"App.\"\"\"\n\n\ndef short():\n    \"\"\"Fine.\"\"\"\n    return 1  # TODO round this\n\n\nasync def wide(a, b, c, d, e, f):\n    \"\"\"Too many.\"\"\"\n    debug = True\n    return debug\n",
+     "code/builder.py": "def build():\n    return 2\n",
+     "code/deep.js": "function a() {\n if (x) {\n  for (;;) {\n   while (y) {\n    if (z) {\n     go();\n    }\n   }\n  }\n }\n}\n"
+    },
+    "gives": {
+     "summary.total_files_scanned": 3,
+     "summary.total_debt_items": 4,
+     "summary.type_breakdown.todo_comment": 1,
+     "summary.type_breakdown.too_many_parameters": 1,
+     "summary.type_breakdown.missing_docstring": 1,
+     "summary.type_breakdown.deep_nesting": 1,
+     "summary.health_score": 86.7
+    }
+   },
+   {
+    "why": "Six equal lines in two files are one copied block in each file, not four. With one missing docstring each: 4 findings, 2 in each file, four different ids. Copied blocks (5 × 1.3 = 6) come before docstrings (2). 100 - 20 = 80.",
+    "args": [
+     "code",
+     "--format",
+     "json",
+     "--output",
+     "out.json"
+    ],
+    "reads": "out.json",
+    "files": {
+     "code/a.py": "\"\"\"Part A.\"\"\"\nsetting_alpha = 'value for alpha'\nsetting_beta = 'value for beta'\nsetting_gamma = 'value for gamma'\nsetting_delta = 'value for delta'\nsetting_epsilon = 'value for epsilon'\nsetting_zeta = 'value for zeta'\ndef one():\n    return 1\n",
+     "code/b.py": "\"\"\"Part B.\"\"\"\nsetting_alpha = 'value for alpha'\nsetting_beta = 'value for beta'\nsetting_gamma = 'value for gamma'\nsetting_delta = 'value for delta'\nsetting_epsilon = 'value for epsilon'\nsetting_zeta = 'value for zeta'\ndef two():\n    return 2\n"
+    },
+    "gives": {
+     "debt_items[].type": [
+      "duplicate_code",
+      "duplicate_code",
+      "missing_docstring",
+      "missing_docstring"
+     ],
+     "debt_items[].id": [
+      "DEBT-0003",
+      "DEBT-0004",
+      "DEBT-0001",
+      "DEBT-0002"
+     ],
+     "file_statistics[].debt_count": [
+      2,
+      2
+     ],
+     "summary.health_score": 80.0
+    }
+   },
+   {
+    "why": "A folder with nothing to scan must not be praised.",
+    "args": [
+     "code"
+    ],
+    "exit": 1,
+    "files": {
+     "code/x.pyc": "x"
+    },
+    "says": [
+     "no text files to scan"
+    ],
+    "never": [
+     "looks good"
+    ]
+   }
+  ]
+ },
+ "debt_prioritizer.py": {
+  "title": "Code debt ranking",
+  "about": "Orders a list of code debt by rough value against effort, and spreads it over sprints.",
+  "needs": "A JSON file from the code debt scan, or a list of items with type, severity and file_path",
+  "problems": [
+   "Hours, impact, confidence and cost of delay come from fixed tables by type and severity, not from your code or team. Replace them with your own estimates before you promise anything.",
+   "Cost of delay is a rough score in hours of lost work. It grows with the effort of the item itself.",
+   "Security findings with other type names than security_risk get ordinary middle values. Rank them by hand.",
+   "In cost_of_delay the urgency part is almost always at its top, so it hardly separates items.",
+   "Sprint capacity means all hours of the whole team in two weeks. The default of 80 is one person. A fifth of it is used for debt. Team size does not change it."
+  ],
+  "cases": [
+   {
+    "why": "WSJF. TODO, low: 1.5 × 0.5 = 0.75 hours, all impacts 1, so (1 + 1 + 1) / 1 = 3.0. Security, critical: 22 × 2 = 44 hours = 7 points, all impacts capped at 10, delay cost 8 × 7.7 days × 1.02^(7.7/30) = 61.91, so (10 + 6.191 + 10) / 7 = 3.74. Debt share 80 × 0.2 = 16 hours: 44.75 / 16 = 2.8, so 3 sprints, and the first is not empty. Only the TODO is a quick win.",
+    "args": [
+     "debt.json",
+     "--format",
+     "json",
+     "--output",
+     "out.json",
+     "--framework",
+     "wsjf"
+    ],
+    "reads": "out.json",
+    "files": {
+     "debt.json": [
+      {
+       "id": "T1",
+       "type": "todo_comment",
+       "severity": "low",
+       "description": "TODO: name the author",
+       "file_path": "src/a.py"
+      },
+      {
+       "id": "S1",
+       "type": "security_risk",
+       "severity": "critical",
+       "description": "Old login code",
+       "file_path": "src/pay.py"
+      }
+     ]
+    },
+    "gives": {
+     "prioritized_backlog[].id": [
+      "S1",
+      "T1"
+     ],
+     "prioritized_backlog[].priority_score": [
+      3.74,
+      3.0
+     ],
+     "prioritized_backlog[0].cost_of_delay": 61.91,
+     "prioritized_backlog[1].impact_tags": [
+      "quick-win"
+     ],
+     "prioritized_backlog[0].impact_tags": [
+      "security-critical",
+      "customer-facing",
+      "revenue-impact",
+      "velocity-blocker",
+      "quality-risk",
+      "major-initiative"
+     ],
+     "sprint_allocation.total_debt_hours": 44.8,
+     "sprint_allocation.total_sprints_needed": 3,
+     "sprint_allocation.sprint_plan[0].items[].id": [
+      "S1"
+     ]
+    }
+   },
+   {
+    "why": "RICE. TODO: reach 1 × impact 1 × confidence 9 / 1 = 9. Docstring, medium: reach 4 × impact (0.6 + 0.6 + 1.2 = 2.4) × 9 / 1 = 86.4. A docstring is documentation.",
+    "args": [
+     "debt.json",
+     "--format",
+     "json",
+     "--output",
+     "out.json",
+     "--framework",
+     "rice"
+    ],
+    "reads": "out.json",
+    "files": {
+     "debt.json": [
+      {
+       "id": "T1",
+       "type": "todo_comment",
+       "severity": "low",
+       "description": "TODO: name the author",
+       "file_path": "src/a.py"
+      },
+      {
+       "id": "M1",
+       "type": "missing_docstring",
+       "severity": "medium",
+       "description": "Function 'total' missing docstring",
+       "file_path": "src/sums.py"
+      }
+     ]
+    },
+    "gives": {
+     "prioritized_backlog[].id": [
+      "M1",
+      "T1"
+     ],
+     "prioritized_backlog[].priority_score": [
+      86.4,
+      9.0
+     ],
+     "prioritized_backlog[0].category": "documentation"
+    }
+   },
+   {
+    "why": "Cost of delay for the docstring: 2.6 × 0.3 + 10 × 0.3 + 1.8 × 0.2 + 4 × 0.2 = 4.94, effort below one day. Its delay cost is 2.9 × 0.4375 days = 1.27 hours, not dollars.",
+    "args": [
+     "debt.json",
+     "--format",
+     "text",
+     "--output",
+     "out.txt"
+    ],
+    "reads": "out.txt",
+    "files": {
+     "debt.json": [
+      {
+       "id": "M1",
+       "type": "missing_docstring",
+       "severity": "medium",
+       "description": "Function 'total' missing docstring",
+       "file_path": "src/sums.py"
+      }
+     ]
+    },
+    "says": [
+     "Priority: 4.94",
+     "Cost of Delay: 1 hours"
+    ],
+    "never": [
+     "$"
+    ]
+   },
+   {
+    "why": "With 16 hours a sprint, 3.2 go to debt. 44.75 / 3.2 = 13.98, so 14 sprints of two weeks = 28 weeks.",
+    "args": [
+     "debt.json",
+     "--format",
+     "text",
+     "--output",
+     "out.txt",
+     "--sprint-capacity",
+     "16"
+    ],
+    "reads": "out.txt",
+    "files": {
+     "debt.json": [
+      {
+       "id": "T1",
+       "type": "todo_comment",
+       "severity": "low",
+       "description": "TODO: name the author",
+       "file_path": "src/a.py"
+      },
+      {
+       "id": "S1",
+       "type": "security_risk",
+       "severity": "critical",
+       "description": "Old login code",
+       "file_path": "src/pay.py"
+      }
+     ]
+    },
+    "says": [
+     "Sprints Needed: 14",
+     "will take 28 weeks"
+    ]
+   },
+   {
+    "why": "An empty list is said to be empty.",
+    "args": [
+     "debt.json"
+    ],
+    "exit": 1,
+    "files": {
+     "debt.json": []
+    },
+    "says": [
+     "no debt items"
+    ],
+    "never": [
+     "division"
+    ]
+   }
+  ]
+ },
+ "debt_dashboard.py": {
+  "title": "Code debt over time",
+  "about": "Compares dated code debt scans and shows whether debt grows or shrinks.",
+  "needs": "Two or more JSON files from the code debt scan. Plain lists need a date such as 2026-01-31 in the file name",
+  "problems": [
+   "New and resolved items are only the difference in number. Five fixed and five added shows as nothing done.",
+   "The health score and the loss of speed in percent are made-up formulas, not measurements. Parts of the score use shares of all items, so it can fall when other debt is removed.",
+   "--period only changes a label. Every file is one step, and nothing is grouped by week, month or quarter.",
+   "Forecasts draw a straight line through few points. With two scans they say nothing reliable.",
+   "Plain lists and ranking files hold no number of files, so the density part of their score is wrong. Items marked resolved still count. A file that cannot be read is skipped with a message."
+  ],
+  "cases": [
+   {
+    "why": "4 then 10 TODO notes in 10 files, 61 days apart. Density 0.4 and 1.0 gives 92 and 80 for a quarter of the score: 98 and 95. 6 more items in 61 / 30.4375 months, times 3 = 8.98, so 18.98. The score falls 3, so 95 - 4.49 = 90.51. The word author is not a security matter. 10 items × 2 × 0.5 = 10 hours.",
+    "args": [
+     "--input-dir",
+     "scans",
+     "--format",
+     "json",
+     "--output",
+     "out.json"
+    ],
+    "reads": "out.json",
+    "files": {
+     "scans/one.json": {
+      "scan_metadata": {
+       "scan_date": "2026-03-03T09:00:00"
+      },
+      "summary": {
+       "total_files_scanned": 10
+      },
+      "debt_items": [
+       {
+        "id": "T0",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T1",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T2",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T3",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T4",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T5",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T6",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T7",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T8",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T9",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       }
+      ]
+     },
+     "scans/two.json": {
+      "scan_metadata": {
+       "scan_date": "2026-01-01T09:00:00"
+      },
+      "summary": {
+       "total_files_scanned": 10
+      },
+      "debt_items": [
+       {
+        "id": "T0",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T1",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T2",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       },
+       {
+        "id": "T3",
+        "type": "todo_comment",
+        "severity": "low",
+        "description": "TODO: name the author",
+        "file_path": "src/a.py"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "visualizations.health_timeline[].overall_score": [
+      98.0,
+      95.0
+     ],
+     "trend_analysis.overall_score.trend_direction": "declining",
+     "debt_velocity[0].new_debt_items": 6,
+     "forecasts.debt_count_3_months": 18.981557377,
+     "forecasts.debt_count_6_months": 27.963114754,
+     "forecasts.health_score_3_months": 90.509221311,
+     "visualizations.debt_accumulation[].security_debt": [
+      0,
+      0
+     ],
+     "executive_summary.estimated_effort_hours": 10.0,
+     "executive_summary.overall_status": "excellent"
+    }
+   },
+   {
+    "why": "A plain list dated by its name, one missing docstring and one security item. Density 2 gives 60 × 0.25 = 15, complexity 20, tests 15, documentation 50 × 0.1 = 5, security 0, maintainability 15: 70. One scan gives no forecast.",
+    "args": [
+     "debt_2026-02-01.json",
+     "--format",
+     "json",
+     "--output",
+     "out.json"
+    ],
+    "reads": "out.json",
+    "files": {
+     "debt_2026-02-01.json": [
+      {
+       "id": "M1",
+       "type": "missing_docstring",
+       "severity": "medium",
+       "description": "Function 'total' missing docstring",
+       "file_path": "src/sums.py"
+      },
+      {
+       "id": "S1",
+       "type": "security_risk",
+       "severity": "high",
+       "description": "Old login code",
+       "file_path": "src/pay.py"
+      }
+     ]
+    },
+    "gives": {
+     "metadata.date_range.end": "2026-02-01T12:00:00",
+     "current_health.overall_score": 70.0,
+     "current_health.technical_risk_score": 100,
+     "detailed_metrics.category_breakdown.documentation": 1,
+     "forecasts": {}
+    }
+   },
+   {
+    "why": "A file in another form is refused.",
+    "args": [
+     "debt.json"
+    ],
+    "exit": 1,
+    "files": {
+     "debt.json": {
+      "rows": []
+     }
+    },
+    "says": [
+     "No valid data files"
+    ]
+   }
+  ]
+ }
+}

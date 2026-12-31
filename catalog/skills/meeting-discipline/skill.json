@@ -70,8 +70,8 @@
   "references/action_item_discipline.md": "5ecb7f6309dc070813f6b523a906b9d9e86159e9ce4545d6b360708c92205403",
   "references/agenda_discipline.md": "c8ab81a33adc4297fbff86b764e8ca2c2c6ffd2584d78348d57b2247cd4e2c93",
   "references/meeting_cost_canon.md": "58ce50ed07dde7a94530a359d1be493323c6fb22d2da63317fa74893707a1a69",
-  "scripts/action_item_extractor.py": "3725faf26ed2b5e3076e50283eff4a6a3344aec04ce72eb7d5ee08be78105508",
-  "scripts/agenda_builder.py": "ad971eab021f06f209328c91e2e905411e2ace4ee52662f30b5ed4f4db87a7fe",
-  "scripts/meeting_cost_calculator.py": "81d34f6b209e9069490c4a9103578ce44b9ae73862bfd9a1440127642a049b4c"
+  "scripts/action_item_extractor.py": "0084ea0857350c89e720134bdc27f5fe82381340f40d6ff90ca4a608dc6a5019",
+  "scripts/agenda_builder.py": "c49d1add45c1ab9a9fc486543538190694f8bbb4f07a701e60424fed597d0cad",
+  "scripts/meeting_cost_calculator.py": "1ebbf585e96e2b8b2f91db530dd88fac2fdf3245b56ecf77f97ab881d87fc763"
  }
 }

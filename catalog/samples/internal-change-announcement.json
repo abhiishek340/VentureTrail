@@ -1,0 +1,268 @@
+{
+ "comms_template_filler.py": {
+  "title": "Announcement drafts",
+  "about": "Gives first drafts of pre-brief, announcement, questions and follow-up for each group.",
+  "needs": "Kind of change, date, groups and channels",
+  "problems": [
+   "The drafts are frames. They speak of talking points, reasons and next steps 'below' that are not there, and the answers in the questions list are instructions for you",
+   "Every group gets the same four messages",
+   "The announcement day is taken to be the effective date",
+   "For job cuts have HR or a lawyer read everything first"
+  ],
+  "cases": [
+   {
+    "why": "Three groups with 4 messages are 12. For a layoff the staff group gets no early notice, so 11. The leadership team must get the sponsor text, the managers the manager text.",
+    "args": [
+     "--input",
+     "b.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "b.json": {
+      "change_type": "layoff",
+      "change_magnitude": "disruptive",
+      "effective_date": "2026-09-01",
+      "audience_segments": [
+       "leadership team",
+       "people managers",
+       "all staff"
+      ],
+      "channels": [
+       "email",
+       "manager_cascade",
+       "allhands"
+      ]
+     }
+    },
+    "gives": {
+     "touchpoints.#": 11,
+     "touchpoints[0].audience_segment": "leadership team",
+     "touchpoints[0].adkar_stage": "Awareness",
+     "touchpoints[4].adkar_stage": "Desire",
+     "touchpoints[4].channel": "manager_cascade",
+     "touchpoints[8].artifact": "announcement",
+     "touchpoints[8].audience_segment": "all staff"
+    },
+    "says": [
+     "This is a sponsor brief for the layoff on 2026-09-01"
+    ]
+   },
+   {
+    "why": "Unknown kind of change.",
+    "args": [
+     "--input",
+     "b.json"
+    ],
+    "files": {
+     "b.json": {
+      "change_type": "party"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "change_type must be one of"
+    ]
+   }
+  ]
+ },
+ "comms_calendar_builder.py": {
+  "title": "Announcement calendar",
+  "about": "Gives seven dated messages around a change, from the pre-brief to the two-week check.",
+  "needs": "Name, size and date of the change, and your channels",
+  "problems": [
+   "Always the same seven steps, whatever the size of the change",
+   "Days are counted in calendar days, so a date can fall on a weekend or holiday",
+   "Seven messages are common advice. The study named in the script gives no exact source"
+  ],
+  "cases": [
+   {
+    "why": "15 June 2026. By hand -3, -1, 0, 0, +1, +7, +14 days: 12, 14, 15, 15, 16, 22 and 29 June. 'Clarify' and 'tariff' are no layoff and all channels are there: no warnings.",
+    "args": [
+     "--input",
+     "c.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "c.json": {
+      "change_event": {
+       "name": "Clarify travel rules and tariff list",
+       "magnitude": "medium",
+       "effective_date": "2026-06-15",
+       "audience_size": 80
+      },
+      "channels_available": [
+       "email",
+       "slack",
+       "allhands",
+       "manager_cascade",
+       "town_hall",
+       "intranet"
+      ]
+     }
+    },
+    "gives": {
+     "touchpoints[].iso_date": [
+      "2026-06-12",
+      "2026-06-14",
+      "2026-06-15",
+      "2026-06-15",
+      "2026-06-16",
+      "2026-06-22",
+      "2026-06-29"
+     ],
+     "touchpoints[].channel": [
+      "manager_cascade",
+      "email",
+      "town_hall",
+      "intranet",
+      "slack",
+      "email",
+      "allhands"
+     ],
+     "warnings": []
+    }
+   },
+   {
+    "why": "Job cuts with Slack alone. Four things are wrong: no live meeting, Slack only, no manager talk in a layoff, no manager talk before the news.",
+    "args": [
+     "--input",
+     "c.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "c.json": {
+      "change_event": {
+       "name": "Layoffs in support",
+       "magnitude": "disruptive",
+       "effective_date": "2026-06-15",
+       "audience_size": 80
+      },
+      "channels_available": [
+       "slack"
+      ]
+     }
+    },
+    "gives": {
+     "warnings.#": 4
+    }
+   },
+   {
+    "why": "No date.",
+    "args": [
+     "--input",
+     "c.json"
+    ],
+    "files": {
+     "c.json": {
+      "change_event": {
+       "name": "Move",
+       "magnitude": "low",
+       "effective_date": "mid June"
+      },
+      "channels_available": [
+       "email"
+      ]
+     }
+    },
+    "exit": 1,
+    "says": [
+     "must be a date such as"
+    ]
+   }
+  ]
+ },
+ "change_announcement_builder.py": {
+  "title": "Change announcement",
+  "about": "Puts your facts into an eight-part draft and stops texts whose tone does not fit.",
+  "needs": "What changes, why, when, who decided and how big it is",
+  "problems": [
+   "The draft states things you did not enter: talking points exist, office hours are planned, leaders have reviewed it. Delete what is not true",
+   "Some parts say something 'is named below' that is not there",
+   "A blocked draft is printed all the same and ends with 0. Look for BLOCKED",
+   "Finds a few English phrases only"
+  ],
+  "cases": [
+   {
+    "why": "'Clarify' and 'eliminating duplicate tools' are no job cuts: not blocked. Eight parts, and the decision maker is named in part 2.",
+    "args": [
+     "--input",
+     "b.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "b.json": {
+      "change_summary": "Clarify expense rules by eliminating duplicate tools",
+      "why_this_change": "It saves time",
+      "what_changes": "The expense tool",
+      "what_stays_the_same": "The approval rules",
+      "effective_date": "2026-06-01",
+      "who_decided": "Head of Finance",
+      "change_magnitude": "medium",
+      "next_steps": "Log in once"
+     }
+    },
+    "gives": {
+     "blocked": false,
+     "validations": [],
+     "steps.#": 8,
+     "steps[1].body": "Decided by Head of Finance, with input from the leadership team and the impacted function leads."
+    }
+   },
+   {
+    "why": "Laying off people is always disruptive, so medium must be refused.",
+    "args": [
+     "--input",
+     "b.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "b.json": {
+      "change_summary": "We are laying off 20 people in support",
+      "why_this_change": "It saves time",
+      "what_changes": "The expense tool",
+      "what_stays_the_same": "The approval rules",
+      "effective_date": "2026-06-01",
+      "who_decided": "Head of Finance",
+      "change_magnitude": "medium",
+      "next_steps": "Log in once"
+     }
+    },
+    "gives": {
+     "blocked": true,
+     "validations.#": 1
+    },
+    "says": [
+     "layoff/RIF language present"
+    ]
+   },
+   {
+    "why": "A large change called a minor update must be refused.",
+    "args": [
+     "--input",
+     "b.json"
+    ],
+    "files": {
+     "b.json": {
+      "change_summary": "A minor update to the pay system",
+      "why_this_change": "It saves time",
+      "what_changes": "The expense tool",
+      "what_stays_the_same": "The approval rules",
+      "effective_date": "2026-06-01",
+      "who_decided": "Head of Finance",
+      "change_magnitude": "high",
+      "next_steps": "Log in once"
+     }
+    },
+    "says": [
+     "BLOCKED",
+     "minimizing framing"
+    ]
+   }
+  ]
+ }
+}

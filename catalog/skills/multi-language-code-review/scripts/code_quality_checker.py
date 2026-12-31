@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Code Quality Checker
 
@@ -72,268 +73,256 @@ def read_file_content(filepath: Path) -> str:
         return ""
 
 
-def calculate_cyclomatic_complexity(content: str) -> int:
+HASH_COMMENTS = ("python", "ruby", "php")
+TRIPLE_QUOTES = ("python", "java", "kotlin", "swift", "csharp", "dart")
+CHAR_QUOTES = ("go", "swift", "kotlin", "csharp", "java", "c", "cpp", "rust")
+
+
+def blank(content: str, language: str, strings: bool = True) -> str:
+    """The same text with comments (and the inside of strings) replaced by spaces, so that every position and line stays."""
+    comment = []
+    if language in HASH_COMMENTS:
+        comment.append(r"#(?!\[)[^\n]*" if language == "php" else r"#[^\n]*")
+    if language not in ("python", "ruby"):
+        comment += [r"//[^\n]*", r"/\*.*?\*/"]
+    text = [r'"""(?:\\.|[^\\])*?"""'] if language in TRIPLE_QUOTES else []
+    if language in ("python", "dart"):
+        text.append(r"'''(?:\\.|[^\\])*?'''")
+    if language == "csharp":
+        text.append(r'@"(?:[^"]|"")*"')
+    text.append(r'"(?:\\.|[^"\\\n])*"')
+    text.append(r"'(?:\\[^\n][^'\n]{0,8}|[^'\\\n])'" if language in CHAR_QUOTES else r"'(?:\\.|[^'\\\n])*'")
+    if language in ("typescript", "javascript"):
+        text.append(r"`(?:\\.|[^`\\])*`")
+    if language == "go":
+        text.append(r"`[^`]*`")
+
+    def replace(match):
+        found = match.group(0)
+        if match.group("comment") is None:
+            if not strings:
+                return found
+            if not found.startswith(('"""', "'''")):
+                return found[0] + re.sub(r"[^\n]", " ", found[1:-1]) + found[-1]
+        return re.sub(r"[^\n]", " ", found)
+
+    return re.sub(f"(?P<comment>{'|'.join(comment)})|{'|'.join(text)}", replace, content, flags=re.DOTALL)
+
+
+def calculate_cyclomatic_complexity(code: str, language: str) -> int:
     """
-    Estimate cyclomatic complexity based on control flow keywords.
+    Estimate cyclomatic complexity: 1 plus the decision points. Takes text without comments and strings.
     """
-    complexity = 1  # Base complexity
-
-    # Control flow patterns that increase complexity
-    patterns = [
-        r"\bif\b",
-        r"\belif\b",
-        r"\belse\b",
-        r"\bfor\b",
-        r"\bwhile\b",
-        r"\bcase\b",
-        r"\bcatch\b",
-        r"\bexcept\b",
-        r"\band\b",
-        r"\bor\b",
-        r"\|\|",
-        r"&&"
-    ]
-
-    for pattern in patterns:
-        matches = re.findall(pattern, content, re.IGNORECASE)
-        complexity += len(matches)
-
-    return complexity
+    pattern = r"\b(?:if|elif|elsif|elseif|unless|for|foreach|while|until|case|catch|except|rescue)\b|\|\||&&"
+    if language in ("python", "ruby", "php"):
+        pattern += r"|\b(?:and|or)\b"
+    if language == "swift":
+        pattern += r"|\bguard\b"
+    return 1 + len(re.findall(pattern, code))
 
 
-def count_lines(content: str) -> Dict[str, int]:
-    """Count different types of lines in code."""
-    lines = content.split("\n")
-    total = len(lines)
-    blank = sum(1 for line in lines if not line.strip())
-    comment = 0
-
-    for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("#") or stripped.startswith("//"):
-            comment += 1
-        elif stripped.startswith("/*") or stripped.startswith("'''") or stripped.startswith('"""'):
-            comment += 1
-
-    code = total - blank - comment
+def count_lines(content: str, language: str) -> Dict[str, int]:
+    """Count different types of lines in code. A line with only comment or documentation text is a comment."""
+    lines = content.splitlines()
+    bare = blank(content, language).splitlines()
+    blank_lines = sum(1 for line in lines if not line.strip())
+    comment = sum(1 for line, rest in zip(lines, bare) if line.strip() and not rest.strip())
 
     return {
-        "total": total,
-        "code": code,
-        "blank": blank,
+        "total": len(lines),
+        "code": len(lines) - blank_lines - comment,
+        "blank": blank_lines,
         "comment": comment
     }
+
+
+def closing(code: str, start: int) -> int:
+    """Position of the bracket that closes the one at start, or -1."""
+    pairs = {"(": ")", "{": "}"}
+    opened, closed, depth = code[start], pairs[code[start]], 0
+    for match in re.compile(re.escape(opened) + "|" + re.escape(closed)).finditer(code, start):
+        depth += 1 if match.group(0) == opened else -1
+        if depth == 0:
+            return match.start()
+    return -1
+
+
+def indented_end(code: str, start: int, language: str, head_end: int = 0) -> int:
+    """End of a block that is marked by its indentation (Python, Ruby)."""
+    line_start = code.rfind("\n", 0, start) + 1
+    first = code[line_start:].split("\n", 1)[0]
+    indent = len(first) - len(first.lstrip())
+    # The parameters may take several lines
+    end = code.find("\n", max(start, head_end))
+    end = len(code) if end < 0 else end
+    position = end + 1
+    for line in code[position:].split("\n"):
+        if line.strip() and len(line) - len(line.lstrip()) <= indent:
+            return position + len(line) if language == "ruby" and line.strip().startswith("end") else end
+        if line.strip():
+            end = position + len(line)
+        position += len(line) + 1
+    return end
+
+
+def split_parameters(text: str) -> List[str]:
+    """Split at commas that are not inside brackets."""
+    text = text.replace("=>", "  ").replace("->", "  ")
+    parts, depth = [""], 0
+    for char in text:
+        depth += (char in "([{<") - (char in ")]}>")
+        if char == "," and depth <= 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    parts = [p.strip() for p in parts]
+    return [p for p in parts if p and p != "void" and not re.fullmatch(r"(?:&\s*(?:'\w+\s+)?)?(?:mut\s+)?self|self|cls", p)]
+
+
+NOT_FUNCTIONS = {"if", "else", "for", "foreach", "while", "switch", "catch", "return", "sizeof", "with", "using", "lock", "fixed", "when", "function", "new", "throw", "do", "try", "await", "synchronized", "case"}
+
+FUNCTION_HEADS = {
+    "python": r"^[ \t]*(?:async\s+)?def\s+(\w+)\s*(?=\()",
+    "typescript": (
+        r"\bfunction\s*\*?\s*(\w+)\s*(?:<[^()]*?>)?\s*(?=\()"
+        r"|\b(?:const|let|var)\s+(\w+)\s*(?::[^=;\n]*)?=\s*(?:async\s*)?(?:<[^()\n]*?>\s*)?(?=\()"
+        r"|^[ \t]*(?:(?:public|private|protected|static|async|override|get|set)\s+)*([#\w]+)\s*(?:<[^()\n]*?>)?(?=\()"
+    ),
+    "go": r"^func\s+(?:\([^)]*\)\s*)?(\w+)\s*(?:\[[^\]]*\])?\s*(?=\()",
+    "swift": r"\bfunc\s+(\w+)\s*(?:<[^()]*?>)?\s*(?=\()",
+    "kotlin": r"\bfun\s+(?:<[^()]*?>\s*)?(?:[\w<>?]+\.)?(\w+)\s*(?=\()",
+    "csharp": (
+        r"(?:^|[;{}])[^=;(){}\n]*\b(?:public|private|protected|internal|static|async|virtual|"
+        r"override|sealed|abstract|partial|extern)\b[^=;(){}\n]*?\b(\w+)\s*(?:<[^()\n]*?>)?\s*(?=\()"
+    ),
+    "java": (
+        r"(?:^|[;{}])[^=;(){}\n]*\b(?:public|private|protected|static|final|abstract|"
+        r"synchronized|native|default|strictfp)\b[^=;(){}\n]*?\b(\w+)\s*(?=\()"
+    ),
+    "c": r"^[ \t]*(?:[^=;(){}#\n\"]*[\s*])?(\w+)\s*(?=\()",
+    "cpp": r"^[ \t]*(?:[^=;(){}#\n\"]*[\s*&>])?((?:\w+::)*~?\w+)\s*(?=\()",
+    "rust": r"\bfn\s+(\w+)\s*(?:<[^(){}]*?>)?\s*(?=\()",
+    "ruby": r"^[ \t]*def\s+(?:self\.)?(\w+[?!=]?)[ \t]*",
+    "php": r"\bfunction\s+&?(\w+)\s*(?=\()",
+    "dart": r"^[ \t]*(?:[^=;(){}\n\"]*[\s>?])?(\w+)\s*(?=\()",
+}
+FUNCTION_HEADS["javascript"] = FUNCTION_HEADS["typescript"]
+
+
+def function_end(code: str, close: int, language: str, arrow: bool) -> int:
+    """End of the function whose parameters close at `close`, or -1 when it has no body here."""
+    if arrow or language in ("kotlin", "csharp", "dart"):
+        short = re.compile(r"[^;{}=]*=>\s*" if language != "kotlin" else r"[^;{}=\n]*=\s*").match(code, close + 1)
+        if short:
+            line_end = code.find("\n", short.end())
+            line_end = len(code) if line_end < 0 else line_end
+            brace = code.find("{", short.end(), line_end)
+            return max(closing(code, brace), short.end()) if brace >= 0 else line_end
+        if arrow:
+            return -1
+    body = re.compile(r"\s*(?::[^;{}()=]*)?\{" if language in ("typescript", "javascript") else r"[^;{}]*\{").match(code, close + 1)
+    if not body or language in ("kotlin", "swift") and re.search(r"\b(?:fun|func|val|var|class)\b", body.group(0)):
+        return -1
+    if language in ("c", "cpp") and "(" in body.group(0) and not (language == "cpp" and re.match(r"\s*(?:noexcept\s*)?:|\s*noexcept", body.group(0))):
+        return -1
+    end = closing(code, body.end() - 1)
+    return end if end >= 0 else len(code) - 1
 
 
 def find_functions(content: str, language: str) -> List[Dict]:
     """Find function definitions and their metrics."""
     functions = []
+    code = blank(content, language)
+    if language == "go":
+        # These empty types are not function bodies
+        code = re.sub(r"\b(?:interface|struct)\{\}", lambda m: " " * len(m.group(0)), code)
 
-    # Language-specific function patterns
-    patterns = {
-        "python": r"def\s+(\w+)\s*\(([^)]*)\)",
-        "typescript": r"(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\([^)]*\)\s*=>)",
-        "javascript": r"(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\([^)]*\)\s*=>)",
-        "go": r"func\s+(?:\([^)]+\)\s+)?(\w+)\s*\(([^)]*)\)",
-        "swift": r"func\s+(\w+)\s*\(([^)]*)\)",
-        "kotlin": r"fun\s+(\w+)\s*\(([^)]*)\)",
-        # C#: require at least one method modifier (public/private/etc. or static/async/...)
-        # to distinguish declarations from invocations.
-        "csharp": (
-            r"(?:(?:public|private|protected|internal|static|async|virtual|"
-            r"override|sealed|abstract|partial|new|readonly|extern)\s+)+"
-            r"(?:[\w<>?,\s\[\]\.]+?\s+)?(\w+)\s*\(([^)]*)\)"
-        ),
-        # Java: require at least one method modifier to distinguish
-        # declarations from invocations (mirrors the C# approach).
-        "java": (
-            r"(?:(?:public|private|protected|static|final|abstract|"
-            r"synchronized|native|default|strictfp)\s+)+"
-            r"(?:[\w<>?,\s\[\]\.]+?\s+)?(\w+)\s*\(([^)]*)\)"
-        ),
-        # C: require an opening brace after the parens so prototypes and
-        # call sites don't get matched. Return type / qualifiers come first.
-        # Skip C control-flow keywords that look like function calls.
-        "c": (
-            r"^(?:static\s+|inline\s+|extern\s+|const\s+|unsigned\s+|"
-            r"signed\s+|volatile\s+|register\s+)*"
-            r"(?:[\w\*]+\s+\**)+"
-            r"(?!(?:if|while|for|switch|return|sizeof)\b)"
-            r"(\w+)\s*\(([^)]*)\)\s*\{"
-        ),
-        # C++: like C but also catches `ClassName::method(...)` definitions
-        # and template return types like `std::vector<int>`.
-        "cpp": (
-            r"^(?:static\s+|inline\s+|extern\s+|const\s+|virtual\s+|"
-            r"explicit\s+|constexpr\s+|noexcept\s+)*"
-            r"(?:[\w:\*<>&,\s]+\s+\**)+"
-            r"(?!(?:if|while|for|switch|return|sizeof)\b)"
-            r"(\w+)(?:::\w+)?\s*\(([^)]*)\)\s*(?:const\s*)?"
-            r"(?:noexcept\s*)?(?:override\s*)?(?:final\s*)?\{"
-        ),
-        # Rust: `fn` keyword is always present and unambiguous.
-        "rust": (
-            r"(?:pub(?:\([^)]+\))?\s+)?(?:async\s+)?(?:unsafe\s+)?"
-            r"(?:extern\s+\"[^\"]+\"\s+)?fn\s+(\w+)\s*"
-            r"(?:<[^>]+>)?\s*\(([^)]*)\)"
-        ),
-        # Ruby: `def` keyword; params may be parenthesised or bare.
-        "ruby": (
-            r"def\s+(?:self\.)?(\w+[?!=]?)(?:\s*\(([^)]*)\)|\s*$|\s+\w)"
-        ),
-        # PHP: `function` keyword is always present.
-        "php": (
-            r"(?:(?:public|private|protected|static|abstract|final)\s+)*"
-            r"function\s+(\w+)\s*\(([^)]*)\)"
-        ),
-        # Dart: typed return followed by name and parens. Constructors
-        # (where name matches enclosing class) are not specially handled.
-        "dart": (
-            r"^\s*(?:static\s+|external\s+)*"
-            r"(?:Future<[^>]*>|Stream<[^>]*>|void|[\w<>?,\s]+?)\s+"
-            r"(\w+)\s*\(([^)]*)\)\s*(?:async\*?\s*|sync\*?\s*)?\{"
-        ),
-    }
-
-    pattern = patterns.get(language, patterns["python"])
-    matches = re.finditer(pattern, content, re.MULTILINE)
-
-    for match in matches:
-        name = next((g for g in match.groups() if g), "anonymous")
-        params_str = match.group(2) if len(match.groups()) > 1 and match.group(2) else ""
-
-        # Count parameters
-        params = [p.strip() for p in params_str.split(",") if p.strip()]
-        param_count = len(params)
-
-        # Estimate function length
-        start_pos = match.end()
-        remaining = content[start_pos:]
-
-        next_func = re.search(pattern, remaining)
-        if next_func:
-            func_body = remaining[:next_func.start()]
-        else:
-            func_body = remaining[:min(2000, len(remaining))]
-
-        line_count = len(func_body.split("\n"))
-        complexity = calculate_cyclomatic_complexity(func_body)
+    for match in re.finditer(FUNCTION_HEADS[language], code, re.MULTILINE):
+        group = match.lastindex
+        name, start, close, params_str, end = match.group(group), match.start(group), 0, "", -1
+        first_word = re.match(r"\W*(\w*)", match.group(0)).group(1)
+        if name in NOT_FUNCTIONS or first_word in NOT_FUNCTIONS - {"function", "new"}:
+            continue
+        if code[match.end():match.end() + 1] == "(":
+            close = closing(code, match.end())
+            if close < 0:
+                continue
+            params_str = code[match.end() + 1:close]
+            if language not in ("python", "ruby"):
+                end = function_end(code, close, language, language in ("typescript", "javascript") and group == 2)
+                if end < 0:
+                    continue
+        elif language == "ruby":
+            params_str = re.split(r"[;\n]", code[match.end():], maxsplit=1)[0]
+        if end < 0:
+            end = indented_end(code, start, language, close)
 
         functions.append({
             "name": name,
-            "parameters": param_count,
-            "lines": line_count,
-            "complexity": complexity
+            "parameters": len(split_parameters(params_str)),
+            "lines": code.count("\n", start, end) + 1,
+            "complexity": calculate_cyclomatic_complexity(code[start:end + 1], language),
+            "line": code.count("\n", 0, start) + 1
         })
 
     return functions
 
 
-def find_classes(content: str, language: str) -> List[Dict]:
-    """Find class definitions and their metrics."""
+CLASS_HEADS = {
+    "python": r"^[ \t]*class\s+(\w+)",
+    "typescript": r"\bclass\s+(\w+)[^;{}()]*\{",
+    "go": r"\btype\s+(\w+)\s+struct\b",
+    "swift": r"\b(?:class|struct|actor)\s+(?!func\b|var\b|let\b)(\w+)[^;{}()]*\{",
+    "kotlin": r"(?<!:)\bclass\s+(\w+)",
+    "csharp": r"\b(?:class|struct|record|interface)\s+(?!struct\b|class\b)(\w+)",
+    "java": r"(?<!\.)\b(?:class|interface|enum|record)\s+(\w+)[^;{}]*\{",
+    # C has no classes; `struct` definitions are the closest.
+    "c": r"\bstruct\s+(\w+)\s*\{",
+    "cpp": r"(?<!enum )\b(?:class|struct)\s+(\w+)\s*(?:final\s*)?(?::[^;{}()]*)?\{",
+    "rust": r"\b(?:struct|enum|trait|union)\s+(\w+)",
+    "ruby": r"^[ \t]*(?:class|module)\s+(\w+)",
+    "php": r"(?<!:)\b(?:class|interface|trait|enum)\s+(\w+)[^;{}()]*\{",
+    "dart": r"\b(?:class|mixin|enum|extension)\s+(?!class\b)(\w+)[^;{}()]*\{",
+}
+CLASS_HEADS["javascript"] = CLASS_HEADS["typescript"]
+
+
+def find_classes(content: str, language: str, functions: List[Dict]) -> List[Dict]:
+    """Find class definitions and count the functions written inside them."""
     classes = []
+    code = blank(content, language)
 
-    patterns = {
-        "python": r"class\s+(\w+)",
-        "typescript": r"class\s+(\w+)",
-        "javascript": r"class\s+(\w+)",
-        "go": r"type\s+(\w+)\s+struct",
-        "swift": r"class\s+(\w+)",
-        "kotlin": r"class\s+(\w+)",
-        "csharp": r"(?:class|struct|record|interface)\s+(\w+)",
-        "java": r"(?:class|interface|enum|record)\s+(\w+)",
-        # C has no classes; `struct` and `typedef struct` are the closest.
-        "c": r"(?:typedef\s+)?struct\s+(\w+)",
-        "cpp": r"(?:class|struct)\s+(\w+)",
-        # Rust uses `struct`, `enum`, `trait`, `union` for type definitions.
-        # `impl` blocks attach methods but are not type defs themselves.
-        "rust": r"(?:pub(?:\([^)]+\))?\s+)?(?:struct|enum|trait|union)\s+(\w+)",
-        "ruby": r"(?:class|module)\s+(\w+)",
-        "php": (
-            r"(?:abstract\s+|final\s+)?"
-            r"(?:class|interface|trait|enum)\s+(\w+)"
-        ),
-        # Dart 3 class modifiers: final / interface / base / sealed / mixin.
-        "dart": (
-            r"(?:abstract\s+|sealed\s+|final\s+|base\s+|interface\s+)?"
-            r"(?:class|mixin|enum|extension)\s+(\w+)"
-        ),
-    }
-
-    pattern = patterns.get(language, patterns["python"])
-    matches = re.finditer(pattern, content)
-
-    for match in matches:
-        name = match.group(1)
-
-        start_pos = match.end()
-        remaining = content[start_pos:]
-
-        next_class = re.search(pattern, remaining)
-        if next_class:
-            class_body = remaining[:next_class.start()]
+    for match in re.finditer(CLASS_HEADS[language], code, re.MULTILINE):
+        name, start = match.group(1), match.start(1)
+        spans = []
+        if language in ("python", "ruby"):
+            spans.append((start, indented_end(code, start, language)))
         else:
-            class_body = remaining
-
-        # Count methods
-        method_patterns = {
-            "python": r"def\s+\w+\s*\(",
-            "typescript": r"(?:public|private|protected)?\s*\w+\s*\([^)]*\)\s*[:{]",
-            "javascript": r"\w+\s*\([^)]*\)\s*\{",
-            "go": r"func\s+\(",
-            "swift": r"func\s+\w+",
-            "kotlin": r"fun\s+\w+",
-            "csharp": (
-                r"(?:(?:public|private|protected|internal|static|async|virtual|"
-                r"override|sealed|abstract|partial)\s+)+"
-                r"(?:[\w<>?,\s\[\]\.]+?\s+)?\w+\s*\("
-            ),
-            "java": (
-                r"(?:(?:public|private|protected|static|final|abstract|"
-                r"synchronized|native|default|strictfp)\s+)+"
-                r"(?:[\w<>?,\s\[\]\.]+?\s+)?\w+\s*\("
-            ),
-            # C has no classes; struct members are typically function pointers
-            # rather than methods. Use the function definition pattern.
-            "c": (
-                r"^(?:static\s+|inline\s+)*(?:[\w\*]+\s+\**)+"
-                r"(?!(?:if|while|for|switch|return|sizeof)\b)"
-                r"\w+\s*\([^)]*\)\s*\{"
-            ),
-            "cpp": (
-                r"^(?:static\s+|inline\s+|virtual\s+|explicit\s+|"
-                r"constexpr\s+)*(?:[\w:\*<>&,\s]+\s+\**)+"
-                r"(?!(?:if|while|for|switch|return|sizeof)\b)"
-                r"\w+(?:::\w+)?\s*\([^)]*\)"
-            ),
-            "rust": (
-                r"(?:pub(?:\([^)]+\))?\s+)?(?:async\s+)?(?:unsafe\s+)?"
-                r"fn\s+\w+"
-            ),
-            "ruby": r"def\s+(?:self\.)?\w+[?!=]?",
-            "php": (
-                r"(?:(?:public|private|protected|static|abstract|final)\s+)*"
-                r"function\s+\w+\s*\("
-            ),
-            "dart": (
-                r"^\s*(?:static\s+|external\s+)*"
-                r"(?:Future<[^>]*>|Stream<[^>]*>|void|[\w<>?,\s]+?)\s+"
-                r"\w+\s*\([^)]*\)\s*(?:async\*?\s*|sync\*?\s*)?\{"
-            ),
-        }
-        method_pattern = method_patterns.get(language, method_patterns["python"])
-        methods = len(re.findall(method_pattern, class_body))
+            body = re.compile(r"[^;{}]*\{").match(code, start)
+            if body and (language != "kotlin" or not re.search(r"\b(?:fun|class|val|var)\b", re.sub(r"\([^)]*\)", "", body.group(0)))):
+                spans.append((start, max(closing(code, body.end() - 1), body.end())))
+        size = max([code.count("\n", a, b) + 1 for a, b in spans] or [1])
+        methods = 0
+        if language == "go":
+            # Methods stand outside the struct and name it as receiver
+            methods = len(re.findall(rf"^func\s+\(\s*(?:\w+\s+)?\*?{re.escape(name)}\b", code, re.MULTILINE))
+        elif language != "c":
+            if language == "rust":
+                for block in re.finditer(rf"^[ \t]*impl\b[^;{{}}]*\b{re.escape(name)}\b[^;{{}}]*\{{", code, re.MULTILINE):
+                    spans.append((block.start(), closing(code, block.end() - 1)))
+            rows = {n for a, b in spans for n in range(code.count("\n", 0, a) + 1, code.count("\n", 0, b) + 2)}
+            methods = sum(1 for f in functions if f["line"] in rows or f["name"].startswith(name + "::"))
 
         classes.append({
             "name": name,
             "methods": methods,
-            "lines": len(class_body.split("\n"))
+            "lines": size
         })
 
     return classes
 
 
-def check_code_smells(content: str, functions: List[Dict], classes: List[Dict]) -> List[Dict]:
+def check_code_smells(content: str, functions: List[Dict], classes: List[Dict], language: str) -> List[Dict]:
     """Check for code smells in the content."""
     smells = []
 
@@ -380,8 +369,9 @@ def check_code_smells(content: str, functions: List[Dict], classes: List[Dict]) 
 
     # Magic numbers
     magic_pattern = r"\b(?<![.\"\'])\d{3,}\b(?!\.\d)"
-    for i, line in enumerate(content.split("\n"), 1):
-        if line.strip().startswith(("#", "//", "import", "from")):
+    named = r"^\s*(?:#|import\b|from\b|(?:export\s+|pub\s+)?const\b|.*\b(?:static\s+)?(?:final|readonly|constexpr|const val)\b|(?:self\.)?[A-Z][A-Z0-9_]*\s*(?::[^=]*)?=)"
+    for i, line in enumerate(blank(content, language).split("\n"), 1):
+        if re.match(named, line):
             continue
         matches = re.findall(magic_pattern, line)
         for match in matches[:1]:  # One per line
@@ -393,9 +383,10 @@ def check_code_smells(content: str, functions: List[Dict], classes: List[Dict]) 
             })
 
     # Commented code patterns
-    commented_code_pattern = r"^\s*[#//]+\s*(if|for|while|def|function|class|const|let|var)\s"
+    mark = "#" if language in ("python", "ruby") else "//"
+    commented_code_pattern = rf"^\s*{mark}+\s*(?:if|for|while|def|function|class|const|let|var)\s.*(?:[:{{;)]\s*$|=)"
     for i, line in enumerate(content.split("\n"), 1):
-        if re.match(commented_code_pattern, line, re.IGNORECASE):
+        if re.match(commented_code_pattern, line):
             smells.append({
                 "type": "commented_code",
                 "severity": "low",
@@ -407,11 +398,9 @@ def check_code_smells(content: str, functions: List[Dict], classes: List[Dict]) 
 
 
 def _strip_csharp_comments(content: str) -> str:
-    """Remove // line comments and /* */ block comments so regex detectors
-    don't match keywords inside prose."""
-    no_block = re.sub(r"/\*.*?\*/", "", content, flags=re.DOTALL)
-    no_line = re.sub(r"//[^\n]*", "", no_block)
-    return no_line
+    """Blank out comments so regex detectors don't match keywords inside
+    prose. Positions stay the same, and // inside a string is left alone."""
+    return blank(content, "c", strings=False)
 
 
 def check_csharp_specific_smells(content: str) -> List[Dict]:
@@ -476,7 +465,7 @@ def check_csharp_specific_smells(content: str) -> List[Dict]:
         })
 
     # HttpClient instantiated with `new` inside a method body (socket exhaustion)
-    httpclient_inline = re.compile(r"new\s+HttpClient\s*\(\s*\)")
+    httpclient_inline = re.compile(r"^(?!.*\bstatic\b).*new\s+HttpClient\s*\(\s*\)", re.MULTILINE)
     for match in httpclient_inline.finditer(content):
         smells.append({
             "type": "csharp_new_httpclient",
@@ -495,31 +484,12 @@ def check_csharp_specific_smells(content: str) -> List[Dict]:
         stripped = line.strip()
         if not stripped or stripped.startswith(("//", "/*", "*")):
             continue
-        if re.search(r"\b\w+Async\s*\([^)]*\)\s*;\s*$", stripped) and "await " not in stripped:
-            # Skip `return ...Async();` (forwarding the Task is legitimate)
-            if stripped.startswith("return "):
-                continue
+        if re.match(r"[\w.]*\w+Async\s*\(.*\)\s*;\s*$", stripped):
             smells.append({
                 "type": "csharp_missing_await",
                 "severity": "medium",
                 "message": "Async method called without 'await' — Task is discarded",
                 "location": f"line {line_no}",
-            })
-
-    # Unnecessary `using` directives — heuristic: `using` directive whose
-    # namespace tail isn't referenced anywhere else in the file.
-    using_directives = re.findall(
-        r"^using\s+(?:static\s+)?([A-Z]\w*(?:\.\w+)*)\s*;", content, re.MULTILINE
-    )
-    body = re.sub(r"^using\s+[^;]+;\s*$", "", content, flags=re.MULTILINE)
-    for ns in using_directives:
-        tail = ns.split(".")[-1]
-        if not re.search(rf"\b{re.escape(tail)}\b", body):
-            smells.append({
-                "type": "csharp_unused_using",
-                "severity": "low",
-                "message": f"'using {ns};' appears unused",
-                "location": ns,
             })
 
     return smells
@@ -638,8 +608,9 @@ def check_c_specific_smells(content: str) -> List[Dict]:
     # 2. Format-string vulnerability — printf/syslog called with a bare
     # identifier as the format argument (CWE-134). Skip when the first
     # arg is a string literal.
-    for fn in ("printf", "syslog"):
-        pattern = rf"\b{fn}\s*\(\s*(?!\")(\w+)\s*[,\)]"
+    # fprintf and syslog take the format as second argument.
+    for fn, before in (("printf", ""), ("fprintf", r"[^,()]+,\s*"), ("syslog", r"[^,()]+,\s*")):
+        pattern = rf"\b{fn}\s*\(\s*{before}(?!\")(\w+)\s*[,\)]"
         for m in re.finditer(pattern, content):
             smells.append({
                 "type": "c_format_string",
@@ -657,7 +628,7 @@ def check_c_specific_smells(content: str) -> List[Dict]:
     )
     for m in scanf_call.finditer(content):
         fmt = m.group(1)
-        if "%s" in fmt and not re.search(r"%\d+s", fmt):
+        if "%s" in fmt:
             smells.append({
                 "type": "c_unbounded_scanf",
                 "severity": "high",
@@ -686,6 +657,7 @@ def check_c_specific_smells(content: str) -> List[Dict]:
             rf"|NULL\s*==\s*{re.escape(var)}"
             rf"|!\s*{re.escape(var)}\b"
             rf"|{re.escape(var)}\s*!=\s*NULL)"
+            rf"|\b(?:if|assert)\s*\(\s*{re.escape(var)}\s*(?:\)|&&|!=)"
         )
         if not null_check.search(window):
             smells.append({
@@ -843,16 +815,19 @@ def analyze_file(filepath: Path) -> Dict:
     if not content:
         return {"error": f"Could not read file: {filepath}"}
 
-    line_metrics = count_lines(content)
+    line_metrics = count_lines(content, language)
     functions = find_functions(content, language)
-    classes = find_classes(content, language)
-    smells = check_code_smells(content, functions, classes)
+    classes = find_classes(content, language, functions)
+    smells = check_code_smells(content, functions, classes, language)
     if language == "csharp":
         smells.extend(check_csharp_specific_smells(content))
     if language == "java":
         smells.extend(check_java_specific_smells(content))
     if language == "c":
         smells.extend(check_c_specific_smells(content))
+    for smell in smells:
+        if smell["location"].startswith("offset "):
+            smell["location"] = f"line {content.count(chr(10), 0, int(smell['location'][7:])) + 1}"
     violations = check_solid_violations(content)
     score = calculate_quality_score(line_metrics, functions, classes, smells, violations)
 
@@ -893,7 +868,7 @@ def analyze_directory(
 
     for ext in extensions:
         for filepath in dir_path.glob(f"{pattern}{ext}"):
-            if "node_modules" in str(filepath) or ".git" in str(filepath):
+            if {"node_modules", ".git"} & set(filepath.relative_to(dir_path).parts):
                 continue
             result = analyze_file(filepath)
             if "error" not in result:
@@ -943,6 +918,8 @@ def print_report(analysis: Dict) -> None:
             print("\n--- CODE SMELLS ---")
             for smell in analysis["smells"][:10]:
                 print(f"  [{smell['severity'].upper()}] {smell['message']} ({smell['location']})")
+            if len(analysis["smells"]) > 10:
+                print(f"  ... and {len(analysis['smells']) - 10} more. Use --json to see all")
 
         if analysis["solid_violations"]:
             print("\n--- SOLID VIOLATIONS ---")
@@ -988,7 +965,7 @@ def main():
     )
     parser.add_argument(
         "--output", "-o",
-        help="Write output to file"
+        help="Write output to file (with --json)"
     )
 
     args = parser.parse_args()
@@ -1014,6 +991,8 @@ def main():
             print(output)
     else:
         print_report(analysis)
+    if "error" in analysis:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

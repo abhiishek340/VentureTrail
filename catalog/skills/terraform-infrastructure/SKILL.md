@@ -169,10 +169,10 @@ CLI utility for analyzing Terraform directory structure and module quality.
 
 **Features:**
 - Resource and data source counting
-- Variable and output analysis (missing descriptions, types, validation)
+- Variable and output analysis (missing descriptions and types). It does not report missing validation blocks
 - Naming convention checks
 - Module composition detection
-- File structure validation
+- File structure check. No security check: use a scanner such as tfsec, Trivy or Checkov as well
 - JSON and text output
 
 **Usage:**

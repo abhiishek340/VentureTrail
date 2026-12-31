@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """bottleneck_detector.py
 
 Apply three deterministic detection rules to a process JSON and emit a ranked
@@ -266,6 +267,15 @@ def main() -> int:
         raw = load(args.input)
 
     # Minimal normalization: tolerate the same fields as process_documenter
+    given = raw.get("stages") if isinstance(raw, dict) else None
+    if not isinstance(given, list) or not given:
+        parser.error("the input needs a 'stages' list with at least one stage")
+    for n, s in enumerate(given, 1):
+        if s.get("type") not in ("value-add", "wait", "rework"):
+            parser.error(f"stage {n}: type must be value-add, wait or rework, not {s.get('type')!r}")
+        for key in ("duration_minutes_p50",):
+            if isinstance(s.get(key), bool) or not isinstance(s.get(key), (int, float)) or s[key] < 0:
+                parser.error(f"stage {n}: {key} must be a number of minutes, not {s.get(key)!r}")
     stages = []
     for s in raw.get("stages", []):
         stages.append(

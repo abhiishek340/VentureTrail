@@ -1,0 +1,566 @@
+{
+ "finish_lint.py": {
+  "title": "Unfinished parts of a screen",
+  "about": "Finds buttons that do nothing, dead links, filler text and removed focus marks in web source code.",
+  "needs": "Files or a folder with HTML, CSS, JSX, Vue, Svelte or Astro",
+  "problems": [
+   "It reads the source as text and does not start the page. Actions attached from another file are not seen, so check BUTTON_NO_ACTION yourself.",
+   "Only the plain button tag is checked, not your own components such as Button.",
+   "A focus style in another file than the one that removes the outline is not seen.",
+   "The signs of a template look are a matter of taste."
+  ],
+  "cases": [
+   {
+    "why": "Four planted faults: filler text on line 6, a link to nowhere that starts on line 8, an empty action on 14, a button without action on 15. Lines 16 to 18 are right: a real action, a focus ring inside cn(...), and a list named Todo.",
+    "args": [
+     "src",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "src/Billing.tsx": "export function Billing() {\n  return (\n    <section>\n      <h1>Billing</h1>\n      <p>\n        Lorem ipsum about invoices\n      </p>\n      <a\n        className=\"link\"\n        href=\"#\"\n      >\n        See plans\n      </a>\n      <button className=\"btn\" onClick={() => {}}>Pay now</button>\n      <button className=\"btn\">Contact us</button>\n      <button className=\"btn\" onClick={() => openHelp()}>Help</button>\n      <button className={cn(\"outline-none focus-visible:ring-2\")} onClick={close}>Close</button>\n      <h2>Todo list</h2>\n    </section>\n  );\n}\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "findings[].code": [
+      "PLACEHOLDER_COPY",
+      "DEAD_LINK",
+      "INERT_HANDLER",
+      "BUTTON_NO_ACTION"
+     ],
+     "findings[].line": [
+      6,
+      8,
+      14,
+      15
+     ],
+     "counts.WARN": 0
+    }
+   },
+   {
+    "why": "Only lines 4 and 5 leave the keyboard user without a mark. The others have a shadow, a focus rule of their own, or only hide it for the mouse.",
+    "args": [
+     "a.css",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "a.css": ".ok:focus { outline: none; box-shadow: 0 0 0 3px navy; }\n.pair { outline: none; }\n.pair:focus-visible { outline: 2px solid navy; }\n.reset { border: none; outline: none; }\n.gone:focus-visible { outline: 0; }\n.mouse:focus:not(:focus-visible) { outline: none; }\n"
+    },
+    "exit": 4,
+    "gives": {
+     "findings[].code": [
+      "FOCUS_REMOVED",
+      "FOCUS_REMOVED"
+     ],
+     "findings[].line": [
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "why": "A form button needs no action of its own, one finding is allowed by a comment, and a fault inside a comment does not count",
+    "args": [
+     "a.html",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "a.html": "<form>\n<button>Save</button>\n</form>\n<button>Open</button> <!-- design-qa: allow BUTTON_NO_ACTION -->\n<!--\n<a href=\"#\">old</a>\n-->\n"
+    },
+    "gives": {
+     "verdict": "CLEAN",
+     "findings": []
+    }
+   },
+   {
+    "why": "A folder that is not there",
+    "args": [
+     "none",
+     "--output",
+     "json"
+    ],
+    "exit": 3,
+    "gives": {
+     "verdict": "INVALID_INPUT"
+    }
+   }
+  ]
+ },
+ "state_matrix_checker.py": {
+  "title": "Missing screen states",
+  "about": "Checks that each screen has its loading, empty, error and other states, with proof.",
+  "needs": "A CSV file: surface, kind, state, status, evidence, note",
+  "problems": [
+   "It believes the table. Files named as proof are only looked for with --evidence-root, and never opened.",
+   "A state marked DONE counts as covered even without proof. The missing proof is reported separately."
+  ],
+  "cases": [
+   {
+    "why": "A form needs 6 states. submitting is half done and server_error is not listed: 2 that block. focus_visible has no proof and success no reason: 2 more. offline is not a known state. Covered are 4 of 6, 67%.",
+    "args": [
+     "--matrix",
+     "m.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.csv": "surface,kind,state,status,evidence,note\nOrder,form,default,DONE,story:A,\nOrder,form,focus_visible,DONE,,\nOrder,form,validation_error,DONE,story:B,\nOrder,form,submitting,PARTIAL,,\nOrder,form,success,NA,,\nOrder,form,offline,DONE,story:C,\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "coverage_pct": 67,
+     "findings[].state": [
+      "server_error",
+      "submitting",
+      "focus_visible",
+      "success",
+      "offline"
+     ],
+     "findings[].code": [
+      "MISSING_BLOCKING",
+      "MISSING_BLOCKING",
+      "DONE_NO_EVIDENCE",
+      "NA_NO_REASON",
+      "UNKNOWN_STATE"
+     ]
+    }
+   },
+   {
+    "why": "All 3 states of a page are there, but one picture does not exist",
+    "args": [
+     "--matrix",
+     "m.csv",
+     "--evidence-root",
+     ".",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.csv": "surface,kind,state,status,evidence,note\nHome,page,narrow_320,DONE,shots/a.png,\nHome,page,wide_1440,DONE,shots/b.png,\nHome,page,long_content,NA,,The text is fixed\n",
+     "shots/a.png": "x"
+    },
+    "exit": 2,
+    "gives": {
+     "findings[].code": [
+      "EVIDENCE_NOT_FOUND"
+     ],
+     "findings[].state": [
+      "wide_1440"
+     ]
+    }
+   },
+   {
+    "why": "The same table without looking for the files is complete",
+    "args": [
+     "--matrix",
+     "m.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.csv": "surface,kind,state,status,evidence,note\nHome,page,narrow_320,DONE,shots/a.png,\nHome,page,wide_1440,DONE,shots/b.png,\nHome,page,long_content,NA,,The text is fixed\n"
+    },
+    "gives": {
+     "verdict": "COMPLETE",
+     "coverage_pct": 100
+    }
+   },
+   {
+    "why": "One state listed twice with different answers",
+    "args": [
+     "--matrix",
+     "m.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.csv": "surface,kind,state,status,evidence,note\nHome,page,narrow_320,MISSING,,\nHome,page,narrow_320,DONE,shots/a.png,\n"
+    },
+    "exit": 3,
+    "gives": {
+     "verdict": "INVALID_INPUT"
+    },
+    "says": [
+     "listed twice"
+    ]
+   },
+   {
+    "why": "A note with a comma and no quotes",
+    "args": [
+     "--matrix",
+     "m.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.csv": "surface,kind,state,status,evidence,note\nHome,page,narrow_320,NA,,fixed, small\n"
+    },
+    "exit": 3,
+    "says": [
+     "in quotes"
+    ]
+   }
+  ]
+ },
+ "rendered_audit.py": {
+  "title": "Contrast, focus and size of a shown page",
+  "about": "Checks measured colors, focus marks, button sizes and overflow of a page against WCAG 2.2.",
+  "needs": "A JSON snapshot of the page, in the form of assets/snapshot.example.json",
+  "problems": [
+   "The program that makes the snapshot is not included. You must measure the page yourself or with your own tool.",
+   "It is as good as the snapshot. What is not in it is not checked, and a clean result does not mean the page meets WCAG.",
+   "Colors in notations such as oklch are reported as not checked."
+  ],
+  "cases": [
+   {
+    "why": "Gray 156,163,175 on white: brightness 0.3636, so 1.05/0.4136=2.54. Black at half strength is 127.5: brightness 0.2140, 1.05/0.2640=3.98. Both are under 4.5. The first button shows no focus. The 20 by 20 button has its middle 11 from its neighbour, less than 12. Its neighbour is far enough from others.",
+    "args": [
+     "--snapshot",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "viewport": {
+       "width": 1280,
+       "height": 800
+      },
+      "page": {
+       "scrollWidth": 1280,
+       "clientWidth": 1280
+      },
+      "keyboard_pass": {
+       "wrapped": true
+      },
+      "elements": [
+       {
+        "id": "dark",
+        "tag": "p",
+        "interactive": false,
+        "text": "dark",
+        "rect": {
+         "x": 10,
+         "y": 10,
+         "w": 200,
+         "h": 20
+        },
+        "color": "rgb(0, 0, 0)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       },
+       {
+        "id": "gray",
+        "tag": "p",
+        "interactive": false,
+        "text": "gray",
+        "rect": {
+         "x": 10,
+         "y": 10,
+         "w": 200,
+         "h": 20
+        },
+        "color": "rgb(156, 163, 175)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       },
+       {
+        "id": "half",
+        "tag": "p",
+        "interactive": false,
+        "text": "half",
+        "rect": {
+         "x": 10,
+         "y": 10,
+         "w": 200,
+         "h": 20
+        },
+        "color": "rgba(0, 0, 0, 0.5)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       },
+       {
+        "id": "send",
+        "tag": "button",
+        "interactive": true,
+        "name": "send",
+        "text": "",
+        "rect": {
+         "x": 10,
+         "y": 300,
+         "w": 80,
+         "h": 30
+        },
+        "focus": {
+         "indicator": false,
+         "obscured": false,
+         "how": "keyboard"
+        }
+       },
+       {
+        "id": "dot",
+        "tag": "button",
+        "interactive": true,
+        "name": "dot",
+        "text": "",
+        "rect": {
+         "x": 100,
+         "y": 100,
+         "w": 20,
+         "h": 20
+        },
+        "focus": {
+         "indicator": true,
+         "obscured": false,
+         "how": "keyboard"
+        }
+       },
+       {
+        "id": "bar",
+        "tag": "button",
+        "interactive": true,
+        "name": "bar",
+        "text": "",
+        "rect": {
+         "x": 121,
+         "y": 105,
+         "w": 200,
+         "h": 10
+        },
+        "focus": {
+         "indicator": true,
+         "obscured": false,
+         "how": "keyboard"
+        }
+       }
+      ]
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "findings[].code": [
+      "NO_FOCUS_INDICATOR",
+      "TARGET_TOO_SMALL",
+      "TEXT_CONTRAST",
+      "TEXT_CONTRAST"
+     ],
+     "findings[].id": [
+      "send",
+      "dot",
+      "gray",
+      "half"
+     ]
+    },
+    "says": [
+     "2.54:1",
+     "3.98:1"
+    ]
+   },
+   {
+    "why": "At 320 wide the page is 412 wide: 92 too much",
+    "args": [
+     "--snapshot",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "viewport": {
+       "width": 320,
+       "height": 800
+      },
+      "page": {
+       "scrollWidth": 412,
+       "clientWidth": 320
+      },
+      "keyboard_pass": {
+       "wrapped": true
+      },
+      "elements": [
+       {
+        "id": "table",
+        "tag": "p",
+        "interactive": false,
+        "text": "table",
+        "rect": {
+         "x": 16,
+         "y": 10,
+         "w": 396,
+         "h": 200
+        },
+        "color": "rgb(0, 0, 0)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       }
+      ]
+     }
+    },
+    "exit": 4,
+    "gives": {
+     "findings[].code": [
+      "REFLOW_SCROLL"
+     ]
+    },
+    "says": [
+     "by 92px"
+    ]
+   },
+   {
+    "why": "The same page with a reasoned exception for the table",
+    "args": [
+     "--snapshot",
+     "s.json",
+     "--waivers",
+     "w.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "viewport": {
+       "width": 320,
+       "height": 800
+      },
+      "page": {
+       "scrollWidth": 412,
+       "clientWidth": 320
+      },
+      "keyboard_pass": {
+       "wrapped": true
+      },
+      "elements": [
+       {
+        "id": "table",
+        "tag": "p",
+        "interactive": false,
+        "text": "table",
+        "rect": {
+         "x": 16,
+         "y": 10,
+         "w": 396,
+         "h": 200
+        },
+        "color": "rgb(0, 0, 0)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       }
+      ]
+     },
+     "w.csv": "id,code,reason\ntable,REFLOW_SCROLL,A data table may scroll\n"
+    },
+    "gives": {
+     "verdict": "CLEAN",
+     "waived": 1
+    }
+   },
+   {
+    "why": "An exception without a reason",
+    "args": [
+     "--snapshot",
+     "s.json",
+     "--waivers",
+     "w.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "viewport": {
+       "width": 320,
+       "height": 800
+      },
+      "page": {
+       "scrollWidth": 412,
+       "clientWidth": 320
+      },
+      "keyboard_pass": {
+       "wrapped": true
+      },
+      "elements": [
+       {
+        "id": "table",
+        "tag": "p",
+        "interactive": false,
+        "text": "table",
+        "rect": {
+         "x": 16,
+         "y": 10,
+         "w": 396,
+         "h": 200
+        },
+        "color": "rgb(0, 0, 0)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       }
+      ]
+     },
+     "w.csv": "id,code,reason\ntable,REFLOW_SCROLL,\n"
+    },
+    "exit": 3,
+    "says": [
+     "needs a reason"
+    ]
+   },
+   {
+    "why": "A color that cannot be read must be named, not skipped",
+    "args": [
+     "--snapshot",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "viewport": {
+       "width": 1280,
+       "height": 800
+      },
+      "page": {
+       "scrollWidth": 1280,
+       "clientWidth": 1280
+      },
+      "keyboard_pass": {
+       "wrapped": true
+      },
+      "elements": [
+       {
+        "id": "new",
+        "tag": "p",
+        "interactive": false,
+        "text": "new",
+        "rect": {
+         "x": 10,
+         "y": 10,
+         "w": 200,
+         "h": 20
+        },
+        "color": "oklch(0.9 0 0)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 16,
+        "fontWeight": 400
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "gives": {
+     "findings[].code": [
+      "CONTRAST_UNVERIFIED"
+     ]
+    }
+   }
+  ]
+ }
+}

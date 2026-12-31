@@ -6,7 +6,7 @@ license: MIT
 
 > Adapted from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering-team/skills/senior-backend), MIT. Copyright (c) 2025 Alireza Rezvani. VentureTrail changed the header, links and working rules, and corrected parts of the text.
 >
-> **Mind:** load tester and API scaffolder are not shipped; use k6 or your framework generator. examples are Node and Postgres. the database tool reads SQL schema files only; it cannot connect to or migrate a live database. the decision script has no profiles here and gives no recommendation.
+> **Mind:** load tester and API scaffolder are not shipped; use k6 or your framework generator. examples are Node and Postgres. the database tool reads SQL schema files only; it cannot connect to or migrate a live database. the decision script compares your answers with four example set-ups; versions and limits in them are the author's and may be old.
 
 # Senior Backend Engineer
 
@@ -266,13 +266,13 @@ Before this skill scaffolds, recommends a pattern, or modifies a schema, the fol
 
 If any of those three is not stated, the recommendation is incomplete — return to Q7 of the forcing-question library.
 
-If read/write ratio, QPS, tenancy, data sensitivity or pattern preference is unknown, do not recommend a stack yet.
+The `scripts/backend_decision_engine.py` tool asks for these too: without read/write ratio, QPS, tenancy, data sensitivity and pattern preference it gives no recommendation.
 
 ---
 
 ## Customization profiles
 
-Use these four profiles as starting points (rules of thumb, not benchmarks):
+Four built-in profiles in `profiles/` are starting points. Their figures are rules of thumb, not benchmarks:
 
 | Profile | When to pick | Pattern | Latency floor (p99) |
 |---|---|---|---|
@@ -281,7 +281,18 @@ Use these four profiles as starting points (rules of thumb, not benchmarks):
 | `django-monolith` | Content-heavy CRUD + admin, < 25 eng | Modular monolith on Postgres | 800ms |
 | `go-or-rust-microservice` | Extracted service, ≥ 30 eng, platform team, QPS ≥ 1000 | Extracted service | 200ms |
 
-Compare the two closest profiles with the user, name the tradeoff, and let the user choose.
+Pick a profile via:
+
+```bash
+python scripts/backend_decision_engine.py \
+  --team-size 8 --qps-p99 50 --read-write-ratio 20 \
+  --tenancy shared-multi-tenant --data-sensitivity pii \
+  --pattern modular-monolith --language-preference typescript
+```
+
+The tool shows the best fit and names a close second. It decides nothing: compare the two closest profiles with the user, name the tradeoff, and let the user choose.
+
+To add your own: copy `profiles/node-express.json` to a new file there and change `constraints`, `success_thresholds` and `named_approver_chain`.
 
 ---
 
@@ -305,7 +316,7 @@ Before locking any backend decision, walk the seven forcing questions in `refere
 2. Always recommend the answer with cited canon.
 3. Track answers in the project notes.
 4. If a kill criterion trips, stop. Don't scaffold around an unresolved gap.
-5. After Q7, summarise the seven answers and recommend a stack.
+5. After Q7, run `backend_decision_engine.py` with the answers, then discuss the result.
 
 Summary:
 

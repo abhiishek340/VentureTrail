@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Hiring Plan Modeler
 ===================
@@ -13,6 +14,7 @@ Usage:
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, date
@@ -62,12 +64,10 @@ class HiringPlan:
 # ---------------------------------------------------------------------------
 
 def quarter_to_sortkey(q: str) -> tuple[int, int]:
-    """Parse 'Q2-2025' → (2025, 2)"""
-    parts = q.upper().split("-")
-    if len(parts) == 2:
-        q_num = int(parts[0].replace("Q", ""))
-        year = int(parts[1])
-        return (year, q_num)
+    """Parse 'Q2-2025', '2025-Q2' or 'Q2 2025' → (2025, 2)"""
+    q_num, year = re.search(r"Q([1-4])", q.upper()), re.search(r"\d{4}", q)
+    if q_num and year:
+        return (int(year.group(0)), int(q_num.group(1)))
     return (9999, 9)
 
 
@@ -77,11 +77,11 @@ def get_quarters(hires: list[HireTarget]) -> list[str]:
     return quarters
 
 
-def compute_hire_costs(hire: HireTarget) -> dict:
+def compute_hire_costs(hire: HireTarget, overhead_rate: float = 0.25) -> dict:
     """Compute total first-year cost for one hire."""
     total_comp = hire.base_salary + int(hire.base_salary * hire.bonus_pct) + hire.equity_annual_usd + hire.benefits_annual
     recruiter_fee = int(hire.base_salary * hire.recruiter_fee_pct)
-    overhead = int(hire.base_salary * 0.25)  # workspace, tools, onboarding
+    overhead = int(hire.base_salary * overhead_rate)  # workspace, tools, onboarding
     ramp_productivity_cost = int(hire.base_salary * (hire.ramp_months / 12))  # cost during ramp
 
     return {
@@ -106,7 +106,7 @@ def summarize_by_quarter(plan: HiringPlan) -> dict[str, dict]:
 
     for q in quarters:
         q_hires = [h for h in plan.hires if h.quarter == q]
-        q_costs = [compute_hire_costs(h) for h in q_hires]
+        q_costs = [compute_hire_costs(h, plan.overhead_rate) for h in q_hires]
 
         total_comp = sum(c["total_comp"] for c in q_costs)
         total_first_year = sum(c["first_year_total"] for c in q_costs)
@@ -134,7 +134,7 @@ def summarize_by_function(plan: HiringPlan) -> dict[str, dict]:
         fn = hire.function
         if fn not in functions:
             functions[fn] = {"count": 0, "total_comp": 0, "total_first_year": 0, "roles": []}
-        costs = compute_hire_costs(hire)
+        costs = compute_hire_costs(hire, plan.overhead_rate)
         functions[fn]["count"] += 1
         functions[fn]["total_comp"] += costs["total_comp"]
         functions[fn]["total_first_year"] += costs["first_year_total"]
@@ -143,7 +143,7 @@ def summarize_by_function(plan: HiringPlan) -> dict[str, dict]:
 
 
 def compute_totals(plan: HiringPlan) -> dict:
-    all_costs = [compute_hire_costs(h) for h in plan.hires]
+    all_costs = [compute_hire_costs(h, plan.overhead_rate) for h in plan.hires]
     total_hires = len(plan.hires)
     total_comp = sum(c["total_comp"] for c in all_costs)
     total_first_year = sum(c["first_year_total"] for c in all_costs)
@@ -220,7 +220,7 @@ def assess_risks(plan: HiringPlan, totals: dict) -> list[dict]:
     # Low priority hires consuming budget
     low_priority_hires = [h for h in plan.hires if h.priority == "Low"]
     if low_priority_hires:
-        lp_cost = sum(compute_hire_costs(h)["first_year_total"] for h in low_priority_hires)
+        lp_cost = sum(compute_hire_costs(h, plan.overhead_rate)["first_year_total"] for h in low_priority_hires)
         risks.append({
             "severity": "MEDIUM",
             "category": "Prioritization",
@@ -300,7 +300,9 @@ def print_report(plan: HiringPlan):
     print()
     print(f"  Total annual comp added: {fmt(totals['total_annual_comp_added']):>12}")
     print(f"  Total first-year cost:   {fmt(totals['total_first_year_cost']):>12}")
-    print(f"  Fully loaded (w/ ramp):  {fmt(totals['total_fully_loaded_first_year']):>12}")
+    print(f"  Of it, pay during ramp:  {fmt(totals['total_fully_loaded_first_year'] - totals['total_first_year_cost']):>12}")
+    if plan.internal_recruiter_cost:
+        print(f"  Own recruiter, on top:   {fmt(plan.internal_recruiter_cost):>12}")
     print(f"  Recruiter fees:          {fmt(totals['total_recruiter_fees']):>12}")
     print(f"  Avg comp per hire:       {fmt(totals['avg_comp_per_hire']):>12}")
 
@@ -329,7 +331,7 @@ def print_report(plan: HiringPlan):
     print(f"  {'Role':<30} {'Fn':<14} {'Lvl':<6} {'Q':<8} {'Base':>10} {'Total Comp':>12} {'Priority':<8}")
     print(f"  {'-'*30} {'-'*14} {'-'*6} {'-'*8} {'-'*10} {'-'*12} {'-'*8}")
     for h in sorted(plan.hires, key=lambda x: quarter_to_sortkey(x.quarter)):
-        costs = compute_hire_costs(h)
+        costs = compute_hire_costs(h, plan.overhead_rate)
         print(f"  {h.role:<30} {h.function:<14} {h.level:<6} {h.quarter:<8} "
               f"{fmt(h.base_salary):>10} {fmt(costs['total_comp']):>12} {h.priority:<8}")
         if h.business_case:
@@ -380,7 +382,7 @@ def export_csv(plan: HiringPlan) -> str:
                      "Total Comp", "Recruiter Fee", "Overhead", "First Year Total",
                      "Ramp Months", "Open to Internal", "Business Case"])
     for h in plan.hires:
-        c = compute_hire_costs(h)
+        c = compute_hire_costs(h, plan.overhead_rate)
         writer.writerow([h.role, h.function, h.level, h.quarter, h.priority,
                          h.base_salary, c["target_bonus"], h.equity_annual_usd, h.benefits_annual,
                          c["total_comp"], c["recruiter_fee"], c["overhead"], c["first_year_total"],

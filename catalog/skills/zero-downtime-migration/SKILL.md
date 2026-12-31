@@ -27,7 +27,7 @@ The Migration Architect skill provides comprehensive tools and methodologies for
 
 ### 2. Compatibility Analysis
 - **Schema Evolution:** Analyze database schema changes for backward compatibility issues
-- **API Versioning:** Detect breaking changes in REST/GraphQL APIs and microservice interfaces
+- **API Versioning:** Detect breaking changes in REST APIs described by OpenAPI. Check GraphQL and message formats by hand
 - **Data Type Validation:** Identify data format mismatches and conversion requirements
 - **Constraint Analysis:** Validate referential integrity and business rule changes
 
@@ -54,7 +54,7 @@ python3 scripts/rollback_generator.py --input migration_plan.json --format both 
 
 Outputs chain: `migration_plan.json` (`phases`, `risks`, `estimated_duration_hours`) feeds step 3; `compatibility.json` reports `overall_compatibility` plus `breaking_changes_count` / `potentially_breaking_count`.
 
-**Gate:** the migration is not approved until (a) `compatibility_checker` exits 0 (`overall_compatibility: compatible`) or every breaking/potentially-breaking item is explicitly accepted by the owner in writing, and (b) a rollback runbook exists for every phase in the plan. Re-run both checks after any schema revision.
+**Gate:** the migration is not approved until (a) `compatibility_checker` exits 0 (`overall_compatibility: compatible`) (1 means possible trouble, 2 breaking changes, 3 an error) or every breaking/potentially-breaking item is explicitly accepted by the owner in writing, and (b) a rollback runbook exists for every phase in the plan. Re-run both checks after any schema revision.
 
 ## Migration Patterns
 
@@ -366,7 +366,7 @@ class MigrationCircuitBreaker:
 ### Migration Planning Tools
 - **migration_planner.py:** Automated migration plan generation
 - **compatibility_checker.py:** Schema and API compatibility analysis
-- **rollback_generator.py:** Comprehensive rollback procedure generation
+- **rollback_generator.py:** Outline of a rollback runbook. Names in curly brackets and steps marked NOT WRITTEN YET are for you to fill in, and nothing in it was tested
 
 ### Validation Tools
 - Database comparison utilities (schema and data)

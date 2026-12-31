@@ -297,8 +297,8 @@
       "references/testing-checklist.md": "1c2299670110794f17e1e3fa913f676a792a5cc30a19d0a8038340343803af5f",
       "references/wcag-22-new-criteria.md": "92b4674cfb3d8c7a2c61d83f2ca9281ef2b25d19140dc5722a6ec4ea996617c1",
       "references/wcag-quick-ref.md": "481b32dc92e7bd5286795fff1cde31bea4936451bd15b8b812be3fc76d549b6e",
-      "scripts/a11y_scanner.py": "a641c73d02c58b38c51c00bd6c8f89eac0f20cb6f98c1d97cb2c8f9b829f2217",
-      "scripts/contrast_checker.py": "7297629494559a6e07c7e6067b30f639df4290d9595faf5e261ecbf37d1a9030"
+      "scripts/a11y_scanner.py": "da4a19f1a0023fc0d5c72262298fe06bda30c12c0ba690c4300158d7a019a8e7",
+      "scripts/contrast_checker.py": "c31207b44f977974439fe8ea2ee81e7b4b58afda1d53bb0c58d4985113886003"
      }
     },
     "agent-memory-design": {
@@ -319,7 +319,7 @@
      },
      "path": "engineering/memory-engineering/skills/memory-engineering",
      "shipped": {
-      "SKILL.md": "51a659cb77b9bdde301c161181bfb5946104d595d3a2b701c5cb22488f97ca8a",
+      "SKILL.md": "1524e52f676f760a6ee2b86604b1c8a7eacbbc7e54488bb0070c6390a3d687c5",
       "assets/forgetting_policy_template.md": "f1e2c4f5611ace2d1d16d232e3ff289d72a9389dba0b10ce00235492dfead8d2",
       "assets/memory_design_spec.example.json": "931e1a867d5c771c9cf1722835180e1ad21c3e8b00d9b161da5687f1c57c0924",
       "assets/memory_engineer_worksheet.md": "ff652fb1a5f5773dda7c7a97d94021ca6794a184a0b6ba0b0e7a71d6a6cf58df",
@@ -329,7 +329,7 @@
       "references/what_to_keep.md": "f5f32f71cb27c612b636428033202951b5dea25b542fe0949794d8391bf4eb6a",
       "scripts/forgetting_policy_linter.py": "ecacbdbd651150cc55ec94a89198d8c19d60cf9085e935750a781298eede5694",
       "scripts/memory_architecture_picker.py": "2754b3c90567bd3153a9bfe0cf6eb94f5300ad5173a4862bdd61908e29c921b3",
-      "scripts/memory_cost_profiler.py": "dc206e0376f522f2b71a78c650680dbcd36c8089f2641d6a360121b3dd29575c",
+      "scripts/memory_cost_profiler.py": "81af55171cc7fca5ed5496f0982511c19e018335ce7a28f49ea81ec7c1ebcbc5",
       "scripts/memory_density_auditor.py": "26655b0ec0ebbf975f9d8e2000a2ad48e1e6a7d54c5b816445e0b5c812eb8f69"
      }
     },
@@ -352,9 +352,9 @@
       "references/eval_statistics.md": "063bb8cc134e67cc387706355b53683a1f3d7c3aa5a3a56568e34b78bf515609",
       "references/flaky_cases_and_quarantine.md": "e91b2072524e5fea3b4cf1ee40d904c7b9254f2b65581ef915457c819ad1a909",
       "references/trajectory_grading.md": "760e13a7228e8a1a456d9629b540b3a23cc44e4a36c73347c63eb82b8b2ea125",
-      "scripts/flake_detector.py": "05b1df7d65c694e78d94a3c54d5ae72ba1bb16e449e5548b2bf09bd9dd782e12",
-      "scripts/regression_gate.py": "feed9889f86ea8ef71f1190c000f5cb86493e9de5ccf3b354aaafed8e4f51b3c",
-      "scripts/trajectory_checker.py": "98d93af5381752553c9a69d0a800ea4a828c8048b4778ec5a5f649e4903947fc"
+      "scripts/flake_detector.py": "89fbee42005fae17daa36f521744cbe646e7dc05f44cf7796552639859bdc90e",
+      "scripts/regression_gate.py": "3669cd16ee53a62ef3764174f9cb815f070f2c31fb22737702dec6d0d54e2a89",
+      "scripts/trajectory_checker.py": "9c27ef87351a3a2047f5958202bef19ab56c4e7f2a61a09fdb04888da17b5fac"
      }
     },
     "api-test-suite": {
@@ -386,9 +386,9 @@
       "references/layout_rtl_pseudo.md": "b6adef41da2f9a0ecf98363fc8ed179c1872734b1c0c00bbb397d7d5bc985d29",
       "references/plurals_and_messages.md": "7d14d3f9b2454e0b01dea9d04142f6788b7d471ee9b7627b5f38cc5f6e020f3e",
       "references/string_routing_and_formatting.md": "ed40d2b42b420f73f999861e550e711f75c3124da0ea8a01f9da7f49f6914b6f",
-      "scripts/hardcoded_strings.py": "ed5a12a69d9a9c35976172b693192202e628a753a02878aa8a845a50fca142e1",
-      "scripts/locale_sync.py": "088952e6dce25e280ebf812b878a4bd670ec27b0b5ce457392a087e71b76cfe0",
-      "scripts/pseudo_localize.py": "bc3c52e341280fe7ecac770111c8046c73573803a59bbaa34f79859148f8cbdf"
+      "scripts/hardcoded_strings.py": "a66395a92597082d14b75ca1e1b73f23ec652eb7c00140c49b2291035adf10e4",
+      "scripts/locale_sync.py": "69b2ae9a7acefeab392210e40345a03122edce74e07f688d0d0c2929a1fa64a0",
+      "scripts/pseudo_localize.py": "d57086fa15cebbce041aff42ac0eb21c327139221945612b8263ffa9676f38a9"
      }
     },
     "apple-interface-review": {
@@ -407,7 +407,7 @@
       "references/accessibility.md": "90a404c83c39f06d2e271f127532069fab01a94a68becc6d9ada3c7e5e89acd8",
       "references/platform-specifics.md": "f35d12a4a53d99d0c807c6001aae54ef2be286e9f2a30b7f5942545ad03ef0ae",
       "references/visual-design.md": "03a788f65e7787e06769e1b7cfbacc1d1d340c906439bc3ce5a4a769cbf54fab",
-      "scripts/hig_checker.py": "437568fd8d4b2cc55a9975ff30be516733ee1c5d215a860b24f501fe581fc8b1",
+      "scripts/hig_checker.py": "b296d08076517b6e4a6404caa07a5fb86d0f19e8046b54696797e830c73ef64e",
       "templates/hig-audit-template.md": "a6578946bc276483f2654e59226cfc84c6dbce3187d78c15419f4762c3b12a66"
      }
     },
@@ -415,6 +415,10 @@
      "copyright": "Copyright (c) 2025 Alireza Rezvani",
      "originals": {
       "SKILL.md": "022fe8e123174390ae02405eb274f71d8773d659f7479605a4b1dbfadc8d0310",
+      "profiles/django-monolith.json": "cb88b7312194ce5890d397bca9c26923e008404df2bd1287a9c3b833eec9fbab",
+      "profiles/fastapi-python.json": "9585d22c851eb07c976843510a127d71b83388656949325632a20dd5ee16e895",
+      "profiles/go-or-rust-microservice.json": "aa29f845b057509ed85536b0d19ca8dc7db8c4bee9d1014d4e05fdee24fd9dbd",
+      "profiles/node-express.json": "da115557256cb5a169c4b0984ba0c6156a9308de1bae4a35dfeff9e2289c8ced",
       "references/api_design_patterns.md": "b474416e963f7538af0d60d28f570e20b5bbb4bf546c1ae5627c2b8c9132d845",
       "references/backend_security_practices.md": "69750041115c6780a7e4842be1650e5ee5d40c271cca5c50cede60281c3ecd8e",
       "references/composition_map.md": "20ddcba8a56e9974e1cd78d34ae970771f59689b4f8f73d9f46169a2c4bd3b21",
@@ -425,14 +429,18 @@
      },
      "path": "engineering-team/skills/senior-backend",
      "shipped": {
-      "SKILL.md": "2288b53a56964adfddbb6061205e75de32c3b4e6f1f80b540541e528caadc85d",
+      "SKILL.md": "f0fb615ba49a992bc354af0073221f1abae183fa616b050caddffd1d78b97850",
+      "profiles/django-monolith.json": "cb88b7312194ce5890d397bca9c26923e008404df2bd1287a9c3b833eec9fbab",
+      "profiles/fastapi-python.json": "9585d22c851eb07c976843510a127d71b83388656949325632a20dd5ee16e895",
+      "profiles/go-or-rust-microservice.json": "aa29f845b057509ed85536b0d19ca8dc7db8c4bee9d1014d4e05fdee24fd9dbd",
+      "profiles/node-express.json": "da115557256cb5a169c4b0984ba0c6156a9308de1bae4a35dfeff9e2289c8ced",
       "references/api_design_patterns.md": "3843e416ccab6646848e59bc724a99ccb325aa18fce8537b90e7e972d7bf7de3",
       "references/backend_security_practices.md": "6effd097e7a66483949bc1ece79530cc90100c4341b5b6396ea189dd0a71d5c3",
       "references/composition_map.md": "0ffd62e0628a126006afa6fc9c670b978238fc71b8524d3483a38d03df9d808b",
       "references/database_optimization_guide.md": "01c7854ed5c6e0c466d27cefb309c71458983677db797445175c843d50b24eb0",
       "references/forcing_questions.md": "2352aa47b43d6b99a5c7e441f3af9015842544275e957b78ba597245e823289e",
-      "scripts/backend_decision_engine.py": "de3c62e8527d347a0c755969ce4310111a0be4e2e92d6582a1694c24cd076339",
-      "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
+      "scripts/backend_decision_engine.py": "8ff2277b935026907f266864a0fe2fe465dfdedca61e2e331a7de876fe1fac55",
+      "scripts/database_migration_tool.py": "8c928e6bacaa6419ff69837d140c4f0169442791090d69df47addfa609942e10"
      }
     },
     "board-meeting-prep": {
@@ -462,9 +470,9 @@
       "references/complexity_matching.md": "125468961c4150e80f18b7e423af5fad51fbb0a7e661a26626f6f378f7c1fe69",
       "references/voice_preservation.md": "c0e03cdbfccda4663efa4f289d5096c5ad1f283ea7d52954a84ef5d8a01f4bd6",
       "references/workspace_detection.md": "36f47df2a927268fe060d159a3d020ed9bb4e3c9a1c5cc66cb468c230d4081b0",
-      "scripts/complexity_estimator.py": "e22353441d35452b1406b8398ae4ad3c288606979dfc2139a2bb3ff369dcc308",
-      "scripts/dump_classifier.py": "cb788c95e3ce9bd7ad21fd8be5bf8b52a319c5bd86602e8df3d063d455f9e3c4",
-      "scripts/workspace_inventory.py": "f97e19dc6ddd6cec9c12d3e6947475e3c215e780b8101d104de7f35b04e3ef80"
+      "scripts/complexity_estimator.py": "984909e747708b269108948e40124f486dbc117923c9a0e6a90deb723fcd4af7",
+      "scripts/dump_classifier.py": "b8060ffa71520173b20011616ac9a352e553dd5c5ab1b440270132bfa1094473",
+      "scripts/workspace_inventory.py": "1c87610ba80cfbc3bd9d82cdaaa08212c0ab1e21d645c7a7ad2547f0fb24daf5"
      }
     },
     "broken-feature-repair": {
@@ -536,9 +544,9 @@
       "references/chaos_principles.md": "974f45b2b9dafe82194b1f3a9e915f1fea22e625e319b49a229deee8f32e9098",
       "references/experiment_design.md": "7493d598e1cc9ee3b8d87247802693d6c42014541bc1cd2c63eb562fe17c83c6",
       "references/tooling_landscape.md": "5af425de956d94d501a31fd4f15e47198d0e2e1d83fe7db558a8b035728c8c4d",
-      "scripts/blast_radius_calculator.py": "2d3fb23df4c2263b21e765b7be1ec8cb42c7171f03c84857f3f692aa90ee4d29",
-      "scripts/experiment_designer.py": "b70b2d3724b057d8dae8079967c9c1e55fe7d635aba9dc5d450c62a125029333",
-      "scripts/experiment_postmortem.py": "b44cf701b473e33b529e2f4b9e9d8c4f699aaa732a4c7738d8e10332e61e3149"
+      "scripts/blast_radius_calculator.py": "5c2d5eff4f0ca49c505af8cf718daeb1c2f2f05958f2e42a1fee7793ae95cf71",
+      "scripts/experiment_designer.py": "a931c89960c5c0d2cc48936db4c4e206d9ad6c5b84762844e7acc1e9a5450032",
+      "scripts/experiment_postmortem.py": "1ac7ba7517e142c701914453eb972488736543468a5bdb2de58c2c386c87308e"
      }
     },
     "ci-pipeline-setup": {
@@ -559,8 +567,8 @@
       "references/github-actions-templates.md": "f2d5becdf4ec336a0f8f6a21c1ffe6c6c08f98b4ce56a07bb0b335753cc07bc8",
       "references/gitlab-ci-templates.md": "199b976593aebefc41f820920148cc7099ba81b922e3bc1809a27d694e9260d3",
       "references/pipeline-design-notes.md": "168ea51b83c71ffb99abff52db573d4ef04e967f8456f15c59f5458b84335f5b",
-      "scripts/pipeline_generator.py": "a2af93b6becc1eaf16898f7cfaa61630176490afe76f4f065d2f595d60d5fed3",
-      "scripts/stack_detector.py": "9b30d6a6469e4adeaa8a9e6085e7b83739e3890792dfb1969b7484acf318af1f"
+      "scripts/pipeline_generator.py": "f13b3e2156ce7ee238f34e893a28c12b44a0f457e286c7793863f86d0d055623",
+      "scripts/stack_detector.py": "c9361479acc0f43fe8c3eb910fe298f7d0b4b17ab0a9f5e842b42d5f4c0220fd"
      }
     },
     "cinematic-scroll-pages": {
@@ -646,9 +654,9 @@
      },
      "path": "engineering-team/skills/cloud-security",
      "shipped": {
-      "SKILL.md": "a3100c9074224dd8df3b9a717915f4e354b2ac9b6012688d233bf6b8f80daaea",
+      "SKILL.md": "d61c077d0f6a80dc0ce28154880b21c895fee5615a465c1bd2c2afc66ddbdb98",
       "references/cspm-checks.md": "9b2155014f00bc99f3c53ad9360ae38a4d6ae875e8128afd31e9a6d3cba15c38",
-      "scripts/cloud_posture_check.py": "81b1c5adc7083c0ffc1574e966441d8a0fe4434a3859a8bf667c9b6746376096"
+      "scripts/cloud_posture_check.py": "ed462fd9ac604a5a516ada00117b86baf985e246b094822c1f727412a258447a"
      }
     },
     "coding-agent-rollout": {
@@ -672,7 +680,7 @@
       "references/mcp_and_plugin_governance.md": "011997e17c702e9871fd78a871bb05e65446b378e9dbbcd59c0cab5fa31f8267",
       "references/memory_and_adoption.md": "cc4a8a08ddeb2e7b3bf48db0a30863f4ddc2a4b77315166b0c2dec89857c0797",
       "references/settings_and_permissions.md": "e064615b9ccb7bed02d2538f1d1e1cd3e1433647208a9be3abb0a5042e222fcf",
-      "scripts/adoption_tracker.py": "29ae372baf554e6921f9375e2d2073d52b9c224a5f8461bd6ba47af4f1219e2f"
+      "scripts/adoption_tracker.py": "ebe862cb01bda2dad4dfd9151b149917bf140b9876333f3fac0adb5fe3f1cf05"
      }
     },
     "company-narrative": {
@@ -731,7 +739,7 @@
      },
      "path": "business-growth/skills/customer-success-manager",
      "shipped": {
-      "SKILL.md": "d109cdaa163634ec4bccc673ceafa0aefdc7aec657eb61c5a37741a9d420b084",
+      "SKILL.md": "92d4410850ad7f4c896f23907a89792cafb6b7140e56cb15975f27bbf23e3b8a",
       "assets/executive_business_review_template.md": "6db74584eff31aa9056b58538f4d4fc31c56a2070c30f1425b45bd8cee1cc54c",
       "assets/onboarding_checklist_template.md": "238ed39d71afdc5f7db53d50f179c821f81e6c4664be13134a87ca40d01e92c3",
       "assets/qbr_template.md": "09f70ccd3e245cb576f2fc51846f7d65b781e3758b2f2285d65191a04d18111c",
@@ -740,9 +748,9 @@
       "references/cs-metrics-benchmarks.md": "74a62c14567280334abe48230d8e1aed5463da34dab3b9264750c88edd5a919a",
       "references/cs-playbooks.md": "2cbc6f6caa69ce752a067cef4ff1366edceaba237079ea77d4f0f09ff60db670",
       "references/health-scoring-framework.md": "b1029b9b89cc1d7c309404b288463c295601e376d74e5fa4fb5505cf99e66916",
-      "scripts/churn_risk_analyzer.py": "28f1220ce71076d7b688ba54a084f74c49dbc9c4071caad97913dcf59ea59102",
-      "scripts/expansion_opportunity_scorer.py": "849b133c3d6f11366ee2942f9a1a5095721e8eccc4f00ba3e55a672e2a5d9b90",
-      "scripts/health_score_calculator.py": "930cbf75994fe0a9050908b19293a00a26daaaef0520149d56f25c673dda6f82"
+      "scripts/churn_risk_analyzer.py": "7328069a8e79dd5a914ccef635b192ce115ef0ca7cfd5103c81652b0306110fc",
+      "scripts/expansion_opportunity_scorer.py": "661ccfcab5a704eaa4e934a66383f31a95b12fa9d109d7c1582b1d54c842e168",
+      "scripts/health_score_calculator.py": "97f7f79ffa5ab1887bd0ca11c75f960a0668812ad996f623feeb45d6310af2b3"
      }
     },
     "data-pipeline-engineering": {
@@ -765,8 +773,8 @@
       "references/dataops_best_practices.md": "4e388330dbeacfe5440407b210f66aa36d3806750d5ecd7dbb07c21bc167dca4",
       "references/troubleshooting.md": "ecac51622e9d97d1eb93492981b29ed23805121d914905f37453c45c404d1f83",
       "references/workflows.md": "74fe1010737d7f1d15b6dacc33410b15cfce9f80dc12fe5c909b40c943d25d53",
-      "scripts/data_quality_validator.py": "2a1d1bc2c5f13692eeed3b35961338cc8e5ef38a2c4b1e3c062233931175ee4d",
-      "scripts/etl_performance_optimizer.py": "6359b714f17bc1538518f8764daa921f86d09fac297c733f6448771714b5e194"
+      "scripts/data_quality_validator.py": "10659d36c0d8ee6e19e4b385fb419e535283247a7f4fb620ecce25ca08254083",
+      "scripts/etl_performance_optimizer.py": "5ac4369c4c447e00b85981675c3e9d6ed0a3759731bba258635e02ad68077f94"
      }
     },
     "database-schema-design": {
@@ -808,11 +816,11 @@
      },
      "path": "engineering/data-quality-auditor/skills/data-quality-auditor",
      "shipped": {
-      "SKILL.md": "e3df81c730469348a749ad62134a28ce37c8938f1752b4b4f284db7f83cbdcfa",
+      "SKILL.md": "6e64acbf82e991f27772abefeb6a5190245b3359a1bbaf720164900aa1d9e040",
       "references/data-quality-concepts.md": "f4058a9742ee9de9bf5f1daa03642e9d33fc5f52ec702fcc858a937cb5540756",
-      "scripts/data_profiler.py": "778ad37c7d455ad690e4d3636460c76bbee18fc445125c34faed7682dee188f8",
-      "scripts/missing_value_analyzer.py": "dd709bffad4a6bfc936673845d7bedc78a6fe9bde6b9fc45afbd81ee8f3d0b9b",
-      "scripts/outlier_detector.py": "bab9d8dbb455a55e794d2dbf461e47371efe66c12a42dadeed425d370fd9cfa6"
+      "scripts/data_profiler.py": "b695804b38a3997523293e26cc8e2deb586546b6d24902df808d52fe9fac788c",
+      "scripts/missing_value_analyzer.py": "61994a9ede69a34034defac7d948a3eab582279761c873ac9804275d21529e80",
+      "scripts/outlier_detector.py": "9cf2501caa0b1e6ea7ad6562b138337229030bd680bbfdb51d75e1d5829e9b57"
      }
     },
     "deal-desk": {
@@ -834,9 +842,9 @@
       "references/contract_landmines.md": "f4825c6b581f157132996e84da933bfa84e5e3b50073177e5a0e48096c204661",
       "references/deal_desk_canon.md": "7771603e054e53beb5030f43da4e65a664bbceee2477c3e244fe887764be9946",
       "references/discount_economics.md": "4a597f16fab1dccda54e7cea7096bd8758615b3d9060c2b6965961596c799542",
-      "scripts/deal_scorer.py": "2152509fe73e5ee4dd4bb46d7b8de24d0b127238237ac56e1cfc294be83207cf",
-      "scripts/discount_approval_router.py": "089187ec835289c5b40240bf0a4a69f2f3bae301927cbd95fdf6e2e6990aa344",
-      "scripts/terms_redliner.py": "c634065d0ec9159deefd9ea4b401748b1d9e3becea81a950151d11626b9abfb5"
+      "scripts/deal_scorer.py": "462409c1aff2ea1a9fb453e7821b12a22a70cc79d2bc535fc2c6e8102843a65d",
+      "scripts/discount_approval_router.py": "2b3bacf377180e94baca6a6c40d714ee1c5e7196273a273972e43b908022319a",
+      "scripts/terms_redliner.py": "c63ea9e8a95b91db92260b8dc42cc825c6ff91872db943c53c03e2504569dc71"
      }
     },
     "deep-work-planning": {
@@ -859,8 +867,8 @@
       "references/deep_work_canon.md": "e1bfb2162763c2964d95e42cbd34f5a7abaf411e2f55303cb03ddde74e39c830",
       "references/shallow_work_budget.md": "2820e478ef350a8b89de21ee4a5037da9de12730447b8dfe0a15866bdeffc61e",
       "references/time_blocking_method.md": "619881a190f9e0c8217416c3c6c7932f2d0ea99fab49164f829deaea6abe6712",
-      "scripts/shallow_work_auditor.py": "b63c2169db29c191cf0873cae1f44656ff5814a61de617d893bdb54f090b0511",
-      "scripts/time_block_planner.py": "2138c565beb963b1ffab3292039cf27aef43a737cf1fa31f725ca499f69248ec"
+      "scripts/shallow_work_auditor.py": "1d838db1c81657292e10e251c1f60ec3d947dca9b052fca75ded3423b604c497",
+      "scripts/time_block_planner.py": "69c02d67bf0d4dc820dbeae9e09954e0112a853c64871ae565a8048b7466c745"
      }
     },
     "dependency-audit": {
@@ -874,11 +882,11 @@
      },
      "path": "engineering/skills/dependency-auditor",
      "shipped": {
-      "SKILL.md": "6ba73b96140c7c8e3e157b2df0290b4757066d52c77b5f3c0a75fb1fe02af230",
+      "SKILL.md": "caf17b99bc1a4ace63887d9509888221b70fecc30f622d8aaa714880575955f4",
       "references/dependency_management_best_practices.md": "2eafa69105d7c31bf50b693af656d4181250e241ea110eeba7227ecb29e24f90",
       "references/license_compatibility_matrix.md": "72f93ed003356daff4f0b722cfdc17456b3ca38f5d9e5a7c2cc2273289fa67be",
       "references/vulnerability_assessment_guide.md": "a53bbe11d50cd340147735b99c7520782a66ef70a7957dd8c5cbdcc48c0b592d",
-      "scripts/license_checker.py": "7fa7b6d19cc8de7d38850c24d1c8970fafac9df6bd4f44f883056745bd410dc8"
+      "scripts/license_checker.py": "24a343326fb4027139dc0167d77605ac7dd86c754854bcbaa340b133dc508f34"
      }
     },
     "design-system-tokens": {
@@ -898,7 +906,7 @@
       "references/developer-handoff.md": "14087541aa4b8f897391c88737629dff403a6565463bdf3f5e27f5860f29a875",
       "references/responsive-calculations.md": "f15fcf793ef2147c9470f0b8b8b712321cd4a5bcd2f64bed3d942f30fbc20eb7",
       "references/token-generation.md": "4a96787e57c40d7bf1a05b1f3348e3b7221cff4d4e11e0f9650f0a1681b29aa1",
-      "scripts/design_token_generator.py": "db3632fda4a1c6979262df989ab3a729e29c8f47a1423820e9579e14320b4a67"
+      "scripts/design_token_generator.py": "5bfb5416dd48e43e85fbfe3af8f0dfdf1e6b804baa57a0b7aef8fbea5affec11"
      }
     },
     "direction-check": {
@@ -918,9 +926,9 @@
       "references/cognitive_bias_canon.md": "1d201d611819248b00cf17e3af2732ea74a5fb80add1f7efec09b4edf61be691",
       "references/conversation_reflection_practice.md": "23bbe922521b61009b10c69dda407bc27cec7fb188f2319fe227872ec039b11f",
       "references/honest_output_discipline.md": "3efcbd34ea705d238cf4a9768826c7d6b0c02423fe2a0d4aaed53db71809df0e",
-      "scripts/bias_pattern_detector.py": "7584678dcda1476dbb96ca50d104df1b11270a15866198a3e996f6580e17a815",
-      "scripts/conversation_depth_analyzer.py": "27591aa5eb299432c8e87bcfc6c21afee4e1c5eeffac3ee3ff6904e3b5f42bf8",
-      "scripts/directional_recommendation_validator.py": "8e3b75e297d9646e3341a55f542492ecb48574d1167c40be93d1165cfdda0cba"
+      "scripts/bias_pattern_detector.py": "4ce680852f25b1a77c5e6c4afa24b76ace6bfcd173f73333d38ea0a3135181b7",
+      "scripts/conversation_depth_analyzer.py": "d561824911e53302a250e5070af7754835b3f80d35bd94b1024c1165da553a4d",
+      "scripts/directional_recommendation_validator.py": "63e9b4559f135aa0042b8f2347ec03c05419ddb3766e2c2e9f1c087f338d9c53"
      }
     },
     "docker-container-setup": {
@@ -932,9 +940,9 @@
      },
      "path": "engineering/docker-development/skills/docker-development",
      "shipped": {
-      "SKILL.md": "a026f9267dc191767e9af795889f236372fab8bb810ef8935ae62dc744ba31df",
+      "SKILL.md": "f02610758f2aed8b22bb5d8587cac7fc949b6e6f18eb5c6d7614d0468c30abf5",
       "references/dockerfile-best-practices.md": "324f46d3d8144a514ea307ec751aa39898bd335d34731209cbd16872ab9af303",
-      "scripts/dockerfile_analyzer.py": "9c9f40c4f29f8c441f45de1c130c1946c72ac71dca69323165548cdc346d9998"
+      "scripts/dockerfile_analyzer.py": "c6784bef8c137638d2ae3115d5f91914035c90619bfb2eefb2336268b42eb29c"
      }
     },
     "entity-dossier": {
@@ -951,10 +959,10 @@
      "shipped": {
       "SKILL.md": "c33033a5083e73a734ac83ed8fb81703da13b22491879594a590fc3d74900639",
       "references/conversation_hook_quality.md": "669efb4fcf531245b8b943d511221adb60392bd664f228eb766ba0ea19d6a9ee",
-      "references/hypothesis_testing_discipline.md": "7814176847ff6f2c19d652a4812f2feb0c2ac7023f841ace584414206e251170",
+      "references/hypothesis_testing_discipline.md": "5d91400f1408a0bfcba444bf2f33d79238795500c396e93599f08086a9675414",
       "references/subject_type_source_matrix.md": "29f9902c4d530a31627062103a5acb31e6cabc6e1887f444661acd242e722501",
-      "scripts/citation_tracker.py": "4608a3c5d81e1c5b9b82590193fbf3862557a58ffbd3fcabb296daf79ec7d507",
-      "scripts/disconfirming_evidence_balance.py": "53e38fca66cd7203663075ddfa1e84bf55a936c931e4bb320bba415fd53d9fb3"
+      "scripts/citation_tracker.py": "4fc5dd1323a6709dbde2b680241eedb44fdb88cab32d303af6780e5ac9ed5cfe",
+      "scripts/disconfirming_evidence_balance.py": "b5af7bdc879d1f35ac0e2b1d7cfae0c5450cfd341ea476b45dfd84a842f89c17"
      }
     },
     "failure-postmortem": {
@@ -987,8 +995,8 @@
       "references/flag_taxonomy.md": "b1eb6d0119702db43885c61d696d97dbca3334b14787bf654733bb187d164a13",
       "references/provider_comparison.md": "5adda4edea4a11d783afccba8b34d33eae90f3ec576d35fa960e2f5d85e398ef",
       "references/rollout_strategies.md": "e986d2aab463b96cfbea5bc771e373b79039ae135c32da9fceb654243c2f3f35",
-      "scripts/kill_switch_audit.py": "37ee5804880bd31108ae81d3dd13f2ca7c797bc3d8dde94ed892b0a0aacf3657",
-      "scripts/rollout_planner.py": "3606a3bd2aaa93e6e502b8d416c2879907a1b9b58cd1639a01b1c058cb7fd080"
+      "scripts/kill_switch_audit.py": "eafe36b545494fba3e19cf2a56179adbc6f524450444b56cd63196f5df9437c3",
+      "scripts/rollout_planner.py": "01d84f4b20deb42079bb64f249434fa11185bc056b826ef7b8854f25b031989e"
      }
     },
     "financial-analysis": {
@@ -1019,10 +1027,10 @@
       "references/forecasting-best-practices.md": "f12e8496eeb7a6626c65a82b72cce326c5e364d1856d715f5928a08aed078282",
       "references/industry-adaptations.md": "3884033f3ecbdcecd4be44b8926320e2398c754c6332dbd56c85b86477d4e047",
       "references/valuation-methodology.md": "d7cedb0aa0325bdf2d956d8b3ff21e08bd2d2ab6c8c79b1fa758ff4e16fe1b5d",
-      "scripts/budget_variance_analyzer.py": "e033cd7fdca26ce1dd0d85070e748c091eb2bb6eab974b75d70bee6829ac49c6",
-      "scripts/dcf_valuation.py": "f2617ea1becb439a454001d9ff261f4d995e98c3fb96006ef54ccb1f3d618c81",
-      "scripts/forecast_builder.py": "5ea5b660747ad11ea7354fd6625e95c745cee0ef21497999e7079e816c1656d9",
-      "scripts/ratio_calculator.py": "64f8a8074ad235da54b13c73027661d2f58c8c7a1a3b5815e57f0ceecf45d82e"
+      "scripts/budget_variance_analyzer.py": "c91d618e9550346c2567a73ac8ed56d6e302a627542f32c55e0f7d742b46bdf6",
+      "scripts/dcf_valuation.py": "ac4d973874cd17af89c30e84bf2352fa8647d3b57d1575e3913339859b32bb87",
+      "scripts/forecast_builder.py": "181a0150f644513df7035ca10252ffc4a0935391903a95980de80f4700b5c750",
+      "scripts/ratio_calculator.py": "35d1db88fecd7dc4f9c22d7c07968442c9c95729e88d73d7824ba972b193b861"
      }
     },
     "flaky-playwright-fix": {
@@ -1073,7 +1081,7 @@
       "references/open_loop_psychology.md": "54b9acc9c8643435792386b8e814520251cfed1cebe77779e712d1b01c643d3d",
       "references/review_cadence_design.md": "b87e5c673eff3f853127719ad0d3655650858c273702cf78919bafa8c65518ca",
       "scripts/commitment_auditor.py": "98521736ad3c392ba4b89057b715bf94195a83d7b7c28d6b88ce57f1442ac47a",
-      "scripts/open_loop_scanner.py": "3c2be20fd34536e83971cb4abbd1a2114ad3725d267fea0120e1e08e4e01b24d",
+      "scripts/open_loop_scanner.py": "c17204699b4230f06a8fdd3ce9917ce9c79fc4619db60f4da645a4b16da54d50",
       "scripts/weekly_review_gate.py": "5847089a2a0f1077b0b11dc09be50978adeaf47ed22c0ab950b1881789690ace"
      }
     },
@@ -1106,9 +1114,9 @@
       "references/announcement_anti_patterns.md": "965bf284ebda2463cdb25f09fd39ed5d10fc9505e457d4d0ecf39cf0775d661e",
       "references/change_management_canon.md": "1f3a013660f8c98a63618a46115ef06df83283189cc5e04c87ef0884702e5394",
       "references/internal_comms_canon.md": "a706914b4c59bfde72a7ab1b6e79fec3f6ddc1c37a38ef2137761794c8f574ac",
-      "scripts/change_announcement_builder.py": "d24164ae413126973fdb055a94a21fe98231c7e89a2f4524baf839f4759fe99e",
-      "scripts/comms_calendar_builder.py": "fce4f9408ed9dc083f8ca7293c227cbbcb2f1505ab522bf7147cdfc2872da4ad",
-      "scripts/comms_template_filler.py": "f462824636133a2d01cc99eaa50a8968ce70b5ac3695773d1d79fb6d32147a1b"
+      "scripts/change_announcement_builder.py": "57aaf9559580ce90c6a458843b5a88167b65ebb6d2c212db747912b836be29a2",
+      "scripts/comms_calendar_builder.py": "8c783712c668ec831ccde5791635596d850758ee821644ce8a66d214c8b89004",
+      "scripts/comms_template_filler.py": "2aaf681d2459ce19e8b29894da5d7672b6968a7a9aabba311a645f5728603510"
      }
     },
     "international-expansion": {
@@ -1143,8 +1151,8 @@
       "references/WORKFLOWS.md": "678848e410c36630bfc1b748d675b1276e7604a7b679c85ef424b5df31ae6bb9",
       "references/automation-examples.md": "9690fec47336422cd89bf4c74b8863e895852867964e295c7b81738427959611",
       "references/jql-examples.md": "10901a1a343fddcd995edc5c60cdff3e9d34f388b932e73f0cfca7d172f93fd6",
-      "scripts/jql_query_builder.py": "83a0fd76f265f07a2f176a287ed3efdb2896a2ebcc3d17cea18aa0465eae3119",
-      "scripts/workflow_validator.py": "63e4bbf8e9109450f4cbc67df0a087340e8b46c8817e2ad6a437ad36ce269a2c"
+      "scripts/jql_query_builder.py": "7e804a61c30b23cba97ddff4f50ff036f789aa7dfd8804e575d0600197d261a9",
+      "scripts/workflow_validator.py": "f32ec531f6f7f0899caf365b75015a228340c019612c00ff70a711dcb8bca7b2"
      }
     },
     "llm-app-security": {
@@ -1158,7 +1166,7 @@
      "shipped": {
       "SKILL.md": "3bd3465c130dd32b90e59cc33bf01428fad9e5154dda8a250e53d35854699698",
       "references/atlas-coverage.md": "3807ef4d5d03137aa0cacba9c3ccfc880b80ab2f6824e2bddaf126367719e24f",
-      "scripts/ai_threat_scanner.py": "8daccd1d8ffc35d8b6d18acffee5c7b3f80bdb3e7145c07ea9fed76312d43473"
+      "scripts/ai_threat_scanner.py": "a1cb269b6b8871e121d694778745a7b905d8c569e1861852408a270e018107f1"
      }
     },
     "llm-cost-reduction": {
@@ -1192,9 +1200,9 @@
       "references/segmentation_and_ci.md": "20d318b2632e82de0e156a6f296292a3c3939d7d5e346cc7b88f1d7181999c72",
       "references/survey_methodology.md": "477d0508ac4d7485850fbe371ecda25c62e2fcd6db483fec994c394075d725f6",
       "scripts/config_loader.py": "12479462255f27eef0cb45eb2a903d205849b35af58bd229e2876d11fa8cc9ae",
-      "scripts/market_sizer.py": "baad9dc0d2c144f47a24126c0781878b6a41a9e093d99420f605806a936cac6c",
-      "scripts/sample_size_planner.py": "633bb10418b65a3b9923fab465bd3802d232ffbce0ae0f543c510c414efad574",
-      "scripts/segmentation_scorer.py": "11387bc2d135b90d2de8b55cbd36fd02d983950750160a0dbc8077bc5acd1d56"
+      "scripts/market_sizer.py": "46d3b5ae2707c66d21f69df5875786fab97409c2be2439431bcd43ebcdad5ee5",
+      "scripts/sample_size_planner.py": "6e32d0f068e3d1f28576cb5742c4012a0bb7a865026cb30ca1eb3326f8b5426f",
+      "scripts/segmentation_scorer.py": "b98dff1188f9ce4458b1c3fcb9599f664bc2b9cfeea9d7204d7f8f141fb6b5fd"
      }
     },
     "meeting-discipline": {
@@ -1218,9 +1226,9 @@
       "references/action_item_discipline.md": "5ecb7f6309dc070813f6b523a906b9d9e86159e9ce4545d6b360708c92205403",
       "references/agenda_discipline.md": "c8ab81a33adc4297fbff86b764e8ca2c2c6ffd2584d78348d57b2247cd4e2c93",
       "references/meeting_cost_canon.md": "58ce50ed07dde7a94530a359d1be493323c6fb22d2da63317fa74893707a1a69",
-      "scripts/action_item_extractor.py": "3725faf26ed2b5e3076e50283eff4a6a3344aec04ce72eb7d5ee08be78105508",
-      "scripts/agenda_builder.py": "ad971eab021f06f209328c91e2e905411e2ace4ee52662f30b5ed4f4db87a7fe",
-      "scripts/meeting_cost_calculator.py": "81d34f6b209e9069490c4a9103578ce44b9ae73862bfd9a1440127642a049b4c"
+      "scripts/action_item_extractor.py": "0084ea0857350c89e720134bdc27f5fe82381340f40d6ff90ca4a608dc6a5019",
+      "scripts/agenda_builder.py": "c49d1add45c1ab9a9fc486543538190694f8bbb4f07a701e60424fed597d0cad",
+      "scripts/meeting_cost_calculator.py": "1ebbf585e96e2b8b2f91db530dd88fac2fdf3245b56ecf77f97ab881d87fc763"
      }
     },
     "merger-acquisition-playbook": {
@@ -1258,9 +1266,9 @@
       "references/ios_submission_rules.md": "b9c5619c505258d26af4fd9c797bd2e9df230516bcb63ec05ba8507458af8f93",
       "references/play_release_rules.md": "3891ec1b8aed2510cb33b9f042f500be716573e7c27e0a1e252484855a6174c3",
       "references/staged_rollout_gates.md": "545220f71b466a7acf363e4538e724802be436e426a30b7e6d9ecb7289a0e650",
-      "scripts/android_release_check.py": "9f72f9d3d63c48ee96055b731ecc5775c308951fd32c7082d19555e863b02480",
-      "scripts/ios_privacy_manifest_check.py": "48ab9e93cf7677e8c5a6f0e69db5a16292258a9e5d103dde99b6d4dda4307750",
-      "scripts/rollout_gate.py": "0bd279988574f64113e3b13dac2ab7f3483d164fa0510011bb3dc3f445bcf6a3"
+      "scripts/android_release_check.py": "f08704c085a30a6db99d4dadc08ac7bba3b99a579f13941d0e9f3c16261c76fa",
+      "scripts/ios_privacy_manifest_check.py": "268a987e65ada10bb2c3b29368e3f47bfb8affa954f810144a45f4b50619a925",
+      "scripts/rollout_gate.py": "893234c234867a1cded7a94236e75e8fc33c8af52749719a6c3428a242062f7e"
      }
     },
     "monorepo-management": {
@@ -1276,7 +1284,7 @@
       "SKILL.md": "6020d01df7506d9a1cfe95fbaef1bbaae0bd18a9c7f18a5325ed8a77ad61aed7",
       "references/monorepo-patterns.md": "649431c7614f51d51079ed8c1e0e1806741188bd940e8b3dc02c30b588d79ad1",
       "references/monorepo-tooling-reference.md": "5cc92886da7a3a719eecf9da20fe53763bd44166b17d7a6b13f658bb7ee40d45",
-      "scripts/monorepo_analyzer.py": "5caeea6be6cddb67dfc2b58079f42e0eca7da4c7b4cb495e8478b6fda148b8e3"
+      "scripts/monorepo_analyzer.py": "3a01e0a052586674cc26aeb2ba9933f3de3a2b66c8681dd7cda15ffd7183fcea"
      }
     },
     "month-end-close": {
@@ -1297,7 +1305,7 @@
      },
      "path": "finance/skills/month-end-close",
      "shipped": {
-      "SKILL.md": "94c290ad7de10fc1cc81fef53d8ac7c5aab1f7b10a1b22a6092fd15bdcbcd881",
+      "SKILL.md": "a6a155b6fbc5967d6e486a56f3f5f4ba5ea7e92ec2ade169460b60039c238f03",
       "assets/bank_statement.example.csv": "220a3ba132f433b65d51d47c278f8620515ec68fbe49d9c7078966217faf4e7f",
       "assets/close_plan.example.json": "6d05ecc451c8e5ce6bce5bb9501a0367387ba247d1cfd03b23d994352fdd944a",
       "assets/flux_input.example.csv": "915994c2e7c9512488a47213b94738d3cb0258c7b85fc4de749c3c09c49693e2",
@@ -1306,9 +1314,9 @@
       "references/close_calendar_and_benchmarks.md": "041077bea9286fe4557541e3ebdf0f03a5583633ee63669b9aab7b859cc2c062",
       "references/flux_analysis_and_materiality.md": "5fc96ab9693b147f5398fa119da5601e5b0f4fd38efe0532d5d6924756ed4a47",
       "references/reconciliation_standards.md": "94357577c70e33564bdf73ae4ffad6fc583fd3ec314c3e01a30ac32131740d84",
-      "scripts/close_calendar_planner.py": "05657e7aacd7f6030d8f6f799b1d8fcbd68373e62c84e91b2b8f73536ce55b88",
-      "scripts/flux_analyzer.py": "20fca4a92fc29e5209e9162955374dd32a236342598d214da49737bfb9455081",
-      "scripts/reconciliation_matcher.py": "c46d0787d3aae06bbebc4a2ae19dc78a5493fdbdd5915b23164bc4474553a124"
+      "scripts/close_calendar_planner.py": "e56fa5f53f31d0f49b96da531d1d36f5421edc75dcf55e23d81e17505e8076ac",
+      "scripts/flux_analyzer.py": "8273a6536fd75b01c28570434bbd3382bf1ed3eb775bb0bcec1b58634dd1541f",
+      "scripts/reconciliation_matcher.py": "e5719ea6e3678850db99c1acbdc0768c6d17b73e8d0a2ff79a8313ab74c0ce16"
      }
     },
     "multi-agent-system-design": {
@@ -1361,7 +1369,7 @@
      },
      "path": "engineering-team/skills/code-reviewer",
      "shipped": {
-      "SKILL.md": "ed34bf893e4632d9db86ed2717900103e6cb8b3ad4a65b76663ffddd9a0821b0",
+      "SKILL.md": "662ad3c6669625339f9ef14453a15701b90eb513ae7a11dfa16384754676c2ad",
       "languages/c.md": "0ef5fb582026e9ee4d94387b3aac3dafd6d7e83707e4d7d0b3c9b3faf4710e75",
       "languages/cpp.md": "5cd06cbdb55a53b699b0e5c49d0e7de63592f6199dcb6640e7f22347c6c17b5d",
       "languages/csharp.md": "da500be2edaf7c1b0304708d94d49fd61bfb3c7e97610501cfe0fcd17800f5cc",
@@ -1376,7 +1384,7 @@
       "languages/swift.md": "bbbe37806511bd9ebaad0a9b747fc6519e63905d02e1e193140cd8e79a5cfa0a",
       "languages/typescript.md": "657f2e21bd8bc05dff64ed7b30589ddffed207e064fc503a50595cdf330dee78",
       "rules/universal.md": "f6d292c24a6bb81dac9c6a628e50bbe508a6417068823e53d052d90073a1d748",
-      "scripts/code_quality_checker.py": "df2f1be10fb9a0d8f7ab888e548897d6fd280b755136d38a0c9efc96eb07beb8"
+      "scripts/code_quality_checker.py": "ed54ad6ce6ac21181d90d8118922f70e1bde8f4b2a9e68280f11ffd4b776e3d4"
      }
     },
     "outage-command": {
@@ -1398,7 +1406,7 @@
      },
      "path": "engineering-team/skills/incident-commander",
      "shipped": {
-      "SKILL.md": "c22d241899d4dcdf6c084615f46fb3d3d38dc1f80c83ae5b177ac41f251badba",
+      "SKILL.md": "c188d2af520f1108bb0b512292b504d62cedc4377a81457575330dcaccbf52c1",
       "assets/sample_incident_data.json": "85219460c0f7f0c92ba66b75e51ce3d78edc06d952a70df95dc8cc3ad510786e",
       "assets/sample_incident_pir_data.json": "a5c553fbeeb08d80de018b6a01b665778a810e9e8b2b072eda4c78244c3179ad",
       "assets/sample_timeline_events.json": "1220c7dadccdb06869dd44e9ed96acc4e8e01221c15c5b7d55d49f2452a0e847",
@@ -1408,9 +1416,9 @@
       "references/incident_severity_matrix.md": "6d2a809f678f7eaa2838e4b61873e1ef9f9c4edc5d40658a9fe5a6f1369561ae",
       "references/rca_frameworks_guide.md": "3dc1ace4c047e996594853f8bfceb29416e883515ce15445690352a32ba2398e",
       "references/reference-information.md": "d6d200b0549fe601692ffad5bcf0d86b6a791bd77ff73b22319e3381e3323c8e",
-      "scripts/incident_classifier.py": "d94bf849a3c68f7f59b872e4436221743f4be31c9dac3c1a0ebe0d9447edbbbd",
-      "scripts/pir_generator.py": "3b42b0051bf88f3b5e2a54cae37b796bec7db23c875ffdde2f6393aa4ffcb949",
-      "scripts/timeline_reconstructor.py": "85537391a3fce47e5db96fb45fe4e50e2e97cf26cdcd8b1b12b6b7de7f9b4d24"
+      "scripts/incident_classifier.py": "99948878b1465e6cc6c38d76a05c943bf801717f2267bb50d506245e2fdae895",
+      "scripts/pir_generator.py": "45d9a9ec85ae88eaa17ac7d27f386a447acf2367745af10bf68915efdc331822",
+      "scripts/timeline_reconstructor.py": "61371299c4c0cc4695d228696c5eb01e7dafb1a5d9a1f2dfc95cacfb2cfe4885"
      }
     },
     "partnership-planner": {
@@ -1432,9 +1440,9 @@
       "references/channel_partner_canon.md": "138aebb38e28121f00d08f626fba1e641bc28d841bff6aa761005f43735122af",
       "references/joint_gtm_canon.md": "be1643f105034dc7ab106d41b0d797a93a06d2acefeb488bef03440cba58f251",
       "references/partnership_anti_patterns.md": "dcfaafb6cf8c8400078d6e8a168b21aceb9b05e27afb51a65a326e3abb0c8b86",
-      "scripts/joint_gtm_planner.py": "13fe4b8ef3ec47fc8635c3bd67dcb8a742b1c886d7809f271d0cb307ce4ecd6b",
-      "scripts/partner_tier_classifier.py": "e57354fa73393ffef700a01697ff162538055a27b038f8a33a5202698f18a891",
-      "scripts/revshare_modeler.py": "dbf84d214af4735d2c85aeb599c3b2cfa39a51d495e73d5202612b6f34a45252"
+      "scripts/joint_gtm_planner.py": "f27fc697317c6d97a7cc1b180fb68aba416c21b683a8e0e291ed60f44542f1cf",
+      "scripts/partner_tier_classifier.py": "3413645b271911c02652b2a7281536abc1648e917e330aa79be8d17978d1dc54",
+      "scripts/revshare_modeler.py": "c3407c14bc4b82fd663567711eb817c50929b667654e7f0a234c30bf3e03a370"
      }
     },
     "people-planning": {
@@ -1453,8 +1461,8 @@
       "references/comp_frameworks.md": "1c925bf80c7d676607b0615b14e90e771e763dabd21d32988f58531ceba6e952",
       "references/org_design.md": "80989214cf772fc2e7fbbf88bdd9045865bea05a8313a1aabcaeb4876a00f7ad",
       "references/people_strategy.md": "c5b2c33cca63fc4b814ce1e5edb67945d2a437a24b6a45dd4673b1ce4dd6f005",
-      "scripts/comp_benchmarker.py": "e748abe77e79d70d7f3e57ceda3deeddbbc3a36c546dba1a11cf506ebe3aac85",
-      "scripts/hiring_plan_modeler.py": "79a1e7f2b5059a5c3af2d0b7b614b7d2d614673a48fda6ebb8e78533088b1d86"
+      "scripts/comp_benchmarker.py": "698413db1d178e191970edaf9df645c9099820c3c5b7059973421dac09f030f8",
+      "scripts/hiring_plan_modeler.py": "42659aeb5aa2afca7114c0a4d832d6b235b7f46783d8e31468af505b2d82167d"
      }
     },
     "performance-profiling": {
@@ -1470,7 +1478,7 @@
       "SKILL.md": "1664dc9b7c72ac29bb4e7e8e32ff376bc3c84929840db03a9ed5fae710939873",
       "references/optimization-playbook.md": "61126e949bad8a53618fc3f6ca149f7b979cacc16d98a36c435b49a4546a0e67",
       "references/profiling-recipes.md": "22bc7f7a22d0a320f608a9b297e8bb5b605868d79b317ebf85d9a72bb73329d7",
-      "scripts/performance_profiler.py": "fb189779003b1151d55d598722223619638644f0db56f4418f4bdb3f8d7d857f"
+      "scripts/performance_profiler.py": "4aff6bc650d777565643bb50806f79ead7038f1230a2b41944a14a00deefa0bb"
      }
     },
     "pipeline-health": {
@@ -1493,7 +1501,7 @@
      },
      "path": "business-growth/skills/revenue-operations",
      "shipped": {
-      "SKILL.md": "7e551cea665558d389a8e29bc53ab183448e289d34cf748e06c2dc905957dcd9",
+      "SKILL.md": "e6f466733e453de754d385f511329e00e0f1c24a207899f2ed53a767dd2afa9c",
       "assets/expected_output.json": "a8517740adbf869db2cf1adee56d21b5a0ce90a9455fbe9a5590e44ee336d414",
       "assets/forecast_report_template.md": "d5fc7865da7090e3129947510d8e52e0e2de303b226cf449a7f6be9bb882efd4",
       "assets/gtm_dashboard_template.md": "8028b672cd8690b5179f8c2ebe76a15af52e94226cf86d38d6613e309dfd3b2c",
@@ -1504,9 +1512,9 @@
       "references/gtm-efficiency-benchmarks.md": "9cd2d5a9f55da76dcd537c9c90622b3680074994ba919d68521c8faccbcf2469",
       "references/pipeline-management-framework.md": "08e6a7cde7f20f09e9d2bbd9aba627da86539cb3b8e73878c13edda2625d751a",
       "references/revops-metrics-guide.md": "44a77dcd376dc12fba409c018f9f6f5548a73313b284ee8104cdf774f69e2b38",
-      "scripts/forecast_accuracy_tracker.py": "6bb62c2f53a50fdc5aadd7c52347720d34ca0192d437ac1686d6b74a4bf4ab7e",
-      "scripts/gtm_efficiency_calculator.py": "141559eea539799a64cb36e0817da4c81d1f9114ee75fdcdc7cf245601450f40",
-      "scripts/pipeline_analyzer.py": "2a400523053c099437f306b0f69e0a458dfb2bf657a0a24e812cf003d80e0654"
+      "scripts/forecast_accuracy_tracker.py": "158ac7ed6927e8616c4f6c3a9ea66f3bf7b823381f5d5f74c617b2eee8aadf2b",
+      "scripts/gtm_efficiency_calculator.py": "2d54e12fe76debbeb0d22184bfc091b9dadcf60b250ad78673d45ce299caa660",
+      "scripts/pipeline_analyzer.py": "db6a0e971e7ac9d38ba711185bb16df5634ad36b71513c74899f01fc1d73ea04"
      }
     },
     "plan-grilling-with-adrs": {
@@ -1530,9 +1538,9 @@
       "references/adr_practice.md": "0c9b4b8992dc9296cfdf19696aa4c99e5b66a7feade1f6a2d4a2c49f86fcd0b3",
       "references/context_md_as_artifact.md": "0450a4ffe19742f7e2aa9943382afcf59323a8233416bb806734221fd296b04e",
       "references/ubiquitous_language.md": "2b588604e104a17e1f22d5eb58ae737664ec4f53efdc49b231f687a72499de4a",
-      "scripts/adr_scanner.py": "834e8b515957ee5329957e96c39ac325edc6d30055cd68b92438bdf95c988dd2",
-      "scripts/context_md_linter.py": "6671d6c6831df1c8f82c80e3dca224ed2ccb5e4b4513d7bb664ba3dd52742f68",
-      "scripts/glossary_code_consistency.py": "8d0cb960942a5cce74c5cf28e9d75467308ee16c7eb1bdd64cc25b69469f8726"
+      "scripts/adr_scanner.py": "006e61ee456b5c115b3ad89d1fd661eead26c1ccb21463ad7f93fa73f91f9f93",
+      "scripts/context_md_linter.py": "3d5646076b5eb1c36ca9aa3bea9ed109bb3b03bf8c8a554a0659ff5a01d801c2",
+      "scripts/glossary_code_consistency.py": "338e62bf3ad1611be4afe10e3a61c1836a10a25cdd74f4d85f58274ffdd7cdd9"
      }
     },
     "playwright-test-review": {
@@ -1570,7 +1578,7 @@
       "SKILL.md": "1e2aa1406a57ec7f0fd33de60eb2de69be8d74e1e2fe919f4615882b19ea5649",
       "references/checks.md": "54f40a29d0d6431b311c6070e4fe1b2a8258d77c0c0d0642203c99875eb0cc4f",
       "references/patterns.md": "d2e5d27963a5a3697f52283c1db3d200eaf0898123abf34b06fb25fdae300db0",
-      "scripts/ship_gate_scanner.py": "4f01a74f318f976ea2987835ec2232d2a0ceb3311ac1fd34978642d45957fda5"
+      "scripts/ship_gate_scanner.py": "cd08f91440b440196328deeed3e5ae03eb3bf94eff324bbed0ef940dee0cf9b3"
      }
     },
     "process-bottleneck-map": {
@@ -1592,9 +1600,9 @@
       "references/bottleneck_anti_patterns.md": "9b82dda59f49d94b79997ea0edf1bdd3ed7ca9f2caccfdf06cfa45c6531b0e0b",
       "references/bpmn_essentials.md": "c5aa74243e1123559520824bdea0f1c1cd920bdb9a25670c6cc7db5a00af0405",
       "references/lean_six_sigma_canon.md": "3792bccf68be1215d25ff9fcf6cbe5d18514a6e519d36f00bf2472eed338a7e7",
-      "scripts/bottleneck_detector.py": "c4e8046ec5f671775186f9070019f1eaafa2aa3e28f2f1eeecd08bccf4272512",
-      "scripts/cycle_time_analyzer.py": "050841bb233e1c09ac4794457d60cf026d992ffa34f39cd61589c72c6246f446",
-      "scripts/process_documenter.py": "2cbf8c6cc7d11ac25d42dc5053770d1eefe4b339c516b9226e72999744ee144d"
+      "scripts/bottleneck_detector.py": "f578bf5305193468d9cb0b452eb1adcade33edcbf57aab1bb110100fd881ae93",
+      "scripts/cycle_time_analyzer.py": "48cacfd80cfa93f082d9bf9927ab2f2fa8a917cb3b2ba6b4364d30c52ad66494",
+      "scripts/process_documenter.py": "4201226aba15f5e7f14d18948efbda944abd186ec6aa6aca18addd300ec4fe01"
      }
     },
     "procurement-spend-review": {
@@ -1611,14 +1619,14 @@
      },
      "path": "business-operations/skills/procurement-optimizer",
      "shipped": {
-      "SKILL.md": "938aed17941c6933c0b2381790d105ccb10680a6f4c72f092481d7785a862730",
+      "SKILL.md": "92125d1aba8fc67d257c86012b3f0fc4eb58e753d5b512b7c240395f488ae5d1",
       "assets/spend_intake_template.md": "f8c1558fc36d2cb797213779570fd7ea7f3874b249982d699ca66d90f9463499",
       "references/procurement_anti_patterns.md": "0e0e7d35f3ff2990f0c6ddb2db78a394557fc8d9c742f9bd4e1c3c64cd41c8db",
       "references/saas_management_canon.md": "240e0eb1597972bc1cd4ad1bb64321f7c796bf7b5b2b0bc5d04e5110394e5d5b",
       "references/spend_management_canon.md": "87fa0f3703b4f1221e0bf01fc41ddd04e28f8ce8bb97a4dd7d33f1b03e9eccb0",
-      "scripts/purchasing_cycle_analyzer.py": "edd777baec057c336b9ea4d80069cd3f0b48763ed3b6c0036576bb7acbd983f4",
-      "scripts/spend_categorizer.py": "cada266be1b811418f5425107a00cf3f3b837d714f7531ddfcea059ad0dac15a",
-      "scripts/supplier_consolidation.py": "4918bbc449936220818c7415f329c45e3f72cade513eec1f21710abfdd58eb3d"
+      "scripts/purchasing_cycle_analyzer.py": "afd6be5915d8946ac85f214e51c55cf3cfb77db6b9ae7d865dc6db28136a1e15",
+      "scripts/spend_categorizer.py": "ac68bccf931014013c624c8c2c609e529a3a35a8328a88efc651b88c781fd25e",
+      "scripts/supplier_consolidation.py": "7cb30dc17257dfd197b32b2e79296c20497fe3d20490944df8b476584542a88f"
      }
     },
     "prompt-evaluation": {
@@ -1634,13 +1642,13 @@
      },
      "path": "engineering-team/skills/senior-prompt-engineer",
      "shipped": {
-      "SKILL.md": "b1d0af7558ae5b4d7abc97a59032c3d4f2238520d4b9170df6cb063e1c2a1491",
+      "SKILL.md": "654fbe0cc77f7ac426c7063a5985950c5e4dd1bb668dc789c5ec2a301b905b09",
       "references/agentic_system_design.md": "91d1aae4ffe031f35b88ffca7c011c3187d4b231ee8498658c290e6788da1f3b",
       "references/llm_evaluation_frameworks.md": "b87239c5178c862ed765d2759044a86cb939b8f5bb27c188008d9773c0d94ec6",
       "references/prompt_engineering_patterns.md": "bb41e54ba7a049defb7722e07072af2baedf536689f8c346a0bbad441be10461",
-      "scripts/agent_orchestrator.py": "5db98fffb31dfa384a20981e6ad1a7938607194cfd3b49169e47808805c9cffe",
-      "scripts/prompt_optimizer.py": "cbf0beead6af85424ce3f750a12110f56b06b2996713fc7f0d2aaa12b72c6eab",
-      "scripts/rag_evaluator.py": "bf4593989f2b805221d421d5f4f3dfe843a90d5bbad997a05e28777469e87089"
+      "scripts/agent_orchestrator.py": "c51ad1ca2edc2f1ae743aa6a348b6a8c64314b289a578e04fd411531d6adbf8f",
+      "scripts/prompt_optimizer.py": "b61aa0315ae345046d65e50914f48f68d06df41f0dde53f87daf47561e1939e9",
+      "scripts/rag_evaluator.py": "86ee1d9ddd69ad1701a4f4d140bb72e9cfad62b0c8d4abd08178af5c8fa7820f"
      }
     },
     "prompt-release-process": {
@@ -1701,14 +1709,14 @@
      },
      "path": "engineering-team/skills/senior-frontend",
      "shipped": {
-      "SKILL.md": "5fb02f884233b6842ab1f65de41a27e742b583d534786d7855d866a58533a33f",
+      "SKILL.md": "deeffa8899cc0639c75ffaeaba0468d8228f4a7a6d9c5be8c292d86e78b10f3e",
       "references/forcing_questions.md": "e6e53c7f7e2d34ae323bf3cffa47d891d2215643a39ff4c4e8e439973f04e939",
       "references/frontend_best_practices.md": "d61e48b0831e71088d603fc2c78aec2ecaf0d446e6435ef100610fb53ab4ab7a",
       "references/nextjs_optimization_guide.md": "ad7a0549dbe0a6d5f66a4220cfc0ad9f0fdc7aa912069c70afefc9a460a39399",
       "references/react_patterns.md": "995b5833543dae368a017e9afd1396d0536ba10a341010fe3639887be7d2bd82",
-      "scripts/bundle_analyzer.py": "5e0e48a17b216094c219df1abd29ef3b4a1ef0f727179dfb7d003f2777ed9f95",
-      "scripts/component_generator.py": "b4f579b7086f4c327cd944b3a4b6ae25390a1de2059ed62948424b602ce5296f",
-      "scripts/frontend_scaffolder.py": "d5e846e87244ed771f2d70319100b1b1546cdb5e06399c4337aae217f599d0a7"
+      "scripts/bundle_analyzer.py": "cc52c65ce547d7fa9d9078021a0a5d2f18efa9493b54c72e21028c9e2a942f58",
+      "scripts/component_generator.py": "a213ebd19e3b3b6fbdd8a84b377969a929b75aada29a50e74106d766a13eec2d",
+      "scripts/frontend_scaffolder.py": "ee102edde08dd6570756df823484fb78b62ab20bf1a200baa5efe39af363430b"
      }
     },
     "react-test-suite": {
@@ -1724,13 +1732,13 @@
      },
      "path": "engineering-team/skills/senior-qa",
      "shipped": {
-      "SKILL.md": "fd257b3b5a2b63dfb147d4ccbe6cf7d2d9aa0abfcb4457c723c415401de9ef23",
+      "SKILL.md": "d74c043eff8ca19607cb29ddb8256074e3b5306b8eb23742adc135e8db1daaf0",
       "references/qa_best_practices.md": "e9a7bdd184e7fc00a0222d9e3da728ef43ce7cbd17dcbbbf97e3d7a8156ac0db",
       "references/test_automation_patterns.md": "dc2805ddada2949308e934118d8ef473f3efda378882cac4a2b90fd9c0cdb382",
       "references/testing_strategies.md": "bdf0e5f53152c09e9944a79d7e239b1c89e8495a20f24aac7eca0ce58b22020b",
-      "scripts/coverage_analyzer.py": "b7aa779998de2af639214b042a5874b22ce08cd639cdde414923eba2f5c5c169",
-      "scripts/e2e_test_scaffolder.py": "cf304dbe781be691cd36b1c8d58a4729cefe695bd989b5b7d14e470efffcce57",
-      "scripts/test_suite_generator.py": "18c00839fb053623817962bcf64244deab72c8dcce720f01e378a918755b7754"
+      "scripts/coverage_analyzer.py": "cf0fe190711b2897e2cc5b668322c8c9e1e05377713346efc8cbe19469243536",
+      "scripts/e2e_test_scaffolder.py": "4393b1d44258dfc519c47f1ce2f2eddb1e2f246236bd0501eab4c5f3a8d91e0f",
+      "scripts/test_suite_generator.py": "3b67811a5007ec8b17af6d8f2c814088ade62a91de2a08127831af1dd341a2ea"
      }
     },
     "release-notes-and-versioning": {
@@ -1745,12 +1753,12 @@
      },
      "path": "engineering/skills/changelog-generator",
      "shipped": {
-      "SKILL.md": "35509ce7321784e42e688f2acee943fee81b02a65c816b274a7daa6b3f7bb9ec",
+      "SKILL.md": "a93b1c190dacfc76eb5a1f1c684e16468cf8c8b2329e9649161751e6a61267bd",
       "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
       "references/ci-integration.md": "c3cd51335585c8020d8fcda3d1a82535e3642d6df3a6d9d3a7b9e7d124d0f5a6",
       "references/hotfix-procedures.md": "38dfbe2a7da61f5556042d9e8e02874890cb7bc0b0f15a801de9371d9d9cd2d8",
       "references/monorepo-strategy.md": "9ec17f96f43f9892210e0c84fe3e32a5b60af27db8b88f7bcc732b9b8bbd920e",
-      "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
+      "scripts/version_bumper.py": "76ebc2ed70e8c06d87e79f58b786f3b76b6635e1e12cbbb8696594cda6e3fc9f"
      }
     },
     "rest-api-design-review": {
@@ -1767,8 +1775,8 @@
       "SKILL.md": "e86a83829e2edb102187db0987bdc64ec5c33e9daddd6c413c43b131bc1b86b8",
       "references/api_antipatterns.md": "60901c132668746265cc74779ad36b9faf8fa3fe11787a68fa6e128a159d38a9",
       "references/rest_design_rules.md": "a69236c8fa395100146c74255f3e43101021b7730acfeb03aa17872d02b05bb2",
-      "scripts/api_scorecard.py": "a0df19fcdb7d4c137d75800d05475f47cf4fede77f33ae21bddda97c8efed302",
-      "scripts/breaking_change_detector.py": "068d4bc0fdab0009f4140baa19e02bd4e255a9ab39c6704f8e7e73c7a550b3fd"
+      "scripts/api_scorecard.py": "fda14a23097524ef8c0c736406842ff8cc5ee2ec4a5e90e90be83610e50e0a28",
+      "scripts/breaking_change_detector.py": "1d6674aaaacc143a7d5d7d36f99da10117735e103b8a3f959616e8de43f88620"
      }
     },
     "rfp-response": {
@@ -1785,14 +1793,14 @@
      },
      "path": "commercial/skills/rfp-responder",
      "shipped": {
-      "SKILL.md": "3be2331e9bd6697661fcf51ef098fd9f6c514827ee0d7d04b5b05215161884ad",
+      "SKILL.md": "eacfa9e29ad61f3e742cdf53fce67003264fc292d35117e448804b45c56d1c05",
       "assets/rfp_intake_template.md": "e530f70ebddac245394f351cfe2c1f6a06d2365497350ed4f2efc86d41352704",
       "references/rfp_anti_patterns.md": "482ace936ca2fa53f182045ca22aa2decc70fd668a0c1c5b5835f3553b687d49",
       "references/rfp_strategy_canon.md": "977e2ebe7b21bb27a35f935b169a610d7b600f82788638d5749adcab16a0671e",
       "references/shipley_method_canon.md": "0b8c07aa16df5d14fd62f110b60b9b8b587a94e056237bd06b2d58d5c6552709",
-      "scripts/response_drafter.py": "cf2a34884b86f7e1d97961ed9847f739cbd53f67a6e1ded04adae4df34cb3d6f",
-      "scripts/rfp_parser.py": "cc6dca6cdddcc9f0d083fb44bd600e4a9e2bd82de17373bd4afb647faa81e568",
-      "scripts/winrate_predictor.py": "e494d317a491c7609e4afcb7b1c293b23ea5fcb4d0e2c3b112016c7dc568de6a"
+      "scripts/response_drafter.py": "86d04b2c0551a6434f084ea098c0d302d4128dc008ac08436a71025c2caef56e",
+      "scripts/rfp_parser.py": "4b01fc8d22b75c937a6d048090d88b1126f5d1e63c08ac202442cd35ac96147f",
+      "scripts/winrate_predictor.py": "76605f5eeaefb528a63636ba807d8173c5b1b189b3bd4f61a637cda198b38631"
      }
     },
     "saas-metrics-coach": {
@@ -1812,9 +1820,9 @@
       "assets/input-template.md": "235fcd9768c07b96baf32a34eea747d2647515dc4da067cc9ed5b0c61e1077b3",
       "references/benchmarks.md": "c06584d2494a41710f7ac6e16bf878742078413fa17a3255a94e7dd094af2c0c",
       "references/formulas.md": "df7acae541e96cb5164329e63aa1a4fdd9f67c32bf68a88e5f58ac07604497ff",
-      "scripts/metrics_calculator.py": "1bfcacc27aca6699cb955ec0dcfbad22bc5369617228b4744a8e26f1e4f176d9",
-      "scripts/quick_ratio_calculator.py": "f4e2c3e92dda6bac37ff5f1ea1b0e89c36d925df766e030265591eb20f03e66d",
-      "scripts/unit_economics_simulator.py": "db951c9c1bc6dca35c94ea0c6cfa7d02592b31b14e1b40502285f3ef131b0f45"
+      "scripts/metrics_calculator.py": "b8fed7a0891ae174ebfac14d2310cd02ec8998758aa42ba41fdd49d961f808cf",
+      "scripts/quick_ratio_calculator.py": "ce4b01d5caec5a62ec68a6bffe9168c78a7a1267aee16fbb2808dc9a431aaa8d",
+      "scripts/unit_economics_simulator.py": "dea4df3fe6e25a3fc5219fe7e17e2867726368f8982e08f34dd0571bbdbe65fa"
      }
     },
     "sales-forecast": {
@@ -1831,14 +1839,14 @@
      },
      "path": "commercial/skills/commercial-forecaster",
      "shipped": {
-      "SKILL.md": "854ff3cd357b676d1d389cdf5a4a5106ff12b868627a3e55636658004ef02335",
+      "SKILL.md": "4e51d5a10db027544ab1d02acfd1cbedb1dd0b4b32bd43c99d189238c915d7f5",
       "assets/forecast_intake_template.md": "64d49eaa2ee728a020126ace8c245c00d8f3ce48de7416f576c863119cc0d514",
       "references/cohort_analysis_canon.md": "10384663b78e292d38dc56f31cc78f0a077daf6a322549117bc0c8b6b0e02fb3",
       "references/forecast_anti_patterns.md": "7605fc2be55955f0af98a9cb7e8e0191b037c9392b9110dbb666f18415755d28",
       "references/saas_forecasting_canon.md": "a751dddc4834c9bc0724dc646027963ec611a8323b481504c9a006c07c1ec5d3",
-      "scripts/bookings_forecaster.py": "4156dab94903425c733b6a23231b7eb82a6ce0ee9f6141c5e7c2aeb0a5d65f90",
-      "scripts/cohort_arr_projector.py": "0499539e482214ab8cb41462df7799acf39b4fa2ce1d47ed1569903b9dfdb2b3",
-      "scripts/funnel_confidence_scorer.py": "a1a1ec977fef3a8808f2f71a943538d29b3b0053ceeb3ed5d26e6d6fff212062"
+      "scripts/bookings_forecaster.py": "f723d86e76f86b7dcea119effd408e2e8f0d2e6558fcf82629f44180b5bed89e",
+      "scripts/cohort_arr_projector.py": "f2a2b3f57cfa10daecce8c5d070f3747455e936d54849f490278989c5310b38e",
+      "scripts/funnel_confidence_scorer.py": "dd0f1063398d17312a2ec75cec7e3e0eaa181d4c34952d636a51c3e02172fb94"
      }
     },
     "scenario-war-room": {
@@ -1850,9 +1858,9 @@
      },
      "path": "c-level-advisor/skills/scenario-war-room",
      "shipped": {
-      "SKILL.md": "1c8af91021fac0594e7806c9610b64ad405e7ceaf17f0fe2bb2c3061ee88c9e6",
+      "SKILL.md": "0bfe98d488d86702863cefef74994eb6d379b9a93d75ccd4c07d46b158886b20",
       "references/scenario-planning.md": "36666ee887908386fb6b835749e98ffe16ea7989c4189128b99de3f4354e6944",
-      "scripts/scenario_modeler.py": "7fcaf02add160d8edebf2f1af857afa2fde05a5b7aad599bba0f4294fa57729a"
+      "scripts/scenario_modeler.py": "7c4e134a68752e0e0c68a00fb7a9991229c69c26e6e27882a3a91aba1b478544"
      }
     },
     "secrets-hygiene": {
@@ -1878,9 +1886,9 @@
      },
      "path": "engineering-team/skills/incident-response",
      "shipped": {
-      "SKILL.md": "7056396e1763ce2f8c7bb2a0c98bbfc912c17a12917d5215a329c6f6836962ea",
+      "SKILL.md": "ddec9a8c800b2d16021e3a054b2ae4b53f7c8d79284b51a400acc9dacd46e08e",
       "references/regulatory-deadlines.md": "4c06542ce44b2b0feeefd4ca2776e53004a188f53b8b7dbd6a78cb5487716dcd",
-      "scripts/incident_triage.py": "6439647478bf6bcc302b10aaf05026bc3e0b18e77e213333709fffe2b221e9f0"
+      "scripts/incident_triage.py": "a4f96178c89e4166af1bc03744089833c17db88951340a6e15917bceac0df3fe"
      }
     },
     "service-observability": {
@@ -1896,13 +1904,13 @@
      },
      "path": "engineering/skills/observability-designer",
      "shipped": {
-      "SKILL.md": "16123115f693404016b821b9584ffc85f5e3914bf15c8613a990ddf2119bf554",
+      "SKILL.md": "c7a56e1b606dc8d1aa7a6f668b9625e60461f9dfa8fc84c995a72f096f14dc27",
       "references/alert_design_patterns.md": "257b29ca6bf9acc7535d1222e7ffd1455710a34862e1a75e19943473672d6382",
       "references/dashboard_best_practices.md": "b9215f45b7fe10912532e4302ed960e4554d85678ca0a7603ef7c8a06b6726d6",
       "references/slo_cookbook.md": "6fca3afda3ba7f0dcf1e3184ccf6f1f01e938d59deca7ba873a7540a099efa77",
-      "scripts/alert_optimizer.py": "431ed4133959dfefe1450a0148d350e184c952913328341ba2c9f75f61db253d",
-      "scripts/dashboard_generator.py": "b20f90846c06e7c9dcad77b725cb2824f4de8c83263673ebc4112e3c7ad7c3a0",
-      "scripts/slo_designer.py": "faf0fe96523594bee2aa3a3732e08bc0fc4d593300f71e9f851f66ed91ec09b4"
+      "scripts/alert_optimizer.py": "c6277c579a2763a55d6f0b4a921d0dbf1371df1dca8377801117d4ed7e5154ec",
+      "scripts/dashboard_generator.py": "2474b70bbd1bc1823c3204d06e70f85b8415d6226187e9e9f0d8f500aebac196",
+      "scripts/slo_designer.py": "da338619c31021ba21e0c33b2b83ef5c494a58131efa5a241bd6bc8201042a3f"
      }
     },
     "session-handoff": {
@@ -1950,15 +1958,15 @@
      },
      "path": "engineering/skills/slo-architect",
      "shipped": {
-      "SKILL.md": "8b113c17f89558fa91a77d4694a88e96432711df5de30bf0611fe03bb057295f",
+      "SKILL.md": "438924ce59f4cc3704abd37a256d1acc1dc8a14c210925200ed86e3bc8002b5c",
       "assets/error_budget_policy.md": "14ad5e7d47c71b54e92f74ddf6b37e0f8ee7c8c3768631e3da06fd7106688cad",
       "references/composition.md": "c7512a43de6508b941d7dbd49cefdd5d798e2bc252bd7964fb637aa75a067fd0",
       "references/error_budget.md": "c8ea82b0da087c95e5b230b06e2fb79fbc34598ad1ceec21400e0a985f75e121",
-      "references/sli_design.md": "9a3015a3e4e1499bbff56e29aec39fcbc94628453d076295a16445899ac92a47",
+      "references/sli_design.md": "69176f11be3371c701c8818f2a7c882256ee22aed3cf37122e2df47209272b32",
       "references/slo_principles.md": "5a99f431d9d62bee701c60bf4d2968ec4bb183455a4a1bc4c3a354af24640cf7",
-      "scripts/error_budget_calculator.py": "d21930618cee371cbc5c13153e09bc69a7222b9c7eea626810b5c2a13fd6351f",
-      "scripts/slo_designer.py": "c38b441e43839cfbc862de4f40d99c5a25b9efa9960f6a32f74a3e91503b9f25",
-      "scripts/slo_review.py": "edcda8a19e081baff6b2e47cca850d7ba964f8b8874d51982e7ef45395b253ac"
+      "scripts/error_budget_calculator.py": "fb530468c7d32015be4ea06a8c00088f189b57ed0fcac39d4857b00a8da441b7",
+      "scripts/slo_designer.py": "565953407e960dd204ac5fed6e2861b0eb7da301c24268737c1c634fa02aae3d",
+      "scripts/slo_review.py": "66de079b33a4ed84339c8c04a94db3398e7fdfabbb57df3d0f76da60cd517a78"
      }
     },
     "spec-first-development": {
@@ -1978,9 +1986,9 @@
       "references/acceptance_criteria_patterns.md": "63c7f023c2138558b2b135bbd2c3a454bff0ac0347cee31de10b631cc110660e",
       "references/bounded_autonomy_rules.md": "f590fd8d685ef9dace4dd1a72808815b4cca25163b0cbf340e42f923f2f001c0",
       "references/spec_format_guide.md": "6625e272fe216dbf7e673c0da925c77bf6a55bb366321126a0829dfc0f52ed19",
-      "scripts/spec_generator.py": "28ef547c2c88c4449654e3ea1920b68c802ee79ec8fb5c3c3e0261dbc24c68c1",
-      "scripts/spec_validator.py": "b468c0417a4f3285a12e4cd502daf5eaa4430c64796255f31de4c621f8c576a4",
-      "scripts/test_extractor.py": "df459a7528dd4787f8b3111fce789620331aa42c690c6de9258667f4b7ca4fc7"
+      "scripts/spec_generator.py": "890db4bdf6cc806279b3dbc96555cbe4aa35415dbab7e53276edf4bc87e3230b",
+      "scripts/spec_validator.py": "50509b078c89410cfeabca5e2108850621501d7c41978d64f14292d4efb842de",
+      "scripts/test_extractor.py": "30580e8b350cda4ab3231f2feac69e6bcbf017ef549e16b92e2550f16bc0582d"
      }
     },
     "sprint-analytics": {
@@ -2000,17 +2008,17 @@
      },
      "path": "project-management/skills/scrum-master",
      "shipped": {
-      "SKILL.md": "006620b237ea82610d40708675fd17cb412a30de1c079980bd93af9644857567",
-      "assets/expected_output.json": "7fb7df9ae6f922897cae12a65b074bad53d792d32905cf1077046d25972d0e08",
+      "SKILL.md": "fc7a72ca64476e71bb3595ba154ce7a0b8394193388b0023a68805ec19bf467f",
+      "assets/expected_output.json": "0d6c1dc8d31ad519be9cbddc29a95931029acb5b704d51b37c779a8ef27b331a",
       "assets/sample_sprint_data.json": "820c27abb44b332aec5b0be26228a9a6d86498e82968f24a657a6647be483929",
       "assets/sprint_report_template.md": "61ffc8bc8612db3ed6e149b615042f74fdfea2c22175032f2370ec079a57a508",
       "assets/team_health_check_template.md": "b51dc992b561a7722a84936b4f6bc3dbe2585912769874514c59001059dccf52",
       "references/retro-formats.md": "046b6d33388d61192e8f7f029b3c967dcc5a272bfd3f723421a1f7d42e6853ab",
       "references/team-dynamics-framework.md": "52e31057ab3a10648b07e44ab5f6440e2a219e895d5f93ed60e6c386cc768a54",
       "references/velocity-forecasting-guide.md": "b500842ec2e63c0846187a347db5ea74dceacbe399afbd0e97bcb69a54529b47",
-      "scripts/retrospective_analyzer.py": "fa2348001f4462978840e0ea0db8f245ddfaa245abaadb22fbe2fbd0e8c44c67",
-      "scripts/sprint_health_scorer.py": "ef543801c7b1cb32baac987614ebed7809fa796c2333b39d200e9b98e9e11eba",
-      "scripts/velocity_analyzer.py": "37ae98be9645d652cdc4a8c49d03532ab102e3c67cc71154f667b159a2a1a078"
+      "scripts/retrospective_analyzer.py": "5856487d95f8ef2f9eb4a83f069c96795c51229e6e8a0b9ce7f6e138ee8590f9",
+      "scripts/sprint_health_scorer.py": "ad340f9191ba90c03dbe429ff4f8dddd507b3ac00966815ab6e98bc0d8a44b4e",
+      "scripts/velocity_analyzer.py": "fc5168ec926e50d4ed4f987f7d981f5d99ae644b5e391ca6d5938bcf33044d00"
      }
     },
     "sql-query-tuning": {
@@ -2028,9 +2036,9 @@
       "SKILL.md": "438029ca1329fa8038a8b39520530cfc64e0f688a937654778cfa1788d6cd7dc",
       "references/optimization_guide.md": "2a945ee88b666c146a0a1a9cb15ed3202239e8200f7d07127a83facdc0c79b55",
       "references/query_patterns.md": "ad0ac06f52f3f326b6a508d7c29c467627a69e733636d64b42b9425e5d9f43bf",
-      "scripts/migration_generator.py": "b2270d03b468dd0856c8eabb6ad200f5102dd2e84265d3f3b1571d68298003e3",
-      "scripts/query_optimizer.py": "94f726dc8b1db6cb33365cec0e24dd1711eb85dc1a03b68a86fa7b717b8aa461",
-      "scripts/schema_explorer.py": "f57626eb38a0aa56ac6c95540c1686d224d172f68210acedb04004b26275bcaf"
+      "scripts/migration_generator.py": "4746eaa274ad1758e8cc5b3b541fc038faa531766812a243da35a805d9ad7714",
+      "scripts/query_optimizer.py": "e469ff1ebf3ee6f21254d20e8c5d210da0be7dcb58e3ef51997361c1be9db4e6",
+      "scripts/schema_explorer.py": "3ee15dad522de983919cc78e93a0cad73e3235fc44937ff95134c8e25f085660"
      }
     },
     "startup-cfo": {
@@ -2062,9 +2070,9 @@
      "shipped": {
       "SKILL.md": "7188453079c56f1fc6880efc5b994a8c5f925894f7947303448491575fd65552",
       "references/statistical-testing-concepts.md": "b62c368742be512f615f70febdff8c74260be8b7d46cb49d92cf223b54a58e8b",
-      "scripts/confidence_interval.py": "bd218701dd3c5890f75b3a14e3cb197100dc28f5b81368593e25d614f96fad73",
-      "scripts/hypothesis_tester.py": "0401053610880e2fa796e5190a8a7a4618b4ffef0552a67f5418415e02dfd75b",
-      "scripts/sample_size_calculator.py": "d4ac0454e2cfaabf67a4994bfac15c60f47b26cabb75615f42ca7437b36fbc19"
+      "scripts/confidence_interval.py": "d8db56e33d0b37f2cc56fe776936b8a5154cca8f128ca5c3d1e403f8a6098f48",
+      "scripts/hypothesis_tester.py": "9b10a0e609e14412241edb4a5b85fa21c21c154c89c1de15c00d5b06deaf2e87",
+      "scripts/sample_size_calculator.py": "926bb53a51add5cc2542efd7fcad04d58ee56227f144ff86594735bf7ab76ff0"
      }
     },
     "stripe-billing-integration": {
@@ -2100,9 +2108,9 @@
       "references/deflection_and_kcs.md": "b1b9c990489add05744d9f2a5bef7844c1d50f98345ab1694daa6d62749fc4de",
       "references/sla_design_and_measurement.md": "168dd20681913f765f3326b845e808989662199d289f37d44432e38c88a786db",
       "references/staffing_and_erlang_c.md": "2bff16782dd2c0e4edd519c786a70cab4dedd616a0ec5a48bb18e9f14dea04e7",
-      "scripts/deflection_finder.py": "f7f687a6058c336e5f38ebabb9fc809a5f8b87203e097d39412781b329910a2e",
-      "scripts/sla_check.py": "dd8ab7e96cec36a89d99793ebc36b159c27375418385efbb0e2ac8256b87d84c",
-      "scripts/staffing_plan.py": "00c7376d814600a86b4a65bea8acd1dded884460797c11bf5af2552c95650b83"
+      "scripts/deflection_finder.py": "b42f2d9e2a48c3228944b3891821fce1eb41caeb64a609dbe60057412f48e3b4",
+      "scripts/sla_check.py": "548da8dab32a0ee081cbdf3f4dd794aec9ee6c9433a6b1c6032df67710ab3172",
+      "scripts/staffing_plan.py": "b0455d84c3e29e765ba6771cc18c154a5b0be8d483905277ed455ddce34debb5"
      }
     },
     "system-architecture-decisions": {
@@ -2118,13 +2126,13 @@
      },
      "path": "engineering-team/skills/senior-architect",
      "shipped": {
-      "SKILL.md": "55326ba904f3eaab55cae44ae178e33fec6f9f0a7076166e5bc984f75e25d5a5",
+      "SKILL.md": "143cc97b642588d3cdac9469621381caa0acf0761079c832335e44d192a11be3",
       "references/architecture_patterns.md": "29f2f8549551551da428181a3e728df6fb076f52760b6f82236b8b9ed7292ded",
       "references/system_design_workflows.md": "aa88778dd7ef7a18eb71943310c348b97bf044cbd62bc7251941c8716feae260",
       "references/tech_decision_guide.md": "a6a322d7199aa534640d0ede61431fce0e8232a4bd19a3d9a93c30920b58d51f",
-      "scripts/architecture_diagram_generator.py": "53b8b0c24065f34b4f21ce15eaf551679670bf5d9e4f4d201c3253e0fabd7b2b",
-      "scripts/dependency_analyzer.py": "bce84d2dd0a2b6d6034356f01c30ee5fec51a1fa13e7c617bde53eb1d61c2145",
-      "scripts/project_architect.py": "f421cd71f7ee790e292c44a29656b9b3f38bc93126a894e2faf2fed6f8aa1aab"
+      "scripts/architecture_diagram_generator.py": "0db022f4ef0e6137167c379669ec8b6f110f7975de203d31587045ae1bad1db7",
+      "scripts/dependency_analyzer.py": "14c297914f96036961b92c32000c137a3f3e1146cde4971d46211d4e79ee3d79",
+      "scripts/project_architect.py": "f59ad57710ea18d0a039c78724e1e9cbc67604ab66a5e6f979c6961672c6e7e4"
      }
     },
     "team-updates": {
@@ -2161,16 +2169,16 @@
      },
      "path": "engineering/skills/tech-debt-tracker",
      "shipped": {
-      "SKILL.md": "aacfc1148f7d502fa9c62d3f81d5bd29a2ae94cdc950c60f2c187ae3d05ada48",
+      "SKILL.md": "58af53dca726e4d065d08ce6365a835382367951860e89f12f6665465359c854",
       "assets/historical_debt_2024-01-15.json": "4ae4f44c2f24068165a96b5f9fd058416c852c0d4eef62bf2db835c762e3ca70",
       "assets/historical_debt_2024-02-01.json": "b6c65b533b005bc3c4b7cbe5efaf8de07f346424e3a5c055d8b5e6eea142277c",
       "references/debt-classification-taxonomy.md": "00e1313c2d253043dd49d667df07c6c65062b4c68ec0478f6cf1dda311a70713",
       "references/debt-frameworks.md": "b2ab53c522aec1ee88b3a1a25f37cfab828bad43705e9cabc44afcd785d5d5f2",
       "references/prioritization-framework.md": "03e47d8e96c6d70a18b1583c4d7e919154c8180be7f03edf70dc9a06dc56f2ea",
       "references/stakeholder-communication-templates.md": "13f9b1812ef6baecce883b82fbabc1f032e0e5f14d06cadc33c13f719b9243bb",
-      "scripts/debt_dashboard.py": "3d5d7b519fc6038453aa0d9461539ff44e5e44a489b0de5e435006833541d345",
-      "scripts/debt_prioritizer.py": "ddc579908d5205654ec4f0c2b90e0ecc71a8aad92dbc289396a5e2d414290871",
-      "scripts/debt_scanner.py": "a68ff9ad23961d0878c477e1ee4efb025ca547ce8f278ddefd334e8fbc9e1f92"
+      "scripts/debt_dashboard.py": "1b1e2cdd4bfbabd927ffaf88366f91771b155c64814a6be4b09d00d1c1e6c90a",
+      "scripts/debt_prioritizer.py": "fca1baa1eff700bd4eaadf710df479c12c2032f442b0cbefd368786adc4e410c",
+      "scripts/debt_scanner.py": "7ad8b4d154fad3d2693242c676d9824d5d09bd8778b371244e8ab0cdea41dcb3"
      }
     },
     "terraform-infrastructure": {
@@ -2184,11 +2192,11 @@
      },
      "path": "engineering/terraform-patterns/skills/terraform-patterns",
      "shipped": {
-      "SKILL.md": "b43e31a7bf5aac41046f9e0f456b0eb80db8242ea7f8d0f5ed843d146eae2d8e",
+      "SKILL.md": "cfaa748f4da7f702bbdd59811ec904090dac1d660faf8204ecdf8217c1193306",
       "references/module-patterns.md": "d75ccd64948b6fa9d74deb6b23eef3ca3a83939eb39502cca30ef0ac476af67f",
       "references/patterns-catalog.md": "c26cc5a8c2bca0cd92403aae2f39439443e7d739fbbb194ca6e6b5ae2a219397",
       "references/state-management.md": "837ecf5c34bf0344d7b99acade9b1df167d63adcab22dd965d0c562f0b4d35b3",
-      "scripts/tf_module_analyzer.py": "b191076b4b1566bbcb0601b230a467a9d56c32aa707b9055e674224a44b94847"
+      "scripts/tf_module_analyzer.py": "e10d506b4607f03b0e8e5d76c3f3a74594d525c7a1013adb095827f5b9ea1ae3"
      }
     },
     "transactional-email": {
@@ -2226,9 +2234,9 @@
       "references/generic_ui_defaults.md": "6412f69eea135388ba2a37c2ffcf2e1d593b4cd03124aff42aee931e396bdf90",
       "references/interaction_states.md": "b23a0cfaaa933d69e0a42980ca8f0d79639a164ff82b6e5a02d818dd65e8a5a0",
       "references/rendered_checks_wcag22.md": "f1e21a1db2195dab64623223d284d304a9c566dd4c74c4b417d6cbf0c51158f8",
-      "scripts/finish_lint.py": "45f3dd9dedc26cfef562657a46b0d88f98888410a04cb09f19ba0b3c1fd7e297",
-      "scripts/rendered_audit.py": "7927f4869fb2ca929e89ce3ca1aa47f7ce94cfe982213d98aa8ebe702b30eee5",
-      "scripts/state_matrix_checker.py": "9a227e7f3e8031faf71a56f2f46f7afc3c08ff72a34ef6c4bf297175c9377256"
+      "scripts/finish_lint.py": "5f2123dedaa2266c5517535f5377d95b5a88b019d1483d03f3ca5ef32e5bc53b",
+      "scripts/rendered_audit.py": "600dfc49373dc8e0f0c71e6bbad4372339a22ad53d9e65d53d370f989152b93c",
+      "scripts/state_matrix_checker.py": "fc63bd457148979bb56cf01b5fc7cc42ef7bf954cfd16303f0a7edb626415e16"
      }
     },
     "ux-research-synthesis": {
@@ -2264,7 +2272,7 @@
       "references/firecrawl-technical-guide.md": "945f9edad38ca1f13978ea8cb6912f7ff5fb37f3b620a9ed8987eab9662aca93",
       "references/local-extraction-patterns.md": "5ea0e9f71301cf9a5b7d4f717de693139bc6c8f463ded1a0413218ce81baf6e7",
       "references/scraping-ethics-security.md": "0d5261c6a0f4facc8c5b87a47d38958fe232c90494f69a0644312c53e968852c",
-      "scripts/validate_extraction.py": "82fe72d5cf8881bf7991a619c792ac7bcd12c876d8def63ed76160a2703f339f"
+      "scripts/validate_extraction.py": "fc5816249244057b9e024205bc574b21aa60786fec7388acba3bf062d24c64da"
      }
     },
     "zero-downtime-migration": {
@@ -2283,16 +2291,16 @@
      },
      "path": "engineering/skills/migration-architect",
      "shipped": {
-      "SKILL.md": "faf615c73c507a6ece57ba3390ca4272c5afee7a2d6c99e65087d627e3ffe57b",
+      "SKILL.md": "ba7e5f8efb33e924d55e94acf14bddb76d5e1f60152c25a03288db93b1e36daf",
       "assets/database_schema_after.json": "4084b584c3fe328c4f0d70a1c1bcfdee08d392bc3b264b3cfbb06769ca1d3362",
       "assets/database_schema_before.json": "77c0979da2c460aedd9c5b9e094ecdfa9d4a9826503af9113e82b8b8e23ed59c",
       "assets/sample_database_migration.json": "4061dfddb70dc6713e53c38603199d2c02c5c21204a4b9fa27dab2e060bd5892",
       "references/data_reconciliation_strategies.md": "aede8a22789a7f21e881f56a996b7bdbd6588d67e73e09b5dc04c40b1b6c25d1",
       "references/migration_patterns_catalog.md": "b7844ddde251f778e718de966047d3b769fe635b9c6e1f2fe99f77956946c338",
       "references/zero_downtime_techniques.md": "182d357f6756d1b3053af63627f0e0717b89bfb77e2f8e0d08b657fa55bf6c56",
-      "scripts/compatibility_checker.py": "b78ed4ba2d954f38f5fb5f52ebb1cd9819ca7824f60021ef8d2dfeb89687d565",
-      "scripts/migration_planner.py": "cc8a1b1042b9e87fb0ad1ab42fb5fead90175b69d34bfa5d14ad025e539d7aaf",
-      "scripts/rollback_generator.py": "5ee0ce71dbd4cd8a134ece4e5c282f7ceb860164431ca5138bfa4996eba372eb"
+      "scripts/compatibility_checker.py": "c78d7ce8717cac8c6293a1eccd8cab9ab94a9782b7d28be09fd8f4dbfd5ba61f",
+      "scripts/migration_planner.py": "04cfaad83da1ed3b4cc875b982d2a269f29c288c8ffc4332fd8a4792669a242d",
+      "scripts/rollback_generator.py": "3e00d83c98e9b3c5565208b45fc4030642ffe000c7778e50530bfd7b70d920ce"
      }
     }
    }

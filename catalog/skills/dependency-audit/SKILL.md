@@ -63,7 +63,7 @@ Prioritization: security patches > bug fixes > feature updates > major rewrites;
 
 ## Scripts (accurate capability claims)
 
-- **`scripts/license_checker.py`** — license detection from package metadata; compatibility matrix across 20+ license types; `--policy permissive|strict`; conflict detection with remediation.
+- **`scripts/license_checker.py`** — license detection from package metadata; compatibility matrix across 15 license types; `--policy permissive|strict`; conflict detection with remediation.
 
 ## CI Integration
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 confidence_interval.py — Confidence intervals for proportions and means.
 
 Methods:
   proportion — Wilson score interval (recommended over normal approximation for small n or extreme p)
-  mean       — t-based interval using normal approximation for large n
+  mean       — Student's t interval
 
 Usage:
     python3 confidence_interval.py --type proportion --n 1200 --x 96
@@ -17,6 +18,8 @@ import argparse
 import json
 import math
 import sys
+
+from hypothesis_tester import t_ppf
 
 
 def normal_ppf(p: float) -> float:
@@ -77,7 +80,7 @@ def wilson_interval(n: int, x: int, confidence: float) -> dict:
 def mean_interval(n: int, mean: float, std: float, confidence: float) -> dict:
     """
     Confidence interval for a mean.
-    Uses normal approximation (z-based) for n >= 30, t-approximation otherwise.
+    Uses the t distribution with n - 1 degrees of freedom.
     """
     if n <= 1:
         return {"error": "n must be > 1"}
@@ -85,7 +88,7 @@ def mean_interval(n: int, mean: float, std: float, confidence: float) -> dict:
         return {"error": "std must be non-negative"}
 
     se = std / math.sqrt(n)
-    z = normal_ppf(1 - (1 - confidence) / 2)
+    z = t_ppf(1 - (1 - confidence) / 2, n - 1)
 
     lo = mean - z * se
     hi = mean + z * se
@@ -101,7 +104,7 @@ def mean_interval(n: int, mean: float, std: float, confidence: float) -> dict:
 
     return {
         "type": "mean",
-        "method": "Normal approximation (z-based)" if n >= 30 else "Use with caution (n < 30)",
+        "method": "Student's t interval",
         "n": n,
         "observed_mean": round(mean, 6),
         "std": round(std, 6),
@@ -120,7 +123,7 @@ def print_report(result: dict):
         print(f"Error: {result['error']}", file=sys.stderr)
         sys.exit(1)
 
-    conf_pct = int(result["confidence"] * 100)
+    conf_pct = f"{result['confidence'] * 100:g}"
     print("=" * 60)
     print(f"  CONFIDENCE INTERVAL REPORT")
     print("=" * 60)
@@ -175,6 +178,8 @@ def main():
     parser.add_argument("--std", type=float, help="Observed standard deviation")
 
     args = parser.parse_args()
+    if not 0 < args.confidence < 1:
+        parser.error("--confidence must be between 0 and 1, for example 0.95")
 
     if args.type == "proportion":
         if args.n is None or args.x is None:
@@ -190,6 +195,8 @@ def main():
 
     if args.format == "json":
         print(json.dumps(result, indent=2))
+        if "error" in result:
+            sys.exit(1)
     else:
         print_report(result)
 

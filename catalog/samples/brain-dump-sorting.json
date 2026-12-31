@@ -1,0 +1,177 @@
+{
+ "complexity_estimator.py": {
+  "title": "Notes: long or short summary",
+  "about": "Counts the notes in a list, finds words that several share, and suggests a long or a short summary.",
+  "needs": "A text file with one note per line",
+  "problems": [
+   "One line is one note. A text in paragraphs counts as very few notes.",
+   "Themes are repeated English words. Other alphabets, words with accents and names with digits such as Q3 are not seen.",
+   "The limits of 5 and 8 notes are a rule of thumb."
+  ],
+  "cases": [
+   {
+    "why": "8 notes, 3 of them about an invoice (1, 2 and 3). Fix also occurs 3 times, but it is an action, not a theme.",
+    "args": [
+     "d.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "d.txt": "Fix invoice totals\nSend invoice reminder\nInvoice numbers are wrong\nBook dentist\nCall the plumber\nFix garden gate\nFix bike\nBuy milk\n"
+    },
+    "gives": {
+     "item_count": 8,
+     "cluster_count": 1,
+     "clusters[0].keyword": "invoice",
+     "clusters[0].size": 3,
+     "recommendation": "full"
+    }
+   },
+   {
+    "why": "8 notes that share only the action",
+    "args": [
+     "d.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "d.txt": "Fix bike\nFix gate\nFix lamp\nBuy milk\nCall plumber\nBook dentist\nWater plants\nReturn parcel\n"
+    },
+    "gives": {
+     "cluster_count": 0,
+     "recommendation": "compressed"
+    }
+   },
+   {
+    "why": "5 notes are few, even with one theme",
+    "args": [
+     "d.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "d.txt": "Invoice layout\nInvoice numbers\nInvoice colors\nBuy milk\nCall plumber\n"
+    },
+    "gives": {
+     "cluster_count": 1,
+     "recommendation": "compressed"
+    }
+   }
+  ]
+ },
+ "dump_classifier.py": {
+  "title": "Notes: task, question or idea",
+  "about": "Labels each line of a list of notes as task, decision, question, idea, part of a project or context.",
+  "needs": "A text file with one note per line",
+  "problems": [
+   "It looks at English key words only. Read the labels as a first guess.",
+   "A note that starts with an unlisted verb gets the label context or project-component."
+  ],
+  "cases": [
+   {
+    "why": "One line of each kind, chosen by the first words, plus a numbered line and a checkbox. The empty line does not count.",
+    "args": [
+     "d.txt",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "d.txt": "Decide: monthly or yearly plan\nShould we host in Berlin or Dublin?\nWho owns the invoices?\nWhat if customers paid by seat\n1. Fix the login page\n- [ ] Add a cancel button\nSettings page\n\nThe investors want to see progress in the spring numbers\n"
+    },
+    "gives": {
+     "item_count": 8,
+     "items[].label": [
+      "decision",
+      "decision",
+      "question",
+      "idea",
+      "task",
+      "task",
+      "project-component",
+      "context"
+     ],
+     "items[].line": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9
+     ],
+     "by_label.task": 2
+    }
+   },
+   {
+    "why": "A file that is not there",
+    "args": [
+     "none.txt"
+    ],
+    "exit": 2,
+    "says": [
+     "not found"
+    ]
+   }
+  ]
+ },
+ "workspace_inventory.py": {
+  "title": "Find words in a folder",
+  "about": "Lists files whose name or text contains your words, and the folders two levels deep.",
+  "needs": "A folder and a list of words",
+  "problems": [
+   "It finds parts of words too: auth also finds author.",
+   "It shows at most 20 files and 10 lines per word.",
+   "It prints lines as they are. If a settings file holds a password on such a line, it is shown."
+  ],
+  "cases": [
+   {
+    "why": "Two files count, the one in node_modules does not, and the parent folder named build must not matter. Invoice is in one file name and in two texts, refund nowhere.",
+    "args": [
+     "--root",
+     "build/app",
+     "--keywords",
+     "invoice,refund",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "build/app/src/invoice.py": "def total(): pass\n# invoice total\n",
+     "build/app/notes.md": "Invoice ideas\nother\n",
+     "build/app/node_modules/x/invoice.js": "invoice\n"
+    },
+    "gives": {
+     "files_scanned": 2,
+     "folder_structure": [
+      "src"
+     ],
+     "per_keyword.invoice.filename_matches": [
+      "build/app/src/invoice.py"
+     ],
+     "per_keyword.invoice.content_matches[].file": [
+      "build/app/notes.md",
+      "build/app/src/invoice.py"
+     ],
+     "per_keyword.invoice.content_matches[].line": [
+      1,
+      2
+     ],
+     "per_keyword.refund.content_matches": []
+    }
+   },
+   {
+    "why": "A folder that is not there",
+    "args": [
+     "--root",
+     "none",
+     "--keywords",
+     "a"
+    ],
+    "exit": 2,
+    "says": [
+     "not a folder"
+    ]
+   }
+  ]
+ }
+}

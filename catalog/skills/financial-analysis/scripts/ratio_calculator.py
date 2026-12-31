@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Financial Ratio Calculator
 
@@ -100,7 +101,7 @@ class FinancialRatioCalculator:
                 "name": "Return on Assets",
             },
             "gross_margin": {
-                "value": safe_divide(gross_profit, revenue),
+                "value": safe_divide(gross_profit, revenue) if "cost_of_goods_sold" in self.income else 0.0,
                 "formula": "(Revenue - COGS) / Revenue",
                 "name": "Gross Margin",
             },
@@ -272,7 +273,7 @@ class FinancialRatioCalculator:
                 "name": "Price-to-Sales Ratio",
             },
             "ev_ebitda": {
-                "value": safe_divide(enterprise_value, ebitda),
+                "value": safe_divide(enterprise_value, ebitda) if market_cap > 0 else 0.0,
                 "formula": "Enterprise Value / EBITDA",
                 "name": "EV/EBITDA",
             },
@@ -303,7 +304,13 @@ class FinancialRatioCalculator:
     def interpret_ratio(self, ratio_key: str, value: float) -> str:
         """Interpret a ratio value against benchmarks."""
         if value == 0.0:
-            return "Insufficient data to calculate"
+            return "Zero, or insufficient data to calculate"
+        if ratio_key in ("roe", "debt_to_equity", "pb_ratio") and self.balance.get("total_equity", 0) < 0:
+            return "Not meaningful - equity is negative"
+        if ratio_key in ("pe_ratio", "pb_ratio", "ps_ratio", "ev_ebitda", "peg_ratio"):
+            low, _, high = self.BENCHMARKS[ratio_key]
+            return ("Not meaningful - negative" if value < 0 else "Low price for this measure" if value < low
+                    else "Usual range" if value <= high else "High price for this measure")
 
         benchmarks = self.BENCHMARKS.get(ratio_key)
         if not benchmarks:
@@ -320,7 +327,7 @@ class FinancialRatioCalculator:
             elif value <= high:
                 return "Acceptable - monitor collection trends"
             else:
-                return "Concern - collections significantly slower than peers"
+                return "Concern - collections significantly slower than the general range"
 
         # Debt-to-equity - lower generally better (but context matters)
         if ratio_key == "debt_to_equity":
@@ -341,7 +348,7 @@ class FinancialRatioCalculator:
         elif value <= high:
             return "Good - above average performance"
         else:
-            return "Excellent - significantly above peers"
+            return "Excellent - well above the general range"
 
     @staticmethod
     def format_ratio(value: float, is_percentage: bool = False) -> str:

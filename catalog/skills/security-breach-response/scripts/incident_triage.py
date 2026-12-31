@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 incident_triage.py — Incident Classification, Triage, and Escalation
 
@@ -15,10 +16,12 @@ Exit codes:
     0  SEV3/SEV4 or clean — standard handling
     1  SEV2 — elevated response required
     2  SEV1 — critical incident declared
+    3  Input could not be read
 """
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -243,12 +246,11 @@ def parse_forensic_fields(fact: dict) -> dict:
             dwell_hours = 0.0
     else:
         first_seen = _pick("first_seen", "first_observed", "initial_access_time")
-        last_seen = _pick("last_seen", "last_observed", "detection_time")
+        last_seen = _pick("last_seen", "last_observed", "detection_time", "detected_at")
         if first_seen and last_seen:
             try:
-                fmt = "%Y-%m-%dT%H:%M:%SZ"
-                dt_first = datetime.strptime(str(first_seen), fmt)
-                dt_last = datetime.strptime(str(last_seen), fmt)
+                dt_first, dt_last = (datetime.fromisoformat(str(t).replace("Z", "+00:00")) for t in (first_seen, last_seen))
+                dt_first, dt_last = (t if t.tzinfo else t.replace(tzinfo=timezone.utc) for t in (dt_first, dt_last))
                 dwell_hours = max(0.0, (dt_last - dt_first).total_seconds() / 3600.0)
             except (ValueError, TypeError):
                 dwell_hours = 0.0
@@ -346,6 +348,11 @@ def _source_applicable(source: str, fields: dict) -> bool:
 # New Classification and Escalation Functions
 # ---------------------------------------------------------------------------
 
+def _has_word(word: str, text: str) -> bool:
+    """Is the word there from its start? Up to 4 letters it has to be the whole word."""
+    return bool(re.search(r"(?<![a-z0-9])" + re.escape(word) + (r"(?![a-z0-9])" if len(word) <= 4 else ""), text))
+
+
 def classify_incident(fact: dict) -> Tuple[str, float]:
     """
     Classify incident type from event fields.
@@ -358,22 +365,19 @@ def classify_incident(fact: dict) -> Tuple[str, float]:
         Returns ("unknown", 0.0) when no match is found.
     """
     # Build a single searchable string from the fact
-    searchable = _flatten_to_string(fact).lower()
+    searchable = re.sub(r"[_-]", " ", _flatten_to_string(fact).lower())
 
     scores: Dict[str, int] = {}
 
     for incident_type in INCIDENT_TAXONOMY:
         # The incident type slug itself is a keyword
-        slug_words = incident_type.replace("_", " ").split()
-        score = 0
-        for word in slug_words:
-            if word in searchable:
-                score += 2  # direct slug match carries more weight
+        name = incident_type.replace("_", " ")
+        score = 2 * len(name.split()) if _has_word(name, searchable) else 0  # the full name carries more weight
 
         # Additional keyword synonyms per type
         synonyms = _get_synonyms(incident_type)
         for syn in synonyms:
-            if syn in searchable:
+            if _has_word(re.sub(r"[_-]", " ", syn), searchable):
                 score += 1
 
         if score > 0:
@@ -409,6 +413,8 @@ def _flatten_to_string(obj: Any, depth: int = 0) -> str:
     if isinstance(obj, dict):
         parts = []
         for k, v in obj.items():
+            if str(v).strip().lower() in ("", "false", "no", "none", "0", "[]", "{}"):
+                continue  # "siem_disabled": false says that it did not happen
             parts.append(str(k))
             parts.append(_flatten_to_string(v, depth + 1))
         return " ".join(parts)
@@ -426,7 +432,7 @@ def _get_synonyms(incident_type: str) -> List[str]:
         "supply_chain_compromise": ["supply chain", "dependency", "package", "solarwinds", "xz", "npm"],
         "credential_compromise": ["credential", "password", "brute force", "spray", "stuffing", "stolen"],
         "lateral_movement": ["lateral", "pivot", "pass-the-hash", "wmi", "psexec", "rdp movement"],
-        "priv_escalation": ["privesc", "su_exec", "priv_change", "elevated_session", "priv_grant", "priv_abuse"],
+        "privilege_escalation": ["privesc", "su_exec", "priv_change", "elevated_session", "priv_grant", "priv_abuse"],
         "malware_detected": ["malware", "trojan", "virus", "worm", "keylogger", "spyware", "rat"],
         "phishing": ["phish", "spear", "bec", "email", "lure", "credential harvest"],
         "unauthorized_access": ["unauthorized", "unauthenticated", "brute", "login failed", "access denied"],
@@ -449,7 +455,7 @@ def check_false_positives(fact: dict) -> List[str]:
 
     for indicator in FALSE_POSITIVE_INDICATORS:
         for pattern in indicator["patterns"]:
-            if pattern.lower() in searchable:
+            if _has_word(pattern.lower(), searchable):
                 triggered.append(indicator["name"])
                 break  # one match per indicator is enough
 
@@ -469,7 +475,7 @@ def get_escalation_path(incident_type: str, severity: str) -> dict:
     taxonomy = INCIDENT_TAXONOMY.get(incident_type, {})
     routing["incident_type"] = incident_type
     routing["severity"] = sev_key
-    routing["response_sla_minutes"] = taxonomy.get("response_sla_minutes", 1440)
+    routing["response_sla_minutes"] = {"sev1": 15, "sev2": 60, "sev3": 240}.get(sev_key, 1440)
     routing["mitre_technique"] = taxonomy.get("mitre", "N/A")
 
     return routing
@@ -611,6 +617,7 @@ Exit codes:
   0  SEV3/SEV4 or no confirmed incident
   1  SEV2 — elevated response required
   2  SEV1 — critical incident declared
+  3  Input could not be read
         """,
     )
 
@@ -660,20 +667,22 @@ Exit codes:
                 raw_event = json.load(fh)
         else:
             raw_event = json.load(sys.stdin)
+        if not isinstance(raw_event, dict):
+            raise json.JSONDecodeError("one event as a JSON object is needed", "", 0)
     except json.JSONDecodeError as exc:
         msg = {"error": f"Invalid JSON input: {exc}"}
         if args.json:
             print(json.dumps(msg, indent=2))
         else:
             print(f"Error: {msg['error']}", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(3)
     except FileNotFoundError as exc:
         msg = {"error": str(exc)}
         if args.json:
             print(json.dumps(msg, indent=2))
         else:
             print(f"Error: {msg['error']}", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(3)
 
     # --- Forensic pre-analysis (base logic) ---
     fields = parse_forensic_fields(raw_event)
@@ -731,7 +740,7 @@ Exit codes:
     escalation_path = get_escalation_path(incident_type, severity)
 
     # --- Recommended action ---
-    if fp_indicators:
+    if fp_indicators and severity not in ("sev1", "sev2"):
         recommended_action = (
             f"Verify false positive flags before escalating: {', '.join(fp_indicators)}. "
             "Confirm with asset owner and close or reclassify."
@@ -756,6 +765,9 @@ Exit codes:
             "Queue for L3 Analyst review. "
             "Document and track per standard operating procedure."
         )
+
+    if fp_indicators and severity in ("sev1", "sev2"):
+        recommended_action += f" At the same time check a possible false alarm: {', '.join(fp_indicators)}."
 
     # --- Assemble output ---
     result: Dict[str, Any] = {

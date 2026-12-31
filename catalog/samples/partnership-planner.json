@@ -1,0 +1,493 @@
+{
+ "partner_tier_classifier.py": {
+  "title": "What kind of partner is this",
+  "about": "Puts a possible partner into one of five kinds by fixed minimum rules and says which rules failed.",
+  "needs": "JSON file with facts about the partner, as in the intake template",
+  "problems": [
+   "All limits, points and percentages are rules of thumb without a source.",
+   "OEM is tested before consulting whatever the kind of partner, so a strong consulting firm can come out as OEM. Read the list of all five.",
+   "A commitment over years is read only from the text in sales_targets, as months, years in digits or multi-year.",
+   "Missing figures count as 0. It is not legal advice."
+  ],
+  "cases": [
+   {
+    "why": "Consulting: 55% own customers (at least 50), 8 sellers (at least 5). Points 55x0.5 + 8x3 + 15 + 1x5 = 71.5, above 60. OEM fails on 55% and on 1 person. The top kind fails on all four rules. 6 failures.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_type": "si_consultant",
+      "independent_demand_evidence": {
+       "named_accounts_sourced_count": 2,
+       "end_customer_relationships_pct": 55,
+       "sales_team_size": 8
+      },
+      "strategic_value": {
+       "geo_coverage": "Nordics",
+       "product_complement": "setup",
+       "brand_lift": "mid",
+       "channel_economics_advantage": "lower cost"
+      },
+      "commitments": {
+       "joint_marketing_spend": 0,
+       "dedicated_resources": 1,
+       "certification_completion": true,
+       "sales_targets": ""
+      }
+     }
+    },
+    "gives": {
+     "tier_assigned": "SI_CONSULTING",
+     "tier_scores[2].raw_score": 71.5,
+     "floors_failed_for_higher_tiers.#": 6
+    }
+   },
+   {
+    "why": "All other rules for the top kind are met, but 12 months are not the 24 it asks for. Not certified, so no OEM. Reseller: 50 + 40 + 10 = 100.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_type": "reseller",
+      "independent_demand_evidence": {
+       "named_accounts_sourced_count": 7,
+       "end_customer_relationships_pct": 65,
+       "sales_team_size": 8
+      },
+      "strategic_value": {
+       "geo_coverage": "Nordics",
+       "product_complement": "setup",
+       "brand_lift": "mid",
+       "channel_economics_advantage": "lower cost"
+      },
+      "commitments": {
+       "joint_marketing_spend": 75000,
+       "dedicated_resources": 4,
+       "certification_completion": false,
+       "sales_targets": "12 deals in 12 months"
+      }
+     }
+    },
+    "gives": {
+     "tier_assigned": "RESELLER",
+     "tier_scores[3].raw_score": 100,
+     "tier_scores[0].floors_passed": false
+    }
+   },
+   {
+    "why": "The same partner with 2 years: 7x4 + 4x4 + 75000/5000 + 4x5 = 28+16+15+20 = 79.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_type": "reseller",
+      "independent_demand_evidence": {
+       "named_accounts_sourced_count": 7,
+       "end_customer_relationships_pct": 65,
+       "sales_team_size": 8
+      },
+      "strategic_value": {
+       "geo_coverage": "Nordics",
+       "product_complement": "setup",
+       "brand_lift": "mid",
+       "channel_economics_advantage": "lower cost"
+      },
+      "commitments": {
+       "joint_marketing_spend": 75000,
+       "dedicated_resources": 4,
+       "certification_completion": false,
+       "sales_targets": "20 deals in 2 years"
+      }
+     }
+    },
+    "gives": {
+     "tier_assigned": "STRATEGIC",
+     "tier_scores[0].raw_score": 79
+    }
+   },
+   {
+    "why": "Nothing to show yet.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_type": "referral"
+     }
+    },
+    "gives": {
+     "tier_assigned": "REFERRAL"
+    }
+   },
+   {
+    "why": "No data. The made-up example must not appear as an answer.",
+    "args": [],
+    "exit": 2,
+    "says": [
+     "--input"
+    ],
+    "never": [
+     "Northstar"
+    ]
+   }
+  ]
+ },
+ "joint_gtm_planner.py": {
+  "title": "First 90 days with a partner",
+  "about": "Writes a dated plan for selling together with a new partner, with goals for day 45 and day 90.",
+  "needs": "JSON file with the kind of partner, way of selling, segments and usual deal size",
+  "problems": [
+   "Numbers of accounts, deals and budgets are invented defaults for each industry, not data. Replace them with your own.",
+   "A refused plan is shown under validation_errors and still ends with code 0."
+  ],
+  "cases": [
+   {
+    "why": "Software defaults for OEM: 6 times the deal of 40000 = 240000, 10 accounts, 2 deals, budget 40000. Half by day 45 = 120000. The steps after the start stand in the order of their days.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch Consulting",
+      "partner_tier": "OEM",
+      "sales_motion": "channel_led",
+      "target_segments": [
+       "dental practices"
+      ],
+      "joint_value_proposition": "We bring the booking tool, Birch brings the setup.",
+      "deal_avg_size_usd": 40000,
+      "commitment_horizon_months": 24
+     }
+    },
+    "gives": {
+     "pipeline_floor_usd": 240000,
+     "target_account_count": 10,
+     "deals_closed_floor": 2,
+     "mdf_allocation_usd": 40000,
+     "launch[].day": [
+      7,
+      15,
+      20,
+      25,
+      30
+     ],
+     "pre_launch[].day": [
+      -30,
+      -25,
+      -20,
+      -15,
+      -10,
+      -7,
+      -3,
+      0
+     ],
+     "validation_errors": [],
+     "warnings": []
+    },
+    "says": [
+     "$120,000",
+     "5 joint pursuits in flight"
+    ]
+   },
+   {
+    "why": "With 3 target accounts there cannot be 5 pursuits. 2 x 40000 = 80000.",
+    "args": [
+     "--input",
+     "in.json",
+     "--profile",
+     "enterprise-software",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch Consulting",
+      "partner_tier": "REFERRAL",
+      "sales_motion": "pure_referral",
+      "target_segments": [
+       "dental practices"
+      ],
+      "joint_value_proposition": "We bring the booking tool, Birch brings the setup.",
+      "deal_avg_size_usd": 40000,
+      "commitment_horizon_months": 24
+     }
+    },
+    "gives": {
+     "target_account_count": 3,
+     "pipeline_floor_usd": 80000,
+     "launch[1].name": "3 joint pursuits in flight"
+    }
+   },
+   {
+    "why": "Someone who only passes on names cannot lead the sale.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch Consulting",
+      "partner_tier": "REFERRAL",
+      "sales_motion": "channel_led",
+      "target_segments": [
+       "dental practices"
+      ],
+      "joint_value_proposition": "We bring the booking tool, Birch brings the setup.",
+      "deal_avg_size_usd": 40000,
+      "commitment_horizon_months": 24
+     }
+    },
+    "gives": {
+     "validation_errors.#": 1,
+     "launch.#": 0
+    },
+    "says": [
+     "is not compatible with tier 'REFERRAL'"
+    ]
+   },
+   {
+    "why": "A partner for the long run with 6 months: too short for any partner and for this kind.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch Consulting",
+      "partner_tier": "STRATEGIC",
+      "sales_motion": "co_sell",
+      "target_segments": [
+       "dental practices"
+      ],
+      "joint_value_proposition": "We bring the booking tool, Birch brings the setup.",
+      "deal_avg_size_usd": 40000,
+      "commitment_horizon_months": 6
+     }
+    },
+    "gives": {
+     "warnings.#": 2,
+     "pipeline_floor_usd": 480000
+    }
+   },
+   {
+    "why": "No data. The made-up example must not appear as an answer.",
+    "args": [],
+    "exit": 2,
+    "says": [
+     "--input"
+    ],
+    "never": [
+     "Northstar"
+    ]
+   }
+  ]
+ },
+ "revshare_modeler.py": {
+  "title": "What a partner's share costs",
+  "about": "Compares selling yourself with selling through a partner and says how many partner deals pay for the program.",
+  "needs": "JSON file with deal size, costs and expected yearly revenue",
+  "problems": [
+   "The shares for each kind of partner are rules of thumb without a source.",
+   "Every year is taken to be the same. Customers who leave and shares that are paid only in the first year are not in the sums over several years.",
+   "The sums are not discounted. The formula investment works out a present value.",
+   "Break-even assumes that the deals would not have come without the partner. Refused input still ends with code 0."
+  ],
+  "cases": [
+   {
+    "why": "Reseller 20 to 35%, lower half 20 to 27.5%. Direct 40000 - 12000 = 28000. Partner: 40000 - 8000 - 1000 = 31000 and 40000 - 11000 - 1000 = 28000. Program 70000 / 28000 = 2.5, so 3 deals. Paid out 80000 to 110000. Left: 400000 - 110000 - 10000 - 70000 = 210000, or 240000. Two years: 420000 and 480000, direct (400000 - 120000) x 2 = 560000. Savings (11000 - 8000) x 10 = 30000 a year never reach 70000.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_tier": "RESELLER",
+      "partner_contribution": "influenced",
+      "deal_avg_size_usd": 40000,
+      "our_cost_to_serve_direct_usd": 12000,
+      "our_cost_to_serve_via_partner_usd": 1000,
+      "mdf_annual_usd": 30000,
+      "program_overhead_annual_usd": 40000,
+      "ttm_arr_projection_usd": 400000,
+      "deal_count_projection": 10,
+      "project_years": 2
+     }
+    },
+    "gives": {
+     "recommended_revshare_low_pct": 20,
+     "recommended_revshare_high_pct": 27.5,
+     "direct_margin_usd": 28000,
+     "direct_margin_pct": 70,
+     "via_partner_margin_usd_at_low": 31000,
+     "via_partner_margin_usd_at_high": 28000,
+     "breakeven_partner_sourced_deals": 3,
+     "ttm_revshare_payout_low_usd": 80000,
+     "ttm_revshare_payout_high_usd": 110000,
+     "ttm_net_to_us_low_usd": 210000,
+     "ttm_net_to_us_high_usd": 240000,
+     "direct_economics_all_years_usd": 560000,
+     "partner_economics_all_years_low_usd": 420000,
+     "partner_economics_all_years_high_usd": 480000,
+     "crossover_year": 0
+    }
+   },
+   {
+    "why": "30 deals save 90000 a year against 70000 of cost: better from the first year.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_tier": "RESELLER",
+      "partner_contribution": "influenced",
+      "deal_avg_size_usd": 40000,
+      "our_cost_to_serve_direct_usd": 12000,
+      "our_cost_to_serve_via_partner_usd": 1000,
+      "mdf_annual_usd": 30000,
+      "program_overhead_annual_usd": 40000,
+      "ttm_arr_projection_usd": 1200000,
+      "deal_count_projection": 30,
+      "project_years": 2
+     }
+    },
+    "gives": {
+     "crossover_year": 1,
+     "breakeven_partner_sourced_deals": 3
+    }
+   },
+   {
+    "why": "OEM 47.5 to 55%: 40000 - 22000 - 20000 = -2000 for each deal, so no number of deals pays for the program.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_tier": "OEM",
+      "partner_contribution": "sourced",
+      "deal_avg_size_usd": 40000,
+      "our_cost_to_serve_direct_usd": 12000,
+      "our_cost_to_serve_via_partner_usd": 20000,
+      "mdf_annual_usd": 30000,
+      "program_overhead_annual_usd": 40000,
+      "ttm_arr_projection_usd": 400000,
+      "deal_count_projection": 10,
+      "project_years": 2
+     }
+    },
+    "gives": {
+     "via_partner_margin_usd_at_high": -2000,
+     "breakeven_partner_sourced_deals": null
+    },
+    "says": [
+     "NEGATIVE"
+    ]
+   },
+   {
+    "why": "The report for people shows 27.5%, not 28%, and calls nothing NPV.",
+    "args": [
+     "--input",
+     "in.json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_tier": "RESELLER",
+      "partner_contribution": "influenced",
+      "deal_avg_size_usd": 40000,
+      "our_cost_to_serve_direct_usd": 12000,
+      "our_cost_to_serve_via_partner_usd": 1000,
+      "mdf_annual_usd": 30000,
+      "program_overhead_annual_usd": 40000,
+      "ttm_arr_projection_usd": 400000,
+      "deal_count_projection": 10,
+      "project_years": 2
+     }
+    },
+    "says": [
+     "20% to 27.5%",
+     "Break-even partner-sourced deals/year (at top-of-band): 3",
+     "$560,000"
+    ],
+    "never": [
+     "NPV"
+    ]
+   },
+   {
+    "why": "Only setting up what others sold earns no share of the product.",
+    "args": [
+     "--input",
+     "in.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "in.json": {
+      "partner_name": "Birch",
+      "partner_tier": "RESELLER",
+      "partner_contribution": "delivered",
+      "deal_avg_size_usd": 40000,
+      "our_cost_to_serve_direct_usd": 12000,
+      "our_cost_to_serve_via_partner_usd": 1000,
+      "mdf_annual_usd": 30000,
+      "program_overhead_annual_usd": 40000,
+      "ttm_arr_projection_usd": 400000,
+      "deal_count_projection": 10,
+      "project_years": 2
+     }
+    },
+    "gives": {
+     "validation_errors.#": 1,
+     "ttm_net_to_us_high_usd": 0
+    }
+   },
+   {
+    "why": "No data. The made-up example must not appear as an answer.",
+    "args": [],
+    "exit": 2,
+    "says": [
+     "--input"
+    ],
+    "never": [
+     "Northstar"
+    ]
+   }
+  ]
+ }
+}

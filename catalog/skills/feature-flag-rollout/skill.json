@@ -72,7 +72,7 @@
   "references/flag_taxonomy.md": "b1eb6d0119702db43885c61d696d97dbca3334b14787bf654733bb187d164a13",
   "references/provider_comparison.md": "5adda4edea4a11d783afccba8b34d33eae90f3ec576d35fa960e2f5d85e398ef",
   "references/rollout_strategies.md": "e986d2aab463b96cfbea5bc771e373b79039ae135c32da9fceb654243c2f3f35",
-  "scripts/kill_switch_audit.py": "37ee5804880bd31108ae81d3dd13f2ca7c797bc3d8dde94ed892b0a0aacf3657",
-  "scripts/rollout_planner.py": "3606a3bd2aaa93e6e502b8d416c2879907a1b9b58cd1639a01b1c058cb7fd080"
+  "scripts/kill_switch_audit.py": "eafe36b545494fba3e19cf2a56179adbc6f524450444b56cd63196f5df9437c3",
+  "scripts/rollout_planner.py": "01d84f4b20deb42079bb64f249434fa11185bc056b826ef7b8854f25b031989e"
  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Generate a structured chaos engineering experiment plan.
 
 Enforces the required sections (hypothesis, steady-state metric, blast radius,
@@ -7,6 +8,7 @@ piping into experiment_postmortem.py.
 """
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -60,7 +62,7 @@ def build_plan(args):
 def _parse_abort_criteria(raw):
     if not raw:
         return []
-    parts = [p.strip() for p in raw.split(" OR ")]
+    parts = [p.strip() for p in re.split(r"\s+OR\s+", raw.strip(), flags=re.IGNORECASE)]
     return [{"signal": p, "action": "abort"} for p in parts if p]
 
 

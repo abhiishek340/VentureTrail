@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Apple HIG Compliance Checker
 Quantitative checks for tap targets, contrast, and typography.
@@ -12,8 +13,10 @@ import math
 def calculate_luminance(hex_color):
     """Calculates relative luminance for a given hex color."""
     hex_color = hex_color.lstrip('#')
-    if len(hex_color) != 6:
-        return 0
+    if len(hex_color) == 3:
+        hex_color = ''.join(c * 2 for c in hex_color)
+    if len(hex_color) != 6 or any(c not in "0123456789abcdefABCDEF" for c in hex_color):
+        raise ValueError(f"'{hex_color}' is not a colour. Write it like #1C1C1E")
     
     r, g, b = [int(hex_color[i:i+2], 16) / 255.0 for i in (0, 2, 4)]
     
@@ -31,7 +34,11 @@ def check_contrast(fg, bg):
         l1, l2 = l2, l1
         
     ratio = (l1 + 0.05) / (l2 + 0.05)
-    return round(ratio, 2)
+    return ratio
+
+def shown(ratio):
+    """Two decimals, cut and not rounded, so that a failing 4.496 is not shown as 4.5."""
+    return f"{math.floor(ratio * 100 + 1e-9) / 100:.2f}"
 
 def main():
     parser = argparse.ArgumentParser(description="Apple HIG Compliance Checker")
@@ -56,9 +63,12 @@ def main():
     results = {"score": 100, "violations": []}
     
     if args.command == "contrast":
-        ratio = check_contrast(args.fg, args.bg)
+        try:
+            ratio = check_contrast(args.fg, args.bg)
+        except ValueError as e:
+            parser.error(str(e))
         status = "PASSED" if ratio >= 4.5 else "FAILED"
-        print(f"Contrast Ratio: {ratio} [{status}]")
+        print(f"Contrast Ratio: {shown(ratio)} [{status}]")
         if status == "FAILED":
             print("Recommendation: Increase contrast to at least 4.5:1 for accessibility.")
             
@@ -73,17 +83,21 @@ def main():
         try:
             with open(args.file, 'r') as f:
                 data = json.load(f)
-                # Sample batch processing
-                for item in data.get("checks", []):
+                if not data.get("checks"):
+                    raise ValueError('the file has no "checks" list, so nothing was checked')
+                for item in data["checks"]:
                     if item['type'] == 'contrast':
                         r = check_contrast(item['fg'], item['bg'])
                         if r < 4.5:
-                            results["violations"].append(f"Contrast {r} fails for {item.get('name', 'element')}")
+                            results["violations"].append(f"Contrast {shown(r)} fails for {item.get('name', 'element')}")
                             results["score"] -= 10
                     elif item['type'] == 'target':
                         if item['w'] < 44 or item['h'] < 44:
                             results["violations"].append(f"Target {item['w']}x{item['h']} small for {item.get('name', 'element')}")
                             results["score"] -= 10
+                    else:
+                        raise ValueError(f"unknown check type '{item['type']}'. Use contrast or target")
+                results["score"] = max(0, results["score"])
                             
             print(json.dumps(results, indent=2))
         except Exception as e:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Compensation Benchmarker
 ========================
@@ -91,10 +92,6 @@ def find_band(roster: CompRoster, level: str, function: str, zone: str) -> Optio
     matches = [b for b in roster.bands if b.level == level and b.function == function]
     if matches:
         return matches[0]
-    # Fallback: same level, any function
-    matches = [b for b in roster.bands if b.level == level]
-    if matches:
-        return matches[0]
     return None
 
 
@@ -163,6 +160,8 @@ def analyze_employee(emp: Employee, roster: CompRoster) -> dict:
         result["vs_market_p50"] = round((emp.base_salary - band.market_p50) / band.market_p50 * 100, 1)
 
         # Flags
+        if band.location_zone != emp.location_zone:
+            result["flags"].append(("MEDIUM", f"No band for zone {emp.location_zone}, compared with zone {band.location_zone}"))
         if emp.base_salary < band.band_min:
             result["flags"].append(("CRITICAL", "Base below band minimum — immediate attrition risk"))
         elif cr < 0.88:
@@ -318,14 +317,16 @@ def print_report(roster: CompRoster):
     print(f"  By Gender:")
     for group, stats in equity_audit["gender"].items():
         gap = equity_audit["gender_gaps_pct"].get(group, 0.0)
-        gap_str = f"  gap: {gap:+.1f}%" if gap != 0 else "  (reference group)"
+        largest = max(equity_audit["gender"], key=lambda g: equity_audit["gender"][g]["n"])
+        gap_str = f"  gap: {gap:+.1f}%" if group != largest else "  (reference group)"
         flag = " ⚠" if abs(gap) > 5 else ""
         print(f"    {group:<15} n={stats['n']}  avg_CR={stats['avg_cr']:.3f}{gap_str}{flag}")
 
     print(f"\n  By Ethnicity:")
     for group, stats in equity_audit["ethnicity"].items():
         gap = equity_audit["ethnicity_gaps_pct"].get(group, 0.0)
-        gap_str = f"  gap: {gap:+.1f}%" if gap != 0 else "  (reference group)"
+        largest = max(equity_audit["ethnicity"], key=lambda g: equity_audit["ethnicity"][g]["n"])
+        gap_str = f"  gap: {gap:+.1f}%" if group != largest else "  (reference group)"
         flag = " ⚠" if abs(gap) > 5 else ""
         print(f"    {group:<20} n={stats['n']}  avg_CR={stats['avg_cr']:.3f}{gap_str}{flag}")
 
@@ -407,7 +408,7 @@ def print_report(roster: CompRoster):
         total_payroll_impact = sum(e.base_salary for e in roster.employees)
         total_remediation = (below_min and cost_to_min or 0)
         print(f"\n  Total payroll before remediation:  {fmt(total_payroll_impact)}/year")
-        print(f"  Remediation as % of payroll:       {total_remediation/total_payroll_impact*100:.1f}%")
+        print(f"  Cost to band min, % of payroll:    {total_remediation/total_payroll_impact*100:.1f}%")
 
     print(f"\n{SEP}\n")
 

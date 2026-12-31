@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """change_announcement_builder.py
 
 Produce a Kotter 8-step compliant primary internal announcement.
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
@@ -100,7 +102,7 @@ DISRUPTIVE_BANNED = [
 HIGH_BANNED = [
     "minor update", "small change", "tiny tweak", "no big deal", "minor restructuring",
 ]
-LAYOFF_KEYWORDS = ["layoff", "reduction in force", "rif", "let go", "eliminating", "redundanc"]
+LAYOFF = re.compile(r"\b(?:layoffs?|laid off|lay(?:ing)? off|reductions? in force|rifs?|let go|redundanc\w+|eliminat\w+ (?:[\w,]+ ){0,4}(?:roles?|jobs?|positions?|posts|staff|headcount))\b", re.IGNORECASE)
 
 
 @dataclass
@@ -141,7 +143,7 @@ def validate_tone(raw: dict, magnitude: str) -> list[str]:
                     f"('{kw}'). Anti-pattern (Better.com / Vishal-Garg case)."
                 )
     # Layoff-keyword vs magnitude check
-    layoff_present = any(kw in combined for kw in LAYOFF_KEYWORDS)
+    layoff_present = bool(LAYOFF.search(combined))
     if layoff_present and magnitude != "disruptive":
         issues.append(
             "REJECTED: layoff/RIF language present but magnitude is not "

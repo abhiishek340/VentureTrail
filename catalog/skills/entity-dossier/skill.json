@@ -70,9 +70,9 @@
  "files": {
   "SKILL.md": "c33033a5083e73a734ac83ed8fb81703da13b22491879594a590fc3d74900639",
   "references/conversation_hook_quality.md": "669efb4fcf531245b8b943d511221adb60392bd664f228eb766ba0ea19d6a9ee",
-  "references/hypothesis_testing_discipline.md": "7814176847ff6f2c19d652a4812f2feb0c2ac7023f841ace584414206e251170",
+  "references/hypothesis_testing_discipline.md": "5d91400f1408a0bfcba444bf2f33d79238795500c396e93599f08086a9675414",
   "references/subject_type_source_matrix.md": "29f9902c4d530a31627062103a5acb31e6cabc6e1887f444661acd242e722501",
-  "scripts/citation_tracker.py": "4608a3c5d81e1c5b9b82590193fbf3862557a58ffbd3fcabb296daf79ec7d507",
-  "scripts/disconfirming_evidence_balance.py": "53e38fca66cd7203663075ddfa1e84bf55a936c931e4bb320bba415fd53d9fb3"
+  "scripts/citation_tracker.py": "4fc5dd1323a6709dbde2b680241eedb44fdb88cab32d303af6780e5ac9ed5cfe",
+  "scripts/disconfirming_evidence_balance.py": "b5af7bdc879d1f35ac0e2b1d7cfae0c5450cfd341ea476b45dfd84a842f89c17"
  }
 }

@@ -69,6 +69,6 @@
   "SKILL.md": "1664dc9b7c72ac29bb4e7e8e32ff376bc3c84929840db03a9ed5fae710939873",
   "references/optimization-playbook.md": "61126e949bad8a53618fc3f6ca149f7b979cacc16d98a36c435b49a4546a0e67",
   "references/profiling-recipes.md": "22bc7f7a22d0a320f608a9b297e8bb5b605868d79b317ebf85d9a72bb73329d7",
-  "scripts/performance_profiler.py": "fb189779003b1151d55d598722223619638644f0db56f4418f4bdb3f8d7d857f"
+  "scripts/performance_profiler.py": "4aff6bc650d777565643bb50806f79ead7038f1230a2b41944a14a00deefa0bb"
  }
 }

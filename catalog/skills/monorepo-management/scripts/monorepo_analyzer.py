@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Detect monorepo tooling, workspaces, and internal dependency graph."""
 
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
+import re
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Pattern, Set
 
 
 def load_json(path: Path) -> Dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
         return {}
+    except ValueError as error:
+        raise SystemExit(f"{path} is not valid JSON: {error}") from None
+    return data if isinstance(data, dict) else {}
 
 
 def detect_repo_type(root: Path) -> List[str]:
@@ -30,8 +34,8 @@ def detect_repo_type(root: Path) -> List[str]:
         detected.append("Lerna")
 
     pkg = load_json(root / "package.json")
-    if "workspaces" in pkg and "npm-workspaces" not in detected:
-        detected.append("npm-workspaces")
+    if "workspaces" in pkg:
+        detected.append("package.json workspaces")
     return detected
 
 
@@ -43,9 +47,10 @@ def parse_pnpm_workspace(root: Path) -> List[str]:
     patterns: List[str] = []
     in_packages = False
     for line in workspace_file.read_text(encoding="utf-8", errors="ignore").splitlines():
-        stripped = line.strip()
+        stripped = re.sub(r"(?:^|\s)#.*$", "", line).strip()
         if stripped.startswith("packages:"):
             in_packages = True
+            patterns += [item.strip().strip("\"'") for item in stripped[9:].strip().strip("[]").split(",") if item.strip()]
             continue
         if in_packages and stripped.startswith("-"):
             item = stripped[1:].strip().strip('"').strip("'")
@@ -66,13 +71,25 @@ def parse_package_workspaces(root: Path) -> List[str]:
     return []
 
 
+def workspace_pattern(pattern: str) -> Pattern:
+    """A workspace pattern as a regular expression for a path below the root. ** goes through any number of folders."""
+    parts = {"**/": "(?:.*/)?", "/**": "(?:/.*)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
+    out = ""
+    for part in re.split(r"(\*\*/|/\*\*$|\*\*|\*|\?|\{[^{}/]*\})", re.sub(r"^(?:\./)+", "", pattern).rstrip("/")):
+        choice = "(?:" + "|".join(map(re.escape, part[1:-1].split(","))) + ")" if part[:1] == "{" and part[-1:] == "}" else ""
+        out += choice or parts.get(part) or re.escape(part)
+    return re.compile(out)
+
+
 def expand_workspace_patterns(root: Path, patterns: List[str]) -> List[Path]:
+    wanted = [workspace_pattern(p) for p in patterns if not p.startswith("!")]
+    unwanted = [workspace_pattern(p[1:]) for p in patterns if p.startswith("!")]
     paths: Set[Path] = set()
-    for pattern in patterns:
-        for match in glob.glob(str(root / pattern)):
-            p = Path(match)
-            if p.is_dir() and (p / "package.json").exists():
-                paths.add(p.resolve())
+    for folder, below, files in os.walk(root):
+        below[:] = [d for d in below if d != "node_modules" and not d.startswith(".")]
+        name = Path(folder).relative_to(root).as_posix()
+        if "package.json" in files and (name != "." or "." in patterns) and any(p.fullmatch(name) for p in wanted) and not any(p.fullmatch(name) for p in unwanted):
+            paths.add(Path(folder))
     return sorted(paths)
 
 
@@ -128,7 +145,7 @@ def main() -> int:
     types = detect_repo_type(root)
     patterns = parse_pnpm_workspace(root)
     if not patterns:
-        patterns = parse_package_workspaces(root)
+        patterns = parse_package_workspaces(root) or [str(p) for p in load_json(root / "lerna.json").get("packages") or []]
 
     workspaces = expand_workspace_patterns(root, patterns)
     packages = load_workspace_packages(workspaces)

@@ -1,0 +1,157 @@
+{
+ "shallow_work_auditor.py": {
+  "title": "Deep or shallow work",
+  "about": "Shows which share of planned time is routine work and compares it with a limit.",
+  "needs": "Tasks with minutes",
+  "problems": [
+   "It decides by English words in the task name. Add :deep or :shallow when it guesses wrong",
+   "The limit of 50% is a rule of thumb from a book"
+  ],
+  "cases": [
+   {
+    "why": "Email is routine: 45 of 60+45+90 = 195 minutes, 23.1%, below 50%.",
+    "args": [
+     "--task",
+     "Write investor update:60",
+     "--task",
+     "Email triage:45",
+     "--task",
+     "Churn cohort:90:deep",
+     "--budget",
+     "50",
+     "--json"
+    ],
+    "gives": {
+     "shallow_minutes": 45,
+     "deep_minutes": 150,
+     "shallow_share_pct": 23.1,
+     "verdict": "WITHIN-BUDGET"
+    }
+   },
+   {
+    "why": "'Write emails' has one word for each kind, and a tie counts as routine: 60 of 120 minutes is 50%, above 40%.",
+    "args": [
+     "--task",
+     "Write emails:60",
+     "--task",
+     "Design logo:60",
+     "--budget",
+     "40",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "items[].mode": [
+      "shallow",
+      "deep"
+     ],
+     "shallow_share_pct": 50,
+     "verdict": "OVER-BUDGET"
+    }
+   }
+  ]
+ },
+ "time_block_planner.py": {
+  "title": "Day plan",
+  "about": "Lays out one day: hard work first, routine in batches, breaks between.",
+  "needs": "Start, end and tasks with minutes",
+  "problems": [
+   "Fixed rules: hard blocks of at least 90 minutes, 4 hours at most, 10 minutes between blocks, 30 minutes for lunch",
+   "It knows no meetings or other fixed appointments"
+  ],
+  "cases": [
+   {
+    "why": "120 minutes from 09:00 end at 11:00, 10 minutes pause, free until lunch at 12:30, and 30 minutes of e-mail end exactly at 17:00. Free: 80+210 = 290 minutes.",
+    "args": [
+     "--start",
+     "09:00",
+     "--end",
+     "17:00",
+     "--lunch",
+     "12:30",
+     "--task",
+     "Write spec:120:deep",
+     "--task",
+     "Email:30:shallow",
+     "--json"
+    ],
+    "gives": {
+     "events[].start": [
+      "09:00",
+      "11:00",
+      "11:10",
+      "12:30",
+      "13:00",
+      "16:30"
+     ],
+     "totals_minutes.flex": 290,
+     "events[5].end": "17:00"
+    }
+   },
+   {
+    "why": "205 minutes end at 12:25 and the pause at 12:35, five minutes after the wished lunch. Lunch must move there and not disappear.",
+    "args": [
+     "--start",
+     "09:00",
+     "--end",
+     "17:00",
+     "--lunch",
+     "12:30",
+     "--task",
+     "Write spec:205:deep",
+     "--task",
+     "Email:30:shallow",
+     "--json"
+    ],
+    "gives": {
+     "events[2].kind": "break",
+     "events[2].start": "12:35",
+     "notes.#": 0
+    }
+   },
+   {
+    "why": "120+90+60 (raised to 90) = 300 minutes of hard work, over 240. The third task does not fit.",
+    "args": [
+     "--start",
+     "09:00",
+     "--end",
+     "18:00",
+     "--task",
+     "A:120:deep",
+     "--task",
+     "B:90:deep",
+     "--task",
+     "C:60:deep",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "verdict": "DEEP-CAP-EXCEEDED",
+     "deep_demand_minutes": 300,
+     "cut_or_defer": [
+      "C"
+     ]
+    }
+   },
+   {
+    "why": "120+10+90 = 220 minutes in a day of 180: 40 too many.",
+    "args": [
+     "--start",
+     "09:00",
+     "--end",
+     "12:00",
+     "--task",
+     "A:120:deep",
+     "--task",
+     "Email:90:shallow",
+     "--json"
+    ],
+    "exit": 2,
+    "gives": {
+     "verdict": "OVERFLOW",
+     "overflow_minutes": 40
+    }
+   }
+  ]
+ }
+}

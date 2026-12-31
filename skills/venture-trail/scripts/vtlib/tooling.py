@@ -226,7 +226,7 @@ def check(tool):
     out = []
     for case in tool["cases"]:
         try:
-            out.append((case, differences(case, run(tool, case.get("args", ()), case.get("files"), case.get("stdin")))))
+            out.append((case, differences(case, run(tool, case.get("args", ()), case.get("files"), case.get("stdin"), outside=False))))
         except ValueError as error:
             out.append((case, [str(error)]))
     return out

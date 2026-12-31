@@ -1,0 +1,396 @@
+{
+ "bottleneck_detector.py": {
+  "title": "Where work gets stuck",
+  "about": "Finds slow steps, too much waiting and too much rework in a process.",
+  "needs": "A JSON file with the steps, their kind and usual minutes",
+  "problems": [
+   "The limits per industry are the author's opinion",
+   "Causes and actions are fixed texts, not findings about your process",
+   "Without a step of the kind value-add, slow steps are not looked for"
+  ],
+  "cases": [
+   {
+    "why": "Work steps average 30 minutes. Waiting 240 is 8 times that (critical from 6). Waiting is 240 of 360 = 67% against 40%, 1.67 times (high from 1.5). Rework 60 of 360 = 16.7% against 15% (medium). Rework itself is exactly 2 times 30, not above.",
+    "args": [
+     "--input",
+     "p.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "Refunds",
+      "wip": 6,
+      "stages": [
+       {
+        "name": "Read request",
+        "owner": "Support",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Wait for lead",
+        "owner": "Lead",
+        "type": "wait",
+        "duration_minutes_p50": 240,
+        "duration_minutes_p90": 480
+       },
+       {
+        "name": "Pay back",
+        "owner": "Finance",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Fix bank data",
+        "owner": "Support",
+        "type": "rework",
+        "duration_minutes_p50": 60,
+        "duration_minutes_p90": 120
+       }
+      ]
+     }
+    },
+    "gives": {
+     "findings[].rule": [
+      "R1",
+      "R2",
+      "R3"
+     ],
+     "findings[].severity": [
+      "CRITICAL",
+      "HIGH",
+      "MEDIUM"
+     ],
+     "findings[].impact_minutes_p50": [
+      240,
+      240,
+      60
+     ]
+    }
+   },
+   {
+    "why": "Under the services limits 67% against 50% is 1.33 times, so only medium.",
+    "args": [
+     "--input",
+     "p.json",
+     "--profile",
+     "services",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "Refunds",
+      "wip": 6,
+      "stages": [
+       {
+        "name": "Read request",
+        "owner": "Support",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Wait for lead",
+        "owner": "Lead",
+        "type": "wait",
+        "duration_minutes_p50": 240,
+        "duration_minutes_p90": 480
+       },
+       {
+        "name": "Pay back",
+        "owner": "Finance",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Fix bank data",
+        "owner": "Support",
+        "type": "rework",
+        "duration_minutes_p50": 60,
+        "duration_minutes_p90": 120
+       }
+      ]
+     }
+    },
+    "gives": {
+     "findings[].severity": [
+      "CRITICAL",
+      "MEDIUM",
+      "MEDIUM"
+     ],
+     "findings[].rule": [
+      "R1",
+      "R2",
+      "R3"
+     ]
+    }
+   },
+   {
+    "why": "An unknown kind of step must be refused, not ignored.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "X",
+      "stages": [
+       {
+        "name": "Approve",
+        "owner": "Lead",
+        "type": "approval",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "says": [
+     "type must be value-add, wait or rework"
+    ],
+    "never": [
+     "No bottlenecks"
+    ]
+   }
+  ]
+ },
+ "cycle_time_analyzer.py": {
+  "title": "Time in a process",
+  "about": "Shows how much of the time is real work, waiting or rework.",
+  "needs": "A JSON file with the steps, their kind and minutes",
+  "problems": [
+   "It adds the usual times of the steps, which is not the usual time of the whole. The added P90 is normally too high",
+   "Items per hour comes from these added times instead of the average, so it is a rough guess",
+   "The verdict limits are a rule of thumb"
+  ],
+  "cases": [
+   {
+    "why": "30+240+30+60 = 360 minutes. Work 60/360 = 16.67%, between 10 and 25%. Waiting 66.67%. Six open items in 6 hours are 1 per hour.",
+    "args": [
+     "--input",
+     "p.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "Refunds",
+      "wip": 6,
+      "stages": [
+       {
+        "name": "Read request",
+        "owner": "Support",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Wait for lead",
+        "owner": "Lead",
+        "type": "wait",
+        "duration_minutes_p50": 240,
+        "duration_minutes_p90": 480
+       },
+       {
+        "name": "Pay back",
+        "owner": "Finance",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Fix bank data",
+        "owner": "Support",
+        "type": "rework",
+        "duration_minutes_p50": 60,
+        "duration_minutes_p90": 120
+       }
+      ]
+     }
+    },
+    "gives": {
+     "total_p50_minutes": 360,
+     "total_p90_minutes": 720,
+     "value_add_ratio": 0.1667,
+     "wait_ratio": 0.6667,
+     "rework_ratio": 0.1667,
+     "throughput_per_hour": 1.0,
+     "verdict": "TYPICAL"
+    }
+   },
+   {
+    "why": "An empty process has no verdict.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "stages": []
+     }
+    },
+    "exit": 2,
+    "says": [
+     "at least one stage"
+    ],
+    "never": [
+     "WASTE"
+    ]
+   }
+  ]
+ },
+ "process_documenter.py": {
+  "title": "Process drawing",
+  "about": "Draws the steps of a process by person as text, or checks the file.",
+  "needs": "A JSON file with the steps, owners and minutes",
+  "problems": [
+   "A plain list of lanes. Branches and decisions cannot be shown",
+   "Long step names are cut in the drawing, not in the table"
+  ],
+  "cases": [
+   {
+    "why": "Support owns the first and the fourth step, so its lane holds both. The added minutes are 360 and 720.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "Refunds",
+      "wip": 6,
+      "stages": [
+       {
+        "name": "Read request",
+        "owner": "Support",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Wait for lead",
+        "owner": "Lead",
+        "type": "wait",
+        "duration_minutes_p50": 240,
+        "duration_minutes_p90": 480
+       },
+       {
+        "name": "Pay back",
+        "owner": "Finance",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Fix bank data",
+        "owner": "Support",
+        "type": "rework",
+        "duration_minutes_p50": 60,
+        "duration_minutes_p90": 120
+       }
+      ]
+     }
+    },
+    "says": [
+     "#1 [V] Read request (p50=30m) -> #4 [R] Fix bank data",
+     "P50s:** 360.0 min",
+     "720.0 min",
+     "| 2 | Wait for lead | Lead | wait | 240.0 | 480.0 |"
+    ]
+   },
+   {
+    "why": "Written to a file as JSON, with all four steps.",
+    "args": [
+     "--input",
+     "p.json",
+     "--format",
+     "json",
+     "--output",
+     "map.json"
+    ],
+    "files": {
+     "p.json": {
+      "process_name": "Refunds",
+      "wip": 6,
+      "stages": [
+       {
+        "name": "Read request",
+        "owner": "Support",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Wait for lead",
+        "owner": "Lead",
+        "type": "wait",
+        "duration_minutes_p50": 240,
+        "duration_minutes_p90": 480
+       },
+       {
+        "name": "Pay back",
+        "owner": "Finance",
+        "type": "value-add",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Fix bank data",
+        "owner": "Support",
+        "type": "rework",
+        "duration_minutes_p50": 60,
+        "duration_minutes_p90": 120
+       }
+      ]
+     }
+    },
+    "gives": {
+     "stages.#": 4,
+     "stages[].owner": [
+      "Support",
+      "Lead",
+      "Finance",
+      "Support"
+     ],
+     "wip": 6
+    },
+    "reads": "map.json"
+   },
+   {
+    "why": "Two faults are planted: an unknown kind and a step without minutes.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": {
+      "stages": [
+       {
+        "name": "Approve",
+        "owner": "Lead",
+        "type": "approval",
+        "duration_minutes_p50": 30,
+        "duration_minutes_p90": 60
+       },
+       {
+        "name": "Pay",
+        "owner": "Finance",
+        "type": "wait"
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "says": [
+     "invalid type 'approval'",
+     "stage[1]: missing 'duration_minutes_p50'"
+    ]
+   }
+  ]
+ }
+}

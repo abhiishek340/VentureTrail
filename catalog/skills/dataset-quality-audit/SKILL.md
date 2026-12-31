@@ -70,7 +70,7 @@ python3 scripts/data_profiler.py --file data.csv --monitor
 Deep-dive into missingness: volume, patterns, and likely mechanism (MCAR/MAR/MNAR).
 
 **Features:**
-- Null heatmap summary (text-based) and co-occurrence matrix
+- Missing values per column and which are missing together
 - Pattern classification: random, systematic, correlated
 - Imputation strategy recommendations per column (drop / mean / median / mode / forward-fill / flag)
 - Estimates downstream impact if missingness is ignored
@@ -116,7 +116,7 @@ python3 scripts/outlier_detector.py --file data.csv --format json
 
 The DQS is a 0–100 composite score across five dimensions. Work it out from your findings and show how each part was scored.
 
-**Limits of the script's score:** it uses a fixed 90 for uniqueness and 85 for timeliness, and its consistency and validity checks are shallow. Count duplicate rows and keys, check the newest timestamp and test the allowed values yourself before giving a score.
+**Limits of the script's score:** it mostly reflects missing values, repeated rows and columns with one single value. It does not check freshness, and its consistency and validity checks are shallow. Count duplicate rows and keys, check the newest timestamp and test the allowed values yourself before giving a score.
 
 | Dimension | Weight | What It Measures |
 |---|---|---|

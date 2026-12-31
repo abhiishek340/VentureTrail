@@ -87,6 +87,8 @@ IAM analysis detects privilege escalation paths, overprivileged grants, public p
 
 ### Privilege Escalation Patterns
 
+Common combinations, as a guide for reading a policy. The script looks for its own list inside one statement and may rate them differently.
+
 | Pattern | Severity | Key Action Combination | MITRE |
 |---------|----------|------------------------|-------|
 | Lambda PassRole escalation | Critical | iam:PassRole + lambda:CreateFunction | T1078.004 |
@@ -114,7 +116,7 @@ IAM analysis detects privilege escalation paths, overprivileged grants, public p
 
 ### Least Privilege Recommendations
 
-For every critical or high finding, the tool outputs a `least_privilege_suggestion` field with specific remediation guidance:
+For every critical or high finding, the tool outputs a `recommendation` field with specific remediation guidance:
 - Replace `Action: *` with a named list of required actions
 - Replace `Resource: *` with specific ARN patterns
 - Use AWS Access Analyzer to identify actually-used permissions

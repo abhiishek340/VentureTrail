@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """open_loop_scanner.py — Inventory the open loops hiding in a directory.
 
 The GET CLEAR phase of a weekly review starts with evidence, not memory. This script scans a
@@ -39,7 +40,7 @@ TEXT_EXTS = CHECKBOX_EXTS | {".py", ".js", ".ts", ".tsx", ".jsx", ".sh", ".rb", 
                              ".yaml", ".yml", ".toml", ".ini", ".cfg", ".sql"}
 
 CHECKBOX_RE = re.compile(r"^\s*[-*]\s+\[ \]\s+(.*)$")
-TODO_RE = re.compile(r"\b(TODO|FIXME)\b[:\s]*(.*)", re.IGNORECASE)
+TODO_RE = re.compile(r"\b(TODO|FIXME|[Tt]odo(?=:)|[Ff]ixme(?=:))\b[:\s]*(.*)")
 
 
 def _snippet(text: str, limit: int = 80) -> str:
@@ -77,6 +78,7 @@ def scan(directory: str, stale_days: int) -> Dict[str, Any]:
                             if m:
                                 checkboxes.append({"file": rel, "line": lineno,
                                                    "text": _snippet(m.group(1))})
+                                continue
                         m = TODO_RE.search(line)
                         if m:
                             todos.append({"file": rel, "line": lineno,

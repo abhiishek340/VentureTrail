@@ -76,8 +76,8 @@ The planner identifies **duplicate-function clusters** (e.g., 3 monitoring tools
 
 - Picks a recommended consolidation winner (highest criticality tier survives, OR lowest switching-cost winner if the cluster is tier-3, depending on cluster type).
 - **Flags risk:** does NOT recommend collapse to single-source for any tier-1 criticality category unless the input explicitly flags a documented break-glass plan. The output says explicitly: "DO NOT CONSOLIDATE — tier-1 cluster, no break-glass on record. Add a 72-hour contingency plan first."
-- Estimates savings: current cluster spend − winner spend − migration cost (sum of switching-cost estimates of losers).
-- Renewal-date clustering analysis: flags categories where ≥ 3 contracts renew within the same calendar month (no leverage).
+- Estimates savings: current cluster spend − winner spend, and what is left in the first year after the switching costs of the others. Merging that loses money is not recommended.
+- Renewal-date clustering analysis: flags months in which 3 or more contracts renew, over all categories (no leverage).
 
 ### Step 5 — Synthesize the procurement review
 

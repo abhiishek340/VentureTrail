@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Quick Ratio Calculator - SaaS growth efficiency metric.
 
@@ -46,6 +47,9 @@ def calculate_quick_ratio(new_mrr, expansion_mrr, churned_mrr, contraction_mrr):
     if lost_mrr == 0 and growth_mrr > 0:
         status = "EXCELLENT"
         interpretation = "No revenue loss - perfect retention with growth"
+    elif lost_mrr == 0:
+        status = "NO CHANGE"
+        interpretation = "No revenue gained and none lost, so there is no ratio"
     elif quick_ratio >= 4:
         status = "EXCELLENT"
         interpretation = "Strong, efficient growth - gaining revenue 4x faster than losing it"
@@ -159,6 +163,8 @@ if __name__ == "__main__":
     parser.add_argument("--json", action="store_true", help="Output JSON format")
     
     args = parser.parse_args()
+    if min(args.new_mrr, args.expansion, args.churned, args.contraction) < 0:
+        parser.error("Give every amount as a positive number, also churned and contraction MRR")
     
     results = calculate_quick_ratio(
         new_mrr=args.new_mrr,

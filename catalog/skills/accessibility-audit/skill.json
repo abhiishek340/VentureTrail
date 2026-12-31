@@ -82,7 +82,7 @@
   "references/testing-checklist.md": "1c2299670110794f17e1e3fa913f676a792a5cc30a19d0a8038340343803af5f",
   "references/wcag-22-new-criteria.md": "92b4674cfb3d8c7a2c61d83f2ca9281ef2b25d19140dc5722a6ec4ea996617c1",
   "references/wcag-quick-ref.md": "481b32dc92e7bd5286795fff1cde31bea4936451bd15b8b812be3fc76d549b6e",
-  "scripts/a11y_scanner.py": "a641c73d02c58b38c51c00bd6c8f89eac0f20cb6f98c1d97cb2c8f9b829f2217",
-  "scripts/contrast_checker.py": "7297629494559a6e07c7e6067b30f639df4290d9595faf5e261ecbf37d1a9030"
+  "scripts/a11y_scanner.py": "da4a19f1a0023fc0d5c72262298fe06bda30c12c0ba690c4300158d7a019a8e7",
+  "scripts/contrast_checker.py": "c31207b44f977974439fe8ea2ee81e7b4b58afda1d53bb0c58d4985113886003"
  }
 }

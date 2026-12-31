@@ -1,0 +1,398 @@
+{
+ "data_quality_validator.py": {
+  "title": "Data check",
+  "about": "Checks a table against rules you write down, and describes what is in each column.",
+  "needs": "CSV or JSON file, for a check also a file with the rules",
+  "problems": [
+   "The points for quality are a rough impression. 'Accuracy' only says how many columns look like dates, mail addresses and so on",
+   "The report shows real values from your data. Do not pass it on if they are personal",
+   "Rows are counted from 0, without the header line",
+   "A column with only 0 and 1 is called yes/no. Dates are checked for their form only, so 2026-13-45 passes",
+   "Columns that are not in the rules are not reported",
+   "Contracts must be JSON as soon as they list columns"
+  ],
+  "cases": [
+   {
+    "why": "Planted: id 2 twice, 'tomorrow' in row 3, no mail in row 1, a mail without ending in row 3, age 200 in row 1 and 'abc' in row 3, kind z in row 2. ",
+    "args": [
+     "validate",
+     "v.csv",
+     "--schema",
+     "s.json",
+     "--json"
+    ],
+    "files": {
+     "v.csv": "id,day,mail,age,kind\n1,2026-01-05,a@example.com,30,x\n2,2026-01-06,,200,x\n2,2026-01-07,b@example.com,40,z\n4,tomorrow,c@example,abc,x\n",
+     "s.json": {
+      "name": "visits",
+      "columns": [
+       {
+        "name": "id",
+        "type": "int",
+        "unique": true
+       },
+       {
+        "name": "day",
+        "type": "date"
+       },
+       {
+        "name": "mail",
+        "type": "email",
+        "nullable": false
+       },
+       {
+        "name": "age",
+        "type": "integer",
+        "min_value": 0,
+        "max_value": 120
+       },
+       {
+        "name": "kind",
+        "type": "text",
+        "allowed_values": [
+         "x",
+         "y"
+        ]
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "validation_results[].check": [
+      "unique",
+      "data_type",
+      "not_null",
+      "data_type",
+      "data_type",
+      "value_range",
+      "allowed_values"
+     ],
+     "validation_results[].column": [
+      "id",
+      "day",
+      "mail",
+      "mail",
+      "age",
+      "age",
+      "kind"
+     ],
+     "validation_results[].failed_rows": [
+      [],
+      [
+       3
+      ],
+      [
+       1
+      ],
+      [
+       3
+      ],
+      [
+       3
+      ],
+      [
+       1
+      ],
+      [
+       2
+      ]
+     ]
+    }
+   },
+   {
+    "why": "10, 20, 30, 40: mean and median 25, deviation root(500/3) = 12.909944. One of five values is missing = 20%. A date is a date, not a phone number. Rows 1 and 5 differ.",
+    "args": [
+     "profile",
+     "p.json",
+     "--json"
+    ],
+    "files": {
+     "p.json": [
+      {
+       "n": 10,
+       "d": "2026-01-01"
+      },
+      {
+       "n": 20,
+       "d": "2026-01-02"
+      },
+      {
+       "n": 30,
+       "d": "2026-01-03"
+      },
+      {
+       "n": 40,
+       "d": "2026-01-04"
+      },
+      {
+       "n": null,
+       "d": "2026-01-01"
+      }
+     ]
+    },
+    "gives": {
+     "row_count": 5,
+     "duplicate_rows": 0,
+     "columns[0].mean": 25,
+     "columns[0].median": 25,
+     "columns[0].std_dev": 12.909944487358056,
+     "columns[0].null_percentage": 20,
+     "columns[0].data_type": "integer",
+     "columns[1].data_type": "date_iso",
+     "columns[1].unique_count": 4
+    }
+   },
+   {
+    "why": "One of three amounts is no number, and five rows are required.",
+    "args": [
+     "contract",
+     "q.csv",
+     "--contract",
+     "c.json",
+     "--json"
+    ],
+    "files": {
+     "q.csv": "qty,name\n1,1\n2,2\nx,3\n",
+     "c.json": {
+      "schema": {
+       "columns": [
+        {
+         "name": "qty",
+         "type": "decimal"
+        },
+        {
+         "name": "name",
+         "type": "string"
+        }
+       ]
+      },
+      "sla": {
+       "min_rows": 5
+      }
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "validation_results[].check": [
+      "contract_data_type",
+      "contract_min_rows"
+     ],
+     "validation_results[0].actual": "1 other values",
+     "quality_score.validity": 50
+    }
+   },
+   {
+    "why": "Rules made from 11 mail addresses must hold a real pattern, not the word email.",
+    "args": [
+     "schema",
+     "m.csv"
+    ],
+    "files": {
+     "m.csv": "mail,qty\np1@example.com,1\np2@example.com,2\np3@example.com,3\np4@example.com,4\np5@example.com,5\np6@example.com,6\np7@example.com,7\np8@example.com,8\np9@example.com,9\np10@example.com,10\np11@example.com,11\n"
+    },
+    "says": [
+     "(?i)^[a-zA-Z0-9"
+    ],
+    "never": [
+     "\"pattern\": \"email\""
+    ]
+   },
+   {
+    "why": "Without rules nothing can be checked.",
+    "args": [
+     "validate",
+     "m.csv"
+    ],
+    "files": {
+     "m.csv": "mail,qty\np1@example.com,1\np2@example.com,2\np3@example.com,3\np4@example.com,4\np5@example.com,5\np6@example.com,6\np7@example.com,7\np8@example.com,8\np9@example.com,9\np10@example.com,10\np11@example.com,11\n"
+    },
+    "exit": 1,
+    "says": [
+     "Nothing to check"
+    ]
+   }
+  ]
+ },
+ "etl_performance_optimizer.py": {
+  "title": "Faster data queries",
+  "about": "Reads a database query and says what may make it slow. Also suggests how to split a table and gives a rough price.",
+  "needs": "SQL file, or numbers about a table or Spark job",
+  "problems": [
+   "Finds patterns in the text. It never sees your database, so 'may be slow' is all it can say. The gains it names are not measured",
+   "The prices are very rough: every condition halves the data, and the seconds per GB are made up. Without --stats it takes 1 GB per table",
+   "Databricks is counted with 1 unit an hour, real warehouses use more. Prices are fixed in the script and may be old",
+   "It recommends indexes also for Snowflake and BigQuery, which do not have the usual kind",
+   "Date columns are taken as 365 days. The list for splitting starts with the smallest parts, not the best",
+   "Spark numbers need the names shown by 'template spark_metrics'. A real Spark history file does not fit"
+  ],
+  "cases": [
+   {
+    "why": "Four tables, three joins of different kinds, CROSS without a condition. The star is a multiplication. Points 40 + 20 + 15 + 30 + 5 = 110, more than 100. Only order_date is compared in WHERE. Four columns join tables.",
+    "args": [
+     "analyze-sql",
+     "q.sql",
+     "--json"
+    ],
+    "files": {
+     "q.sql": "SELECT o.id, SUM(o.qty * o.price) AS total -- no star\nFROM orders o\nLEFT JOIN shops s ON o.shop_id = s.id\nJOIN people p ON p.code = o.person_code\nCROSS JOIN days\nWHERE o.order_date >= '2026-01-01' AND s.closed IS NULL\nGROUP BY o.id;\n"
+    },
+    "gives": {
+     "query_analysis.tables": [
+      "days",
+      "orders",
+      "people",
+      "shops"
+     ],
+     "query_analysis.joins[].type": [
+      "LEFT OUTER",
+      "INNER",
+      "CROSS"
+     ],
+     "query_analysis.joins[].condition": [
+      "o.shop_id = s.id",
+      "p.code = o.person_code",
+      null
+     ],
+     "query_analysis.aggregations": [
+      "SUM"
+     ],
+     "query_analysis.complexity": "very_high",
+     "recommendations[].title": [
+      "Avoid CROSS JOIN",
+      "Index Join Columns",
+      "Consider Indexes on Filter Columns",
+      "Leverage Partition Pruning"
+     ],
+     "recommendations[1].current_issue": "Join columns detected: code, id, person_code, shop_id",
+     "recommendations[2].current_issue": "Filter columns detected: order_date"
+    }
+   },
+   {
+    "why": "10 GiB = 10240 MB. By day 10240/365 = 28.0548. By user 10240/128 = 80, nearest power of two on the log scale 64, so 160 MB. By 50 kinds 204.8 MB. id has too many values.",
+    "args": [
+     "optimize-partition",
+     "t.json",
+     "--json"
+    ],
+    "files": {
+     "t.json": {
+      "total_size_bytes": 10737418240,
+      "columns": {
+       "id": {
+        "data_type": "integer",
+        "cardinality": 10000000
+       },
+       "kind": {
+        "data_type": "string",
+        "cardinality": 50
+       },
+       "user": {
+        "data_type": "string",
+        "cardinality": 5000
+       },
+       "day": {
+        "data_type": "date",
+        "cardinality": 900
+       }
+      }
+     }
+    },
+    "gives": {
+     "[].column": [
+      "day",
+      "user",
+      "kind"
+     ],
+     "[].partition_type": [
+      "range",
+      "hash",
+      "list"
+     ],
+     "[].num_partitions": [
+      null,
+      64,
+      50
+     ],
+     "[].partition_size_mb": [
+      28.054794520547944,
+      160,
+      204.8
+     ]
+    }
+   },
+   {
+    "why": "4 TiB, halved for one condition and halved for named columns = 1 TiB at 6.25.",
+    "args": [
+     "estimate-cost",
+     "q.sql",
+     "-w",
+     "bigquery",
+     "--stats",
+     "t.json",
+     "--json"
+    ],
+    "files": {
+     "q.sql": "SELECT id FROM orders WHERE day BETWEEN '2026-01-01' AND '2026-02-01'",
+     "t.json": {
+      "total_size_bytes": 4398046511104
+     }
+    },
+    "gives": {
+     "total_cost": 6.25
+    }
+   },
+   {
+    "why": "A small query runs a few seconds, but a minute is billed: 1 credit / 60 * 2 dollars = 0.0333.",
+    "args": [
+     "estimate-cost",
+     "SELECT id FROM orders",
+     "-w",
+     "snowflake",
+     "--json"
+    ],
+    "gives": {
+     "total_cost": 0.03333333333333333
+    }
+   },
+   {
+    "why": "The slowest task takes 8 times as long, and 60 of 300 seconds go into cleaning memory. The rest is normal.",
+    "args": [
+     "analyze-spark",
+     "s.json",
+     "--json"
+    ],
+    "files": {
+     "s.json": {
+      "duration": 300000,
+      "numTasks": 200,
+      "inputBytes": 10737418240,
+      "shuffleWriteBytes": 1073741824,
+      "gcTime": 60000,
+      "skewRatio": 8
+     }
+    },
+    "gives": {
+     "[].title": [
+      "Severe Data Skew Detected",
+      "High GC Overhead"
+     ]
+    }
+   },
+   {
+    "why": "A file that does not exist.",
+    "args": [
+     "analyze-sql",
+     "missing.sql"
+    ],
+    "exit": 1,
+    "says": [
+     "No such file"
+    ],
+    "never": [
+     "No optimization issues"
+    ]
+   }
+  ]
+ }
+}

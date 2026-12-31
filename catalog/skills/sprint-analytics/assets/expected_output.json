@@ -12,36 +12,29 @@
       "commitment_analysis": {
         "average_commitment_ratio": 0.908,
         "commitment_consistency": 0.179,
-        "sprints_under_committed": 3,
-        "sprints_over_committed": 2
+        "sprints_below_plan": 3,
+        "sprints_above_plan": 2
       },
       "volatility": {
         "volatility": "low",
-        "coefficient_of_variation": 0.127
+        "coefficient_of_variation": 0.131
       }
     },
     "trend_analysis": {
       "trend": "stable",
-      "confidence": 0.15,
-      "relative_slope": -0.013
+      "confidence": 0.425,
+      "relative_slope": 0.03
     },
     "forecasting": {
       "expected_total": 121.0,
       "forecasted_totals": {
         "50%": 121,
-        "70%": 117,
+        "70%": 118,
         "85%": 114,
         "95%": 110
       }
     },
-    "anomalies": [
-      {
-        "sprint_number": 5,
-        "velocity": 17,
-        "anomaly_type": "outlier",
-        "deviation_percentage": -15.7
-      }
-    ]
+    "anomalies": []
   },
   "sprint_health": {
     "overall_score": 78.3,
@@ -68,7 +61,7 @@
         "grade": "excellent"
       },
       "velocity_predictability": {
-        "score": 80.5,
+        "score": 75.4,
         "grade": "good"
       }
     }
@@ -82,7 +75,7 @@
     "action_item_analysis": {
       "total_action_items": 15,
       "completion_rate": 0.467,
-      "overdue_rate": 0.533,
+      "overdue_rate": 0.467,
       "priority_analysis": {
         "high": {"completion_rate": 0.50},
         "medium": {"completion_rate": 0.33},
@@ -99,12 +92,12 @@
     },
     "improvement_trends": {
       "team_maturity_score": {
-        "score": 75.6,
-        "level": "performing"
+        "score": 88.0,
+        "level": "high_performing"
       },
       "improvement_velocity": {
         "velocity": "moderate",
-        "velocity_score": 0.62
+        "velocity_score": 0.7
       }
     }
   },
@@ -119,7 +112,7 @@
       "Scope instability - too much mid-sprint change (22.6% average)",
       "Blocker resolution time - 4.7 days average is too long",
       "Action item completion rate - only 46.7% completed",
-      "High overdue rate - 53.3% of action items become overdue"
+      "High overdue rate - 46.7% of action items become overdue"
     ],
     "recommended_actions": [
       "Strengthen backlog refinement to reduce scope changes",

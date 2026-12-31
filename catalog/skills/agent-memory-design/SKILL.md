@@ -42,7 +42,7 @@ python scripts/memory_cost_profiler.py --spec workload.json
 python scripts/memory_architecture_picker.py --constraints workload.json
 # 3 - Audit what the store actually holds (skip if greenfield).
 python scripts/memory_density_auditor.py --dir <memory-folder>
-# 4 - Gate on forgetting. Exit 4 is a stop, not a suggestion.
+# 4 - Gate on forgetting. Exit 4 from this script is a stop, not a suggestion.
 python scripts/forgetting_policy_linter.py --policy design.json
 # 5 - No command. Prove each pass by hand before scheduling it.
 ```
@@ -77,7 +77,7 @@ it only makes noise. Ship order: `forgetting_policy_design.md` §7.
 | Script | Role | Exit codes |
 |---|---|---|
 | `scripts/memory_cost_profiler.py` | Construction vs query split, cost per correct answer, amortization, co-location warning | 0 · 2 finding · 3 bad input |
-| `scripts/memory_architecture_picker.py` | Scores 4 families, disqualifies, names the cost, refuses to pick on a tie | 0 · 2 ambiguous · 3 bad input · 4 none viable |
+| `scripts/memory_architecture_picker.py` | Scores 4 families, disqualifies, names the cost, refuses to pick on a tie | 0 · 2 ambiguous · 3 bad input |
 | `scripts/memory_density_auditor.py` | FACT/SKILL/LOG/PROSE, duplicates, staleness, density (`--dir` or `--jsonl`) | 0 dense · 2 finding · 3 bad input |
 | `scripts/forgetting_policy_linter.py` | The gate: 8 checks, F1 and F4 blocking | 0 PASS · 2 CONDITIONAL · 4 FAIL |
 

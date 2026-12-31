@@ -43,7 +43,7 @@
   "load tester and API scaffolder are not shipped; use k6 or your framework generator",
   "examples are Node and Postgres",
   "the database tool reads SQL schema files only; it cannot connect to or migrate a live database",
-  "the decision script has no profiles here and gives no recommendation"
+  "the decision script compares your answers with four example set-ups; versions and limits in them are the author's and may be old"
  ],
  "notes": "Broadest backend references on security, API patterns and Postgres.",
  "name": "Backend service development",
@@ -69,17 +69,25 @@
    "references/composition_map.md": "20ddcba8a56e9974e1cd78d34ae970771f59689b4f8f73d9f46169a2c4bd3b21",
    "references/forcing_questions.md": "6c09295c62c2ca8f0bdb1144e0cb3c1e79731571386bb1a60750be9274e4a8fa",
    "scripts/backend_decision_engine.py": "79e9607c455ef2eea44cff4c5c38d4fd24b1510fb7c43e7a7d7d4587eed42c43",
-   "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
+   "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc",
+   "profiles/django-monolith.json": "cb88b7312194ce5890d397bca9c26923e008404df2bd1287a9c3b833eec9fbab",
+   "profiles/fastapi-python.json": "9585d22c851eb07c976843510a127d71b83388656949325632a20dd5ee16e895",
+   "profiles/go-or-rust-microservice.json": "aa29f845b057509ed85536b0d19ca8dc7db8c4bee9d1014d4e05fdee24fd9dbd",
+   "profiles/node-express.json": "da115557256cb5a169c4b0984ba0c6156a9308de1bae4a35dfeff9e2289c8ced"
   }
  },
  "files": {
-  "SKILL.md": "2288b53a56964adfddbb6061205e75de32c3b4e6f1f80b540541e528caadc85d",
+  "SKILL.md": "f0fb615ba49a992bc354af0073221f1abae183fa616b050caddffd1d78b97850",
+  "profiles/django-monolith.json": "cb88b7312194ce5890d397bca9c26923e008404df2bd1287a9c3b833eec9fbab",
+  "profiles/fastapi-python.json": "9585d22c851eb07c976843510a127d71b83388656949325632a20dd5ee16e895",
+  "profiles/go-or-rust-microservice.json": "aa29f845b057509ed85536b0d19ca8dc7db8c4bee9d1014d4e05fdee24fd9dbd",
+  "profiles/node-express.json": "da115557256cb5a169c4b0984ba0c6156a9308de1bae4a35dfeff9e2289c8ced",
   "references/api_design_patterns.md": "3843e416ccab6646848e59bc724a99ccb325aa18fce8537b90e7e972d7bf7de3",
   "references/backend_security_practices.md": "6effd097e7a66483949bc1ece79530cc90100c4341b5b6396ea189dd0a71d5c3",
   "references/composition_map.md": "0ffd62e0628a126006afa6fc9c670b978238fc71b8524d3483a38d03df9d808b",
   "references/database_optimization_guide.md": "01c7854ed5c6e0c466d27cefb309c71458983677db797445175c843d50b24eb0",
   "references/forcing_questions.md": "2352aa47b43d6b99a5c7e441f3af9015842544275e957b78ba597245e823289e",
-  "scripts/backend_decision_engine.py": "de3c62e8527d347a0c755969ce4310111a0be4e2e92d6582a1694c24cd076339",
-  "scripts/database_migration_tool.py": "b483e4dfdc8694b31aa8672e8129bfa300297afb8be7a97444f40fc79382c3fc"
+  "scripts/backend_decision_engine.py": "8ff2277b935026907f266864a0fe2fe465dfdedca61e2e331a7de876fe1fac55",
+  "scripts/database_migration_tool.py": "8c928e6bacaa6419ff69837d140c4f0169442791090d69df47addfa609942e10"
  }
 }

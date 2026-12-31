@@ -1,0 +1,262 @@
+{
+ "focus_common.py": {
+  "title": "Shared loader",
+  "about": "Reads the FOCUS billing file for the three cloud cost tools.",
+  "needs": "Nothing. It is not started itself",
+  "helper": true,
+  "status": "STRUCTURALLY_VALIDATED",
+  "problems": [
+   "It gives no result of its own. The examples of the three tools check it."
+  ],
+  "cases": []
+ },
+ "allocation_check.py": {
+  "title": "Who owns the cloud bill",
+  "about": "Says which share of a cloud bill carries the owner tags you ask for, and which costs have no owner.",
+  "needs": "A cost export in the FOCUS format, as CSV",
+  "problems": [
+   "The goal of 90% is a default, not a standard. Set your own with --target.",
+   "Rows other than tax all count, also credits and refunds. A large credit distorts the share."
+  ],
+  "cases": [
+   {
+    "why": "Costs 600 (both tags), 100 (no tags), 200 (env is empty) and 100 (no resource) make 1000; the tax row of 77 does not count. Only 600 has both tags: 60%. Planted: team is written web and Web, env is empty once. The billed cost is 0 everywhere and must not be used.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--required-tags",
+     "team,env",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,vm-1,,,600,0,600,team=web;env=prod\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,bucket-1,,,100,0,100,\n2026-03-02T00:00:00Z,USD,Usage,Databases,Tables,main,db-1,,,200,0,200,team=Web;env=\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-02T00:00:00Z,USD,Tax,Other,Tax,main,,,,77,0,77,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "coverage": 0.6,
+     "allocatable_effective_cost": 1000,
+     "allocated_effective_cost": 600,
+     "findings[].code": [
+      "BELOW_TARGET",
+      "CASE_VARIANTS",
+      "EMPTY_VALUE"
+     ],
+     "info[].code": [
+      "NO_RESOURCE_ID"
+     ],
+     "by_service_category.Compute": 700,
+     "top_unallocated_resources[].resource": [
+      "db-1",
+      "bucket-1"
+     ],
+     "top_unallocated_resources[0].effective_cost": 200
+    }
+   },
+   {
+    "why": "90 of 100 has the tag, exactly the goal of 90%, so there is nothing to report.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--required-tags",
+     "team",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,vm-1,,,90,0,90,\"{\"\"team\"\": \"\"web\"\"}\"\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,bucket-1,,,10,0,10,\n"
+    },
+    "gives": {
+     "coverage": 0.9,
+     "verdict": "OK",
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "A file without the FOCUS columns must be refused, with their names.",
+    "args": [
+     "--input",
+     "bill.csv"
+    ],
+    "files": {
+     "bill.csv": "date,cost\n2026-03-02,5\n"
+    },
+    "exit": 3,
+    "says": [
+     "missing column",
+     "EffectiveCost"
+    ]
+   }
+  ]
+ },
+ "commitment_check.py": {
+  "title": "Are savings plans used",
+  "about": "Shows how much of your savings plans and reserved capacity is used, how much usage they cover and what they really save.",
+  "needs": "A cost export in the FOCUS format with commitment columns, as CSV",
+  "problems": [
+   "The list price stands for the price without a discount. With a negotiated price list the saving is overstated.",
+   "The steady floor is the lowest day in the file. A last day that is only partly billed makes it too low, and one export says nothing about next year."
+  ],
+  "cases": [
+   {
+    "why": "Two days. Used 2x180 = 360, unused 2x20 = 40: 360/400 = 90% used. List price of covered usage 600 of 760 = 0.7895. Saving (760 - 360 - 160 - 40)/760 = 200/760 = 0.2632. Lowest uncovered day 60. Storage of 500 a day is not eligible.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,300,0,180,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Unused,0,0,20,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,,,,500,0,500,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,300,0,180,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Unused,0,0,20,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,,,60,0,60,\n2026-03-03T00:00:00Z,USD,Usage,Storage,Files,main,,,,500,0,500,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "utilization": 0.9,
+     "coverage": 0.7895,
+     "effective_savings_rate": 0.2632,
+     "on_demand_equivalent_eligible": 760,
+     "unused_commitment_cost": 40,
+     "uncovered_daily_floor": 60,
+     "findings[].code": [
+      "LOW_UTILIZATION",
+      "UNUSED_COST"
+     ]
+    }
+   },
+   {
+    "why": "The same bill with a wish for 80% cover: the plan is not used up, so it must advise against buying more.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--min-coverage",
+     "0.8",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,300,0,180,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Unused,0,0,20,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,,,,500,0,500,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,300,0,180,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Unused,0,0,20,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,,,60,0,60,\n2026-03-03T00:00:00Z,USD,Usage,Storage,Files,main,,,,500,0,500,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "findings[].code": [
+      "LOW_UTILIZATION",
+      "UNUSED_COST",
+      "BUY_WHILE_WASTING"
+     ]
+    }
+   },
+   {
+    "why": "Fully used plan that covers 100 of 400 at list price: 25% cover, saving (400 - 360)/400 = 10%. Now more cover is worth a look, up to 300 a day.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,100,0,60,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,300,0,300,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "utilization": 1,
+     "coverage": 0.25,
+     "effective_savings_rate": 0.1,
+     "uncovered_daily_floor": 300,
+     "findings[].code": [
+      "COVERAGE_GAP"
+     ]
+    }
+   },
+   {
+    "why": "A goal above 100% must be refused.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--min-coverage",
+     "2"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,plan-1,Used,100,0,60,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,300,0,300,\n"
+    },
+    "exit": 3,
+    "says": [
+     "must be in [0, 1]"
+    ]
+   }
+  ]
+ },
+ "cost_anomaly.py": {
+  "title": "Cloud cost jumps",
+  "about": "Finds days on which a service cost clearly more than usual, and whether the cost per order or user went up.",
+  "needs": "A daily cost export in the FOCUS format, as CSV; if you like, a CSV with date and units",
+  "problems": [
+   "It only finds sudden jumps. A cost that creeps up becomes the new normal.",
+   "Weekdays and weekends share one baseline, so a service that rests at weekends can be missed or reported wrongly.",
+   "A day without rows counts as a cost of 0."
+  ],
+  "cases": [
+   {
+    "why": "16 days. Planted jump on the last day: Files 100 to 400, 300 too much. Not to be reported: Machines 1000 to 1200 is only 20% more, Queue 1 to 5 is only 4 in money, tax does not count.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-02T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-02T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-03T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-03T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-03T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-04T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-04T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-04T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-04T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-05T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-05T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-05T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-05T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-06T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-06T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-06T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-06T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-07T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-07T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-07T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-07T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-08T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-08T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-08T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-08T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-09T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-09T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-09T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-09T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-10T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-10T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-10T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-10T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-11T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-11T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-11T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-11T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-12T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-12T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-12T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-12T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-13T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-13T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-13T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-13T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-14T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-14T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-14T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-14T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-15T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-15T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-15T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-15T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-16T00:00:00Z,USD,Usage,Storage,Files,main,,,,100,0,100,\n2026-03-16T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1000,0,1000,\n2026-03-16T00:00:00Z,USD,Usage,Other,Queue,main,,,,1,0,1,\n2026-03-16T00:00:00Z,USD,Tax,Other,Tax,main,,,,1,0,1,\n2026-03-17T00:00:00Z,USD,Usage,Storage,Files,main,,,,400,0,400,\n2026-03-17T00:00:00Z,USD,Usage,Compute,Machines,main,,,,1200,0,1200,\n2026-03-17T00:00:00Z,USD,Usage,Other,Queue,main,,,,5,0,5,\n2026-03-17T00:00:00Z,USD,Tax,Other,Tax,main,,,,9000,0,9000,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "findings.#": 1,
+     "findings[0].group": "Files",
+     "findings[0].date": "2026-03-17",
+     "findings[0].cost": 400,
+     "findings[0].baseline_median": 100,
+     "findings[0].excess": 300,
+     "info[].code": [
+      "SHORT_HISTORY"
+     ]
+    }
+   },
+   {
+    "why": "The bill stays at 100 a day while orders halve from 100 to 50 a day: 1.00 becomes 2.00 per order, up 100%.",
+    "args": [
+     "--input",
+     "bill.csv",
+     "--units",
+     "orders.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-03T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-04T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-05T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-06T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-07T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-08T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-09T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-10T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-11T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-12T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-13T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-14T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n2026-03-15T00:00:00Z,USD,Usage,Compute,Machines,main,,,,100,0,100,\n",
+     "orders.csv": "date,units\n2026-03-02,100\n2026-03-03,100\n2026-03-04,100\n2026-03-05,100\n2026-03-06,100\n2026-03-07,100\n2026-03-08,100\n2026-03-09,50\n2026-03-10,50\n2026-03-11,50\n2026-03-12,50\n2026-03-13,50\n2026-03-14,50\n2026-03-15,50\n"
+    },
+    "exit": 2,
+    "gives": {
+     "unit_cost.first_half": 1,
+     "unit_cost.second_half": 2,
+     "unit_cost.change": 1,
+     "findings[].code": [
+      "UNIT_COST_UP"
+     ]
+    }
+   },
+   {
+    "why": "One day is no baseline and must be refused.",
+    "args": [
+     "--input",
+     "bill.csv"
+    ],
+    "files": {
+     "bill.csv": "ChargePeriodStart,BillingCurrency,ChargeCategory,ServiceCategory,ServiceName,SubAccountName,ResourceId,CommitmentDiscountId,CommitmentDiscountStatus,ListCost,BilledCost,EffectiveCost,Tags\n2026-03-02T00:00:00Z,USD,Usage,Compute,Machines,main,vm-1,,,90,0,90,\"{\"\"team\"\": \"\"web\"\"}\"\n2026-03-02T00:00:00Z,USD,Usage,Storage,Files,main,bucket-1,,,10,0,10,\n"
+    },
+    "exit": 3,
+    "says": [
+     "only 1 days of data"
+    ]
+   }
+  ]
+ }
+}

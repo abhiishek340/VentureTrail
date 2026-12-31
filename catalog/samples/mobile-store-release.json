@@ -1,0 +1,305 @@
+{
+ "android_release_check.py": {
+  "title": "Android release check",
+  "about": "Finds what would stop or delay an Android app on Google Play.",
+  "needs": "The Android project folder",
+  "problems": [
+   "Play's levels and dates were compared with developer.android.com on 2026-12-30. Check them again before each August",
+   "It reads source files, not the finished app: values from build variants, plugins or libraries are not seen",
+   "The list of permissions that need a declaration was not checked against the current policy",
+   "Play's newer limits for memory use are not covered"
+  ],
+  "cases": [
+   {
+    "why": "Target 36 and every entry marked: nothing to report. The old commented-out line with 30 must be ignored.",
+    "args": [
+     "--project",
+     "app",
+     "--date",
+     "2026-12-01",
+     "--form-factor",
+     "phone",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "app/build.gradle.kts": "android {\n  defaultConfig {\n    minSdk = 26\n    // targetSdk = 30\n    targetSdk = 36\n  }\n}\n",
+     "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">\n<application>\n<activity android:name=\".Main\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/></intent-filter></activity>\n</application>\n</manifest>\n"
+    },
+    "gives": {
+     "verdict": "CLEAN",
+     "targetSdk": 36,
+     "minSdk": 26,
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "Planted: target 35 where 36 is needed, a receiver with a filter but no exported mark, and READ_SMS. SEND_SMS is removed again and must not appear.",
+    "args": [
+     "--project",
+     "app",
+     "--date",
+     "2026-12-01",
+     "--form-factor",
+     "phone",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "app/build.gradle.kts": "android {\n  defaultConfig {\n    minSdk = 26\n    targetSdk = 35\n  }\n}\n",
+     "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">\n<uses-permission android:name=\"android.permission.READ_SMS\"/>\n<uses-permission android:name=\"android.permission.SEND_SMS\" tools:node=\"remove\"/>\n<application>\n<activity android:name=\".Main\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/></intent-filter></activity>\n<receiver android:name=\".Boot\"><intent-filter><action android:name=\"x.BOOT\"/></intent-filter></receiver>\n</application>\n</manifest>\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "findings[].code": [
+      "EXPORTED_MISSING",
+      "TARGET_SDK_TOO_LOW",
+      "DECLARATION_REQUIRED"
+     ],
+     "rule.required_for_new_and_updates": 36
+    }
+   },
+   {
+    "why": "A TV app needs 34 for updates and for staying visible. The number comes from the version catalog.",
+    "args": [
+     "--project",
+     "app",
+     "--date",
+     "2026-12-01",
+     "--form-factor",
+     "tv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "app/build.gradle.kts": "android {\n  defaultConfig {\n    minSdk = 26\n    targetSdk = libs.versions.target.sdk.get().toInt()\n  }\n}\n",
+     "app/gradle/libs.versions.toml": "[versions]\ntarget-sdk = \"34\"\n",
+     "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">\n<application>\n<activity android:name=\".Main\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/></intent-filter></activity>\n</application>\n</manifest>\n"
+    },
+    "gives": {
+     "verdict": "CLEAN",
+     "targetSdk": 34
+    }
+   },
+   {
+    "why": "From 2027-02-01 a 64-bit library aligned to 4 KB (0x1000) blocks the update. The 32-bit one does not count. An accessibility service needs a declaration.",
+    "args": [
+     "--project",
+     "app",
+     "--date",
+     "2027-02-01",
+     "--form-factor",
+     "phone",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "app/build.gradle.kts": "android {\n  defaultConfig {\n    minSdk = 26\n    targetSdk = 36\n  }\n}\n",
+     "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">\n<application>\n<activity android:name=\".Main\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/></intent-filter></activity>\n<service android:name=\".Help\" android:exported=\"false\" android:permission=\"android.permission.BIND_ACCESSIBILITY_SERVICE\"/>\n</application>\n</manifest>\n",
+     "app/libs/arm64-v8a/liba.so": "ELF\u0002\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000@\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u00008\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0000\u0000\u0000",
+     "app/libs/armeabi-v7a/libb.so": "ELF\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u00004\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000 \u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0010\u0000\u0000"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "findings[].code": [
+      "DECLARATION_REQUIRED",
+      "PAGE_SIZE_16KB"
+     ],
+     "findings[1].severity": "BLOCKER"
+    },
+    "says": [
+     "1 prebuilt .so",
+     "liba.so (align 4096)"
+    ],
+    "never": [
+     "libb.so"
+    ]
+   },
+   {
+    "why": "A folder without an Android project.",
+    "args": [
+     "--project",
+     "app"
+    ],
+    "files": {
+     "app/readme.txt": "nothing"
+    },
+    "exit": 3,
+    "says": [
+     "no Gradle files"
+    ]
+   }
+  ]
+ },
+ "ios_privacy_manifest_check.py": {
+  "title": "iOS privacy check",
+  "about": "Compares what iOS code uses with what the app declares to Apple.",
+  "needs": "The iOS project folder",
+  "problems": [
+   "It searches for names in the source, so it can report too much and cannot see inside finished libraries",
+   "Apple's lists are as of 2026-11-17 and were not checked again",
+   "App extensions need their own file. Only one app file is checked at a time"
+  ],
+  "cases": [
+   {
+    "why": "Planted: UserDefaults in line 5 (after a comment of two lines) without a declaration, a camera without a purpose text, and boot time declared but not used.",
+    "args": [
+     "--project",
+     "ios",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "ios/App/Store.swift": "import AVFoundation\n/* old:\nsystemUptime */\n// UserDefaults\nlet d = UserDefaults.standard\nlet c = AVCaptureDevice.default(for: .video)\n",
+     "ios/App/PrivacyInfo.xcprivacy": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>NSPrivacyTracking</key><false/><key>NSPrivacyCollectedDataTypes</key><array/><key>NSPrivacyAccessedAPITypes</key><array><dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategorySystemBootTime</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>35F9.1</string></array></dict></array></dict></plist>\n",
+     "ios/App/Info.plist": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>CFBundleName</key><string>Demo</string></dict></plist>\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "BLOCKED",
+     "findings[].code": [
+      "UNDECLARED_CATEGORY",
+      "DECLARED_NOT_SEEN",
+      "MISSING_PURPOSE"
+     ],
+     "findings[0].where": "App/Store.swift:5",
+     "findings[2].where": "App/Store.swift:6"
+    }
+   },
+   {
+    "why": "Declared with a valid reason and with a camera text in Demo-Info.plist: nothing to report.",
+    "args": [
+     "--project",
+     "ios",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "ios/App/Store.swift": "let d = UserDefaults.standard\nlet c = AVCaptureDevice.default(for: .video)\n",
+     "ios/App/PrivacyInfo.xcprivacy": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>NSPrivacyTracking</key><false/><key>NSPrivacyCollectedDataTypes</key><array/><key>NSPrivacyAccessedAPITypes</key><array><dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryUserDefaults</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>CA92.1</string></array></dict></array></dict></plist>\n",
+     "ios/App/Demo-Info.plist": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>NSCameraUsageDescription</key><string>Scan a receipt</string></dict></plist>\n"
+    },
+    "gives": {
+     "verdict": "CLEAN",
+     "findings.#": 0
+    }
+   },
+   {
+    "why": "Two packages use boot time. Only the first brings its own file, so only the second is named.",
+    "args": [
+     "--project",
+     "ios",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "ios/SourcePackages/checkouts/One/a.swift": "let t = systemUptime\n",
+     "ios/SourcePackages/checkouts/One/PrivacyInfo.xcprivacy": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>NSPrivacyTracking</key><false/><key>NSPrivacyCollectedDataTypes</key><array/><key>NSPrivacyAccessedAPITypes</key><array><dict><key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategorySystemBootTime</string><key>NSPrivacyAccessedAPITypeReasons</key><array><string>35F9.1</string></array></dict></array></dict></plist>\n",
+     "ios/SourcePackages/checkouts/Two/b.swift": "let t = systemUptime\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "WARNINGS",
+     "findings[].where": [
+      "SourcePackages/checkouts/Two"
+     ]
+    }
+   }
+  ]
+ },
+ "rollout_gate.py": {
+  "title": "Rollout decision",
+  "about": "Says whether to widen, hold or stop a step-by-step app release.",
+  "needs": "A CSV with users and crashed users of the old and the new version",
+  "problems": [
+   "Play judges the last 28 days of daily users. Numbers from another tool or period are not the same",
+   "Asking again at every step raises the chance of a false alarm",
+   "`calc ab_result` tests in both directions and also checks group sizes, so it gives another verdict on the same counts. This tool only asks whether the new version is worse"
+  ],
+  "cases": [
+   {
+    "why": "Crashes 100 of 10,000 = 1.0% against 500 of 100,000 = 0.5%: twice as many. Pooled share 0.0054545, standard error 0.00077248, z = 6.47, so clearly worse. Below Play's 1.09%, so only the comparison can stop it.",
+    "args": [
+     "--input",
+     "r.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.csv": "release,platform,rollout_pct,users,crashed_users,anr_users\nbaseline 1.0,android,100,100000,500,100\n1.1,android,5,10000,100,10\n"
+    },
+    "exit": 4,
+    "gives": {
+     "verdict": "HALT",
+     "metrics.crash.release_pct": 1.0,
+     "metrics.crash.baseline_pct": 0.5,
+     "metrics.crash.relative_change": 1.0,
+     "metrics.crash.p_worse": 0,
+     "reasons.#": 1
+    }
+   },
+   {
+    "why": "Same rates as before: go from 5% to the next step, 10%.",
+    "args": [
+     "--input",
+     "r.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.csv": "release,platform,rollout_pct,users,crashed_users,anr_users\nbaseline 1.0,android,100,100000,500,100\n1.1,android,5,10000,50,10\n"
+    },
+    "gives": {
+     "verdict": "PROCEED",
+     "next_step_pct": 10,
+     "metrics.crash.relative_change": 0,
+     "metrics.crash.p_worse": 0.5
+    }
+   },
+   {
+    "why": "240 of 20,000 = 1.2% is over Play's 1.09%, but the lower bound is about 1.206-0.127 = 1.08%, so wait. The old version was as bad, so the comparison is quiet.",
+    "args": [
+     "--input",
+     "r.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.csv": "release,platform,rollout_pct,users,crashed_users,anr_users\nbaseline 1.0,android,100,100000,1200,100\n1.1,android,10,20000,240,20\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "HOLD",
+     "reasons.#": 1,
+     "next_step_pct": 20
+    },
+    "says": [
+     "1.09"
+    ]
+   },
+   {
+    "why": "iOS with 500 users is under the minimum of 1,000. 0.6% against 0.5% is 20% worse, within the allowed 25%. After 2% Apple goes to 5%.",
+    "args": [
+     "--input",
+     "r.csv",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "r.csv": "release,platform,rollout_pct,users,crashed_users,anr_users\nbaseline 1.0,ios,100,100000,500,\n1.1,ios,2,500,3,\n"
+    },
+    "exit": 2,
+    "gives": {
+     "verdict": "HOLD",
+     "reasons.#": 1,
+     "next_step_pct": 5
+    },
+    "says": [
+     "only 500 users"
+    ]
+   }
+  ]
+ }
+}

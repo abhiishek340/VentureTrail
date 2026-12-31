@@ -1,0 +1,257 @@
+{
+ "migration_generator.py": {
+  "title": "Migration file draft",
+  "about": "Writes the SQL for one simple schema change and the SQL that undoes it.",
+  "needs": "One English sentence in a fixed form, such as: add phone varchar to users",
+  "problems": [
+   "Only these forms: add, drop or rename a column, create or drop a table, add an index, change a type. Anything else is refused",
+   "After a dropped column or table and after a type change, the undo script is a placeholder and lost data does not come back",
+   "The SQL was not run on a database. A type change in PostgreSQL may also need a USING part",
+   "A column without a type becomes TEXT",
+   "Prisma has no undo files: keep that part yourself"
+  ],
+  "cases": [
+   {
+    "why": "PostgreSQL writes ADD COLUMN and the undo drops the same column.",
+    "args": [
+     "--change",
+     "add email_verified boolean to users",
+     "--json"
+    ],
+    "gives": {
+     "dialect": "postgres",
+     "warnings.#": 0
+    },
+    "says": [
+     "ALTER TABLE users ADD COLUMN email_verified BOOLEAN;",
+     "ALTER TABLE users DROP COLUMN email_verified;"
+    ]
+   },
+   {
+    "why": "SQL Server has no word COLUMN after ADD, and its yes/no type is BIT.",
+    "args": [
+     "--change",
+     "add email_verified boolean to users",
+     "--json",
+     "--dialect",
+     "sqlserver"
+    ],
+    "says": [
+     "ALTER TABLE users ADD email_verified BIT;"
+    ],
+    "never": [
+     "ADD COLUMN"
+    ]
+   },
+   {
+    "why": "Four columns. The comma inside decimal(10,2) does not separate columns, and not null is kept.",
+    "args": [
+     "--change",
+     "create table reviews with id, price decimal(10,2), rating int not null, body",
+     "--json"
+    ],
+    "says": [
+     "id SERIAL PRIMARY KEY,\\n    price DECIMAL(10,2),\\n    rating INTEGER not null,\\n    body TEXT\\n);",
+     "DROP TABLE reviews;"
+    ]
+   },
+   {
+    "why": "A table named unique_visits does not make the index unique, desc does not belong in the name, and SQL Server drops an index with its table.",
+    "args": [
+     "--change",
+     "add index on unique_visits(day desc)",
+     "--json",
+     "--dialect",
+     "sqlserver"
+    ],
+    "says": [
+     "CREATE INDEX idx_unique_visits_day_desc ON unique_visits (day desc);",
+     "DROP INDEX idx_unique_visits_day_desc ON unique_visits;"
+    ],
+    "never": [
+     "CREATE UNIQUE"
+    ]
+   },
+   {
+    "why": "The undo script goes into its own file, also without .sql in the name.",
+    "args": [
+     "--change",
+     "drop table old_imports",
+     "--output",
+     "step.txt"
+    ],
+    "reads": "step.txt",
+    "says": [
+     "DROP TABLE old_imports;"
+    ],
+    "never": [
+     "CREATE TABLE"
+    ]
+   },
+   {
+    "why": "The part after the table would be lost, so the sentence is refused.",
+    "args": [
+     "--change",
+     "add age int to users default 0",
+     "--json"
+    ],
+    "exit": 1,
+    "says": [
+     "Could not parse"
+    ]
+   }
+  ]
+ },
+ "query_optimizer.py": {
+  "title": "SQL habits check",
+  "about": "Points out common slow or risky patterns in SQL text.",
+  "needs": "SQL text or a .sql file",
+  "problems": [
+   "Reads text only. It does not know your tables, indexes or row counts: use EXPLAIN for that",
+   "The points (minus 25, 10 or 5 for each finding) are a rule of thumb. 100 does not mean fast",
+   "--dialect changes nothing. LIMIT is suggested for SQL Server too",
+   "Only looks at the first WHERE and FROM of a statement, and does not find a missing join condition once there is a WHERE",
+   "A filter on a function is fine when an index on that expression exists"
+  ],
+  "cases": [
+   {
+    "why": "Planted: SELECT * (10), function on a column (10), leading % (10), no LIMIT (5): 100-35 = 65. The second has no WHERE (25): 75. The third is clean: 100.",
+    "args": [
+     "--query",
+     "queries.sql",
+     "--json"
+    ],
+    "files": {
+     "queries.sql": "SELECT u.* FROM users u WHERE LOWER(u.email) LIKE '%@example.org';\n-- clean up where needed\nDELETE FROM carts;\nSELECT id FROM users WHERE created_at >= DATE('2026-01-01') LIMIT 10;\n"
+    },
+    "gives": {
+     "total_queries": 3,
+     "analyses[].score": [
+      65,
+      75,
+      100
+     ],
+     "analyses[0].issues[].rule": [
+      "select-star",
+      "missing-limit",
+      "non-sargable",
+      "leading-wildcard"
+     ],
+     "analyses[1].issues[].rule": [
+      "missing-where"
+     ],
+     "analyses[2].issue_count": 0
+    }
+   },
+   {
+    "why": "A semicolon and the words in the text value are data: one statement, no finding.",
+    "args": [
+     "--query",
+     "UPDATE notes SET body = 'SELECT * ; done' WHERE id = 4",
+     "--json"
+    ],
+    "gives": {
+     "total_queries": 1,
+     "analyses[0].issue_count": 0
+    }
+   },
+   {
+    "why": "Two tables without a condition (25) and no LIMIT, although a column is called credit_limit (5): 70. SUM gives one row, so no LIMIT is needed: 100.",
+    "args": [
+     "--query",
+     "SELECT a.credit_limit, b.id FROM accounts a, branches b; SELECT SUM(total) FROM orders",
+     "--json"
+    ],
+    "gives": {
+     "analyses[].score": [
+      70,
+      100
+     ],
+     "analyses[0].issues[].rule": [
+      "cartesian-join",
+      "missing-limit"
+     ]
+    }
+   },
+   {
+    "why": "Text that is no SQL is probably a misspelled file name. It must not get 100 points.",
+    "args": [
+     "--query",
+     "querys.sql",
+     "--json"
+    ],
+    "exit": 2,
+    "says": [
+     "No SQL found"
+    ],
+    "never": [
+     "score"
+    ]
+   }
+  ]
+ },
+ "schema_explorer.py": {
+  "title": "Queries to list a database schema",
+  "about": "Gives the queries that list tables, columns, keys and indexes, for you to run.",
+  "needs": "The kind of database and, if you like, table names",
+  "problems": [
+   "It never connects to a database. The tables users and orders in its output are invented examples, also when you ask for tables with these names",
+   "--tables narrows only the column query, and the key query of SQLite",
+   "The SQLite queries were tried on a small database, the others were only read",
+   "In PostgreSQL, a foreign key of several columns, or two with the same name, gives extra rows. Only the schema public is listed, foreign keys from all"
+  ],
+  "cases": [
+   {
+    "why": "SQLite needs one PRAGMA for each table: two tables, two lines in each query.",
+    "args": [
+     "--dialect",
+     "sqlite",
+     "--tables",
+     "clients,invoices",
+     "--json"
+    ],
+    "gives": {
+     "requested_tables": [
+      "clients",
+      "invoices"
+     ],
+     "introspection_queries.columns": "-- Run for each table:\nPRAGMA table_info(clients);\nPRAGMA table_info(invoices);",
+     "introspection_queries.foreign_keys": "-- Run for each table:\nPRAGMA foreign_key_list(clients);\nPRAGMA foreign_key_list(invoices);",
+     "sample_documentation": {}
+    }
+   },
+   {
+    "why": "In the SQL Server query the table name is t.name, and a filter needs WHERE before AND.",
+    "args": [
+     "--dialect",
+     "sqlserver",
+     "--tables",
+     "clients",
+     "--json"
+    ],
+    "says": [
+     "WHERE 1 = 1 AND t.name IN ('clients')\\nORDER BY"
+    ],
+    "never": [
+     "table_name IN",
+     "{table"
+    ]
+   },
+   {
+    "why": "All tables of MySQL: no filter and no placeholder left.",
+    "args": [
+     "--dialect",
+     "mysql"
+    ],
+    "says": [
+     "WHERE table_schema = DATABASE() \nORDER BY table_name, ordinal_position;",
+     "invented examples"
+    ],
+    "never": [
+     "{table",
+     "AND table_name IN"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,440 @@
+{
+ "spend_categorizer.py": {
+  "title": "Sort spending into categories",
+  "about": "Puts each payment into a category, shows the largest ones and what grew since last year.",
+  "needs": "JSON list of payments with supplier, description and yearly amount",
+  "problems": [
+   "It knows about 30 categories for technology companies by English keywords, and no official UNSPSC codes. Check the list at the end of the report.",
+   "Some words mislead: Microsoft Office counts as office space.",
+   "The field frequency is ignored. Enter yearly amounts.",
+   "\"Top 20 percent of categories\" is rounded down, so with fewer than 10 categories it is only the largest one."
+  ],
+  "cases": [
+   {
+    "why": "Total 200000. AWS 125000 = 62.5%. Growth only over items with both years: AWS 100000 against 80000 = +25%, rent 60000 against 50000 = +20%. A survey is not accounting, although it contains \"ey\".",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "supplier": "Brightfield",
+       "description": "customer survey panel",
+       "annual_spend": 10000,
+       "prior_year_spend": 5000
+      },
+      {
+       "supplier": "Oak Towers",
+       "description": "office rent",
+       "annual_spend": 60000,
+       "prior_year_spend": 50000
+      },
+      {
+       "supplier": "Volt",
+       "description": "electricity",
+       "annual_spend": 5000
+      },
+      {
+       "supplier": "Hosting",
+       "description": "AWS servers",
+       "annual_spend": 100000,
+       "prior_year_spend": 80000
+      },
+      {
+       "supplier": "Archive",
+       "description": "AWS backup",
+       "annual_spend": 25000
+      }
+     ]
+    },
+    "says": [
+     "**Total annual spend:** $200,000",
+     "- **AWS** — $125,000 (62.5%), 2 suppliers",
+     "| AWS | $100,000 | $80,000 | ↑ +25.0% |",
+     "| Office / Rent | $60,000 | $50,000 | ↑ +20.0% |",
+     "| Uncategorized | Uncategorized | Uncategorized | $10,000 | 1 |",
+     "| Utilities | Facilities | General & Administrative | $5,000 | 1 |"
+    ],
+    "never": [
+     "Audit"
+    ]
+   },
+   {
+    "why": "Dollars and euros cannot be added.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "supplier": "A",
+       "description": "hotel",
+       "annual_spend": 100,
+       "currency": "EUR"
+      },
+      {
+       "supplier": "B",
+       "description": "flight",
+       "annual_spend": 100,
+       "currency": "USD"
+      }
+     ]
+    },
+    "exit": 2,
+    "says": [
+     "EUR, USD"
+    ]
+   },
+   {
+    "why": "Euros only: 1500 + 500 = 2000 euros, not dollars.",
+    "args": [
+     "--input",
+     "s.json",
+     "--output",
+     "r.md"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "supplier": "A",
+       "description": "hotels",
+       "annual_spend": 1500,
+       "currency": "EUR"
+      },
+      {
+       "supplier": "B",
+       "description": "flights",
+       "annual_spend": 500,
+       "currency": "eur"
+      }
+     ]
+    },
+    "reads": "r.md",
+    "says": [
+     "**Total annual spend:** EUR 2,000",
+     "| Travel | Travel | General & Administrative | EUR 2,000 | 2 |"
+    ],
+    "never": [
+     "$"
+    ]
+   },
+   {
+    "why": "An amount is missing and must not count as 0.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "supplier": "A",
+       "description": "hotel",
+       "annual_spend": 100
+      },
+      {
+       "supplier": "B",
+       "description": "flight"
+      }
+     ]
+    },
+    "exit": 2,
+    "says": [
+     "item 2 needs a number for annual_spend"
+    ]
+   }
+  ]
+ },
+ "purchasing_cycle_analyzer.py": {
+  "title": "How long buying takes",
+  "about": "Shows the days from request to order and to payment for each category, and marks the slow ones.",
+  "needs": "JSON list of orders with dates as YYYY-MM-DD",
+  "problems": [
+   "Slow means more than twice the middle category. It takes at least three categories, and a category with one or two orders says little.",
+   "Days are calendar days, weekends included.",
+   "The time from request to approval is not shown separately."
+  ],
+  "cases": [
+   {
+    "why": "Software 2, 4 and 6 days: median 4, 90% point 4 + 0.8x2 = 5.6. One order dated 9 days before its request is left out. Travel 5. Legal 20 and 30: median 25, 90% point 29. The middle of 4, 5, 25 is 5, so more than 10 is slow: only Legal.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": [
+      {
+       "category": "Software",
+       "request_date": "2026-03-01",
+       "po_issued_date": "2026-03-03",
+       "payment_date": "2026-03-13",
+       "approver_hops": 1
+      },
+      {
+       "category": "Software",
+       "request_date": "2026-03-01",
+       "po_issued_date": "2026-03-05",
+       "payment_date": "2026-03-15",
+       "approver_hops": 1
+      },
+      {
+       "category": "Software",
+       "request_date": "2026-03-01",
+       "po_issued_date": "2026-03-07",
+       "payment_date": "2026-03-17",
+       "approver_hops": 1
+      },
+      {
+       "category": "Software",
+       "request_date": "2026-03-10",
+       "po_issued_date": "2026-03-01",
+       "payment_date": null,
+       "approver_hops": 1
+      },
+      {
+       "category": "Travel",
+       "request_date": "2026-04-01",
+       "po_issued_date": "2026-04-06",
+       "payment_date": null
+      },
+      {
+       "category": "Legal",
+       "request_date": "2026-05-01",
+       "po_issued_date": "2026-05-21",
+       "payment_date": null,
+       "approver_hops": 3
+      },
+      {
+       "category": "Legal",
+       "request_date": "2026-05-01",
+       "po_issued_date": "2026-05-31",
+       "payment_date": null,
+       "approver_hops": 4
+      }
+     ]
+    },
+    "says": [
+     "(Request → PO):** 5.0 days",
+     "1 of 7 records",
+     "| Software | 4 | 4.0 | 5.6 | 10.0 | 10.0 | 1.0 | — |",
+     "| Travel | 1 | 5.0 | 5.0 | — | — | — | — |",
+     "| Legal | 2 | 25.0 | 29.0 | — | — | 3.5 | **BOTTLENECK** |",
+     "**1** category exceed"
+    ]
+   },
+   {
+    "why": "Two categories, 1 and 99 days. Twice their middle is 100, so neither can be marked and there is no verdict.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": [
+      {
+       "category": "Software",
+       "request_date": "2026-03-01",
+       "po_issued_date": "2026-03-02",
+       "payment_date": null
+      },
+      {
+       "category": "Legal",
+       "request_date": "2026-01-01",
+       "po_issued_date": "2026-04-10",
+       "payment_date": null
+      }
+     ]
+    },
+    "says": [
+     "No verdict",
+     "at least 3 categories"
+    ],
+    "never": [
+     "uniformly",
+     "BOTTLENECK"
+    ]
+   },
+   {
+    "why": "Text that is not JSON.",
+    "args": [
+     "--input",
+     "p.json"
+    ],
+    "files": {
+     "p.json": "category,date"
+    },
+    "exit": 2,
+    "says": [
+     "error reading p.json"
+    ]
+   }
+  ]
+ },
+ "supplier_consolidation.py": {
+  "title": "Merge suppliers that do the same",
+  "about": "Finds suppliers in the same category, says what merging them could save in the first year and what speaks against it.",
+  "needs": "JSON list of suppliers with category, yearly cost and cost of switching",
+  "problems": [
+   "Savings are the most possible: the remaining supplier usually costs more when it takes over.",
+   "Same category does not always mean same job. Check before you cancel anything.",
+   "Categories must be written the same way. The tool that sorts spending says AWS where this one knows Cloud Infrastructure as critical, so set criticality yourself.",
+   "Amounts are shown as dollars. The limit of 10,000 is a rule of thumb."
+  ],
+  "cases": [
+   {
+    "why": "Design: keep Alpha (9 connections), save 30000, moving costs 45000 = -15000, so wait. Chat: keep Gamma, 15000 - 3000 = 12000, do it. Data Warehouse is critical and has no emergency plan, the text \"false\" is none. Two without a category are no pair. Three contracts end in September.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "name": "Alpha",
+       "category": "Design",
+       "annual_spend": 40000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 9,
+       "switching_cost_estimate": 30000,
+       "renewal_date": "2026-09-01"
+      },
+      {
+       "name": "Beta",
+       "category": "Design",
+       "annual_spend": 30000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 2,
+       "switching_cost_estimate": 45000,
+       "renewal_date": "2026-09-15"
+      },
+      {
+       "name": "Gamma",
+       "category": "Chat",
+       "annual_spend": 20000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 5,
+       "switching_cost_estimate": 9000,
+       "renewal_date": "2026-09-30"
+      },
+      {
+       "name": "Delta",
+       "category": "Chat",
+       "annual_spend": 15000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 1,
+       "switching_cost_estimate": 3000,
+       "renewal_date": "2026-10-01"
+      },
+      {
+       "name": "Eps",
+       "category": "Data Warehouse",
+       "annual_spend": 90000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 3,
+       "switching_cost_estimate": 1000,
+       "renewal_date": null,
+       "break_glass_documented": "false"
+      },
+      {
+       "name": "Zeta",
+       "category": "Data Warehouse",
+       "annual_spend": 50000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 1,
+       "switching_cost_estimate": 1000,
+       "renewal_date": null
+      },
+      {
+       "name": "Eta",
+       "category": "Uncategorized",
+       "annual_spend": 70000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 1,
+       "switching_cost_estimate": 0,
+       "renewal_date": null
+      },
+      {
+       "name": "Theta",
+       "category": "Uncategorized",
+       "annual_spend": 60000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 1,
+       "switching_cost_estimate": 0,
+       "renewal_date": null
+      }
+     ]
+    },
+    "says": [
+     "**Total annual spend:** $375,000",
+     "**Duplicate-function clusters:** 3",
+     "(OK clusters only):** $12,000",
+     "### Design — DEFER",
+     "**Net Y1 savings: $-15,000**",
+     "### Chat — RECOMMEND",
+     "Consolidate to Gamma",
+     "### Data Warehouse — DO NOT CONSOLIDATE",
+     "### 2026-09 — 3 renewals",
+     "- **Proceed now (1):** Chat"
+    ],
+    "never": [
+     "### Uncategorized",
+     "2026-10 —"
+    ]
+   },
+   {
+    "why": "With a documented plan the same critical pair may be merged: 50000 - 1000 = 49000.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "name": "Eps",
+       "category": "Data Warehouse",
+       "annual_spend": 90000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 3,
+       "switching_cost_estimate": 1000,
+       "renewal_date": null,
+       "break_glass_documented": true
+      },
+      {
+       "name": "Zeta",
+       "category": "Data Warehouse",
+       "annual_spend": 50000,
+       "criticality": "tier-3",
+       "integration_count_with_other_systems": 1,
+       "switching_cost_estimate": 1000,
+       "renewal_date": null
+      }
+     ]
+    },
+    "says": [
+     "### Data Warehouse — RECOMMEND",
+     "**Net Y1 savings: $49,000**"
+    ]
+   },
+   {
+    "why": "Without the cost of switching the savings would be too high.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": [
+      {
+       "name": "Alpha",
+       "category": "Chat",
+       "annual_spend": 5
+      }
+     ]
+    },
+    "exit": 2,
+    "says": [
+     "supplier 1 needs numbers"
+    ]
+   }
+  ]
+ }
+}

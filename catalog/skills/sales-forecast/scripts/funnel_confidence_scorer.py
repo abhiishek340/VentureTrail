@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """funnel_confidence_scorer.py — per-stage CoV-based confidence bands with treatment recommendation.
 
 Input: JSON with funnel_stages (each with stage_name and conversion_pct_history over 12 quarters).
@@ -84,7 +85,13 @@ def score_stage(stage_data: dict[str, Any]) -> StageConfidence:
     mean = statistics.mean(history)
     stdev = statistics.pstdev(history) if n > 1 else 0.0
     cov = (stdev / mean * 100.0) if mean > 0 else 0.0
-    band = classify_band(cov)
+    if mean <= 0:
+        return StageConfidence(
+            stage=stage, history=history, n=n, mean_pct=mean, stdev_pct=stdev, cov_pct=0.0,
+            band="UNKNOWN", treatment="do-not-use",
+            rationale=["Nothing converted in this stage, so its variation cannot be judged."],
+        )
+    band = classify_band(cov) if n >= 4 else "UNKNOWN"
     treatment, rationale = treatment_for_band(band, n)
     if mean > 0:
         rationale.insert(0, f"Mean {mean:.2f}% across {n} quarters; stdev {stdev:.2f}%; CoV {cov:.1f}%.")

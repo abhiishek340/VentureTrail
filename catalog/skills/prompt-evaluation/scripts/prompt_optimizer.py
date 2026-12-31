@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Prompt Optimizer - Static analysis tool for prompt engineering
 
@@ -91,7 +92,7 @@ def find_ambiguous_instructions(text: str) -> List[Dict[str, str]]:
     vague_patterns = [
         (r'\b(analyze|process|handle|deal with)\b', 'Vague verb - specify the exact action'),
         (r'\b(good|nice|appropriate|suitable)\b', 'Subjective term - define specific criteria'),
-        (r'\b(etc\.|and so on|and more)\b', 'Open-ended list - enumerate all items explicitly'),
+        (r'\b(etc|and so on|and more)\b', 'Open-ended list - enumerate all items explicitly'),
         (r'\b(if needed|as necessary|when appropriate)\b', 'Conditional without criteria - specify when'),
         (r'\b(some|several|many|few|various)\b', 'Vague quantity - use specific numbers'),
     ]
@@ -208,7 +209,7 @@ def extract_few_shot_examples(text: str) -> List[FewShotExample]:
     examples = []
 
     # Pattern 1: "Example N:" or "Example:" blocks
-    example_pattern = r'Example\s*\d*:\s*\n(Input:\s*(.+?)\n(?:Output:\s*(.+?)(?=\n\nExample|\n\n[A-Z]|\Z)))'
+    example_pattern = r'Example\s*\d*:\s*\n(Input:\s*(.+?)\n(?:Output:\s*(.+?)(?=\n\s*Example\s*\d*:|\n\s*\n|\Z)))'
 
     matches = re.finditer(example_pattern, text, re.DOTALL | re.IGNORECASE)
     for i, match in enumerate(matches, 1):
@@ -220,7 +221,7 @@ def extract_few_shot_examples(text: str) -> List[FewShotExample]:
 
     # Pattern 2: Input/Output pairs without "Example" label
     if not examples:
-        io_pattern = r'Input:\s*["\']?(.+?)["\']?\s*\nOutput:\s*(.+?)(?=\nInput:|\Z)'
+        io_pattern = r'Input:\s*["\']?(.+?)["\']?\s*\nOutput:\s*(.+?)(?=\n\s*Input:|\n\s*\n|\Z)'
         matches = re.finditer(io_pattern, text, re.DOTALL)
         for i, match in enumerate(matches, 1):
             examples.append(FewShotExample(
@@ -272,7 +273,7 @@ def calculate_structure_score(sections: List[Dict], has_format: bool, has_exampl
     return min(100, score)
 
 
-def generate_suggestions(analysis: PromptAnalysis) -> List[str]:
+def generate_suggestions(analysis: PromptAnalysis, text: str) -> List[str]:
     """Generate optimization suggestions"""
     suggestions = []
 
@@ -293,8 +294,8 @@ def generate_suggestions(analysis: PromptAnalysis) -> List[str]:
         suggestions.append(f'Prompt is {analysis.token_count} tokens - consider condensing for cost efficiency')
 
     # Check for role prompting
-    if not re.search(r'you are|act as|as a\s+\w+', analysis.sections[0].get('content', [''])[0] if analysis.sections else '', re.IGNORECASE):
-        suggestions.append('Consider adding role context: "You are an expert..."')
+    if not re.search(r'you are|act as|as an?\s+\w+|^\W*role\b', text, re.IGNORECASE | re.MULTILINE):
+        suggestions.append('Consider saying who the model should act as, if your test cases show that it helps')
 
     return suggestions
 
@@ -317,7 +318,7 @@ def analyze_prompt(text: str, model: str = 'default',
     # Extract structure
     sections = extract_sections(text)
     examples = extract_few_shot_examples(text)
-    has_format, format_suggestions = check_output_format(text)
+    has_format, _ = check_output_format(text)
 
     # Calculate scores
     clarity_score = calculate_clarity_score(text, all_issues)
@@ -339,7 +340,7 @@ def analyze_prompt(text: str, model: str = 'default',
         line_count=line_count
     )
 
-    analysis.suggestions = generate_suggestions(analysis) + format_suggestions
+    analysis.suggestions = generate_suggestions(analysis, text)
 
     return analysis
 
@@ -350,13 +351,13 @@ def optimize_prompt(text: str) -> str:
 
     # Remove redundant whitespace
     optimized = re.sub(r'\n{3,}', '\n\n', optimized)
-    optimized = re.sub(r' {2,}', ' ', optimized)
+    optimized = re.sub(r'(?<=\S) {2,}', ' ', optimized)
 
     # Trim lines
     lines = [line.rstrip() for line in optimized.split('\n')]
     optimized = '\n'.join(lines)
 
-    return optimized.strip()
+    return optimized.strip('\n')
 
 
 def format_report(analysis: PromptAnalysis) -> str:
@@ -370,7 +371,7 @@ def format_report(analysis: PromptAnalysis) -> str:
     report.append("📊 METRICS")
     report.append(f"  Token count:     {analysis.token_count:,}")
     if analysis.estimated_cost is not None:
-        report.append(f"  Estimated cost:  ${analysis.estimated_cost:.4f} ({analysis.model}, user-supplied price)")
+        report.append(f"  Estimated cost:  ${analysis.estimated_cost:.6f} ({analysis.model}, user-supplied price)")
     else:
         report.append("  Estimated cost:  n/a (pass --price-per-mtok with your provider's current rate)")
     report.append(f"  Word count:      {analysis.word_count:,}")
@@ -430,7 +431,7 @@ Examples:
     parser.add_argument('prompt', help='Prompt file to analyze')
     parser.add_argument('--analyze', '-a', action='store_true', help='Run full analysis')
     parser.add_argument('--tokens', '-t', action='store_true', help='Count tokens only')
-    parser.add_argument('--optimize', '-O', action='store_true', help='Generate optimized version')
+    parser.add_argument('--optimize', '-O', action='store_true', help='Remove superfluous spaces and empty lines. The wording stays as it is')
     parser.add_argument('--extract-examples', '-e', action='store_true', help='Extract few-shot examples')
     parser.add_argument('--model', '-m', default='default',
                        help='Model name (any string; only the tokenizer family is inferred: '
@@ -451,6 +452,9 @@ Examples:
         sys.exit(1)
 
     text = prompt_path.read_text(encoding='utf-8')
+    if not text.strip():
+        print(f"Error: {args.prompt} is empty", file=sys.stderr)
+        sys.exit(1)
 
     # Tokens only
     if args.tokens:
@@ -465,7 +469,7 @@ Examples:
         else:
             print(f"Tokens: {token_count:,}")
             if cost is not None:
-                print(f"Estimated cost: ${cost:.4f} ({args.model}, user-supplied price)")
+                print(f"Estimated cost: ${cost:.6f} ({args.model}, user-supplied price)")
         sys.exit(0)
 
     # Extract examples
@@ -503,13 +507,15 @@ Examples:
     # Compare with baseline
     if args.compare:
         baseline_path = Path(args.compare)
-        if baseline_path.exists():
-            baseline = json.loads(baseline_path.read_text())
-            print("\n📊 COMPARISON WITH BASELINE")
-            print(f"  Tokens: {baseline.get('token_count', 0):,} -> {analysis.token_count:,}")
-            print(f"  Clarity: {baseline.get('clarity_score', 0)} -> {analysis.clarity_score}")
-            print(f"  Issues: {len(baseline.get('issues', []))} -> {len(analysis.issues)}")
-            print()
+        if not baseline_path.exists():
+            print(f"Error: Baseline not found: {args.compare}", file=sys.stderr)
+            sys.exit(1)
+        baseline = json.loads(baseline_path.read_text(encoding='utf-8'))
+        where = sys.stderr if args.json else sys.stdout
+        print("\n📊 COMPARISON WITH BASELINE", file=where)
+        print(f"  Tokens: {baseline.get('token_count', 0):,} -> {analysis.token_count:,}", file=where)
+        print(f"  Clarity: {baseline.get('clarity_score', 0)} -> {analysis.clarity_score}", file=where)
+        print(f"  Issues: {len(baseline.get('issues', []))} -> {len(analysis.issues)}\n", file=where)
 
     if args.json:
         print(json.dumps(asdict(analysis), indent=2))
@@ -520,7 +526,7 @@ Examples:
     if args.output:
         output_data = asdict(analysis)
         Path(args.output).write_text(json.dumps(output_data, indent=2))
-        print(f"\nAnalysis saved to {args.output}")
+        print(f"\nAnalysis saved to {args.output}", file=sys.stderr)
 
 
 if __name__ == '__main__':

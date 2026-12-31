@@ -1,0 +1,432 @@
+{
+ "budget_variance_analyzer.py": {
+  "title": "Budget against actual",
+  "about": "Compares what you planned with what happened and points out the large differences.",
+  "needs": "Lines with type, budget and actual",
+  "problems": [
+   "Totals per department and category add income and costs together, so read them only where a department has one kind",
+   "Compared with our own formula budget_variance on the same four lines: the differences are the same (10000, 0, -5000, 12000) and so is the effect on profit (3000). Ours has no limits for what is important",
+   "Amounts are shown with $ whatever your currency"
+  ],
+  "cases": [
+   {
+    "why": "Sales +10000 = 10% (good), rent 0 (on budget), wages -5000 = -10% (good), advertising 12000 without a budget (bad, always shown). Costs 77000 against 70000 = +7000 = 10%. Effect on profit 10000-7000 = 3000.",
+    "args": [
+     "b.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "b.json": {
+      "company": "Corner Shop",
+      "period": "May",
+      "line_items": [
+       {
+        "name": "Sales",
+        "type": "revenue",
+        "department": "Shop",
+        "category": "revenue",
+        "actual": 110000,
+        "budget": 100000
+       },
+       {
+        "name": "Rent",
+        "type": "expense",
+        "department": "Shop",
+        "category": "expense",
+        "actual": 20000,
+        "budget": 20000
+       },
+       {
+        "name": "Wages",
+        "type": "expense",
+        "department": "Shop",
+        "category": "expense",
+        "actual": 45000,
+        "budget": 50000
+       },
+       {
+        "name": "Advertising",
+        "type": "expense",
+        "department": "Shop",
+        "category": "expense",
+        "actual": 12000,
+        "budget": 0
+       }
+      ]
+     }
+    },
+    "gives": {
+     "all_variances[].budget_variance_amount": [
+      10000,
+      0,
+      -5000,
+      12000
+     ],
+     "all_variances[].budget_variance_pct": [
+      10,
+      0,
+      -10,
+      null
+     ],
+     "all_variances[].favorability": [
+      "Favorable",
+      "On budget",
+      "Favorable",
+      "Unfavorable"
+     ],
+     "material_variances[].name": [
+      "Sales",
+      "Wages",
+      "Advertising"
+     ],
+     "executive_summary.net_impact": 3000,
+     "executive_summary.expenses.variance_pct": 10,
+     "executive_summary.favorable_count": 2,
+     "executive_summary.unfavorable_count": 1
+    }
+   },
+   {
+    "why": "No lines, nothing to compare.",
+    "args": [
+     "b.json"
+    ],
+    "files": {
+     "b.json": {
+      "line_items": []
+     }
+    },
+    "exit": 1,
+    "says": [
+     "No budget line items found"
+    ]
+   }
+  ]
+ },
+ "ratio_calculator.py": {
+  "title": "Financial ratios",
+  "about": "Works out 20 common ratios from annual accounts, such as margin, debt and return.",
+  "needs": "Figures from profit and loss, balance sheet and cash flow",
+  "problems": [
+   "The words good or excellent come from fixed general ranges, not from your industry",
+   "Uses figures at the end of the year, not averages",
+   "Quick ratio leaves out only stock",
+   "Needs figures for a full year, otherwise turnover and days are wrong"
+  ],
+  "cases": [
+   {
+    "why": "By hand: 100/500 = 0.2; 100/1250 = 0.08; 400/1000 = 0.4; 400/200 = 2; 300/200 = 1.5; 50/200 = 0.25; 250/500 = 0.5; 150/30 = 5; 120/80 = 1.5; 600/100 = 6; 1000/125 = 8, 365/8 = 45.625 days; profit per share 1, so 20/1 = 20; (2000+250-50)/200 = 11; 20/10 = 2.",
+    "args": [
+     "f.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "f.json": {
+      "income_statement": {
+       "revenue": 1000,
+       "cost_of_goods_sold": 600,
+       "operating_income": 150,
+       "net_income": 100,
+       "interest_expense": 30,
+       "ebitda": 200
+      },
+      "balance_sheet": {
+       "total_equity": 500,
+       "total_assets": 1250,
+       "total_debt": 250,
+       "current_assets": 400,
+       "current_liabilities": 200,
+       "inventory": 100,
+       "cash_and_equivalents": 50,
+       "accounts_receivable": 125
+      },
+      "cash_flow": {
+       "operating_cash_flow": 120,
+       "total_debt_service": 80
+      },
+      "market_data": {
+       "share_price": 20,
+       "shares_outstanding": 100,
+       "earnings_growth_rate": 0.1
+      }
+     }
+    },
+    "gives": {
+     "categories.profitability.roe.value": 0.2,
+     "categories.profitability.roa.value": 0.08,
+     "categories.profitability.gross_margin.value": 0.4,
+     "categories.liquidity.current_ratio.value": 2,
+     "categories.liquidity.quick_ratio.value": 1.5,
+     "categories.liquidity.cash_ratio.value": 0.25,
+     "categories.leverage.debt_to_equity.value": 0.5,
+     "categories.leverage.interest_coverage.value": 5,
+     "categories.leverage.dscr.value": 1.5,
+     "categories.efficiency.inventory_turnover.value": 6,
+     "categories.efficiency.dso.value": 45.625,
+     "categories.valuation.pe_ratio.value": 20,
+     "categories.valuation.ps_ratio.value": 2,
+     "categories.valuation.ev_ebitda.value": 11,
+     "categories.valuation.peg_ratio.value": 2
+    }
+   },
+   {
+    "why": "A loss of 100 and equity of -500 give a return of +20%, which must not be praised. Without cost of goods there is no gross margin.",
+    "args": [
+     "f.json",
+     "--format",
+     "json",
+     "--category",
+     "profitability"
+    ],
+    "files": {
+     "f.json": {
+      "income_statement": {
+       "revenue": 1000,
+       "net_income": -100
+      },
+      "balance_sheet": {
+       "total_equity": -500
+      }
+     }
+    },
+    "gives": {
+     "ratios.roe.interpretation": "Not meaningful - equity is negative",
+     "ratios.gross_margin.interpretation": "Zero, or insufficient data to calculate"
+    },
+    "never": [
+     "Excellent"
+    ]
+   }
+  ]
+ },
+ "dcf_valuation.py": {
+  "title": "Company value",
+  "about": "Estimates what a company is worth from its future cash.",
+  "needs": "Past sales, expected growth, margins and interest",
+  "problems": [
+   "Values you leave out are filled in without a word: growth 5%, cash margin 10%, end margin 20%, end multiple 12, one share, interest 4% plus 6%. Give them all",
+   "Most of the value usually comes from the time after the plan, so small changes move it a lot. Look at the table",
+   "An estimate, not advice to buy or sell"
+  ],
+  "cases": [
+   {
+    "why": "Rate 4%+6% = 10%. Sales 1100, 1210, cash 110, 121, today 100 + 100 = 200. After that 121/0.1 = 1210, today 1000: value 1200, less debt 200 = 1000, 10 a share. Other way 1210*0.2*10 = 2420, today 2000: 2200, 2000, 20 a share. Our formula investment gives the same 1200 for the flows 110 and 1331 at 10%.",
+    "args": [
+     "d.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "d.json": {
+      "historical": {
+       "revenue": [
+        900,
+        1000
+       ],
+       "net_debt": 200,
+       "shares_outstanding": 100
+      },
+      "assumptions": {
+       "projection_years": 2,
+       "revenue_growth_rates": [
+        0.1,
+        0.1
+       ],
+       "fcf_margins": [
+        0.1,
+        0.1
+       ],
+       "terminal_growth_rate": 0,
+       "exit_ev_ebitda_multiple": 10,
+       "terminal_ebitda_margin": 0.2,
+       "wacc_inputs": {
+        "risk_free_rate": 0.04,
+        "equity_risk_premium": 0.06,
+        "beta": 1,
+        "debt_weight": 0,
+        "equity_weight": 1
+       }
+      }
+     }
+    },
+    "gives": {
+     "wacc": 0.1,
+     "projected_revenue": [
+      1100,
+      1210
+     ],
+     "projected_fcf": [
+      110,
+      121
+     ],
+     "terminal_value.perpetuity_growth": 1210,
+     "terminal_value.exit_multiple": 2420,
+     "enterprise_value.perpetuity_growth": 1200,
+     "enterprise_value.exit_multiple": 2200,
+     "value_per_share.perpetuity_growth": 10,
+     "value_per_share.exit_multiple": 20,
+     "sensitivity_analysis.enterprise_value_table[2][2]": 1200
+    }
+   },
+   {
+    "why": "Growth of 12% for ever at a rate of 10% has no value one can work out.",
+    "args": [
+     "d.json"
+    ],
+    "files": {
+     "d.json": {
+      "historical": {
+       "revenue": [
+        900,
+        1000
+       ],
+       "net_debt": 200,
+       "shares_outstanding": 100
+      },
+      "assumptions": {
+       "projection_years": 2,
+       "revenue_growth_rates": [
+        0.1,
+        0.1
+       ],
+       "fcf_margins": [
+        0.1,
+        0.1
+       ],
+       "terminal_growth_rate": 0.12,
+       "exit_ev_ebitda_multiple": 10,
+       "terminal_ebitda_margin": 0.2,
+       "wacc_inputs": {
+        "risk_free_rate": 0.04,
+        "equity_risk_premium": 0.06,
+        "beta": 1,
+        "debt_weight": 0,
+        "equity_weight": 1
+       }
+      }
+     }
+    },
+    "exit": 1,
+    "says": [
+     "must be above the terminal growth rate"
+    ]
+   }
+  ]
+ },
+ "forecast_builder.py": {
+  "title": "Sales and cash forecast",
+  "about": "Projects sales month by month for several scenarios, and cash for 13 weeks.",
+  "needs": "Past monthly sales, prices, costs and cash",
+  "problems": [
+   "Past sales must be per month. With figures per quarter every month of the forecast is three times too high",
+   "With units and prices, the growth rate shown is not the one used",
+   "The season index is only the last four periods against the average, so steady growth looks like a season",
+   "cash_runway_weeks ignores all income, and money customers already owe at the start is not counted",
+   "The forecast repeats your assumptions. It does not learn from the past"
+  ],
+  "cases": [
+   {
+    "why": "1200 pieces at 100 are 120000 a month. The 10% price rise comes in month 13: 132000. Total 12*120000+132000 = 1572000, profit 15% = 235800. Past sales grow by 10 a month from 90. Cash: 11 weeks * 1800 in, 13*1200+3000 out: 10000+19800-18600 = 11200, lowest in week 5: 10000-1200-1200+600+600-2400 = 6400. bear is not described and is left out.",
+    "args": [
+     "f.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "f.json": {
+      "historical_periods": [
+       {
+        "revenue": 100
+       },
+       {
+        "revenue": 110
+       },
+       {
+        "revenue": 120
+       }
+      ],
+      "forecast_periods": 13,
+      "drivers": {
+       "units": {
+        "base_units": 1200,
+        "growth_rate": 0
+       },
+       "pricing": {
+        "base_price": 100,
+        "annual_increase": 0.1
+       }
+      },
+      "assumptions": {
+       "gross_margin": 0.4,
+       "opex_pct_revenue": 0.25
+      },
+      "scenarios": {
+       "bull": {
+        "growth_adjustment": 0.12
+       }
+      },
+      "cash_flow_inputs": {
+       "opening_cash_balance": 10000,
+       "weekly_revenue": 2000,
+       "collection_rate": 0.9,
+       "collection_lag_weeks": 2,
+       "weekly_payroll": 1000,
+       "weekly_rent": 200,
+       "one_time_items": [
+        {
+         "week": 5,
+         "amount": -3000,
+         "description": "Repair"
+        }
+       ]
+      }
+     }
+    },
+    "gives": {
+     "trend_analysis.trend.slope": 10,
+     "trend_analysis.trend.intercept": 90,
+     "trend_analysis.trend.r_squared": 1,
+     "scenario_comparison.comparison[].scenario": [
+      "base",
+      "bull"
+     ],
+     "scenario_comparison.scenarios.base.forecast_periods[11].revenue": 120000,
+     "scenario_comparison.scenarios.base.forecast_periods[12].revenue": 132000,
+     "scenario_comparison.comparison[0].total_revenue": 1572000,
+     "scenario_comparison.comparison[0].total_operating_income": 235800,
+     "rolling_cash_flow.closing_balance": 11200,
+     "rolling_cash_flow.minimum_balance": 6400,
+     "rolling_cash_flow.minimum_balance_week": 5
+    }
+   },
+   {
+    "why": "1000 a month growing 21% a year: after 12 months 1210, after 24 months 1210*1.21 = 1464.10.",
+    "args": [
+     "f.json",
+     "--format",
+     "json",
+     "--scenarios",
+     "base"
+    ],
+    "files": {
+     "f.json": {
+      "historical_periods": [
+       {
+        "revenue": 1000
+       }
+      ],
+      "forecast_periods": 24,
+      "assumptions": {
+       "revenue_growth_rate": 0.21
+      }
+     }
+    },
+    "gives": {
+     "scenario_comparison.scenarios.base.forecast_periods[11].revenue": 1210,
+     "scenario_comparison.scenarios.base.forecast_periods[23].revenue": 1464.1
+    }
+   }
+  ]
+ }
+}

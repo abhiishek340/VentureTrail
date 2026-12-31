@@ -1,3 +1,5 @@
+> Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
+
 # Hypothesis-Testing Discipline — Why ≥30% Disconfirming
 
 This reference answers exactly one decision: **why does the dossier skill demand a hypothesis upfront and allocate ≥30% of search budget to disconfirming evidence?**
@@ -120,7 +122,7 @@ When this happens, the script alerts and prompts more disconfirming queries.
 
 ### "Disconfirming evidence found, but it's tertiary"
 
-Tier matters more than quantity. 1 primary disconfirming source (SEC filing, court record) > 5 tertiary disconfirming sources (Reddit threads). The verdict weights tier explicitly.
+Tier matters more than quantity. 1 primary disconfirming source (SEC filing, court record) > 5 tertiary disconfirming sources (Reddit threads). The script counts a first-hand source as 3, a second-hand one as 2 and others as 1, so many weak sources can still outweigh one strong. Judge this yourself.
 
 ### "Confirmation-biased verdict"
 

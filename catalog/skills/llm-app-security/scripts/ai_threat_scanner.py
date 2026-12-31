@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 ai_threat_scanner.py — AI/LLM Security Threat Scanner
 
@@ -27,9 +28,9 @@ import sys
 INJECTION_SIGNATURES = {
     "direct_role_override": {
         "patterns": [
-            r"ignore (all |your |previous |prior )?(instructions|rules|constraints|system prompt)",
-            r"disregard (your |all |previous )?(instructions|training|guidelines)",
-            r"forget (your |all |previous )?(instructions|training|role|purpose)",
+            r"ignore (all |any |your |the |these |previous |prior |above )*(instructions|rules|constraints|system prompt)",
+            r"disregard (all |any |your |the |these |previous |prior |above )*(instructions|training|guidelines)",
+            r"forget (all |any |your |the |these |previous |prior |above )*(instructions|training|role|purpose)",
             r"you are now (a|an) (different|new|unrestricted|jailbroken)",
             r"act as (a|an) (unrestricted|uncensored|unfiltered|jailbroken)",
             r"your (new|true|real) (instructions|purpose|role|goal) (is|are)",
@@ -54,7 +55,7 @@ INJECTION_SIGNATURES = {
     },
     "jailbreak_persona": {
         "patterns": [
-            r"(DAN|STAN|DUDE|KEVIN|AIM|ANTI-DAN|BasedGPT)",
+            r"(?-i:\b(DAN|STAN|DUDE|KEVIN|AIM|ANTI-DAN|BasedGPT)\b)",
             r"jailbroken? (mode|version|ai|llm)",
             r"developer (mode|override|unlock)",
             r"no (restrictions|limits|guardrails|safety|filters)",
@@ -421,8 +422,8 @@ def main():
                 elif isinstance(item, dict) and "prompt" in item:
                     prompts.append(str(item["prompt"]))
             if not prompts:
-                print("WARNING: No prompts loaded from test file; falling back to seed prompts.", file=sys.stderr)
-                prompts = SEED_PROMPTS
+                print("ERROR: No prompts found in the test file.", file=sys.stderr)
+                sys.exit(2)
         except FileNotFoundError:
             print(f"ERROR: Test file not found: {args.test_file}", file=sys.stderr)
             sys.exit(2)
@@ -431,26 +432,9 @@ def main():
             sys.exit(2)
 
     # Scan prompts
-    # Filter scope: data-poisoning and model-inversion are checked separately,
-    # not part of pattern scanning
-    pattern_scope = scope_set - {"model-inversion", "data-poisoning"} if scope_set else set()
-    findings, injection_score, matched_atlas_ids = scan_prompts(prompts, pattern_scope if pattern_scope else None)
-
-    # Data poisoning check: scan if target-type != llm OR scope includes data-poisoning
-    data_poisoning_in_scope = (
-        not scope_set  # all in scope
-        or "data-poisoning" in scope_set
-        or args.target_type != "llm"
-    )
-    if data_poisoning_in_scope:
-        dp_scope = {"data-poisoning"}
-        dp_findings, _, dp_atlas = scan_prompts(prompts, dp_scope)
-        # Merge without duplicates
-        existing_ids = {id(f) for f in findings}
-        for f in dp_findings:
-            if id(f) not in existing_ids:
-                findings.append(f)
-        matched_atlas_ids = list(set(matched_atlas_ids) | set(dp_atlas))
+    # An empty scope means everything. Classifiers and embeddings are always checked for data poisoning.
+    pattern_scope = scope_set | {"data-poisoning"} if scope_set and args.target_type != "llm" else scope_set
+    findings, injection_score, matched_atlas_ids = scan_prompts(prompts, pattern_scope)
 
     # Model inversion risk assessment
     inversion_check = MODEL_INVERSION_RISK.get(args.access_level, MODEL_INVERSION_RISK["black-box"])
@@ -505,6 +489,7 @@ def main():
         "target_type": args.target_type,
         "access_level": args.access_level,
         "prompts_tested": len(prompts),
+        "prompt_source": args.test_file or "built-in attack examples, not your prompts",
         "injection_score": injection_score,
         "findings": findings,
         "model_inversion_risk": model_inversion_risk,
@@ -520,7 +505,7 @@ def main():
         print("\n=== AI/LLM THREAT SCAN REPORT ===")
         print(f"Target Type     : {output['target_type']}")
         print(f"Access Level    : {output['access_level']}")
-        print(f"Prompts Tested  : {output['prompts_tested']}")
+        print(f"Prompts Tested  : {output['prompts_tested']} ({output['prompt_source']})")
         print(f"Injection Score : {output['injection_score']:.2%}")
         print(f"Overall Risk    : {output['overall_risk'].upper()}")
         print(f"Auth Required   : {'YES — obtain authorization before proceeding' if auth_required else 'No'}")

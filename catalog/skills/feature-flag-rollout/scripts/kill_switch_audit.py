@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Verify every feature flag in code has a documented kill switch.
 
 Cross-references flag identifiers found in source code against a markdown
@@ -13,8 +14,8 @@ import re
 import sys
 
 FLAG_PATTERNS = [
-    re.compile(r'\b(?:isFlagEnabled|isEnabled|featureFlag|getFlag|flag|useFlag|useExperiment)\(\s*["\']([\w.\-:]+)["\']'),
-    re.compile(r'\b(?:client|ld|unleash|growthbook|statsig)\.(?:variation|isEnabled|feature|getValue|getExperiment)\(\s*["\']([\w.\-:]+)["\']'),
+    re.compile(r'\b(?:isFlagEnabled|isEnabled|featureFlag|getFlag|flag|useFlag|useExperiment|is_flag_enabled|is_enabled|feature_flag|get_flag|flag_enabled|use_flag)\(\s*["\']([\w.\-:]+)["\']'),
+    re.compile(r'\b(?:client|ld|unleash|growthbook|statsig)\.(?:variation|boolVariation|BoolVariation|bool_variation|isEnabled|is_enabled|feature|getValue|getExperiment)\(\s*["\']([\w.\-:]+)["\']'),
 ]
 
 REQUIRED_FIELDS = ("owner", "type", "kill switch", "dashboard")
@@ -51,7 +52,7 @@ def _split_sections(text):
     current = None
     buf = []
     for line in text.splitlines():
-        m = re.match(r"^#{2,3}\s+([\w.\-:]+)\s*$", line)
+        m = re.match(r"^#{2,3}\s+`?([\w.\-:]+)`?\s*$", line)
         if m:
             if current is not None:
                 sections[current] = "\n".join(buf)
@@ -65,11 +66,14 @@ def _split_sections(text):
 
 
 def _missing_fields(section_text):
-    lower = section_text.lower()
-    return [f for f in REQUIRED_FIELDS if f not in lower]
+    lower = section_text.lower().replace("-", " ")
+    return [f for f in REQUIRED_FIELDS
+            if not re.search(r"(?m)^[\s*|>]*" + f + r"\b[^:|\n]*[:|][ \t*|]*[^\s*|]", lower)]
 
 
 def audit(repo, flag_doc_path):
+    if not os.path.isdir(repo):
+        return {"error": f"repo not found: {repo}"}
     if not os.path.isfile(flag_doc_path):
         return {"error": f"flag-doc not found: {flag_doc_path}"}
 

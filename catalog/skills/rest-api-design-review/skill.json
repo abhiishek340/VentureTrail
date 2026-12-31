@@ -68,7 +68,7 @@
   "SKILL.md": "e86a83829e2edb102187db0987bdc64ec5c33e9daddd6c413c43b131bc1b86b8",
   "references/api_antipatterns.md": "60901c132668746265cc74779ad36b9faf8fa3fe11787a68fa6e128a159d38a9",
   "references/rest_design_rules.md": "a69236c8fa395100146c74255f3e43101021b7730acfeb03aa17872d02b05bb2",
-  "scripts/api_scorecard.py": "a0df19fcdb7d4c137d75800d05475f47cf4fede77f33ae21bddda97c8efed302",
-  "scripts/breaking_change_detector.py": "068d4bc0fdab0009f4140baa19e02bd4e255a9ab39c6704f8e7e73c7a550b3fd"
+  "scripts/api_scorecard.py": "fda14a23097524ef8c0c736406842ff8cc5ee2ec4a5e90e90be83610e50e0a28",
+  "scripts/breaking_change_detector.py": "1d6674aaaacc143a7d5d7d36f99da10117735e103b8a3f959616e8de43f88620"
  }
 }

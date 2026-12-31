@@ -50,7 +50,7 @@ python scripts/rfp_parser.py --input rfp.md --output json > parsed.json
 
 ### Step 2 — Score fit per requirement
 
-Fill `assets/rfp_intake_template.md` with your proof-point library (each proof tagged with type + verifiable source + which requirement-tags it covers) and proposed win-themes. Feed parsed RFP + intake into `scripts/response_drafter.py`. Output: proof-point matrix per requirement with STRONG / PARTIAL / GAP, win-theme injection, GAP audit.
+Fill `assets/rfp_intake_template.md` with your proof-point library (each proof tagged with type + verifiable source + which requirement-tags it covers) and proposed win-themes. Put the parsed RFP and the intake into one JSON file (`--sample` prints the form) and give it to `scripts/response_drafter.py`. Output: proof-point matrix per requirement with STRONG / PARTIAL / GAP, win-theme injection, GAP audit.
 
 ```bash
 python scripts/response_drafter.py --input draft_input.json --output markdown > matrix.md

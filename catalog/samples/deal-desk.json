@@ -1,0 +1,262 @@
+{
+ "deal_scorer.py": {
+  "title": "Deal score",
+  "about": "Scores a deal in five parts and names who has to sign it.",
+  "needs": "A JSON file with margin, discount, payment days, contract months and open contract points",
+  "problems": [
+   "Weights, limits and policy bands are the author's opinion. Use your own rules before relying on a verdict",
+   "Deal size and list price are not used in the score",
+   "Gross margin means the margin at list price, before the discount",
+   "A contract point counts as critical by its words, so 'no exclusivity' is also flagged"
+  ],
+  "cases": [
+   {
+    "why": "20% off an 80% margin leaves 60/80 = 75%, the target, but gives up 20/80 = 25% of the margin money: 100-2*25 = 50. Risk: one point, 100-12 = 88. Strategic 25+25 = 50. Commercial 100-(20/25)*20 = 84. Term 100. Sum 15+17.6+7.5+16.8+15 = 71.9, so REVIEW (65 to 80).",
+    "args": [
+     "--input",
+     "deal.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deal.json": {
+      "deal_id": "D-1",
+      "gross_margin_pct": 80,
+      "discount_pct": 20,
+      "payment_terms_days": 30,
+      "term_months": 24,
+      "customer_tier": "mid",
+      "strategic_value": {
+       "logo": true,
+       "renewal": true
+      },
+      "term_redlines": [
+       "invoice wording"
+      ]
+     }
+    },
+    "gives": {
+     "composite_score": 71.9,
+     "verdict": "REVIEW",
+     "dimensions[].score": [
+      50,
+      88,
+      50,
+      84,
+      100
+     ],
+     "critical_signals.#": 0
+    }
+   },
+   {
+    "why": "The same deal with two critical points must be declined however good the numbers are.",
+    "args": [
+     "--input",
+     "deal.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deal.json": {
+      "deal_id": "D-1",
+      "gross_margin_pct": 80,
+      "discount_pct": 20,
+      "payment_terms_days": 30,
+      "term_months": 24,
+      "customer_tier": "mid",
+      "strategic_value": {
+       "logo": true,
+       "renewal": true
+      },
+      "term_redlines": [
+       "MFN pricing",
+       "Uncapped liability"
+      ]
+     }
+    },
+    "gives": {
+     "verdict": "DECLINE",
+     "critical_signals.#": 2
+    }
+   },
+   {
+    "why": "Without the margin there must be no verdict.",
+    "args": [
+     "--input",
+     "deal.json"
+    ],
+    "files": {
+     "deal.json": {
+      "deal_id": "D-1",
+      "discount_pct": 20,
+      "payment_terms_days": 30,
+      "term_months": 24,
+      "customer_tier": "mid",
+      "strategic_value": {
+       "logo": true,
+       "renewal": true
+      },
+      "term_redlines": [
+       "invoice wording"
+      ]
+     }
+    },
+    "exit": 2,
+    "says": [
+     "gross_margin_pct must be a number"
+    ],
+    "never": [
+     "Verdict"
+    ]
+   }
+  ]
+ },
+ "discount_approval_router.py": {
+  "title": "Who approves a discount",
+  "about": "Names the people who must approve a discount, in order, and the usual days.",
+  "needs": "A JSON file with discount, deal size and customer type",
+  "problems": [
+   "The bands and days are generic examples. Give your own in policy_thresholds",
+   "The shortcut for small customers that the description promises never applies: its conditions exclude each other",
+   "For large enterprise deals the extra reviewer is added at the end, also when your own bands name someone higher"
+  ],
+  "cases": [
+   {
+    "why": "28% is in the band up to 35%: AE, Sales Manager, Director (0+1+2 days). An enterprise deal of 600,000 is above 500,000, so VP Sales is added with 2 days: 5 in all. The size is given as arr, as in the scorer's file.",
+    "args": [
+     "--input",
+     "deal.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deal.json": {
+      "discount_pct": 28,
+      "arr": 600000,
+      "customer_tier": "enterprise"
+     }
+    },
+    "gives": {
+     "landing_approver": "Director of Sales",
+     "approver_chain": [
+      "AE",
+      "Sales Manager",
+      "Director of Sales",
+      "VP Sales"
+     ],
+     "estimated_cycle_days": 5
+    }
+   },
+   {
+    "why": "Exactly 25% still belongs to the band up to 25%.",
+    "args": [
+     "--input",
+     "deal.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deal.json": {
+      "discount_pct": 25,
+      "deal_size_arr": 60000,
+      "customer_tier": "mid"
+     }
+    },
+    "gives": {
+     "landing_approver": "Sales Manager",
+     "approver_chain.#": 2,
+     "estimated_cycle_days": 1
+    }
+   },
+   {
+    "why": "52% in the enterprise-software profile is in the band up to 55%, so the note must not demand the CFO.",
+    "args": [
+     "--input",
+     "deal.json",
+     "--profile",
+     "enterprise-software",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "deal.json": {
+      "discount_pct": 52,
+      "deal_size_arr": 60000,
+      "customer_tier": "mid"
+     }
+    },
+    "gives": {
+     "landing_approver": "VP Sales",
+     "estimated_cycle_days": 7
+    },
+    "never": [
+     "CFO"
+    ]
+   }
+  ]
+ },
+ "terms_redliner.py": {
+  "title": "Contract terms check",
+  "about": "Finds ten common traps in the terms of a deal and suggests counter wording.",
+  "needs": "A JSON file with the terms, for example payment days and caps",
+  "problems": [
+   "Not legal advice. It reads the fields you fill in, never the contract itself",
+   "Written from the seller's side, but it also flags a low liability cap, which usually favours the seller",
+   "Governing law is accepted as input but not checked",
+   "Suggested late interest and clause wording may not be allowed in your country"
+  ],
+  "cases": [
+   {
+    "why": "Exactly three traps are planted: uncapped indemnity, 60 payment days (limit 45) and an 18-month non-solicit (limit 12). A 30-day notice and a cap of one year are fine.",
+    "args": [
+     "--input",
+     "terms.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "terms.json": {
+      "payment_terms_days": 60,
+      "auto_renew": true,
+      "auto_renew_notice_days": 30,
+      "indemnity_cap": null,
+      "liability_cap": 1,
+      "dpa_present": true,
+      "eu_data_involved": true,
+      "ip_assignment": "vendor",
+      "mfn_clause_present": false,
+      "exclusivity_clause_present": false,
+      "exclusivity_compensated": false,
+      "non_solicit_years": 1.5
+     }
+    },
+    "gives": {
+     "findings[].rule_id": [
+      "UNCAPPED_INDEMNITY",
+      "LONG_PAYMENT_TERMS",
+      "BROAD_NON_SOLICIT"
+     ],
+     "not_checked.#": 0
+    }
+   },
+   {
+    "why": "Only payment days are given. They are fine. The other 11 of the 12 fields must be named as not checked instead of looking clean.",
+    "args": [
+     "--input",
+     "terms.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "terms.json": {
+      "payment_terms_days": 30
+     }
+    },
+    "gives": {
+     "finding_count": 0,
+     "not_checked.#": 11
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,452 @@
+{
+ "code_quality_checker.py": {
+  "title": "Code smell check",
+  "about": "Points out long functions, too many parameters, many branches, unnamed numbers and some known traps in source files.",
+  "needs": "A source file or a folder in one of 14 languages",
+  "problems": [
+   "It searches the text and does not compile it. Unusual formatting, macros and preprocessor branches can hide a function or give a false one. Treat results as places to look, not as faults.",
+   "The score and grade use made-up weights. Large files with many small remarks reach 0 quickly. Do not compare people or teams with it.",
+   "Special checks for known traps exist only for C#, Java and C. Nothing here replaces a security review.",
+   "The class design remarks (SOLID) come from counting a few words and mean little.",
+   "Arms of match, when and ?: are not counted as branches. In TypeScript and JavaScript, functions stored in object fields are not found.",
+   "The JSON shows the first ten functions and classes of each file."
+  ],
+  "cases": [
+   {
+    "why": "Two planted faults: book has 6 parameters without self (limit 5), and 750 has no name. MAX_WEIGHT = 500 has a name. price is 11 lines with 3 decisions (if, and, for), so 4; else and the words in comments do not count. 20 lines: 4 blank, 2 comment, 14 code. Score 100-2-2, plus 5 because 2 of 20 lines are comments, plus 5 for short functions, at most 100.",
+    "args": [
+     "desk.py",
+     "--json"
+    ],
+    "files": {
+     "desk.py": "\"\"\"Shipping helpers. Use one and not the other, or ask.\"\"\"\nMAX_WEIGHT = 500\n\n\ndef price(\n    weight,\n    zone,\n):\n    # For each kilo we charge once\n    if weight > 0 and zone:\n        for step in range(2):\n            weight += step\n    else:\n        weight = 0\n    return weight\n\n\nclass Desk:\n    def book(self, a, b, c, d, e, f):\n        return a + 750\n"
+    },
+    "gives": {
+     "smells[].type": [
+      "too_many_parameters",
+      "magic_number"
+     ],
+     "smells[1].location": "line 20",
+     "function_details[].name": [
+      "price",
+      "book"
+     ],
+     "function_details[].parameters": [
+      2,
+      6
+     ],
+     "function_details[].lines": [
+      11,
+      2
+     ],
+     "function_details[].complexity": [
+      4,
+      1
+     ],
+     "metrics.lines.total": 20,
+     "metrics.lines.blank": 4,
+     "metrics.lines.comment": 2,
+     "metrics.lines.code": 14,
+     "class_details[0].methods": 1,
+     "quality_score": 100,
+     "grade": "A"
+    }
+   },
+   {
+    "why": "One function of 52 lines (head, 50 steps, return) is over the limit of 50. 100-5 = 95, no comments and no short functions, so no bonus.",
+    "args": [
+     "slow.py",
+     "--json"
+    ],
+    "files": {
+     "slow.py": "def slow(n):\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    return n\n"
+    },
+    "gives": {
+     "smells[].type": [
+      "long_function"
+     ],
+     "function_details[0].lines": 52,
+     "quality_score": 95
+    }
+   },
+   {
+    "why": "build has 6 parameters, the comma inside Map<...> is not one. half has 1. open has if and for, so complexity 3. if and for are not methods, so Box has 1. The words in the web address do not count.",
+    "args": [
+     "box.ts",
+     "--json"
+    ],
+    "files": {
+     "box.ts": "// see http://example.test/if/for\nimport { x } from \"./x\";\n\nexport function build(a: Map<string, number>, b: string, c: string, d: string, e: string, f: string): string {\n  return a && b ? c : d;\n}\n\nconst half = (n: number) => n / 2;\n\nclass Box {\n  open(key: string): boolean {\n    if (key) {\n      return true;\n    }\n    for (const k of key) {\n      this.log(k);\n    }\n    return false;\n  }\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "build",
+      "half",
+      "open"
+     ],
+     "function_details[].parameters": [
+      6,
+      1,
+      1
+     ],
+     "function_details[].complexity": [
+      2,
+      1,
+      3
+     ],
+     "function_details[].lines": [
+      3,
+      1,
+      9
+     ],
+     "class_details[].methods": [
+      1
+     ],
+     "smells[].type": [
+      "too_many_parameters"
+     ]
+    }
+   },
+   {
+    "why": "Three planted faults: strcpy after a web address on line 10, syslog with a variable as format on line 12, b not checked after malloc on line 23. The gets in a comment, the correct syslog call, the checked a and #if are fine.",
+    "args": [
+     "copy.c",
+     "--json"
+    ],
+    "files": {
+     "copy.c": "#include <stdio.h>\n#include <stdlib.h>\n#include <syslog.h>\n#if DEBUG\n#endif\n\n/* gets(line) was here */\nstatic int copy_name(char *to, const char *from)\n{\n    printf(\"see http://example.test\"); strcpy(to, from);\n    syslog(LOG_ERR, \"copied\");\n    syslog(LOG_ERR, from);\n    return 0;\n}\n\nint main(void)\n{\n    char *a = malloc(10);\n    if (a) {\n        free(a);\n        a = NULL;\n    }\n    char *b = malloc(20);\n    copy_name(b, \"x\");\n    return 0;\n}\n"
+    },
+    "gives": {
+     "smells[].type": [
+      "c_banned_strcpy",
+      "c_format_string",
+      "c_malloc_unchecked"
+     ],
+     "smells[].location": [
+      "line 10",
+      "line 12",
+      "line 23"
+     ],
+     "function_details[].name": [
+      "copy_name",
+      "main"
+     ],
+     "function_details[].parameters": [
+      2,
+      0
+     ],
+     "function_details[].lines": [
+      7,
+      11
+     ],
+     "metrics.lines.comment": 1
+    }
+   },
+   {
+    "why": "Three planted faults: async void Send, .Result on line 17, the discarded SaveAsync on line 14. The shared HttpClient, the interface, the kept task and the comment are fine.",
+    "args": [
+     "Orders.cs",
+     "--json"
+    ],
+    "files": {
+     "Orders.cs": "using System.Threading.Tasks;\n\npublic interface IStore\n{\n    Task SaveAsync(int id);\n}\n\npublic class Orders\n{\n    private static readonly HttpClient Shared = new HttpClient();\n    // a.Result would block\n    public async void Send(int id)\n    {\n        store.SaveAsync(id);\n        var later = store.SaveAsync(id);\n        await later;\n        var x = store.LoadAsync(id).Result;\n    }\n}\n"
+    },
+    "gives": {
+     "smells[].type": [
+      "csharp_async_void",
+      "csharp_blocking_async",
+      "csharp_missing_await"
+     ],
+     "smells[1].location": "line 17",
+     "smells[2].location": "line 14",
+     "quality_score": 80
+    }
+   },
+   {
+    "why": "Three planted faults: the empty catch on line 16, the interrupt that is not passed on (line 7), the mapper built per call (line 13). The static mapper is fine. 100-10-10-5+5 for short functions = 80.",
+    "args": [
+     "Reader.java",
+     "--json"
+    ],
+    "files": {
+     "Reader.java": "public class Reader {\n    private static final ObjectMapper SHARED = new ObjectMapper();\n\n    public void pause() {\n        try {\n            Thread.sleep(5);\n        } catch (InterruptedException e) {\n            count++;\n        }\n    }\n\n    public void load() {\n        ObjectMapper own = new ObjectMapper();\n        try {\n            own.open();\n        } catch (Exception e) {\n        }\n    }\n}\n"
+    },
+    "gives": {
+     "smells[].type": [
+      "java_empty_catch",
+      "java_swallowed_interrupt",
+      "java_per_use_heavy_object"
+     ],
+     "smells[].location": [
+      "line 16",
+      "line 7",
+      "line 13"
+     ],
+     "class_details[0].methods": 2,
+     "quality_score": 80,
+     "grade": "B"
+    }
+   },
+   {
+    "why": "size inside the class and Cart::add outside are 2 methods; the declaration without a body is not a third. add has if and ||, so 3, and 2 parameters. The long last line kept the original search busy for more than 15 seconds.",
+    "args": [
+     "cart.cpp",
+     "--json"
+    ],
+    "files": {
+     "cart.cpp": "#include <vector>\nclass Cart {\npublic:\n    int size() const { return n; }\n    void add(int a, std::vector<std::pair<int, int>> b);\nprivate:\n    int n;\n};\n\nvoid Cart::add(int a, std::vector<std::pair<int, int>> b) {\n    if (a > 0 || n) {\n        n += a;\n    }\n}\nstd::vector<std::map<std::string, std::vector<int> > > const & a b c d e f g h i j k l m n o p q r s t u v w x y z;\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "size",
+      "Cart::add"
+     ],
+     "function_details[].parameters": [
+      0,
+      2
+     ],
+     "function_details[].complexity": [
+      1,
+      3
+     ],
+     "class_details[].methods": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "Go: Add belongs to Desk and has a, b and one if. helper is no method, and interface{} is not its body.",
+    "args": [
+     "desk.go",
+     "--json"
+    ],
+    "files": {
+     "desk.go": "package desk\n\ntype Desk struct {\n\tn int\n}\n\nfunc (d *Desk) Add(a, b int) (int, error) {\n\tif a > b {\n\t\treturn a, nil\n\t}\n\treturn b, nil\n}\n\nfunc helper(v interface{}) interface{} {\n\treturn v\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "Add",
+      "helper"
+     ],
+     "function_details[].parameters": [
+      2,
+      1
+     ],
+     "function_details[].lines": [
+      6,
+      3
+     ],
+     "function_details[].complexity": [
+      2,
+      1
+     ],
+     "class_details[0].methods": 1
+    }
+   },
+   {
+    "why": "Kotlin: the two functions of the interface have no body. sign has if and &&, so 3.",
+    "args": [
+     "Desk.kt",
+     "--json"
+    ],
+    "files": {
+     "Desk.kt": "interface Store {\n    fun save(id: Int)\n    fun load(id: Int): Int\n}\n\nclass Desk(val n: Int) {\n    fun twice(x: Int) = x * 2\n    fun sign(x: Int): Int {\n        if (x > 0 && n > 0) return 1\n        return 0\n    }\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "twice",
+      "sign"
+     ],
+     "function_details[].lines": [
+      1,
+      4
+     ],
+     "function_details[].complexity": [
+      1,
+      3
+     ],
+     "class_details[].name": [
+      "Desk"
+     ],
+     "class_details[].methods": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "Rust: self is not a parameter, lifetimes are not text, words in text are no branches: one if.",
+    "args": [
+     "desk.rs",
+     "--json"
+    ],
+    "files": {
+     "desk.rs": "pub struct Desk<'a> { name: &'a str }\n\nimpl<'a> Desk<'a> {\n    pub fn add(&mut self, n: i32) -> Result<i32, String> {\n        if n > 0 { Ok(n) } else { Err(\"if and or\".into()) }\n    }\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "add"
+     ],
+     "function_details[].parameters": [
+      1
+     ],
+     "function_details[].complexity": [
+      2
+     ],
+     "function_details[].lines": [
+      3
+     ],
+     "class_details[].methods": [
+      1
+     ]
+    }
+   },
+   {
+    "why": "Ruby: a trailing if is a branch. add is 4 lines to its end, empty? is 3.",
+    "args": [
+     "desk.rb",
+     "--json"
+    ],
+    "files": {
+     "desk.rb": "class Desk\n  def add(a, b)\n    return a if a > b\n    b\n  end\n\n  def empty?\n    true\n  end\nend\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "add",
+      "empty?"
+     ],
+     "function_details[].parameters": [
+      2,
+      0
+     ],
+     "function_details[].lines": [
+      4,
+      3
+     ],
+     "function_details[].complexity": [
+      2,
+      1
+     ],
+     "class_details[].methods": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "PHP: the comma inside [1, 2] is not one, if and elseif make 3.",
+    "args": [
+     "desk.php",
+     "--json"
+    ],
+    "files": {
+     "desk.php": "<?php\nclass Desk {\n    public function add(int $a, array $b = [1, 2]) {\n        if ($a) { return $a; } elseif ($b) { return 1; }\n        return 0;\n    }\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "add"
+     ],
+     "function_details[].parameters": [
+      2
+     ],
+     "function_details[].complexity": [
+      3
+     ],
+     "class_details[].methods": [
+      1
+     ]
+    }
+   },
+   {
+    "why": "Swift: while is a branch and so is guard, so 3.",
+    "args": [
+     "Desk.swift",
+     "--json"
+    ],
+    "files": {
+     "Desk.swift": "struct Desk {\n    func add(_ a: Int, to b: Int) -> Int {\n        guard a > 0 else { return b }\n        while b < a { step() }\n        return a\n    }\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "add"
+     ],
+     "function_details[].parameters": [
+      2
+     ],
+     "function_details[].complexity": [
+      3
+     ],
+     "function_details[].lines": [
+      5
+     ]
+    }
+   },
+   {
+    "why": "Dart: add has a and the named b, one if. twice is one line.",
+    "args": [
+     "desk.dart",
+     "--json"
+    ],
+    "files": {
+     "desk.dart": "class Desk {\n  int add(int a, {int b = 0}) {\n    if (a > b) {\n      return a;\n    }\n    return b;\n  }\n  int twice(int a) => a * 2;\n}\n"
+    },
+    "gives": {
+     "function_details[].name": [
+      "add",
+      "twice"
+     ],
+     "function_details[].parameters": [
+      2,
+      1
+     ],
+     "function_details[].lines": [
+      6,
+      1
+     ],
+     "function_details[].complexity": [
+      2,
+      1
+     ],
+     "class_details[].methods": [
+      2
+     ]
+    }
+   },
+   {
+    "why": "A folder: only the two Python files count, the installed package and the JavaScript file do not. slow.py has 95, tiny.py 100 (+5, at most 100), mean 97.5.",
+    "args": [
+     ".",
+     "--language",
+     "python",
+     "--json"
+    ],
+    "files": {
+     "src/slow.py": "def slow(n):\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    return n\n",
+     ".github/tiny.py": "def one():\n    return 1\n",
+     "node_modules/x.py": "def slow(n):\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    n += 5\n    n += 6\n    n += 7\n    n += 8\n    n += 0\n    n += 1\n    n += 2\n    n += 3\n    n += 4\n    return n\n",
+     "a.js": "let a = 1;\n"
+    },
+    "gives": {
+     "files_analyzed": 2,
+     "average_score": 97.5,
+     "total_code_smells": 1,
+     "files[].quality_score": [
+      95,
+      100
+     ]
+    }
+   },
+   {
+    "why": "A text file is not source code. That is an error, not a pass.",
+    "args": [
+     "notes.txt"
+    ],
+    "files": {
+     "notes.txt": "hello"
+    },
+    "exit": 1,
+    "says": [
+     "Unsupported file type: .txt"
+    ]
+   }
+  ]
+ }
+}

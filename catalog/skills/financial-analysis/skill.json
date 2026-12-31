@@ -79,9 +79,9 @@
   "references/forecasting-best-practices.md": "f12e8496eeb7a6626c65a82b72cce326c5e364d1856d715f5928a08aed078282",
   "references/industry-adaptations.md": "3884033f3ecbdcecd4be44b8926320e2398c754c6332dbd56c85b86477d4e047",
   "references/valuation-methodology.md": "d7cedb0aa0325bdf2d956d8b3ff21e08bd2d2ab6c8c79b1fa758ff4e16fe1b5d",
-  "scripts/budget_variance_analyzer.py": "e033cd7fdca26ce1dd0d85070e748c091eb2bb6eab974b75d70bee6829ac49c6",
-  "scripts/dcf_valuation.py": "f2617ea1becb439a454001d9ff261f4d995e98c3fb96006ef54ccb1f3d618c81",
-  "scripts/forecast_builder.py": "5ea5b660747ad11ea7354fd6625e95c745cee0ef21497999e7079e816c1656d9",
-  "scripts/ratio_calculator.py": "64f8a8074ad235da54b13c73027661d2f58c8c7a1a3b5815e57f0ceecf45d82e"
+  "scripts/budget_variance_analyzer.py": "c91d618e9550346c2567a73ac8ed56d6e302a627542f32c55e0f7d742b46bdf6",
+  "scripts/dcf_valuation.py": "ac4d973874cd17af89c30e84bf2352fa8647d3b57d1575e3913339859b32bb87",
+  "scripts/forecast_builder.py": "181a0150f644513df7035ca10252ffc4a0935391903a95980de80f4700b5c750",
+  "scripts/ratio_calculator.py": "35d1db88fecd7dc4f9c22d7c07968442c9c95729e88d73d7824ba972b193b861"
  }
 }

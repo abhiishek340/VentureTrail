@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """terms_redliner.py - Detect commercial-contract landmines in a deal's terms.
 
 Stdlib-only. Takes a JSON description of the deal's terms (NOT the full contract
@@ -65,8 +66,8 @@ def _rules() -> list[dict]:
         {
             "id": "UNCAPPED_INDEMNITY",
             "severity": "CRITICAL",
-            "title": "Uncapped indemnity exposure",
-            "predicate": lambda t: t.get("indemnity_cap") is None,
+            "title": "Uncapped indemnity or liability exposure",
+            "predicate": lambda t: any(k in t and t[k] is None for k in ("indemnity_cap", "liability_cap")),
             "why": (
                 "Uncapped indemnity is the single biggest founder-killer in commercial "
                 "contracts. A breach claim can wipe out the company."
@@ -87,7 +88,8 @@ def _rules() -> list[dict]:
                 "processed. Missing DPA = regulatory exposure + customer audit fail."
             ),
             "counter": (
-                "Attach standard DPA (SCC 2021/914 or your template) and confirm "
+                "Attach a DPA (EU clauses 2021/915 or your template; add the transfer "
+                "clauses 2021/914 if data leaves the EEA) and confirm "
                 "sub-processor list. Block close until DPA is countersigned."
             ),
             "approver": "General Counsel + DPO",
@@ -98,7 +100,7 @@ def _rules() -> list[dict]:
             "title": "Most-Favored-Nation pricing clause present",
             "predicate": lambda t: bool(t.get("mfn_clause_present")),
             "why": (
-                "MFN binds you to refund any customer whose price drops below this one. "
+                "MFN obliges you to give this customer any lower price you give someone else. "
                 "Limits future flexibility on bundles, segments, and competitive deals."
             ),
             "counter": (
@@ -189,7 +191,7 @@ def _rules() -> list[dict]:
             "id": "LOW_LIABILITY_CAP",
             "severity": "MEDIUM",
             "title": "Liability cap below 1x annual fees",
-            "predicate": lambda t: float(t.get("liability_cap") or 0.0) < 1.0,
+            "predicate": lambda t: t.get("liability_cap") is not None and float(t["liability_cap"]) < 1.0,
             "why": (
                 "Customer pushing for sub-1x cap usually indicates they expect "
                 "outsized claims. Don't accept without symmetric protection."
@@ -204,7 +206,7 @@ def _rules() -> list[dict]:
             "id": "BROAD_NON_SOLICIT",
             "severity": "MEDIUM",
             "title": "Non-solicit longer than 12 months",
-            "predicate": lambda t: int(t.get("non_solicit_years") or 0) >= 2,
+            "predicate": lambda t: float(t.get("non_solicit_years") or 0) > 1,
             "why": (
                 "Multi-year non-solicit limits hiring and is increasingly unenforceable "
                 "in many US jurisdictions (e.g. California). Negotiate down."
@@ -216,6 +218,17 @@ def _rules() -> list[dict]:
             "approver": "General Counsel + CHRO",
         },
     ]
+
+
+def not_checked(terms: dict) -> list[str]:
+    """Terms that were left out or cannot be read, so the rules about them say nothing."""
+    out = [k for k in SAMPLE_TERMS if k not in ("deal_id", "governing_law", "vendor_home_jurisdiction") and k not in terms]
+    for key in ("payment_terms_days", "auto_renew_notice_days", "liability_cap", "non_solicit_years"):
+        try:
+            float(terms.get(key) or 0)
+        except (TypeError, ValueError):
+            out.append(key)
+    return out
 
 
 def scan_terms(terms: dict) -> list[Redline]:
@@ -269,11 +282,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if not args.sample and not args.input:
+        parser.error("give --input FILE, or --sample for the built-in example")
+    if args.sample:
         terms = SAMPLE_TERMS
     else:
-        with open(args.input) as f:
+        with open(args.input, encoding="utf-8") as f:
             terms = json.load(f)
+        if not isinstance(terms, dict):
+            parser.error("--input must hold one JSON object")
 
     findings = scan_terms(terms)
     deal_id = str(terms.get("deal_id", "UNSPECIFIED"))
@@ -281,10 +298,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({
             "deal_id": deal_id,
             "finding_count": len(findings),
+            "not_checked": not_checked(terms),
             "findings": [asdict(f) for f in findings],
         }, indent=2))
     else:
         print(_render_human(deal_id, findings))
+        if not_checked(terms):
+            print("\nNOT CHECKED (missing or unreadable): " + ", ".join(not_checked(terms)))
     return 0
 
 

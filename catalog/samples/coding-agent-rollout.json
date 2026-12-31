@@ -1,0 +1,224 @@
+{
+ "adoption_tracker.py": {
+  "title": "Coding agent use",
+  "about": "Counts how often a coding agent is used, without showing what was asked, and names the stage of a team rollout.",
+  "needs": "The folder with Claude Code session logs (--projects-dir), or the JSON summaries of the members (--merge)",
+  "problems": [
+   "Here the folder must be named with --projects-dir, because tools cannot look into your home folder by themselves. Name yourself with --member.",
+   "--anonymize only scrambles the name. Who knows the names can work out which is which.",
+   "Without --seats only people who sent a summary count, which makes the share too high.",
+   "The limits between the stages (25%, 60%, 3 days a week) are the author's choice.",
+   "The log format belongs to Claude Code and can change."
+  ],
+  "cases": [
+   {
+    "why": "28 days up to October 28 start on October 1, so September 30 and October 29 do not count. Left are 2 days, 1 typed question, 1 command, 3 tool calls of 3 kinds. The helper's line and the tool's answer are no questions.",
+    "args": [
+     "--projects-dir",
+     "logs",
+     "--days",
+     "28",
+     "--today",
+     "2026-10-28",
+     "--member",
+     "Kim",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "logs/shop/s1.jsonl": "{\"type\": \"user\", \"timestamp\": \"2026-09-30T12:00:00Z\", \"sessionId\": \"s0\", \"version\": \"2.1.300\", \"message\": {\"content\": \"too old\"}}\n{\"type\": \"user\", \"timestamp\": \"2026-10-01T12:00:00Z\", \"sessionId\": \"s1\", \"version\": \"2.1.300\", \"message\": {\"content\": \"hidden words\"}}\n{\"type\": \"assistant\", \"timestamp\": \"2026-10-01T12:00:00Z\", \"sessionId\": \"s1\", \"version\": \"2.1.300\", \"message\": {\"content\": [{\"type\": \"tool_use\", \"name\": \"Read\", \"input\": {}}, {\"type\": \"tool_use\", \"name\": \"mcp__crm__find\", \"input\": {}}, {\"type\": \"tool_use\", \"name\": \"Skill\", \"input\": {\"skill\": \"code-review\"}}]}}\n{\"type\": \"user\", \"timestamp\": \"2026-10-02T12:00:00Z\", \"sessionId\": \"s1\", \"version\": \"2.1.300\", \"message\": {\"content\": [{\"type\": \"tool_result\", \"content\": \"x\"}]}}\n{\"type\": \"user\", \"timestamp\": \"2026-10-02T12:00:00Z\", \"sessionId\": \"s1\", \"version\": \"2.1.300\", \"message\": {\"content\": \"<command-name>/compact</command-name>\"}}\n{\"type\": \"user\", \"timestamp\": \"2026-10-05T12:00:00Z\", \"sessionId\": \"s5\", \"version\": \"2.1.300\", \"message\": {\"content\": \"helper\"}, \"isSidechain\": true}\n{\"type\": \"user\", \"timestamp\": \"2026-10-29T12:00:00Z\", \"sessionId\": \"s9\", \"version\": \"2.1.300\", \"message\": {\"content\": \"too new\"}}\n[1]\n"
+    },
+    "gives": {
+     "member": "Kim",
+     "sessions": 1,
+     "active_days": 2,
+     "user_prompts": 1,
+     "tool_calls": {
+      "builtin": 1,
+      "mcp": 1,
+      "skill": 1
+     },
+     "top_skills": {
+      "code-review": 1
+     },
+     "slash_commands": {
+      "compact": 1
+     },
+     "versions": {
+      "2.1.300": 1
+     }
+    },
+    "never": [
+     "hidden words"
+    ]
+   },
+   {
+    "why": "3 of 4 seats are active, 75%. 20, 14 and 12 days in 4 weeks are 5, 3.5 and 3 a week, the middle is 3.5. Tools: 3 of 4 calls are built in.",
+    "args": [
+     "--merge",
+     "a.json",
+     "b.json",
+     "c.json",
+     "--seats",
+     "4",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "a.json": {
+      "member": "a",
+      "window_days": 28,
+      "sessions": 20,
+      "active_days": 20,
+      "user_prompts": 20,
+      "tool_calls": {
+       "builtin": 60,
+       "mcp": 20,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     },
+     "b.json": {
+      "member": "b",
+      "window_days": 28,
+      "sessions": 14,
+      "active_days": 14,
+      "user_prompts": 14,
+      "tool_calls": {
+       "builtin": 42,
+       "mcp": 14,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     },
+     "c.json": {
+      "member": "c",
+      "window_days": 28,
+      "sessions": 12,
+      "active_days": 12,
+      "user_prompts": 12,
+      "tool_calls": {
+       "builtin": 36,
+       "mcp": 12,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     }
+    },
+    "gives": {
+     "stage": "EMBEDDED",
+     "active_share": 0.75,
+     "median_active_days_per_week": 3.5,
+     "seats_without_summary": 1,
+     "tool_mix.builtin": 0.75
+    }
+   },
+   {
+    "why": "2 of 10 seats after 6 weeks are under 25%",
+    "args": [
+     "--merge",
+     "a.json",
+     "b.json",
+     "--seats",
+     "10",
+     "--weeks-since-launch",
+     "6"
+    ],
+    "files": {
+     "a.json": {
+      "member": "a",
+      "window_days": 28,
+      "sessions": 20,
+      "active_days": 20,
+      "user_prompts": 20,
+      "tool_calls": {
+       "builtin": 60,
+       "mcp": 20,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     },
+     "b.json": {
+      "member": "b",
+      "window_days": 28,
+      "sessions": 14,
+      "active_days": 14,
+      "user_prompts": 14,
+      "tool_calls": {
+       "builtin": 42,
+       "mcp": 14,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     }
+    },
+    "exit": 2,
+    "says": [
+     "Rollout stage: STALLED",
+     "8 seats sent no summary"
+    ]
+   },
+   {
+    "why": "The same person twice must not count as two",
+    "args": [
+     "--merge",
+     "a.json",
+     "b.json"
+    ],
+    "files": {
+     "a.json": {
+      "member": "a",
+      "window_days": 28,
+      "sessions": 20,
+      "active_days": 20,
+      "user_prompts": 20,
+      "tool_calls": {
+       "builtin": 60,
+       "mcp": 20,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     },
+     "b.json": {
+      "member": "a",
+      "window_days": 28,
+      "sessions": 14,
+      "active_days": 14,
+      "user_prompts": 14,
+      "tool_calls": {
+       "builtin": 42,
+       "mcp": 14,
+       "skill": 0
+      },
+      "top_skills": {},
+      "slash_commands": {},
+      "versions": {},
+      "projects": 1
+     }
+    },
+    "exit": 3,
+    "says": [
+     "more than one summary for a"
+    ]
+   }
+  ]
+ }
+}

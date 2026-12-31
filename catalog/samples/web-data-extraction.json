@@ -1,0 +1,94 @@
+{
+ "validate_extraction.py": {
+  "title": "Extraction file check",
+  "about": "Says whether a file is readable JSON that holds at least one value.",
+  "needs": "A JSON file",
+  "problems": [
+   "It does not look for missing fields, duplicates or wrong values. Check those against what you wanted to collect."
+  ],
+  "cases": [
+   {
+    "why": "Two records with values",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "[{\"name\":\"Desk lamp\",\"price\":39.5},{\"name\":\"Shelf\",\"price\":null}]"
+    },
+    "gives": {
+     "status": "ok"
+    }
+   },
+   {
+    "why": "Two records in which every field is empty hold nothing",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "[{\"name\":\"\",\"price\":null},{\"name\":\" \",\"price\":null}]"
+    },
+    "exit": 1,
+    "gives": {
+     "status": "warning"
+    }
+   },
+   {
+    "why": "0 is a value",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "{\"stock\":0}"
+    },
+    "gives": {
+     "status": "ok"
+    }
+   },
+   {
+    "why": "A single text is no record",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "\"done\""
+    },
+    "exit": 1,
+    "gives": {
+     "status": "warning"
+    }
+   },
+   {
+    "why": "The closing bracket is missing",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "[{\"name\":\"Desk lamp\"}"
+    },
+    "exit": 1,
+    "gives": {
+     "status": "error"
+    }
+   },
+   {
+    "why": "NaN is not allowed in JSON",
+    "args": [
+     "out.json",
+     "--json"
+    ],
+    "files": {
+     "out.json": "[{\"price\":NaN}]"
+    },
+    "exit": 1,
+    "gives": {
+     "status": "error"
+    }
+   }
+  ]
+ }
+}

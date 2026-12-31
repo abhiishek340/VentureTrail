@@ -55,10 +55,10 @@ For a new app, prefer the current official starter (`npx create-next-app@latest`
 |--------|-------------|
 | `--template nextjs` | Next.js 14 with App Router and Server Components |
 | `--template react` | React + Vite with TypeScript |
-| `--features auth` | Add NextAuth.js authentication |
-| `--features api` | Add React Query + API client |
-| `--features forms` | Add React Hook Form + Zod validation |
-| `--features testing` | Add Vitest + Testing Library |
+| `--features auth` | Adds the package NextAuth.js and a file with a note. Nothing is protected yet |
+| `--features api` | Adds React Query and a file with a note |
+| `--features forms` | Adds React Hook Form and Zod and a file with a note |
+| `--features testing` | Adds Vitest and Testing Library and a file with a note |
 | `--dry-run` | Preview files without creating them |
 
 ### Generated outputs
@@ -120,7 +120,7 @@ Analyze package.json and project structure for bundle optimization opportunities
 
 2. Review the health score and issues:
    ```
-   Bundle Health Score: 75/100 (C)
+   Dependency Score: 75/100 (C)
 
    HEAVY DEPENDENCIES:
      moment (290KB)
@@ -141,7 +141,7 @@ Analyze package.json and project structure for bundle optimization opportunities
 
 | Score | Grade | Action |
 |-------|-------|--------|
-| 90-100 | A | Bundle is well-optimized |
+| 90-100 | A | No known heavy package. Measure the bundle itself |
 | 80-89 | B | Minor optimizations available |
 | 70-79 | C | Replace heavy dependencies |
 | 60-69 | D | Multiple issues need attention |

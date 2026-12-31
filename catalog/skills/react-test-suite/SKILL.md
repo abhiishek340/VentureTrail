@@ -46,8 +46,6 @@ python scripts/test_suite_generator.py src/components/ --output __tests__/
 # Include accessibility tests
 python scripts/test_suite_generator.py src/ --output __tests__/ --include-a11y
 
-# Generate with custom template
-python scripts/test_suite_generator.py src/ --template custom-template.tsx
 ```
 
 **Supported Patterns:**

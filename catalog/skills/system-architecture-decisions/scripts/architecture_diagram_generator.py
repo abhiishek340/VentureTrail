@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Architecture Diagram Generator
 
@@ -23,6 +24,48 @@ from typing import Dict, List, Set, Tuple, Optional
 from collections import defaultdict
 
 
+def imports_of(file_path: Path, root: Path) -> List[Tuple[str, str]]:
+    """What a file imports, as (text as written, top-level folder it leads to). Packages from outside are among them."""
+    content = file_path.read_text(encoding='utf-8', errors='ignore')
+    folder, found = file_path.relative_to(root).parent, []
+
+    def beside(path):
+        parts = Path(os.path.normpath(folder / path)).parts
+        return parts[0] if parts and parts[0] not in ('.', '..') else ''
+
+    if file_path.suffix == '.py':
+        for dots, name in re.findall(r'^[ \t]*from\s+(\.*)([\w.]*)\s+import\b', content, re.MULTILINE):
+            leads = beside('../' * (len(dots) - 1) + name.replace('.', '/')) if dots else name.split('.')[0]
+            found.append((dots + name, leads))
+        for names in re.findall(r'^[ \t]*import[ \t]+([\w., \t]+)', content, re.MULTILINE):
+            found += [(name.split()[0], name.split()[0].split('.')[0]) for name in names.split(',') if name.strip()]
+    elif file_path.suffix == '.go':
+        mod = root / 'go.mod'
+        module = re.search(r'^module\s+(\S+)', mod.read_text(encoding='utf-8', errors='ignore'), re.MULTILINE) if mod.is_file() else None
+        blocks = re.findall(r'^import\s*\((.*?)^\)', content, re.MULTILINE | re.DOTALL)
+        blocks += re.findall(r'^import\s+[^(\n]*$', content, re.MULTILINE)
+        for name in re.findall(r'"([^"]+)"', '\n'.join(blocks)):
+            own = module and name.startswith(module.group(1) + '/')
+            found.append((name, name[len(module.group(1)) + 1:].split('/')[0] if own else ''))
+    elif file_path.suffix == '.java':
+        for name in re.findall(r'^import\s+(?:static\s+)?([\w.]+)', content, re.MULTILINE):
+            found += [(name, part) for part in name.split('.')]
+    elif file_path.suffix != '.rs':
+        for name in re.findall(r'(?:\bfrom|\bimport|\brequire)\s*\(?\s*[\'"]([^\'"\s]+)[\'"]', content):
+            found.append((name, beside(name) if name.startswith('.') else re.sub(r'^[@~]/', '', name).split('/')[0]))
+    return found
+
+
+def words_of(name: str) -> Set[str]:
+    """The words of a file or folder name in small letters, also without a plural ending, and the name as one word"""
+    parts = re.findall(r'[A-Z]?[a-z0-9]+|[A-Z]+', name)
+    words = {w.lower() for w in parts + [''.join(parts)]}
+    return words | {w[:-3] + 'y' for w in words if w.endswith('ies')} | {w[:-1] for w in words if w.endswith('s')}
+
+
+IGNORED = {'.git', 'node_modules', '__pycache__', '.venv', 'venv', 'dist', 'build', '.next', '.nuxt', 'coverage', '.pytest_cache'}
+
+
 class ProjectScanner:
     """Scans project structure to detect components and relationships."""
 
@@ -35,18 +78,18 @@ class ProjectScanner:
         'infrastructure': ['config', 'util', 'helper', 'middleware', 'plugin'],
     }
 
-    # File patterns for different technologies
+    # File names for different technologies
     TECH_PATTERNS = {
-        'react': ['jsx', 'tsx', 'package.json'],
-        'vue': ['vue', 'nuxt.config'],
-        'angular': ['component.ts', 'module.ts', 'angular.json'],
-        'node': ['package.json', 'express', 'fastify'],
-        'python': ['requirements.txt', 'pyproject.toml', 'setup.py'],
-        'go': ['go.mod', 'go.sum'],
-        'rust': ['Cargo.toml'],
-        'java': ['pom.xml', 'build.gradle'],
-        'docker': ['Dockerfile', 'docker-compose'],
-        'kubernetes': ['deployment.yaml', 'service.yaml', 'k8s'],
+        'react': r'.*\.(jsx|tsx)',
+        'vue': r'.*\.vue|nuxt\.config\..*',
+        'angular': r'angular\.json',
+        'node': r'package\.json',
+        'python': r'requirements\.txt|pyproject\.toml|setup\.py',
+        'go': r'go\.mod',
+        'rust': r'cargo\.toml',
+        'java': r'pom\.xml|build\.gradle(\.kts)?',
+        'docker': r'(.*\.)?dockerfile|dockerfile\..*|(docker-)?compose.*\.ya?ml',
+        'kubernetes': r'(.*-)?(deployment|service)\.ya?ml|kustomization\.ya?ml|k8s.*',
     }
 
     def __init__(self, project_path: Path):
@@ -68,79 +111,49 @@ class ProjectScanner:
             'components': self.components,
             'relationships': self.relationships,
             'layers': dict(self.layers),
-            'technologies': list(self.technologies),
-            'external_deps': list(self.external_deps),
+            'technologies': sorted(self.technologies),
+            'external_deps': sorted(self.external_deps),
         }
 
     def _scan_directories(self):
         """Scan directory structure for components."""
-        ignore_dirs = {'.git', 'node_modules', '__pycache__', '.venv', 'venv',
-                       'dist', 'build', '.next', '.nuxt', 'coverage', '.pytest_cache'}
-
-        for item in self.project_path.iterdir():
-            if item.is_dir() and item.name not in ignore_dirs and not item.name.startswith('.'):
+        for item in sorted(self.project_path.iterdir()):
+            if item.is_dir() and item.name not in IGNORED and not item.name.startswith('.'):
                 component_info = self._analyze_directory(item)
                 if component_info['files'] > 0:
                     self.components[item.name] = component_info
 
     def _analyze_directory(self, dir_path: Path) -> Dict:
         """Analyze a directory to understand its role."""
-        files = list(dir_path.rglob('*'))
+        files = [f for f in sorted(dir_path.rglob('*')) if not IGNORED & set(f.relative_to(self.project_path).parts)]
         code_files = [f for f in files if f.is_file() and f.suffix in
                       ['.py', '.js', '.ts', '.jsx', '.tsx', '.go', '.rs', '.java', '.vue']]
 
         # Count imports/dependencies within the directory
-        imports = set()
-        for f in code_files[:50]:  # Limit to avoid large projects
-            imports.update(self._extract_imports(f))
+        imports = [pair for f in code_files for pair in imports_of(f, self.project_path)]
 
         return {
             'path': str(dir_path.relative_to(self.project_path)),
             'files': len(code_files),
-            'imports': list(imports)[:20],  # Top 20 imports
+            'imports': sorted({written for written, _ in imports}),
+            'uses': sorted({folder.lower() for _, folder in imports if folder}),
             'type': self._guess_component_type(dir_path.name),
         }
 
-    def _extract_imports(self, file_path: Path) -> Set[str]:
-        """Extract import statements from a file."""
-        imports = set()
-        try:
-            content = file_path.read_text(encoding='utf-8', errors='ignore')
-
-            # Python imports
-            py_imports = re.findall(r'^(?:from|import)\s+([\w.]+)', content, re.MULTILINE)
-            imports.update(py_imports)
-
-            # JS/TS imports
-            js_imports = re.findall(r'(?:import|require)\s*\(?[\'"]([^\'"\s]+)[\'"]', content)
-            imports.update(js_imports)
-
-            # Go imports
-            go_imports = re.findall(r'import\s+(?:\(\s*)?["\']([^"\']+)["\']', content)
-            imports.update(go_imports)
-
-        except Exception:
-            pass
-
-        return imports
-
     def _guess_component_type(self, name: str) -> str:
         """Guess component type from directory name."""
-        name_lower = name.lower()
+        words = words_of(name)
         for layer, patterns in self.LAYER_PATTERNS.items():
-            for pattern in patterns:
-                if pattern in name_lower:
-                    return layer
+            if words & set(patterns):
+                return layer
         return 'unknown'
 
     def _detect_technologies(self):
         """Detect technologies used in the project."""
-        for tech, patterns in self.TECH_PATTERNS.items():
-            for pattern in patterns:
-                matches = list(self.project_path.rglob(f'*{pattern}*'))
-                if matches:
-                    self.technologies.add(tech)
-                    break
+        names = {f.name.lower() for f in self.project_path.rglob('*') if not IGNORED & set(f.relative_to(self.project_path).parts)}
+        for tech, pattern in self.TECH_PATTERNS.items():
+            if any(re.fullmatch(pattern, name) for name in names):
+                self.technologies.add(tech)
 
         # Detect external dependencies from package files
         self._parse_package_json()
@@ -153,7 +166,7 @@ class ProjectScanner:
         if pkg_path.exists():
             try:
                 data = json.loads(pkg_path.read_text())
-                deps = list(data.get('dependencies', {}).keys())[:10]
+                deps = list(data.get('dependencies', {}).keys())
                 self.external_deps.update(deps)
             except Exception:
                 pass
@@ -164,7 +177,7 @@ class ProjectScanner:
         if req_path.exists():
             try:
                 content = req_path.read_text()
-                deps = re.findall(r'^([a-zA-Z0-9_-]+)', content, re.MULTILINE)[:10]
+                deps = re.findall(r'^([a-zA-Z0-9][a-zA-Z0-9._-]*)', content, re.MULTILINE)
                 self.external_deps.update(deps)
             except Exception:
                 pass
@@ -175,21 +188,17 @@ class ProjectScanner:
         if mod_path.exists():
             try:
                 content = mod_path.read_text()
-                deps = re.findall(r'^\s+([^\s]+)\s+v', content, re.MULTILINE)[:10]
-                self.external_deps.update([d.split('/')[-1] for d in deps])
+                deps = re.findall(r'^\s*(?:require\s+)?([^\s/]+\.\S+)\s+v\d(?!.*//\s*indirect)', content, re.MULTILINE)
+                self.external_deps.update([re.sub(r'/v\d+$', '', d).split('/')[-1] for d in deps])
             except Exception:
                 pass
 
     def _detect_relationships(self):
         """Detect relationships between components."""
-        component_names = set(self.components.keys())
-
         for comp_name, comp_info in self.components.items():
-            for imp in comp_info.get('imports', []):
-                # Check if import references another component
-                for other_comp in component_names:
-                    if other_comp != comp_name and other_comp.lower() in imp.lower():
-                        self.relationships.append((comp_name, other_comp, 'uses'))
+            for other_comp in self.components:
+                if other_comp != comp_name and other_comp.lower() in comp_info['uses']:
+                    self.relationships.append((comp_name, other_comp, 'uses'))
 
     def _classify_layers(self):
         """Classify components into architectural layers."""
@@ -256,9 +265,10 @@ class MermaidGenerator(DiagramGenerator):
         if self.external_deps:
             lines.append('')
             lines.append('    subgraph External')
-            for dep in list(self.external_deps)[:5]:
-                safe_dep = self._safe_id(dep)
-                lines.append(f'        {safe_dep}(("{dep}"))')
+            for dep in self.external_deps[:5]:
+                lines.append(f'        ext_{self._safe_id(dep)}(("{dep}"))')
+            if len(self.external_deps) > 5:
+                lines.append(f'        ext_more(("and {len(self.external_deps) - 5} more"))')
             lines.append('    end')
 
         return '\n'.join(lines)
@@ -278,15 +288,8 @@ class MermaidGenerator(DiagramGenerator):
                 lines.append('    end')
                 lines.append('')
 
-        # Add layer relationships (top-down)
-        prev_layer = None
-        for layer in layer_order:
-            if self.layers.get(layer):
-                if prev_layer and self.layers.get(prev_layer):
-                    first_prev = self._safe_id(self.layers[prev_layer][0])
-                    first_curr = self._safe_id(self.layers[layer][0])
-                    lines.append(f'    {first_prev} -.-> {first_curr}')
-                prev_layer = layer
+        for src, dst, _ in self.relationships:
+            lines.append(f'    {self._safe_id(src)} --> {self._safe_id(dst)}')
 
         return '\n'.join(lines)
 
@@ -299,8 +302,6 @@ class MermaidGenerator(DiagramGenerator):
         lines.append('    end')
         lines.append('')
 
-        # Determine if we have typical deployment components
-        has_api = any('api' in t for t in self.technologies)
         has_docker = 'docker' in self.technologies
         has_k8s = 'kubernetes' in self.technologies
 
@@ -317,9 +318,7 @@ class MermaidGenerator(DiagramGenerator):
 
         # Data tier
         lines.append('    subgraph Data')
-        lines.append('        db[("Database")]')
-        if self.external_deps:
-            lines.append('        cache[("Cache")]')
+        lines.append('        db[("Database (assumed)")]')
         lines.append('    end')
         lines.append('')
 
@@ -366,8 +365,10 @@ class PlantUMLGenerator(DiagramGenerator):
         if self.external_deps:
             lines.append('')
             lines.append('package "External Dependencies" {')
-            for dep in list(self.external_deps)[:5]:
+            for dep in self.external_deps[:5]:
                 lines.append(f'  [{dep}]')
+            if len(self.external_deps) > 5:
+                lines.append(f'  [and {len(self.external_deps) - 5} more]')
             lines.append('}')
 
         lines.append('')
@@ -413,7 +414,7 @@ class PlantUMLGenerator(DiagramGenerator):
         lines.append('')
 
         lines.append('database "Data Store" {')
-        lines.append('  [Database] as db')
+        lines.append('  [Database (assumed)] as db')
         lines.append('}')
         lines.append('')
 
@@ -465,7 +466,7 @@ class ASCIIGenerator(DiagramGenerator):
         if self.external_deps:
             lines.append('External Dependencies:')
             lines.append('-' * 40)
-            for dep in list(self.external_deps)[:10]:
+            for dep in self.external_deps:
                 lines.append(f'  - {dep}')
 
         lines.append('')
@@ -535,7 +536,7 @@ class ASCIIGenerator(DiagramGenerator):
         # Data tier
         lines.append('+----------------------+')
         lines.append('|        DATA          |')
-        lines.append('|     [(Database)]     |')
+        lines.append('| [Database (assumed)] |')
         lines.append('+----------------------+')
 
         lines.append('')
@@ -617,16 +618,16 @@ Output formats:
         sys.exit(1)
 
     if args.verbose:
-        print(f"Scanning project: {project_path}")
+        print(f"Scanning project: {project_path}", file=sys.stderr)
 
     # Scan project
     scanner = ProjectScanner(project_path)
     scan_result = scanner.scan()
 
     if args.verbose:
-        print(f"Found {len(scan_result['components'])} components")
-        print(f"Found {len(scan_result['relationships'])} relationships")
-        print(f"Technologies: {', '.join(scan_result['technologies']) or 'none detected'}")
+        print(f"Found {len(scan_result['components'])} components", file=sys.stderr)
+        print(f"Found {len(scan_result['relationships'])} relationships", file=sys.stderr)
+        print(f"Technologies: {', '.join(scan_result['technologies']) or 'none detected'}", file=sys.stderr)
 
     # Output raw JSON if requested
     if args.json:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Spec Generator - Generates a feature specification template from a name and description.
 
@@ -175,9 +176,7 @@ _Track unresolved questions here. Each must be resolved before status moves to "
 def generate_context_prompt(description: str) -> str:
     """Generate a context section prompt based on the provided description."""
     if description:
-        return textwrap.dedent(f"""\
-            {description}
-
+        return description.strip() + "\n\n" + textwrap.dedent("""\
             _Expand this context section to include:_
             _- Why does this feature exist? What problem does it solve?_
             _- What is the business motivation? (link to user research, support tickets, metrics)_

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Support SLA attainment, breach risk and backlog health from a ticket export.
 
 Input: a tickets CSV from any helpdesk, with columns
@@ -116,7 +117,7 @@ def pct(xs, q):
 def analyse(text, policy, now, target, risk_h, reopen_breaches):
     tz = parse_offset(policy.get("timezone_offset", "+00:00"))
     clock = Clock(policy)
-    targets = policy.get("targets") or {}
+    targets = {str(p).strip().lower(): t for p, t in (policy.get("targets") or {}).items()}
     if not targets:
         raise ValueError("policy has no targets")
     for p, t in targets.items():
@@ -150,7 +151,7 @@ def analyse(text, policy, now, target, risk_h, reopen_breaches):
                 raise ValueError(f"row {i} ({r['id']}): {label} is before created_at")
         s = stats[pr]
         s["n"] += 1
-        reopened = (r.get("reopened") or "0").strip() in ("1", "true", "yes")
+        reopened = (r.get("reopened") or "0").strip().lower() in ("1", "true", "yes")
         s["reopened"] += reopened
         for kind, end, goal in (("frt", f, t["first_response_h"]), ("res", z, t["resolution_h"])):
             if end is not None:
@@ -159,7 +160,7 @@ def analyse(text, policy, now, target, risk_h, reopen_breaches):
                 s[kind + "_n"] += 1
                 met = e <= goal and not (kind == "res" and reopened and reopen_breaches)
                 s[kind + "_met"] += met
-            else:
+            elif z is None:  # a solved ticket without a first response is not open any more
                 e = clock.elapsed(c, now, ck)
                 left = goal - e
                 item = {"id": r["id"], "priority": pr, "stage": "first response" if kind == "frt" else "resolution",

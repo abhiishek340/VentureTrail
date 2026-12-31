@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Lint UI source for unfinished work: controls that do nothing, placeholder copy, removed focus rings and template defaults.
 
 A screen can pass review in a static screenshot and still ship broken: a button
@@ -47,7 +48,7 @@ INERT_PATTERNS = [
 ]
 DEAD_HREF = re.compile(r"<a\b[^>]*\bhref\s*=\s*(?:([\"'])\s*(?:#|javascript:[^\"']*|)\s*\1|\{\s*[\"']#?[\"']\s*\})[^>]*>", re.I)
 PLACEHOLDER = re.compile(
-    r"lorem ipsum|dolor sit amet|\bTODO\b|\bTBD\b|\bFIXME\b|\[\s*insert[^\]]*\]|your (?:text|title|copy|headline|description) here|"
+    r"lorem ipsum|dolor sit amet|(?-i:\bTODO\b|\bTBD\b|\bFIXME\b)|\[\s*insert[^\]]*\]|your (?:text|title|copy|headline|description) here|"
     r"placeholder (?:text|copy|title)|text goes here|\$\s?XX|\bXX(?:\.XX)?\s?%|\bXXX\b|coming soon", re.I)
 SAMPLE = re.compile(r"\b(?:John|Jane) Doe\b|\bAcme(?: Inc| Corp)?\b|[\w.]+@example\.(?:com|org)|\b555[- .]\d{4}\b|\b123 Main St", re.I)
 TEXT_NODE = re.compile(r">([^<>{}]+)<")
@@ -55,7 +56,10 @@ TEXT_ATTR = re.compile(r"\b(?:placeholder|alt|title|aria-label|label|value)\s*=\
 STRING_LIT = re.compile(r"([\"'`])((?:(?!\1).){3,200})\1")
 CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 OUTLINE_OFF = re.compile(r"outline(?:-style)?\s*:\s*(?:none|0(?:px)?)\b", re.I)
-FOCUS_REPLACEMENT = re.compile(r"box-shadow|outline-offset|border(?:-color)?\s*:|text-decoration|background(?:-color)?\s*:", re.I)
+NOTHING = r"\s*:\s*(?!\s|none\b|0(?:px)?\s*(?:;|$)|transparent\b|inherit\b|unset\b|initial\b)"
+FOCUS_REPLACEMENT = re.compile(r"(?:box-shadow|border(?:-color|-bottom)?|text-decoration|background(?:-color)?)" + NOTHING, re.I)
+OUTLINE_ON = re.compile(r"outline(?:-style|-width|-color)?" + NOTHING, re.I)
+FOCUS_PART = re.compile(r":focus(?:-visible|-within)?(?![\w-])")
 TW_OUTLINE_OFF = re.compile(r"(?<![\w-])(?:focus:)?outline-none(?![\w-])")
 TW_FOCUS_OK = re.compile(r"focus(?:-visible)?:(?:ring|outline-(?!none)|shadow|border|underline|bg-)")
 HEX = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
@@ -106,11 +110,55 @@ def _strip_comments(line):
     return line
 
 
+def _keep_lines(m):
+    return "\n" * m.group(0).count("\n")
+
+
+def _one_line_tags(text):
+    """Put each opening tag on the line where it starts. Later lines keep their numbers.
+    Also returns how many lines each such tag had, by the line where it starts."""
+    out, at, spans = [], 0, {}
+    for m in re.finditer(r"<[A-Za-z][\w.:-]*(?=\s)", text):
+        if m.start() < at:
+            continue
+        depth, quote, end = 0, "", None
+        for i in range(m.end(), min(len(text), m.end() + 4000)):
+            c = text[i]
+            if quote:
+                quote = "" if c == quote else quote
+            elif c in "\"'`":
+                quote = c
+            elif c in "{}":
+                depth += 1 if c == "{" else -1
+            elif depth == 0 and c in "<>":
+                end = i if c == ">" else None
+                break
+        tag = text[m.start():end + 1] if end else ""
+        if "\n" in tag:
+            out += [text[at:m.start()], re.sub(r"\s*\n\s*", " ", tag), "\n" * tag.count("\n"), ">"]
+            at = end + 1
+            spans[text[:m.start()].count("\n") + 1] = tag.count("\n")
+    return "".join(out) + text[at:], spans
+
+
+def _loose_copy(text):
+    """Visible words that stand on lines of their own between two tags, by line number."""
+    found = {}
+    for m in re.finditer(r"(?<!=)>[ \t]*\n([^<>{}]+)(?=<[/A-Za-z]|\{)", text):
+        first = text[:m.start(1)].count("\n") + 1
+        found.update((first + i, words) for i, words in enumerate(m.group(1).split("\n")) if words.strip())
+    return found
+
+
 def lint_markup(path, text, findings, traits, raw_colors):
-    lines = text.splitlines()
+    originals = text.splitlines()
+    clean = re.sub(r"<!--.*?-->|(?<![\w\"'])/\*.*?\*/", _keep_lines, text, flags=re.S)
+    clean, spans = _one_line_tags(clean)
+    copy = _loose_copy(clean)
     form_depth = 0
-    for ln, raw in enumerate(lines, 1):
-        line = _strip_comments(raw)
+    for ln, line in enumerate(clean.splitlines(), 1):
+        raw = " ".join(originals[ln - 1:ln + spans.get(ln, 0)])
+        line = _strip_comments(line)
         if not line.strip():
             continue
         for rx, why in INERT_PATTERNS:
@@ -123,7 +171,7 @@ def lint_markup(path, text, findings, traits, raw_colors):
             if not re.search(HANDLER_ATTR, m.group(0)):
                 _finding(findings, path, ln, "DEAD_LINK", "BLOCKER", "Link goes nowhere (href is '#', empty or javascript:).",
                          "Point it at a real route or anchor; if it performs an action, make it a <button>.", m.group(0), raw)
-        visible = _visible_text(line)
+        visible = _visible_text(line) + " " + copy.get(ln, "")
         if path.endswith((".js", ".ts", ".jsx", ".tsx", ".vue", ".svelte")):
             visible += " " + " ".join(m.group(2) for m in STRING_LIT.finditer(line)
                                       if not re.search(r"[/\\.]\w+$|^[\w-]+$|className|import", m.group(2)))
@@ -136,7 +184,7 @@ def lint_markup(path, text, findings, traits, raw_colors):
             if m:
                 _finding(findings, path, ln, "SAMPLE_DATA", "WARN", f"Sample data in markup: '{m.group(0)}'.",
                          "Confirm it is intentional demo content, otherwise bind real data.", line, raw)
-        form_depth += len(re.findall(r"<form\b", line, re.I)) - len(re.findall(r"</form>", line, re.I))
+        form_depth = max(0, form_depth + len(re.findall(r"<form\b", line, re.I)) - len(re.findall(r"</form>", line, re.I)))
         for b in re.finditer(r"<button\b([^>]*)>", line):
             attrs = b.group(1)
             if form_depth > 0 or re.search(HANDLER_ATTR + r"|type\s*=\s*[\"'](?:submit|reset)|\{\s*\.\.\.|\bdisabled\b|formAction|form=|popovertarget|commandfor|data-(?:bs-)?toggle", attrs):
@@ -146,7 +194,7 @@ def lint_markup(path, text, findings, traits, raw_colors):
                      b.group(0), raw)
         if TW_OUTLINE_OFF.search(line):
             cls = " ".join(re.findall(r"(?:class|className)\s*=\s*[{\"'`]([^\"'`}]*)", line)) or line
-            if not TW_FOCUS_OK.search(cls):
+            if not TW_FOCUS_OK.search(cls if TW_OUTLINE_OFF.search(cls) else line):
                 _finding(findings, path, ln, "FOCUS_REMOVED", "BLOCKER", "outline-none with no focus-visible replacement on the same element.",
                          "Add a visible focus style, e.g. focus-visible:ring-2 focus-visible:ring-offset-2 (WCAG 2.4.7).", line, raw)
         _collect_traits(path, ln, line, traits)
@@ -160,15 +208,19 @@ def lint_markup(path, text, findings, traits, raw_colors):
 
 def lint_css(path, text, findings, traits, raw_colors, line_offset=0):
     clean = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
-    focus_visible_present = ":focus-visible" in clean
+    base = lambda part: FOCUS_PART.sub("", part).strip()  # noqa: E731
+    shown = {base(part) for m in CSS_RULE.finditer(clean) for part in m.group(1).split(",")
+             if FOCUS_PART.search(part) and ":not(:focus" not in part and (OUTLINE_ON.search(m.group(2)) or FOCUS_REPLACEMENT.search(m.group(2)))}
     for m in CSS_RULE.finditer(clean):
         selector, body = m.group(1).strip(), m.group(2)
         ln = clean[:m.start(2)].count("\n") + 1 + line_offset
-        raw = text.splitlines()[min(ln - 1 - line_offset, len(text.splitlines()) - 1)] if text else ""
+        first = ln - 1 - line_offset
+        raw = " ".join(text.splitlines()[first:first + body.count("\n") + 1])
         if OUTLINE_OFF.search(body):
-            replaced = FOCUS_REPLACEMENT.search(body) or ":focus-visible" in selector
-            if not replaced and not (":focus" in selector and focus_visible_present and ":focus-visible" not in selector
-                                     and ":not(:focus-visible)" in selector):
+            bare = [part for part in selector.split(",") if ":not(:focus-visible)" not in part
+                    and not (FOCUS_PART.search(part) and (FOCUS_REPLACEMENT.search(body) or OUTLINE_ON.search(body)))
+                    and not {base(part), "", "*"} & shown]
+            if bare:
                 _finding(findings, path, ln, "FOCUS_REMOVED", "BLOCKER",
                          f"Focus outline removed on '{selector[:60]}' with no replacement in the rule.",
                          "Keep the outline, or replace it in a :focus-visible rule with an outline or box-shadow of 3:1 contrast (WCAG 2.4.7).",
@@ -195,7 +247,7 @@ def iter_files(root, include_tests):
             p = os.path.join(d, f)
             if os.path.splitext(f)[1].lower() not in UI_EXT | STYLE_EXT:
                 continue
-            if not include_tests and TEST_RE.search(p.replace(os.sep, "/")):
+            if not include_tests and TEST_RE.search("/" + os.path.relpath(p, root).replace(os.sep, "/")):
                 continue
             yield p
 

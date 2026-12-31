@@ -69,8 +69,8 @@
   "SKILL.md": "438029ca1329fa8038a8b39520530cfc64e0f688a937654778cfa1788d6cd7dc",
   "references/optimization_guide.md": "2a945ee88b666c146a0a1a9cb15ed3202239e8200f7d07127a83facdc0c79b55",
   "references/query_patterns.md": "ad0ac06f52f3f326b6a508d7c29c467627a69e733636d64b42b9425e5d9f43bf",
-  "scripts/migration_generator.py": "b2270d03b468dd0856c8eabb6ad200f5102dd2e84265d3f3b1571d68298003e3",
-  "scripts/query_optimizer.py": "94f726dc8b1db6cb33365cec0e24dd1711eb85dc1a03b68a86fa7b717b8aa461",
-  "scripts/schema_explorer.py": "f57626eb38a0aa56ac6c95540c1686d224d172f68210acedb04004b26275bcaf"
+  "scripts/migration_generator.py": "4746eaa274ad1758e8cc5b3b541fc038faa531766812a243da35a805d9ad7714",
+  "scripts/query_optimizer.py": "e469ff1ebf3ee6f21254d20e8c5d210da0be7dcb58e3ef51997361c1be9db4e6",
+  "scripts/schema_explorer.py": "3ee15dad522de983919cc78e93a0cad73e3235fc44937ff95134c8e25f085660"
  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Find eval cases whose outcome changes between identical trials.
 
 An agent eval run once per case cannot tell a regression from a coin flip.
@@ -71,6 +72,8 @@ def load_jsonl(path):
                         rows.append(json.loads(line))
                     except json.JSONDecodeError as exc:
                         _fail(f"{path}:{n}: not valid JSON ({exc.msg})")
+                    if not isinstance(rows[-1], dict):
+                        _fail(f"{path}:{n}: every line must be a JSON object")
     except OSError as exc:
         _fail(f"cannot read {path}: {exc.strerror}")
     return rows

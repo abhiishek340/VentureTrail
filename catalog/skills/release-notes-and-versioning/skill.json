@@ -64,11 +64,11 @@
   }
  },
  "files": {
-  "SKILL.md": "35509ce7321784e42e688f2acee943fee81b02a65c816b274a7daa6b3f7bb9ec",
+  "SKILL.md": "a93b1c190dacfc76eb5a1f1c684e16468cf8c8b2329e9649161751e6a61267bd",
   "references/changelog-formatting-guide.md": "6e897d8e7cc86cfeae9df7541cb700553d0e4e0f02638ac4481cf984e6608cf6",
   "references/ci-integration.md": "c3cd51335585c8020d8fcda3d1a82535e3642d6df3a6d9d3a7b9e7d124d0f5a6",
   "references/hotfix-procedures.md": "38dfbe2a7da61f5556042d9e8e02874890cb7bc0b0f15a801de9371d9d9cd2d8",
   "references/monorepo-strategy.md": "9ec17f96f43f9892210e0c84fe3e32a5b60af27db8b88f7bcc732b9b8bbd920e",
-  "scripts/version_bumper.py": "1423be76d7376cee055ef47bcf6fd5f0f7d0b444e2f807cfb8dcc9dd11dddf11"
+  "scripts/version_bumper.py": "76ebc2ed70e8c06d87e79f58b786f3b76b6635e1e12cbbb8696594cda6e3fc9f"
  }
 }

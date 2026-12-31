@@ -96,7 +96,7 @@ Analyzes project dependencies for coupling and circular dependencies.
 **Output:** Analysis report (JSON or human-readable)
 
 **Analyzes:**
-- Dependency tree (direct and transitive)
+- Direct dependencies of the project file. It does not list what those need in turn
 - Circular dependencies between modules
 - Coupling score (0-100)
 
@@ -121,12 +121,12 @@ python scripts/dependency_analyzer.py ./project --check circular
 python scripts/dependency_analyzer.py ./project --verbose
 ```
 
-**Example output:**
+**Example of the kind of output** (the layout differs):
 ```
 Dependency Analysis Report
 ==========================
-Total dependencies: 47 (32 direct, 15 transitive)
-Coupling score: 72/100 (moderate)
+Direct dependencies: 32
+Coupling score: 72/100
 
 Issues found:
 - CIRCULAR: auth → user → permissions → auth

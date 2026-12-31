@@ -53,11 +53,11 @@ Show the draft first. Once approved, add it above the previous release; never re
 When the user has not decided the next version, derive it instead of guessing:
 
 ```bash
-git log v1.3.0..HEAD --oneline | \
+git log v1.3.0..HEAD --pretty=format:'%h %s%n%b' | \
   python3 scripts/version_bumper.py --current-version 1.3.0 --output-format json
 ```
 
-Output JSON contains `recommended_version`, `bump_type` (`major`/`minor`/`patch`/`none`), and with `--include-commands` the exact `git tag` commands. Use `recommended_version` as the heading of the new entry. Create or push a tag only when the person asks. Pre-releases: add `--prerelease alpha|beta|rc`. Input must be real `git log --oneline` output (hex hashes).
+Output JSON contains `recommended_version`, `bump_type` (`major`/`minor`/`patch`/`none`), and with `--include-commands` the exact `git tag` commands. Use `recommended_version` as the heading of the new entry. Create or push a tag only when the person asks. Pre-releases: add `--prerelease alpha|beta|rc`. Input must be real `git log` output with hashes. `--oneline` also works, but hides a `BREAKING CHANGE:` line in the text of a commit.
 
 ### 4. Check Commits Before Merge
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """complexity_estimator.py — Recommend full-4-section vs compressed output.
 
 Stdlib-only. Counts non-empty items in a dump, detects clustering signal
@@ -65,6 +66,9 @@ STOP_WORDS = {
     "go", "get", "got", "make", "made", "let", "let's", "yeah", "ok", "well",
     "just", "really", "very", "much", "more", "most", "some", "any",
     "not", "no", "yes", "now", "before", "after",
+    # actions say what to do, not what it is about
+    "add", "ask", "book", "brief", "build", "buy", "call", "check", "decide", "draft", "email", "finish", "fix",
+    "need", "read", "review", "rewrite", "schedule", "send", "talk", "think", "todo", "update", "want", "write",
 }
 
 
@@ -117,10 +121,10 @@ def estimate(text: str, min_cluster_size: int = 3) -> Dict[str, Any]:
     elif item_count >= 8 and cluster_count == 0:
         recommendation = "compressed"
         rationale = f"{item_count} items but no clustering signal → compressed (with 'no clusters' note)"
-    elif 5 <= item_count <= 7 and cluster_count >= 1:
+    elif 6 <= item_count <= 7 and cluster_count >= 1:
         recommendation = "full"
         rationale = f"{item_count} items with clustering signal → judgment call, defaulting full"
-    elif 5 <= item_count <= 7 and cluster_count == 0:
+    elif 6 <= item_count <= 7 and cluster_count == 0:
         recommendation = "compressed"
         rationale = f"{item_count} items, no clustering → compressed"
     elif item_count <= 5:
@@ -149,14 +153,14 @@ def render_human(result: Dict[str, Any]) -> str:
         out.append("")
         out.append("Top clusters (keyword → items containing it):")
         for c in result["clusters"]:
-            out.append(f"  - '{c['keyword']}' in {c['size']} items: lines {c['item_indices']}")
+            out.append(f"  - '{c['keyword']}' in {c['size']} items: numbers {', '.join(str(i + 1) for i in c['item_indices'])}")
     return "\n".join(out)
 
 
 def main(argv: List[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("path", nargs="?", help="Path to dump file")
-    parser.add_argument("--sample", choices=["large", "small"], help="Estimate the embedded sample dump (large or small)")
+    parser.add_argument("--sample", nargs="?", const="large", choices=["large", "small"], help="Estimate the embedded sample dump (large or small)")
     parser.add_argument("--min-cluster-size", type=int, default=3, help="Minimum items sharing a keyword to count as a cluster (default: 3)")
     parser.add_argument("--output", choices=["human", "json"], default="human")
     args = parser.parse_args(argv)

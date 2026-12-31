@@ -1,0 +1,66 @@
+{
+ "bundle_analyzer.py": {
+  "title": "Frontend dependency check",
+  "about": "Points out large or misplaced packages in a web project, from its package.json.",
+  "needs": "The project folder",
+  "problems": ["It reads package names only. It does not measure the real bundle, and the score is a rule of thumb.",
+   "The package sizes and lighter alternatives are rough, undated figures. Check them before you replace anything.",
+   "Imports in the code are only checked with --verbose, in the folders src, app and pages."],
+  "cases": [
+   {"why": "A Next.js project with two packages from the heavy list (moment, axios), one tool in the wrong place (eslint) and one harmless name that contains 'less' (serverless-http). No config file. Score: 100 - 2*10 - 1*5 - 10 = 65, grade D.",
+    "args": ["shop", "--json"],
+    "files": {"shop/package.json": {"name": "shop", "dependencies": {"next": "14.2.0", "moment": "2.30.1", "axios": "1.7.0", "eslint": "8.57.0", "serverless-http": "3.2.0"}, "devDependencies": {"typescript": "5.4.0"}}},
+    "gives": {"dependencies.total_dependencies": 5, "dependencies.total_dev_dependencies": 1, "dependencies.issues[].package": ["moment", "axios"], "dependencies.warnings[].package": ["eslint"], "nextjs.found": false, "score": 65, "grade": "D"}},
+   {"why": "A plain Vite project with nothing heavy must keep 100 points and must not be told to create a Next.js config. With --verbose the one planted file with a moment import costs 3 points: 97, grade A.",
+    "args": ["site", "--json", "--verbose"],
+    "files": {"site/package.json": {"dependencies": {"react": "18.2.0"}, "devDependencies": {"vite": "5.0.0"}}, "site/src/a.ts": "import moment from 'moment';\n", "site/src/b.ts": "import { format } from 'date-fns';\n"},
+    "gives": {"imports.files_checked": 2, "imports.issues[].file": ["src/a.ts"], "score": 97, "grade": "A"}, "never": ["next.config"]},
+   {"why": "A folder without package.json cannot be judged.", "args": ["empty"], "files": {"empty/readme.txt": "nothing here"}, "exit": 1, "says": ["No valid package.json"]}
+  ]
+ },
+ "component_generator.py": {
+  "title": "React component starter",
+  "about": "Writes the starting files for a React component or hook.",
+  "needs": "A name, and a target folder",
+  "problems": ["The files are an empty frame. They expect a helper at @/lib/utils and Testing Library or Storybook when you ask for those files.",
+   "The generated code was compared as text here. It was not compiled or run.",
+   "The test file made for a server component will not work, because Testing Library cannot render async components directly."],
+  "cases": [
+   {"why": "ProductCard must keep its inner capital. The original wrote Productcard.",
+    "args": ["ProductCard", "--dir", "ui", "--with-test"], "reads": "ui/ProductCard/ProductCard.tsx",
+    "says": ["export function ProductCard({ className, children }: ProductCardProps)", "'use client'"], "never": ["Productcard"]},
+   {"why": "The test looks for the class on the element that holds the text, not on the element around it.",
+    "args": ["product-card", "--dir", "ui", "--with-test"], "reads": "ui/ProductCard/ProductCard.test.tsx",
+    "says": ["expect(screen.getByText('Content')).toHaveClass('custom-class')"], "never": ["parentElement"]},
+   {"why": "The index of a hook must point to the hook file.",
+    "args": ["form-draft", "--type", "hook", "--dir", "hooks"], "reads": "hooks/FormDraft/index.ts",
+    "says": ["export { useFormDraft } from './useFormDraft';"], "never": ["Props"]},
+   {"why": "An existing file must not be overwritten.",
+    "args": ["Card", "--dir", "ui"], "files": {"ui/Card/Card.tsx": "// my own work\n"}, "exit": 1, "says": ["exists already"]},
+   {"why": "A name that is a path must be refused.", "args": ["../Card"], "exit": 2, "says": ["letters"]}
+  ]
+ },
+ "frontend_scaffolder.py": {
+  "title": "Frontend project starter",
+  "about": "Writes the starting files of a Next.js or React project.",
+  "needs": "A project name, and a target folder",
+  "problems": ["The features auth, api, forms, testing and storybook add package names and files that only hold a note. Nothing of them is built, and the login check protects nothing.",
+   "It starts from Next.js 14, React 18, Tailwind 3 and ESLint 8. These are old. Check for supported versions first.",
+   "The project was checked as text here. It was not installed, built or run.",
+   "In the React template, feature files are written beside src, not in it."],
+  "cases": [
+   {"why": "Counted from the template: 6 in app, 7 in components, 2 in lib, 2 in hooks, 1 in types, 1 in public = 19, plus 8 settings files = 27. The api feature adds 3 more, all of them only notes.",
+    "args": ["my-app", "--features", "api", "--json"],
+    "gives": {"files_created": 30, "placeholders": ["my-app/lib/api-client.ts", "my-app/lib/query-client.ts", "my-app/providers/query-provider.tsx"]}},
+   {"why": "Test tools belong to the development packages, the api package to the normal ones.",
+    "args": ["my-app", "--features", "api,testing"], "reads": "my-app/package.json",
+    "gives": {"name": "my-app", "dependencies.axios": "latest", "devDependencies.vitest": "latest", "scripts.build": "next build"}},
+   {"why": "In the React template the short path @ means the src folder, and nothing of Next.js may appear.",
+    "args": ["site", "--template", "react"], "reads": "site/tsconfig.json",
+    "gives": {"compilerOptions.jsx": "react-jsx", "include": ["src"]}, "says": ["./src/*"], "never": ["next-env", "\"next\""]},
+   {"why": "An existing folder is left alone and the run fails.",
+    "args": ["my-app"], "files": {"my-app/notes.txt": "keep"}, "exit": 1, "says": ["already exists"]},
+   {"why": "A name that leads out of the folder is refused.", "args": ["../my-app"], "exit": 2, "says": ["project name"]}
+  ]
+ }
+}

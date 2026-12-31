@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """hardcoded_strings.py - find user-facing text that bypasses the translation layer.
 
 Scans React (.jsx/.tsx/.js/.ts), Vue (.vue), Svelte (.svelte) and HTML templates:
@@ -443,6 +444,9 @@ def main(argv=None):
         files = list(walk(a.paths))
     except FileNotFoundError as e:
         print(f'error: {e} not found', file=sys.stderr)
+        return 3
+    if not files:
+        print('error: no .jsx, .tsx, .js, .ts, .vue, .svelte or .html files found', file=sys.stderr)
         return 3
     findings = []
     for f in files:

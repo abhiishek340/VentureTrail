@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Sprint Velocity Analyzer
 
@@ -14,6 +15,7 @@ Usage:
 import argparse
 import json
 import math
+import random
 import statistics
 import sys
 from datetime import datetime, timedelta
@@ -144,8 +146,8 @@ def detect_trend(sprints: List[SprintData], lookback_sprints: int = 6) -> Dict[s
     # Calculate correlation coefficient for trend strength
     if n > 2:
         try:
-            correlation = statistics.correlation(x_values, velocities)
-        except statistics.StatisticsError:
+            correlation = numerator / math.sqrt(denominator * sum((y - y_mean) ** 2 for y in velocities))
+        except ZeroDivisionError:
             correlation = 0.0
     else:
         correlation = 0.0
@@ -160,9 +162,9 @@ def detect_trend(sprints: List[SprintData], lookback_sprints: int = 6) -> Dict[s
         trend = "strong_improvement"
     elif relative_slope > thresholds["improvement"]:
         trend = "improvement"
-    elif relative_slope > -thresholds["stable"]:
-        trend = "stable"
     elif relative_slope > thresholds["decline"]:
+        trend = "stable"
+    elif relative_slope > thresholds["strong_decline"]:
         trend = "decline"
     else:
         trend = "strong_decline"
@@ -278,6 +280,7 @@ def monte_carlo_forecast(sprints: List[SprintData], sprints_ahead: int = 6) -> D
     
     # Monte Carlo simulation
     iterations = FORECASTING_CONFIG["monte_carlo_iterations"]
+    random.seed(1)  # the same data gives the same forecast
     confidence_levels = FORECASTING_CONFIG["confidence_levels"]
     
     simulated_totals = []
@@ -317,11 +320,9 @@ def monte_carlo_forecast(sprints: List[SprintData], sprints_ahead: int = 6) -> D
 
 def random_normal(mean: float, std_dev: float) -> float:
     """Generate a random number from a normal distribution using Box-Muller transform."""
-    import random
-    import math
     
     # Box-Muller transformation
-    u1 = random.random()
+    u1 = 1 - random.random()
     u2 = random.random()
     
     z0 = math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)
@@ -362,7 +363,7 @@ def generate_recommendations(analysis: VelocityAnalysis) -> List[str]:
     if avg_commitment < 0.8:
         recommendations.append("Low sprint commitment achievement. Review capacity planning and story complexity estimation.")
     elif avg_commitment > 1.2:
-        recommendations.append("Consistently over-committing. Consider more realistic sprint planning.")
+        recommendations.append("More is finished than planned. The team could plan more work per sprint.")
     
     return recommendations
 
@@ -403,8 +404,8 @@ def analyze_velocity(data: Dict[str, Any]) -> VelocityAnalysis:
             "commitment_analysis": {
                 "average_commitment_ratio": statistics.mean(commitment_ratios),
                 "commitment_consistency": statistics.stdev(commitment_ratios) if len(commitment_ratios) > 1 else 0,
-                "sprints_under_committed": sum(1 for r in commitment_ratios if r < 1.0),
-                "sprints_over_committed": sum(1 for r in commitment_ratios if r > 1.0),
+                "sprints_below_plan": sum(1 for r in commitment_ratios if r < 1.0),
+                "sprints_above_plan": sum(1 for r in commitment_ratios if r > 1.0),
             },
             "scope_change_analysis": {
                 "average_scope_change": statistics.mean(scope_change_ratios),
@@ -488,7 +489,7 @@ def format_text_output(analysis: VelocityAnalysis) -> str:
         lines.append(f"Average Per Sprint: {forecasting.get('average_per_sprint', 0):.1f} points")
         
         forecasted_totals = forecasting.get("forecasted_totals", {})
-        lines.append("Confidence Intervals:")
+        lines.append("Chance of finishing at least this many points, if past sprints are typical:")
         for confidence, total in forecasted_totals.items():
             lines.append(f"  {confidence}: {total:.0f} points")
     else:
@@ -565,7 +566,7 @@ def main() -> int:
             output = format_text_output(analysis)
             print(output)
         
-        return 0
+        return 1 if "error" in analysis.summary else 0
         
     except FileNotFoundError:
         print(f"Error: File '{args.data_file}' not found", file=sys.stderr)

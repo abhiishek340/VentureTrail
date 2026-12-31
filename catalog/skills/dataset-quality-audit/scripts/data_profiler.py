@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 from __future__ import annotations
 """
 data_profiler.py — Full dataset profile with Data Quality Score (DQS).
@@ -19,9 +20,9 @@ from collections import Counter, defaultdict
 
 
 def load_csv(filepath: str) -> tuple[list[str], list[dict]]:
-    with open(filepath, newline="", encoding="utf-8") as f:
+    with open(filepath, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        rows = list(reader)
+        rows = [{k: v or "" for k, v in row.items() if k is not None} for row in reader]
         headers = reader.fieldnames or []
     return headers, rows
 
@@ -83,21 +84,25 @@ def profile_column(name: str, raw_values: list[str]) -> dict:
     }
 
     if col_type in ("int", "float"):
-        try:
-            nums = [float(v) for v in non_null]
-            mean = safe_mean(nums)
-            profile["min"] = min(nums)
-            profile["max"] = max(nums)
-            profile["mean"] = round(mean, 4) if mean is not None else None
-            profile["std"] = round(safe_std(nums, mean), 4) if mean is not None else None
-        except ValueError:
-            pass
+        nums = []
+        for v in non_null:
+            try:
+                nums.append(float(v))
+            except ValueError:
+                pass
+        mean = safe_mean(nums)
+        std = safe_std(nums, mean)
+        profile["min"] = min(nums)
+        profile["max"] = max(nums)
+        profile["mean"] = round(mean, 4)
+        profile["std"] = round(std, 4) if std is not None else None
+        profile["not_numeric_count"] = len(non_null) - len(nums)
 
     return profile
 
 
-def compute_dqs(profiles: list[dict], total_rows: int) -> dict:
-    """Compute Data Quality Score (0-100) across 5 dimensions."""
+def compute_dqs(profiles: list[dict], total_rows: int, duplicate_rows: int) -> dict:
+    """Compute Data Quality Score (0-100) across the 4 dimensions that can be measured from the file."""
     if not profiles or total_rows == 0:
         return {"score": 0, "dimensions": {}}
 
@@ -113,19 +118,16 @@ def compute_dqs(profiles: list[dict], total_rows: int) -> dict:
     high_card = sum(1 for p in profiles if p["is_high_cardinality"] and p["inferred_type"] == "string")
     validity = max(0, 100 - (high_card / len(profiles)) * 60)
 
-    # Uniqueness (15%) — placeholder; duplicate detection needs full row comparison
-    uniqueness = 90.0  # conservative default without row-level dedup check
+    # Uniqueness (15%) — share of rows that are not a repeat of an earlier one
+    uniqueness = (1 - duplicate_rows / total_rows) * 100
 
-    # Timeliness (10%) — placeholder; requires timestamp columns
-    timeliness = 85.0  # conservative default
-
+    # Timeliness (10%) needs to know which column is a date and how fresh it must be, so it is left out
     score = (
         completeness * 0.30
         + consistency * 0.25
         + validity * 0.20
         + uniqueness * 0.15
-        + timeliness * 0.10
-    )
+    ) / 0.90
 
     return {
         "score": round(score, 1),
@@ -133,15 +135,16 @@ def compute_dqs(profiles: list[dict], total_rows: int) -> dict:
             "completeness": round(completeness, 1),
             "consistency": round(consistency, 1),
             "validity": round(validity, 1),
-            "uniqueness": uniqueness,
-            "timeliness": timeliness,
+            "uniqueness": round(uniqueness, 1),
         },
+        "duplicate_rows": duplicate_rows,
+        "not_measured": ["timeliness"],
     }
 
 
 def dqs_label(score: float) -> str:
     if score >= 85:
-        return "PASS — Production-ready"
+        return "PASS — Likely fine; confirm the critical columns by hand"
     elif score >= 65:
         return "WARN — Usable with documented caveats"
     else:
@@ -164,6 +167,9 @@ def print_report(headers: list[str], profiles: list[dict], dqs: dict, total_rows
         bar = int(val / 5)
         print(f"  {dim.capitalize():<14} {val:>5.1f}  {'█' * bar}{'░' * (20 - bar)}")
 
+    print(f"  Not measured: {', '.join(dqs['not_measured'])}")
+    print(f"  Repeated rows: {dqs['duplicate_rows']}")
+
     print("\n" + "-" * 64)
     print("COLUMN PROFILES")
     print("-" * 64)
@@ -180,6 +186,8 @@ def print_report(headers: list[str], profiles: list[dict], dqs: dict, total_rows
             col_issues.append(f"{p['null_pct']}% nulls — impute cautiously")
         elif p["null_pct"] > 1:
             col_issues.append(f"{p['null_pct']}% nulls — impute with indicator")
+        if p.get("not_numeric_count"):
+            col_issues.append(f"{p['not_numeric_count']} values are not numbers, although most are")
         if p["is_constant"]:
             status = "🟡"
             col_issues.append("Constant column — zero variance, likely useless")
@@ -246,7 +254,8 @@ def main():
         sys.exit(1)
 
     profiles = [profile_column(col, [row.get(col, "") for row in rows]) for col in selected]
-    dqs = compute_dqs(profiles, len(rows))
+    duplicate_rows = len(rows) - len({tuple(row.items()) for row in rows})
+    dqs = compute_dqs(profiles, len(rows), duplicate_rows)
 
     if args.format == "json":
         print(json.dumps({"total_rows": len(rows), "dqs": dqs, "columns": profiles}, indent=2))

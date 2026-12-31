@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """disconfirming_evidence_balance.py — Enforce ≥30% disconfirming search budget.
 
 Stdlib-only. The dossier skill's non-negotiable: ≥30% of Phase 4 searches must
@@ -93,11 +94,13 @@ def analyze(session_data: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     ratio = disconfirming / total
-    needed_disconfirming = max(0, int((MIN_RATIO * total) - disconfirming + 0.999))  # ceiling
+    needed_disconfirming = 0
+    while (disconfirming + needed_disconfirming) / (total + needed_disconfirming) < MIN_RATIO:
+        needed_disconfirming += 1  # each new query raises the total too
 
     if ratio >= MIN_RATIO:
         verdict = "PASS"
-        message = f"Disconfirming ratio {ratio:.0%} meets ≥{MIN_RATIO:.0%} floor. Decision-grade balance OK."
+        message = f"Disconfirming ratio {ratio:.0%} meets ≥{MIN_RATIO:.0%} floor. This counts queries, not the quality of what they found."
         remediation_needed = False
         suggested = []
     elif ratio >= WARN_RATIO:
@@ -180,7 +183,7 @@ def render_human(result: Dict[str, Any]) -> str:
 
 def main(argv: List[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--session", help="Session name (in ~/.dossier_sessions/)")
+    parser.add_argument("--session", help="Session name (in ~/.dossier_sessions/), or a session file that ends in .json")
     parser.add_argument("--sample", action="store_true", help="Analyze embedded sample data (10 searches, 80% supporting)")
     parser.add_argument("--output", choices=["human", "json"], default="human")
     args = parser.parse_args(argv)
@@ -188,7 +191,7 @@ def main(argv: List[str]) -> int:
     if args.sample:
         data = SAMPLE_SESSION
     elif args.session:
-        p = SESSIONS_DIR / f"{args.session}.json"
+        p = Path(args.session) if args.session.endswith(".json") else SESSIONS_DIR / f"{args.session}.json"
         if not p.exists():
             print(f"error: session not found at {p}", file=sys.stderr); return 2
         try:

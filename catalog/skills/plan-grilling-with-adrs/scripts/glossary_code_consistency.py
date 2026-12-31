@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """glossary_code_consistency.py — Cross-reference CONTEXT.md terms against the codebase.
 
 Stdlib-only. Reads bold terms from CONTEXT.md and scans a codebase directory for
@@ -132,10 +133,10 @@ def extract_glossary_terms(context_md_text: str) -> List[str]:
 
 def walk_codebase(root: Path, extensions: Set[str], exclude_dirs: Set[str]) -> List[Path]:
     found: List[Path] = []
-    for path in root.rglob("*"):
+    for path in sorted(root.rglob("*")):
         if path.is_dir():
             continue
-        if any(part in exclude_dirs for part in path.parts):
+        if any(part in exclude_dirs for part in path.relative_to(root).parts):
             continue
         if path.suffix in extensions:
             found.append(path)
@@ -143,12 +144,17 @@ def walk_codebase(root: Path, extensions: Set[str], exclude_dirs: Set[str]) -> L
 
 
 def is_test_file(path: Path) -> bool:
-    s = str(path).replace("\\", "/")
-    return any(hint in s for hint in TEST_FILE_HINTS)
+    return bool({"test", "tests", "__tests__"} & set(path.parts[:-1])) or path.name.startswith("test_") or any(hint in path.name for hint in TEST_FILE_HINTS)
+
+
+def split_names(text: str) -> str:
+    """OrderService, order_id and HTTPOrder become separate words."""
+    return re.sub(r"_|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
 
 
 def count_term_in_text(text: str, term: str) -> int:
-    pattern = re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE)
+    words = r"\s+".join(map(re.escape, split_names(term).split()))
+    pattern = re.compile(rf"\b{words}(?:e?s)?\b", re.IGNORECASE)
     return len(pattern.findall(text))
 
 
@@ -180,8 +186,9 @@ def analyze(
             files_tests_skipped += 1
             continue
         files_scanned += 1
+        words = split_names(text)
         for term in glossary_terms:
-            term_usage[term] += count_term_in_text(text, term)
+            term_usage[term] += count_term_in_text(words, term)
         for noun, count in count_proper_nouns(text).items():
             code_proper_nouns[noun] += count
 
@@ -282,9 +289,12 @@ def main(argv: List[str]) -> int:
         files: List[Tuple[str, str]] = []
         for p in walk_codebase(code_root, exts, DEFAULT_EXCLUDE_DIRS):
             try:
-                files.append((str(p), p.read_text(encoding="utf-8", errors="ignore")))
+                files.append((str(p.relative_to(code_root)), p.read_text(encoding="utf-8", errors="ignore")))
             except (OSError, UnicodeDecodeError):
                 continue
+        if not files:
+            print(f"error: no source files found in {args.code}. See --extensions", file=sys.stderr)
+            return 2
         result = analyze(context_path.read_text(encoding="utf-8"), files, args.min_frequency)
     else:
         parser.print_help()

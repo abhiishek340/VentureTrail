@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """deal_scorer.py - Score an inbound deal across 5 dimensions and route the verdict.
 
 Stdlib-only. NEVER auto-approves. Output is always a numeric breakdown plus a verdict
@@ -366,11 +367,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", action="store_true", help="Use embedded sample deal")
     args = parser.parse_args(argv)
 
-    if args.sample or not args.input:
+    if not args.sample and not args.input:
+        parser.error("give --input FILE, or --sample for the built-in example")
+    if args.sample:
         deal = SAMPLE_DEAL
     else:
-        with open(args.input) as f:
+        with open(args.input, encoding="utf-8") as f:
             deal = json.load(f)
+        if not isinstance(deal, dict):
+            parser.error("--input must hold one JSON object")
+        for key, low, high in (("gross_margin_pct", 0, 100), ("discount_pct", 0, 100), ("payment_terms_days", 0, 3650), ("term_months", 1, 1200)):
+            value = deal.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+                parser.error(f"{key} must be a number from {low} to {high}, not {value!r}")
 
     card = score_deal(deal, args.profile)
     if args.output == "json":

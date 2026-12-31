@@ -1,0 +1,471 @@
+{
+ "config_loader.py": {
+  "title": "Settings for the market tools",
+  "about": "Holds the default settings that the three market tools share.",
+  "needs": "Nothing",
+  "helper": true,
+  "problems": [
+   "It is meant to read saved settings from the home folder. VentureTrail runs tools without them, so the defaults always apply. The onboard.py it mentions is not included."
+  ],
+  "cases": [
+   {
+    "why": "The written defaults: 95 percent confidence and 5 points of error.",
+    "args": [],
+    "gives": {
+     "default_confidence": 0.95,
+     "default_moe": 0.05,
+     "sizing_method": "both",
+     "default_profile": "b2b-saas"
+    }
+   },
+   {
+    "why": "VentureTrail switches saved settings off, so a file in the folder must not change the result.",
+    "args": [],
+    "files": {
+     ".research-ops/market-research.json": {
+      "default_confidence": 0.8
+     }
+    },
+    "gives": {
+     "default_confidence": 0.95
+    }
+   }
+  ]
+ },
+ "market_sizer.py": {
+  "title": "Market size two ways",
+  "about": "Works out the whole, reachable and winnable market from the top and from the bottom, and says how far apart the two are.",
+  "needs": "JSON file with top_down and bottoms_up figures",
+  "problems": [
+   "The allowed difference (25 to 40 percent by profile) is a rule of thumb. The difference is measured against the top-down figure.",
+   "The result is only as good as the figures you enter. Nothing is looked up.",
+   "The formula market_range gives the same winnable market when reach is serviceable share times adoption. It gives low, base and high instead of two methods."
+  ],
+  "cases": [
+   {
+    "why": "Top: 500 million x 0.4 = 200 million, x 0.05 = 10 million. Bottom: 20000 x 20000 = 400 million, x 0.4 = 160 million, x 0.05 = 8 million = 400 customers. The two differ by 100/500 = 0.2, within 0.3.",
+    "args": [
+     "--input",
+     "m.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.json": {
+      "market_name": "Bicycle repair software",
+      "top_down": {
+       "total_market_value": 500000000,
+       "serviceable_fraction": 0.4,
+       "reachable_share": 0.05
+      },
+      "bottoms_up": {
+       "total_potential_customers": 20000,
+       "annual_price": 20000,
+       "serviceable_fraction": 0.4,
+       "realistic_adoption": 0.05
+      }
+     }
+    },
+    "gives": {
+     "top_down.TAM": 500000000,
+     "top_down.SAM": 200000000,
+     "top_down.SOM": 10000000,
+     "bottoms_up.TAM": 400000000,
+     "bottoms_up.SAM": 160000000,
+     "bottoms_up.SOM": 8000000,
+     "bottoms_up.implied_customers_at_SOM": 400,
+     "tam_divergence": 0.2
+    },
+    "says": [
+     "Triangulation OK"
+    ]
+   },
+   {
+    "why": "At half the price the bottom gives 200 million. 300/500 = 0.6, too far apart.",
+    "args": [
+     "--input",
+     "m.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "m.json": {
+      "market_name": "Bicycle repair software",
+      "top_down": {
+       "total_market_value": 500000000,
+       "serviceable_fraction": 0.4,
+       "reachable_share": 0.05
+      },
+      "bottoms_up": {
+       "total_potential_customers": 20000,
+       "annual_price": 10000,
+       "serviceable_fraction": 0.4,
+       "realistic_adoption": 0.05
+      }
+     }
+    },
+    "gives": {
+     "tam_divergence": 0.6
+    },
+    "says": [
+     "TRIANGULATION FAILED"
+    ]
+   },
+   {
+    "why": "40 instead of 0.4 is a slip that would make the market 100 times too large.",
+    "args": [
+     "--input",
+     "m.json"
+    ],
+    "files": {
+     "m.json": {
+      "market_name": "Bicycle repair software",
+      "top_down": {
+       "total_market_value": 500000000,
+       "serviceable_fraction": 40,
+       "reachable_share": 0.05
+      },
+      "bottoms_up": {
+       "total_potential_customers": 20000,
+       "annual_price": 20000,
+       "serviceable_fraction": 0.4,
+       "realistic_adoption": 0.05
+      }
+     }
+    },
+    "exit": 2,
+    "says": [
+     "between 0 and 1"
+    ]
+   },
+   {
+    "why": "Only one half of the figures is there, so the other must not count as 0.",
+    "args": [
+     "--input",
+     "m.json"
+    ],
+    "files": {
+     "m.json": {
+      "top_down": {
+       "total_market_value": 500000000,
+       "serviceable_fraction": 0.4,
+       "reachable_share": 0.05
+      }
+     }
+    },
+    "exit": 2,
+    "says": [
+     "bottoms_up needs a number for total_potential_customers"
+    ]
+   },
+   {
+    "why": "No data. The made-up example must not appear as an answer.",
+    "args": [],
+    "exit": 2,
+    "says": [
+     "--input"
+    ],
+    "never": [
+     "HR analytics"
+    ]
+   }
+  ]
+ },
+ "sample_size_planner.py": {
+  "title": "Survey size",
+  "about": "Says how many answers a survey needs, in total and for each group.",
+  "needs": "Confidence and allowed error, or a JSON file with groups",
+  "problems": [
+   "It counts completed answers, not invitations.",
+   "It assumes a random selection. A link shared among friends has no known error, whatever its size.",
+   "If small groups are asked more often than their share, weight the answers before you add them up.",
+   "Only 80, 85, 90, 95 and 99 percent confidence."
+  ],
+  "cases": [
+   {
+    "why": "1.96^2 x 0.25 / 0.05^2 = 384.16, so 385. With 62000 people: 384.16 / (1 + 383.16/62000) = 381.8, so 382.",
+    "args": [
+     "--population",
+     "62000",
+     "--confidence",
+     "0.95",
+     "--moe",
+     "0.05",
+     "--output",
+     "json"
+    ],
+    "gives": {
+     "overall.n_unadjusted": 385,
+     "overall.n_with_fpc": 382,
+     "overall.fpc_applied": true
+    }
+   },
+   {
+    "why": "1.96^2 x 0.25 / 0.098^2 = 0.9604 / 0.009604 = exactly 100. 55 percent of them are 55, not 56.",
+    "args": [
+     "--input",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "margin_of_error": 0.098,
+      "segment_moe": 0.5,
+      "segments": [
+       {
+        "name": "A",
+        "population_share": 0.55
+       },
+       {
+        "name": "B",
+        "population_share": 0.45
+       }
+      ]
+     }
+    },
+    "gives": {
+     "overall.n_unadjusted": 100,
+     "segmentation.segments[].recommended_quota": [
+      55,
+      45
+     ]
+    }
+   },
+   {
+    "why": "500 people, 8 points of error per group: 150.0625 answers in an endless group. Group A has 425 people: 150.0625/(1+149.0625/425) = 111.1, so 112. Group B has 75: 150.0625/(1+149.0625/75) = 50.2, so 51. Overall 384.16/(1+383.16/500) = 217.5, so 218, more than 112+51. A gets 218 x 0.85 = 185.3, so 186. B gets 218 x 0.15 = 32.7, so its minimum of 51. Together 237.",
+    "args": [
+     "--input",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "population": 500,
+      "confidence": 0.95,
+      "margin_of_error": 0.05,
+      "expected_proportion": 0.5,
+      "segment_moe": 0.08,
+      "segments": [
+       {
+        "name": "A",
+        "population_share": 0.85
+       },
+       {
+        "name": "B",
+        "population_share": 0.15
+       }
+      ]
+     }
+    },
+    "gives": {
+     "overall.n_with_fpc": 218,
+     "segmentation.segments[].minimum_for_segment_moe": [
+      112,
+      51
+     ],
+     "segmentation.segments[].recommended_quota": [
+      186,
+      51
+     ],
+     "segmentation.recommended_total_with_segment_floors": 237
+    }
+   },
+   {
+    "why": "An option on the command line wins over the file: 1.6449^2 x 0.25 / 0.05^2 = 270.6, so 271.",
+    "args": [
+     "--input",
+     "s.json",
+     "--confidence",
+     "0.9",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "confidence": 0.95,
+      "margin_of_error": 0.05
+     }
+    },
+    "gives": {
+     "overall.n_unadjusted": 271
+    }
+   },
+   {
+    "why": "Shares of 60 and 60 percent cannot be right.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": {
+      "segments": [
+       {
+        "name": "A",
+        "population_share": 0.6
+       },
+       {
+        "name": "B",
+        "population_share": 0.6
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "says": [
+     "all together must be 1"
+    ]
+   }
+  ]
+ },
+ "segmentation_scorer.py": {
+  "title": "Compare market segments",
+  "about": "Ranks customer segments by five scores you give and rejects those that are too small or out of reach.",
+  "needs": "JSON file with segments and five scores from 0 to 100 each",
+  "problems": [
+   "The weights and the limits of 40 and 65 are rules of thumb. The scores are your own judgement.",
+   "The enterprise and services profiles raise the score for size."
+  ],
+  "cases": [
+   {
+    "why": "Shops: 80x.15 + 60x.25 + 80x.25 + 50x.2 + 60x.15 = 12+15+20+10+9 = 66, a target. Clubs: 90x.15 + 90x.25 + 30x.25 + 90x.2 + 90x.15 = 75, but reach 30 is below 40, so dropped. Schools: all 50 = 50, watch.",
+    "args": [
+     "--input",
+     "s.json",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "segments": [
+       {
+        "name": "Schools",
+        "scores": {
+         "measurable": 50,
+         "substantial": 50,
+         "accessible": 50,
+         "differentiable": 50,
+         "actionable": 50
+        }
+       },
+       {
+        "name": "Shops",
+        "scores": {
+         "measurable": 80,
+         "substantial": 60,
+         "accessible": 80,
+         "differentiable": 50,
+         "actionable": 60
+        }
+       },
+       {
+        "name": "Clubs",
+        "scores": {
+         "measurable": 90,
+         "substantial": 90,
+         "accessible": 30,
+         "differentiable": 90,
+         "actionable": 90
+        }
+       }
+      ]
+     }
+    },
+    "gives": {
+     "segments[].name": [
+      "Clubs",
+      "Shops",
+      "Schools"
+     ],
+     "segments[].composite": [
+      75,
+      66,
+      50
+     ],
+     "segments[].verdict": [
+      "DROP",
+      "TARGET",
+      "WATCH"
+     ]
+    },
+    "says": [
+     "FAILS ACCESSIBILITY GATE"
+    ],
+    "never": [
+     "SUBSTANTIALITY"
+    ]
+   },
+   {
+    "why": "In the enterprise profile the size score is divided by 0.85: 34 / 0.85 = 40, just enough. 40 x 0.25 + 60 x 0.75 = 55.",
+    "args": [
+     "--input",
+     "s.json",
+     "--profile",
+     "enterprise",
+     "--output",
+     "json"
+    ],
+    "files": {
+     "s.json": {
+      "segments": [
+       {
+        "name": "Banks",
+        "scores": {
+         "measurable": 60,
+         "substantial": 34,
+         "accessible": 60,
+         "differentiable": 60,
+         "actionable": 60
+        }
+       }
+      ]
+     }
+    },
+    "gives": {
+     "segments[0].breakdown.substantial": 40,
+     "segments[0].composite": 55,
+     "segments[0].verdict": "WATCH"
+    }
+   },
+   {
+    "why": "A misspelled criterion must not count as 0.",
+    "args": [
+     "--input",
+     "s.json"
+    ],
+    "files": {
+     "s.json": {
+      "segments": [
+       {
+        "name": "Shops",
+        "scores": {
+         "measurable": 80,
+         "substancial": 60,
+         "accessible": 80,
+         "differentiable": 50,
+         "actionable": 60
+        }
+       }
+      ]
+     }
+    },
+    "exit": 2,
+    "says": [
+     "Shops needs a score for substantial"
+    ]
+   },
+   {
+    "why": "No data. The made-up example must not appear as an answer.",
+    "args": [],
+    "exit": 2,
+    "says": [
+     "--input"
+    ],
+    "never": [
+     "Solopreneurs"
+    ]
+   }
+  ]
+ }
+}

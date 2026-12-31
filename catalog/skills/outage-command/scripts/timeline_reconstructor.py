@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """
 Timeline Reconstructor
 
@@ -179,6 +180,7 @@ class TimelineReconstructor:
         events = self._parse_events(events_data)
         if not events:
             return {"error": "No valid events found"}
+        skipped = len(events_data) - len(events)
         
         # Sort events chronologically
         events.sort(key=lambda e: e.timestamp)
@@ -201,6 +203,7 @@ class TimelineReconstructor:
         return {
             "timeline": {
                 "total_events": len(events),
+                "skipped_events": skipped,
                 "time_range": {
                     "start": events[0].timestamp.isoformat(),
                     "end": events[-1].timestamp.isoformat(),
@@ -262,6 +265,15 @@ class TimelineReconstructor:
     
     def _parse_timestamp(self, timestamp_str: str) -> Optional[datetime]:
         """Parse various timestamp formats."""
+        timestamp_str = str(timestamp_str)
+        # ISO format with a time zone, such as +02:00
+        try:
+            if "-" not in timestamp_str:
+                raise ValueError
+            dt = datetime.fromisoformat(timestamp_str.replace("Z", "+00:00"))
+            return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+        except ValueError:
+            pass
         # Common timestamp formats
         formats = [
             "%Y-%m-%dT%H:%M:%S.%fZ",  # ISO with microseconds
@@ -299,7 +311,7 @@ class TimelineReconstructor:
         event_type = event_dict.get("type", "").lower()
         
         # Check explicit type first
-        if event_type in self.event_types:
+        if event_type:
             return event_type
         
         # Classify based on source and content
@@ -309,7 +321,7 @@ class TimelineReconstructor:
                 return type_name
             
             # Check message indicators
-            if any(indicator in message for indicator in type_info["indicators"]):
+            if any(re.search(r"(?<!\w)" + i + (r"(?!\w)" if len(i) < 4 else ""), message) for i in type_info["indicators"]):
                 return type_name
         
         return "unknown"
@@ -373,7 +385,7 @@ class TimelineReconstructor:
             
             # Keyword matching
             for keyword in pattern_info["keywords"]:
-                if keyword in message_lower:
+                if re.search(r"(?<!not )(?<!\w)" + re.escape(keyword) + r"s?(?!\w)", message_lower):
                     score += 2
             
             # Event type matching
@@ -430,7 +442,9 @@ class TimelineReconstructor:
         total_duration = (end_time - start_time).total_seconds() / 60
         
         # Phase timing metrics
-        phase_durations = {phase.name: phase.duration for phase in phases}
+        phase_durations = defaultdict(float)
+        for phase in phases:
+            phase_durations[phase.name] += phase.duration
         
         # Detection metrics
         detection_time = 0
@@ -468,8 +482,8 @@ class TimelineReconstructor:
             "duration_metrics": {
                 "total_duration_minutes": round(total_duration, 1),
                 "detection_duration_minutes": round(detection_time, 1),
-                "time_to_mitigation_minutes": round(mitigation_start or 0, 1),
-                "time_to_resolution_minutes": round(resolution_time or 0, 1),
+                "time_to_mitigation_minutes": None if mitigation_start is None else round(mitigation_start, 1),
+                "time_to_resolution_minutes": None if resolution_time is None else round(resolution_time, 1),
                 "phase_durations": {k: round(v, 1) for k, v in phase_durations.items()}
             },
             "activity_metrics": {
@@ -706,10 +720,11 @@ Key milestones:"""
         # Phase analysis
         phase_analysis = {}
         for phase in phases:
+            before = phase_analysis.get(phase.name, {"duration_minutes": 0, "event_count": 0, "start_time": phase.start_time.isoformat()})
             phase_analysis[phase.name] = {
-                "duration_minutes": round(phase.duration, 1),
-                "event_count": len(phase.events),
-                "start_time": phase.start_time.isoformat(),
+                "duration_minutes": round(before["duration_minutes"] + phase.duration, 1),
+                "event_count": before["event_count"] + len(phase.events),
+                "start_time": before["start_time"],
                 "end_time": phase.end_time.isoformat()
             }
         
@@ -728,7 +743,7 @@ Key milestones:"""
             },
             "phase_analysis": phase_analysis,
             "key_participants": dict(actors),
-            "event_sources": dict(defaultdict(int, {e.source: 1 for e in events})),
+            "event_sources": metrics.get("source_distribution", {}),
             "complexity_indicators": {
                 "unique_sources": len(set(e.source for e in events)),
                 "unique_actors": len(set(e.actor for e in events)),
@@ -766,6 +781,10 @@ def format_json_output(result: Dict) -> str:
     return json.dumps(result, indent=2, ensure_ascii=False)
 
 
+def minutes(value) -> str:
+    return "not found in the events" if value is None else f"{value} minutes"
+
+
 def format_text_output(result: Dict) -> str:
     """Format result as human-readable text."""
     if "error" in result:
@@ -787,6 +806,8 @@ def format_text_output(result: Dict) -> str:
     output.append(f"  Time Range: {time_range['start']} to {time_range['end']}")
     output.append(f"  Total Duration: {time_range['duration_minutes']} minutes")
     output.append(f"  Total Events: {timeline['total_events']}")
+    if timeline["skipped_events"]:
+        output.append(f"  Left out, no readable time or message: {timeline['skipped_events']}")
     output.append(f"  Phases Detected: {len(timeline['phases'])}")
     output.append("")
     
@@ -804,8 +825,8 @@ def format_text_output(result: Dict) -> str:
     if "duration_metrics" in metrics:
         duration_metrics = metrics["duration_metrics"]
         output.append("KEY METRICS:")
-        output.append(f"  Time to Mitigation: {duration_metrics.get('time_to_mitigation_minutes', 'N/A')} minutes")
-        output.append(f"  Time to Resolution: {duration_metrics.get('time_to_resolution_minutes', 'N/A')} minutes")
+        output.append(f"  Time to Mitigation: {minutes(duration_metrics.get('time_to_mitigation_minutes'))}")
+        output.append(f"  Time to Resolution: {minutes(duration_metrics.get('time_to_resolution_minutes'))}")
         
         if "activity_metrics" in metrics:
             activity = metrics["activity_metrics"]
@@ -931,13 +952,13 @@ Input JSON format:
     parser.add_argument(
         "--detect-phases",
         action="store_true",
-        help="Enable advanced phase detection"
+        help="Has no effect: phases are always looked for"
     )
     
     parser.add_argument(
         "--gap-analysis",
         action="store_true",
-        help="Perform gap analysis on timeline"
+        help="Has no effect: gaps are always looked for"
     )
     
     parser.add_argument(
@@ -991,6 +1012,8 @@ Input JSON format:
                 f.write('\n')
         else:
             print(output)
+        if "error" in result:
+            sys.exit(1)
     
     except FileNotFoundError as e:
         print(f"Error: File not found - {e}", file=sys.stderr)

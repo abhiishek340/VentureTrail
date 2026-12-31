@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed by VentureTrail from the original in alirezarezvani/claude-skills. What and why: catalog/edits.jsonl and tools/build_catalog.py in the VentureTrail repository.
 """Generate a phased rollout schedule for a feature flag.
 
 Strategies:
@@ -63,10 +64,12 @@ def build_schedule(strategy, target, duration_days, population, start_date):
 
     percents = _dedupe_sorted(percents)
     n = len(percents)
-    interval = max(1, duration_days // max(n - 1, 1))
+    spread = strategy in ("ring", "cohort")
+    if duration_days < 1 or spread and duration_days < n - 1:
+        raise ValueError(f"--duration-days must be at least {max(1, n - 1) if spread else 1} for {n} phases")
     rows = []
     for i, pct in enumerate(percents):
-        date = start_date + timedelta(days=i * interval)
+        date = start_date + timedelta(days=i * duration_days // max(n - 1, 1) if spread else i)
         users = int(population * pct / 100)
         cohort = DEFAULT_COHORTS[min(i, len(DEFAULT_COHORTS) - 1)] if strategy == "cohort" else None
         rows.append({
@@ -109,8 +112,12 @@ def main():
         print("ERROR: --population must be >= 1", file=sys.stderr)
         return 2
 
-    start = datetime.fromisoformat(args.start_date) if args.start_date else datetime.now(timezone.utc).replace(tzinfo=None)
-    rows = build_schedule(args.strategy, args.target_percent, args.duration_days, args.population, start)
+    try:
+        start = datetime.fromisoformat(args.start_date) if args.start_date else datetime.now(timezone.utc).replace(tzinfo=None)
+        rows = build_schedule(args.strategy, args.target_percent, args.duration_days, args.population, start)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
 
     if args.format == "json":
         print(json.dumps(rows, indent=2, default=str))

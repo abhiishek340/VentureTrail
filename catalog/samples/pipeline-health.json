@@ -1,0 +1,477 @@
+{
+ "pipeline_analyzer.py": {
+  "title": "Sales pipeline check",
+  "about": "Shows whether open deals cover the quota, which deals are old and where too much hangs on one deal.",
+  "needs": "A JSON file with quota, stages in order, average_cycle_days and deals (id, name, stage, value, age_days, close_date)",
+  "problems": [
+   "Conversion between stages is inferred from where deals stand now. It is not a history, and lost deals are left out of it.",
+   "The win rate is won deals divided by all deals, also open ones, and the cycle uses the age of open deals too. Velocity is therefore a rough comparison, not a forecast.",
+   "Coverage compares all open deals with the whole quota. The table by quarter takes the quota as a yearly one, leaves out deals without a valid close date and does not list quarters without any deal.",
+   "`calc pipeline` gives the same coverage, and also weighs each deal by its chance, which this script does not.",
+   "The marks 3x, 25%, 40% and the age limits are rules of thumb. The age limit falls from twice the cycle in the first stage towards once the cycle."
+  ],
+  "cases": [
+   {
+    "why": "Open: 50000 + 150000 = 200000, against a quota of 100000 = 2.0. Won deal written closed_won and lost deal are not open. Velocity: 4 deals, 300000 in all, 1 of 4 won, mean age 30: 300000 × 0.25 / 30 = 2500 a day. Stage counts 3, 2, 1. Demo limit is 30 × 1.5 = 45 days, so the 50 day deal is 5 over. 150000 of 200000 = 75%. First quarter of 2027: 50000 / 25000 = 2.0, below 3; second: 6.0.",
+    "args": [
+     "--input",
+     "deals.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "deals.json": {
+      "quota": 100000,
+      "average_cycle_days": 30,
+      "stages": [
+       "Lead",
+       "Demo",
+       "Closed Won"
+      ],
+      "deals": [
+       {
+        "id": "A",
+        "name": "Bakery",
+        "stage": "Lead",
+        "value": 50000,
+        "age_days": 10,
+        "close_date": "2027-02-01"
+       },
+       {
+        "id": "B",
+        "name": "Garage",
+        "stage": "Demo",
+        "value": 150000,
+        "age_days": 50,
+        "close_date": "2027-05-10"
+       },
+       {
+        "id": "C",
+        "name": "School",
+        "stage": "closed_won",
+        "value": 40000,
+        "age_days": 20,
+        "close_date": "2026-12-01"
+       },
+       {
+        "id": "D",
+        "name": "Hotel",
+        "stage": "Closed Lost",
+        "value": 60000,
+        "age_days": 40,
+        "close_date": "2026-12-05"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "coverage.total_pipeline_value": 200000,
+     "coverage.coverage_ratio": 2.0,
+     "coverage.rating": "At Risk",
+     "stage_conversions[].to_count": [
+      2,
+      1
+     ],
+     "stage_conversions[].conversion_rate_pct": [
+      66.7,
+      50.0
+     ],
+     "velocity.win_rate_pct": 25.0,
+     "velocity.velocity_per_day": 2500.0,
+     "velocity.velocity_per_month": 75000.0,
+     "aging.total_open_deals": 2,
+     "aging.aging_deals[].id": [
+      "B"
+     ],
+     "aging.aging_deals[0].days_over": 5,
+     "risk.concentration_risks[].pct_of_pipeline": [
+      75.0
+     ],
+     "risk.coverage_gaps[].quarter": [
+      "2027-Q1"
+     ],
+     "risk.overall_risk": "HIGH"
+    }
+   },
+   {
+    "why": "A quota of zero, a mistyped stage and a deal without a value must be named, not calculated.",
+    "args": [
+     "--input",
+     "deals.json"
+    ],
+    "exit": 1,
+    "files": {
+     "deals.json": {
+      "quota": 0,
+      "stages": [
+       "Lead",
+       "Demo",
+       "Closed Won"
+      ],
+      "deals": [
+       {
+        "id": "A",
+        "name": "Bakery",
+        "stage": "Led",
+        "value": 5,
+        "age_days": 1,
+        "close_date": "2027-02-01"
+       },
+       {
+        "id": "B",
+        "name": "Garage",
+        "stage": "Demo",
+        "age_days": 3
+       }
+      ]
+     }
+    },
+    "says": [
+     "quota must be a number above zero",
+     "deal A is in stage 'Led'",
+     "deal 2 has no value"
+    ],
+    "never": [
+     "PIPELINE ANALYSIS"
+    ]
+   },
+   {
+    "why": "Built-in example: 120000 + 80000 + 200000 = 400000 open. The won deal of 60000 is not open. 460000 × 1/4 won / mean age 40 = 2875 a day.",
+    "args": [
+     "--sample",
+     "--format",
+     "json"
+    ],
+    "gives": {
+     "coverage.total_pipeline_value": 400000,
+     "coverage.coverage_ratio": 0.4,
+     "velocity.win_rate_pct": 25.0,
+     "velocity.velocity_per_day": 2875.0,
+     "aging.total_open_deals": 3
+    }
+   }
+  ]
+ },
+ "forecast_accuracy_tracker.py": {
+  "title": "Forecast accuracy",
+  "about": "Shows how far past sales forecasts were from what happened, and whether they lean high or low.",
+  "needs": "A JSON file with forecast_periods in time order (period, forecast, actual), and category_breakdowns if wanted",
+  "problems": [
+   "MAPE leaves out periods with an actual of zero, because no percentage of zero exists. Look at periods_without_actual and at weighted_mape, which includes them.",
+   "The direction counts periods. bias_pct uses amounts. They can point in different directions.",
+   "The trend counts how often the error rose or fell from one period to the next. Compare early_mape and recent_mape before drawing conclusions. Periods are taken in the order given.",
+   "The ratings (10, 15, 25%) are rules of thumb."
+  ],
+  "cases": [
+   {
+    "why": "Errors 10/100, 30/120, 30/200, 10/50 = 10, 25, 15, 20%, mean 17.5. Weighted 80/470 = 17.0%. Over 10 + 30, under 30 + 10, so no bias. Errors rise twice and fall once. Both halves average 17.5.",
+    "args": [
+     "f.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "f.json": {
+      "forecast_periods": [
+       {
+        "period": "Q1",
+        "forecast": 110,
+        "actual": 100
+       },
+       {
+        "period": "Q2",
+        "forecast": 90,
+        "actual": 120
+       },
+       {
+        "period": "Q3",
+        "forecast": 230,
+        "actual": 200
+       },
+       {
+        "period": "Q4",
+        "forecast": 40,
+        "actual": 50
+       }
+      ]
+     }
+    },
+    "gives": {
+     "mape": 17.5,
+     "weighted_mape": 17.0,
+     "accuracy_rating.rating": "Fair",
+     "bias.direction": "Balanced",
+     "bias.bias_pct": 0.0,
+     "trend.period_errors[].error_pct": [
+      10.0,
+      25.0,
+      15.0,
+      20.0
+     ],
+     "trend.trend": "Declining",
+     "trend.improving_periods": 1,
+     "trend.mape_change": 0.0
+    }
+   },
+   {
+    "why": "A forecast of 100 with nothing sold is a miss, not an error of 0%. MAPE uses the other two: (10 + 0) / 2 = 5. Weighted: (100 + 10 + 0) / 200 = 55%. The empty category is the worst one.",
+    "args": [
+     "f.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "f.json": {
+      "forecast_periods": [
+       {
+        "period": "Q1",
+        "forecast": 100,
+        "actual": 0
+       },
+       {
+        "period": "Q2",
+        "forecast": 110,
+        "actual": 100
+       },
+       {
+        "period": "Q3",
+        "forecast": 100,
+        "actual": 100
+       }
+      ],
+      "category_breakdowns": {
+       "by_region": [
+        {
+         "category": "North",
+         "forecast": 100,
+         "actual": 100
+        },
+        {
+         "category": "South",
+         "forecast": 50,
+         "actual": 0
+        }
+       ]
+      }
+     }
+    },
+    "gives": {
+     "mape": 5.0,
+     "weighted_mape": 55.0,
+     "periods_without_actual": 1,
+     "trend.period_errors[0].error_pct": null,
+     "category_breakdowns.by_region.entries[].category": [
+      "South",
+      "North"
+     ],
+     "category_breakdowns.by_region.entries[].rating": [
+      "Poor",
+      "Excellent"
+     ]
+    },
+    "says": [
+     "High error rates in by_region: South"
+    ]
+   },
+   {
+    "why": "Two overshoots of 2 and one undershoot of 60: together -56 of 300 = -18.7%. That is not systematic over-forecasting.",
+    "args": [
+     "f.json"
+    ],
+    "files": {
+     "f.json": {
+      "forecast_periods": [
+       {
+        "period": "Q1",
+        "forecast": 102,
+        "actual": 100
+       },
+       {
+        "period": "Q2",
+        "forecast": 102,
+        "actual": 100
+       },
+       {
+        "period": "Q3",
+        "forecast": 40,
+        "actual": 100
+       }
+      ]
+     }
+    },
+    "says": [
+     "-18.7%"
+    ],
+    "never": [
+     "Systematic over-forecasting"
+    ]
+   },
+   {
+    "why": "Without any actual there is nothing to measure, so no Excellent.",
+    "args": [
+     "f.json"
+    ],
+    "exit": 1,
+    "files": {
+     "f.json": {
+      "forecast_periods": [
+       {
+        "period": "Q1",
+        "forecast": 100,
+        "actual": 0
+       }
+      ]
+     }
+    },
+    "says": [
+     "accuracy cannot be measured"
+    ],
+    "never": [
+     "Excellent"
+    ]
+   }
+  ]
+ },
+ "gtm_efficiency_calculator.py": {
+  "title": "Sales and marketing efficiency",
+  "about": "Calculates magic number, lifetime value to acquisition cost, payback, burn multiple, rule of 40 and net retention.",
+  "needs": "A JSON file with revenue, costs and customers, as in the skill's sample. Percentages as 78, not 0.78",
+  "problems": [
+   "All amounts must cover the same period. The script does not check that net new revenue, growth and the customer figures agree with each other, and does not use current_arr, prior_arr and total_operating_expense.",
+   "Its magic number is net new yearly revenue divided by the spend you give. The usual one takes the change in quarterly revenue × 4 and the spend of the quarter before.",
+   "The colours and best marks are undated rules of thumb, not survey results.",
+   "Same definitions as `calc unit_economics` (with period year, and yearly price and cost) and `calc burn_multiple`. Like those, it gives no burn multiple when no cash was burned or revenue did not grow.",
+   "The skill's sample data has cash burn together with a positive free cash flow margin, which cannot both be true. Do not copy it as a pattern."
+  ],
+  "cases": [
+   {
+    "why": "Magic 600/800 = 0.75. Lifetime value 500 × 12 × 0.8 / 0.2 = 24000, / 3000 = 8. Payback 3000 / (500 × 0.8) = 7.5 months. Burn 900/600 = 1.5. Rule of 40: 45 - 15 = 30. Retention (1000 + 150 - 50 - 120) / 1000 = 98%.",
+    "args": [
+     "g.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "g.json": {
+      "revenue": {
+       "net_new_arr": 600000,
+       "arpa_monthly": 500,
+       "revenue_growth_pct": 45
+      },
+      "costs": {
+       "sales_marketing_spend": 800000,
+       "cac": 3000,
+       "gross_margin_pct": 80,
+       "net_burn": 900000,
+       "fcf_margin_pct": -15
+      },
+      "customers": {
+       "beginning_arr": 1000000,
+       "expansion_arr": 150000,
+       "contraction_arr": 50000,
+       "churned_arr": 120000,
+       "annual_churn_rate_pct": 20
+      }
+     }
+    },
+    "gives": {
+     "magic_number.value": 0.75,
+     "magic_number.rating": "Green",
+     "ltv_cac.ltv": 24000.0,
+     "ltv_cac.ratio": 8.0,
+     "cac_payback.months": 7.5,
+     "burn_multiple.value": 1.5,
+     "rule_of_40.value": 30.0,
+     "rule_of_40.rating": "Yellow",
+     "ndr.ndr_pct": 98.0,
+     "ndr.rating": "Red"
+    },
+    "never": [
+     "Top 10%"
+    ]
+   },
+   {
+    "why": "Cash is burned while revenue shrinks, customers bring no gross profit, nobody left and there was no revenue at the start. None of these four has a value, so none may be green. Magic number -100/200 = -0.5.",
+    "args": [
+     "g.json",
+     "--format",
+     "json"
+    ],
+    "files": {
+     "g.json": {
+      "revenue": {
+       "net_new_arr": -100000,
+       "arpa_monthly": 100,
+       "revenue_growth_pct": 10
+      },
+      "costs": {
+       "sales_marketing_spend": 200000,
+       "cac": 1000,
+       "gross_margin_pct": 0,
+       "net_burn": 500000,
+       "fcf_margin_pct": -40
+      },
+      "customers": {
+       "beginning_arr": 0,
+       "expansion_arr": 0,
+       "contraction_arr": 0,
+       "churned_arr": 0,
+       "annual_churn_rate_pct": 0
+      }
+     }
+    },
+    "gives": {
+     "burn_multiple.value": null,
+     "cac_payback.months": null,
+     "ltv_cac.ratio": null,
+     "ndr.ndr_pct": null,
+     "magic_number.value": -0.5
+    },
+    "says": [
+     "Cash was burned while recurring revenue did not grow",
+     "never paid back"
+    ],
+    "never": [
+     "\"Green\""
+    ]
+   },
+   {
+    "why": "The same as text: missing values are shown as n/a.",
+    "args": [
+     "g.json"
+    ],
+    "files": {
+     "g.json": {
+      "revenue": {
+       "net_new_arr": -100000,
+       "arpa_monthly": 100,
+       "revenue_growth_pct": 10
+      },
+      "costs": {
+       "sales_marketing_spend": 200000,
+       "cac": 1000,
+       "gross_margin_pct": 0,
+       "net_burn": 500000,
+       "fcf_margin_pct": -40
+      },
+      "customers": {
+       "beginning_arr": 0,
+       "expansion_arr": 0,
+       "contraction_arr": 0,
+       "churned_arr": 0,
+       "annual_churn_rate_pct": 0
+      }
+     }
+    },
+    "says": [
+     "BURN MULTIPLE: n/a",
+     "CAC PAYBACK: n/a",
+     "MAGIC NUMBER: -0.5"
+    ],
+    "never": [
+     "None"
+    ]
+   }
+  ]
+ }
+}

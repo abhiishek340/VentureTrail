@@ -1,0 +1,432 @@
+{
+ "prompt_optimizer.py": {
+  "title": "Prompt check",
+  "about": "Counts words and estimated tokens of a prompt, and points out vague words, repeated phrases and a missing output format.",
+  "needs": "A text file with the prompt",
+  "problems": [
+   "It looks at wording by fixed rules, in English only. The scores say nothing about how well the prompt works: test it on example cases.",
+   "Tokens are an estimate from the number of characters. Real counts differ, much more so for code and other languages.",
+   "Deleting a useful sentence that holds a vague word raises the clarity score.",
+   "A label with its text on the same line, such as `Task: sort these`, is not counted as a section of its own.",
+   "--optimize only removes spaces and empty lines. It also closes gaps inside a line, so columns lined up with spaces move."
+  ],
+  "cases": [
+   {
+    "why": "Two planted vague words, `good` and `etc`, 5 points each. No headings: 10 off, no `you must` or `please`: 5 off, so 100-10-10-5 = 75. Structure is 50 plus 15 for the named format. 24+48+39 letters and 3 line ends are 114, divided by 4 gives 28 tokens. The only thing to suggest is examples, as role and format are there.",
+    "args": [
+     "prompt.txt",
+     "--analyze",
+     "--json"
+    ],
+    "files": {
+     "prompt.txt": "You are a support agent.\nSummarize the ticket below in good English, etc.\nRespond in JSON with keys: topic, mood.\n"
+    },
+    "gives": {
+     "issues[].text": [
+      "good",
+      "etc"
+     ],
+     "issues[].line": [
+      2,
+      2
+     ],
+     "clarity_score": 75,
+     "structure_score": 65,
+     "token_count": 28,
+     "word_count": 20,
+     "suggestions.#": 1,
+     "example_count": 0,
+     "has_output_format": true
+    }
+   },
+   {
+    "why": "700 times five characters are 3500. At 3.5 per token that is 1000 tokens, and at 3 dollars per million 0.003 dollars.",
+    "args": [
+     "prompt.txt",
+     "--tokens",
+     "--model",
+     "claude-any",
+     "--price-per-mtok",
+     "3",
+     "--json"
+    ],
+    "files": {
+     "prompt.txt": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    },
+    "gives": {
+     "tokens": 1000,
+     "cost": 0.003
+    }
+   },
+   {
+    "why": "Two examples without an empty line between them, then other text. Both must be found, and the text after them must not end up in an answer.",
+    "args": [
+     "prompt.txt",
+     "--extract-examples"
+    ],
+    "files": {
+     "prompt.txt": "Sort each message.\n\nExample 1:\nInput: The lamp is broken\nOutput: complaint\nExample 2:\nInput: Where is my parcel?\nOutput: question\n\nNow sort the next message.\n"
+    },
+    "gives": {
+     "#": 2,
+     "[].input_text": [
+      "The lamp is broken",
+      "Where is my parcel?"
+     ],
+     "[].output_text": [
+      "complaint",
+      "question"
+     ]
+    }
+   },
+   {
+    "why": "Three empty lines become one and the gap inside a line closes, but the indentation has to stay, because it carries meaning in lists and code.",
+    "args": [
+     "prompt.txt",
+     "--optimize",
+     "--output",
+     "new.txt"
+    ],
+    "files": {
+     "prompt.txt": "Rules:\n  - keep   this\n\n\n\nEnd\n"
+    },
+    "reads": "new.txt",
+    "says": [
+     "Rules:\n  - keep this\n\nEnd"
+    ],
+    "never": [
+     "\n\n\n"
+    ]
+   },
+   {
+    "why": "An empty prompt has to be refused, not scored.",
+    "args": [
+     "prompt.txt",
+     "--analyze"
+    ],
+    "files": {
+     "prompt.txt": "\n"
+    },
+    "exit": 1,
+    "says": [
+     "is empty"
+    ],
+    "never": [
+     "Clarity"
+    ]
+   }
+  ]
+ },
+ "rag_evaluator.py": {
+  "title": "Answer and source check",
+  "about": "Compares the words of answers with the texts they were made from, and shows which answers go beyond them.",
+  "needs": "A JSON list of questions with the system's answers, and a JSON list of the texts found for each",
+  "problems": [
+   "It compares words, not meaning. A sentence with one wrong number or an added `not` still counts as backed when most other words match, and a correct answer in other words counts as not backed. Read a sample yourself.",
+   "The field `answer` is the answer of your system. A reference answer is not used, so this does not say whether an answer is right.",
+   "Word forms count as different words: `refunds` does not match `refund`. The word list is English.",
+   "precision_at_k is the share of contexts with over half of the question's words, not a precision against marked documents. Recall is not measured.",
+   "Without any answers the report shows a faithfulness of 0, which then means not measured.",
+   "The targets 0.80, 0.95 and 0.85 are rules of thumb. Compare your own versions instead."
+  ],
+  "cases": [
+   {
+    "why": "Without stop words the first question asks for refund, window and days. The text has two of the three: 0.667. All six words of the answer are in the text in the same order, so it is fully backed. The second question has no text of its own and must be reported, not judged by the text of the first: coverage 1 of 2.",
+    "args": [
+     "--contexts",
+     "contexts.json",
+     "--questions",
+     "questions.json",
+     "--json"
+    ],
+    "files": {
+     "contexts.json": [
+      {
+       "question_id": 1,
+       "content": "Refund requests are accepted within 30 days of purchase."
+      }
+     ],
+     "questions.json": [
+      {
+       "id": "1",
+       "question": "What is the refund window in days?",
+       "answer": "Refund requests are accepted within 30 days."
+      },
+      {
+       "id": "2",
+       "question": "Which countries do you ship to?",
+       "answer": "We ship to 40 countries."
+      }
+     ]
+    },
+    "gives": {
+     "total_questions": 2,
+     "avg_context_relevance": 0.667,
+     "avg_faithfulness": 1.0,
+     "avg_groundedness": 1.0,
+     "coverage": 0.5,
+     "issues": [
+      {
+       "type": "no_context",
+       "question_id": "2"
+      }
+     ]
+    }
+   },
+   {
+    "why": "The text says 30 days, the short answer says 15 days. Of its two words, 15 and days, one is in the text: score 0.5, under the limit of 0.6, so none of the answers is backed.",
+    "args": [
+     "--contexts",
+     "contexts.json",
+     "--questions",
+     "questions.json",
+     "--json"
+    ],
+    "files": {
+     "contexts.json": [
+      {
+       "question_id": "q1",
+       "content": "Refund requests are accepted within 30 days of purchase."
+      }
+     ],
+     "questions.json": [
+      {
+       "id": "q1",
+       "question": "Refund days?",
+       "answer": "15 days."
+      }
+     ]
+    },
+    "gives": {
+     "avg_context_relevance": 1.0,
+     "avg_faithfulness": 0.0,
+     "avg_groundedness": 0.5,
+     "issues.#": 1,
+     "issues[0].type": "unsupported_claim",
+     "issues[0].claims": [
+      "15 days"
+     ]
+    }
+   },
+   {
+    "why": "A sentence copied word for word from a long text is fully backed, however long the text is, and that text holds both words of the question. All targets are met.",
+    "args": [
+     "--contexts",
+     "contexts.json",
+     "--questions",
+     "questions.json",
+     "--json"
+    ],
+    "files": {
+     "contexts.json": [
+      {
+       "content": "Our shop opened in the north of the country and sells lamps, chairs, tables, mirrors, carpets, curtains and shelves. The warranty period is 24 months from delivery. Staff answer letters every weekday morning, visitors may park behind the building, and large orders leave the warehouse on Tuesday or Friday with our own drivers."
+      }
+     ],
+     "questions.json": [
+      {
+       "id": "q1",
+       "question": "What is the warranty period?",
+       "answer": "The warranty period is 24 months from delivery."
+      }
+     ]
+    },
+    "gives": {
+     "avg_context_relevance": 1.0,
+     "avg_faithfulness": 1.0,
+     "avg_groundedness": 1.0,
+     "coverage": 1.0,
+     "issues.#": 0,
+     "recommendations.#": 1
+    },
+    "says": [
+     "All metrics meet targets"
+    ]
+   },
+   {
+    "why": "A file with one record instead of a list has to be refused in plain words.",
+    "args": [
+     "--contexts",
+     "contexts.json",
+     "--questions",
+     "questions.json"
+    ],
+    "files": {
+     "contexts.json": [
+      {
+       "content": "Any"
+      }
+     ],
+     "questions.json": {
+      "question": "Any?"
+     }
+    },
+    "exit": 1,
+    "says": [
+     "must hold a list"
+    ]
+   }
+  ]
+ },
+ "agent_orchestrator.py": {
+  "title": "Agent setup check",
+  "about": "Checks the settings file of an AI agent for mistakes, draws its steps and estimates tokens and cost.",
+  "needs": "A YAML or JSON file with name, pattern, limits and tools",
+  "problems": [
+   "It reads the settings file only. It runs no agent and does not check that a tool exists or works.",
+   "The token range is rough: words of the system prompt times 1.3 plus 100 per tool, times the highest number of rounds. The growing conversation and long tool results are left out, so real use can be higher than the shown maximum.",
+   "Cost assumes 60% input and 40% output tokens, and 30 days a month.",
+   "Reports a possible endless loop only from more than 50 rounds. The drawing shows the usual steps of the pattern, not your code.",
+   "Reads the common part of YAML and refuses the rest, such as anchors and nested brackets. Use JSON for those."
+  ],
+  "cases": [
+   {
+    "why": "The YAML layout shown in --help, with a comment, a # inside quotes and a text over two lines. The prompt has 10 words, times 1.3 is 13. Two tools at 100 make 213 for one round, and (13+2*200)*10 = 4130 at most. One setting is given as $NAME, the other is not. Both tools have a description, so there are no warnings.",
+    "args": [
+     "agent.yaml",
+     "--validate",
+     "--json"
+    ],
+    "files": {
+     "agent.yaml": "# order desk\nname: Order desk\ndescription: Answers questions on orders\npattern: react\nmax_iterations: 10\nsystem_prompt: |\n  Answer questions on orders only.\n  Never promise a refund today.\ntools:\n  - name: find_order\n    description: \"Find an order by its #number\"\n    required_config: [$SHOP_URL]\n  - name: calculator\n    description: Add amounts   # simple sums\n    required_config: [api_key]\n"
+    },
+    "gives": {
+     "is_valid": true,
+     "errors": [],
+     "warnings": [],
+     "estimated_tokens_per_run": [
+      213,
+      4130
+     ],
+     "potential_infinite_loop": false,
+     "max_depth": 10,
+     "tool_status.find_order": "OK"
+    },
+    "says": [
+     "Not shown to be set: ['api_key']"
+    ]
+   },
+   {
+    "why": "No prompt counts as 200, two tools as 200: 400 for one round, (200+400)*10 = 6000 at most. A token costs 0.6*3+0.4*15 = 7.8 dollars per million: 0.00312 and 0.0468 per run. 100 runs on 30 days are 3000: 9.36 and 140.40.",
+    "args": [
+     "agent.json",
+     "--estimate-cost",
+     "--runs",
+     "100",
+     "--input-price-per-mtok",
+     "3",
+     "--output-price-per-mtok",
+     "15",
+     "--json"
+    ],
+    "files": {
+     "agent.json": {
+      "name": "desk",
+      "pattern": "tool-use",
+      "max_iterations": 10,
+      "tools": [
+       {
+        "name": "a",
+        "description": "One"
+       },
+       {
+        "name": "b",
+        "description": "Two"
+       }
+      ]
+     }
+    },
+    "gives": {
+     "tokens_per_run.min": 400,
+     "tokens_per_run.max": 6000,
+     "cost_per_run.min": 0.0031,
+     "cost_per_run.max": 0.0468,
+     "estimated_monthly.runs": 3000,
+     "estimated_monthly.cost_min": 9.36,
+     "estimated_monthly.cost_max": 140.4
+    }
+   },
+   {
+    "why": "Planted: the same tool twice, one of them without a description, and 60 rounds. One error, one warning and the loop sign, and the program must end with 1.",
+    "args": [
+     "agent.json",
+     "--validate",
+     "--json"
+    ],
+    "files": {
+     "agent.json": {
+      "name": "desk",
+      "pattern": "react",
+      "max_iterations": 60,
+      "tools": [
+       {
+        "name": "search",
+        "description": "Look things up"
+       },
+       {
+        "name": "search"
+       }
+      ]
+     }
+    },
+    "exit": 1,
+    "gives": {
+     "is_valid": false,
+     "errors": [
+      "Duplicate tool name: search"
+     ],
+     "warnings": [
+      "Tool 'search' has no description"
+     ],
+     "potential_infinite_loop": true
+    }
+   },
+   {
+    "why": "The drawing must hold all seven tools, and names with spaces or brackets have to be in quotes, or Mermaid refuses them.",
+    "args": [
+     "agent.json",
+     "--visualize",
+     "--format",
+     "mermaid"
+    ],
+    "files": {
+     "agent.json": {
+      "name": "Order desk",
+      "pattern": "react",
+      "tools": [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "send (draft)"
+      ]
+     }
+    },
+    "says": [
+     "subgraph agent[\"Order desk\"]",
+     "T6[\"send (draft)\"]",
+     "T6 --> E[Observe]"
+    ],
+    "never": [
+     "T7"
+    ]
+   },
+   {
+    "why": "Line 3 is indented with a tab, which YAML forbids. The message has to name the line.",
+    "args": [
+     "agent.yaml"
+    ],
+    "files": {
+     "agent.yaml": "name: desk\ntools:\n\t- name: a\n"
+    },
+    "exit": 1,
+    "says": [
+     "line 3",
+     "tabs"
+    ]
+   }
+  ]
+ }
+}
