@@ -1,0 +1,1496 @@
+{
+ "date": "2026-12-30",
+ "set": "own",
+ "how": "claude haiku, the whole short list, in batches",
+ "cases": {
+  "single": 76,
+  "several": 12,
+  "none": 45
+ },
+ "single": {
+  "first": 0.987,
+  "top_three": 1.0,
+  "chosen_and_right": 0.987,
+  "chosen_but_wrong": 0.013,
+  "only_guesses": 0.0,
+  "silent": 0.0
+ },
+ "several": {
+  "first": 1.0,
+  "wishes_chosen": 1.0,
+  "wishes_shown": 1.0
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 1.0
+ },
+ "ms_per_request": 557.3,
+ "one_by_one": {
+  "requests": 6,
+  "narrowed_to": 40,
+  "seconds_each": 2.8,
+  "fell_back": 0,
+  "same_first_as_in_batch": 5,
+  "right_first": 6,
+  "right_first_in_batch": 6
+ },
+ "calls": 8,
+ "tokens_in": 45024,
+ "tokens_out": 21758,
+ "usd": 0.0246,
+ "answers": [
+  {
+   "ask": "Half of our subscribers are gone after ninety days and nobody tells us why",
+   "want": [
+    "cohort-retention-analysis",
+    "churn-prevention",
+    "customer-research"
+   ],
+   "sure": [
+    "customer-research"
+   ],
+   "shown": [
+    "customer-research",
+    "churn-prevention",
+    "customer-health-score"
+   ]
+  },
+  {
+   "ask": "Pages on our shop open painfully slowly since last month",
+   "want": [
+    "performance-profiling"
+   ],
+   "sure": [
+    "performance-profiling"
+   ],
+   "shown": [
+    "performance-profiling",
+    "measure-before-fixing"
+   ]
+  },
+  {
+   "ask": "My accountant wants everything wrapped up by the fifth, what is the order of work",
+   "want": [
+    "month-end-close"
+   ],
+   "sure": [
+    "month-end-close"
+   ],
+   "shown": [
+    "month-end-close"
+   ]
+  },
+  {
+   "ask": "We shipped with a hole and somebody read other people's orders",
+   "want": [
+    "security-breach-response"
+   ],
+   "sure": [
+    "security-breach-response"
+   ],
+   "shown": [
+    "security-breach-response",
+    "secure-coding-standards",
+    "repo-threat-model"
+   ]
+  },
+  {
+   "ask": "A journalist called and wants our side of the story by tonight",
+   "want": [
+    "press-relations"
+   ],
+   "sure": [
+    "press-relations"
+   ],
+   "shown": [
+    "press-relations",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "Is it dangerous that our helper bot follows links people paste",
+   "want": [
+    "llm-app-security"
+   ],
+   "sure": [
+    "llm-app-security"
+   ],
+   "shown": [
+    "llm-app-security"
+   ]
+  },
+  {
+   "ask": "Nobody in the team dares touch the invoicing module any more",
+   "want": [
+    "tech-debt-backlog",
+    "broken-feature-repair"
+   ],
+   "sure": [
+    "tech-debt-backlog"
+   ],
+   "shown": [
+    "tech-debt-backlog",
+    "codebase-wiki"
+   ]
+  },
+  {
+   "ask": "I want strangers to find us when they type their problem into a search box",
+   "want": [
+    "seo-audit",
+    "content-strategy"
+   ],
+   "sure": [
+    "content-strategy"
+   ],
+   "shown": [
+    "content-strategy",
+    "seo-audit"
+   ]
+  },
+  {
+   "ask": "Every quarter the directors surprise me with something I did not prepare",
+   "want": [
+    "board-meeting-prep"
+   ],
+   "sure": [
+    "board-meeting-prep"
+   ],
+   "shown": [
+    "board-meeting-prep",
+    "stakeholder-map"
+   ]
+  },
+  {
+   "ask": "Our salespeople promise whatever the customer wants, put some limits on it",
+   "want": [
+    "deal-desk"
+   ],
+   "sure": [
+    "deal-desk"
+   ],
+   "shown": [
+    "deal-desk",
+    "sales-enablement"
+   ]
+  },
+  {
+   "ask": "We are three people and want a fourth, what should the ad say",
+   "want": [
+    "job-description"
+   ],
+   "sure": [
+    "job-description"
+   ],
+   "shown": [
+    "job-description",
+    "employer-brand",
+    "ad-creative"
+   ]
+  },
+  {
+   "ask": "I would like the figures from forty supplier pages in one sheet",
+   "want": [
+    "web-data-extraction"
+   ],
+   "sure": [
+    "web-data-extraction"
+   ],
+   "shown": [
+    "web-data-extraction"
+   ]
+  },
+  {
+   "ask": "The app forgets who I am after a refresh and I cannot see why",
+   "want": [
+    "systematic-debugging"
+   ],
+   "sure": [
+    "systematic-debugging"
+   ],
+   "shown": [
+    "systematic-debugging",
+    "api-request-debugging"
+   ]
+  },
+  {
+   "ask": "What do we tell our employees about the office closing",
+   "want": [
+    "internal-change-announcement"
+   ],
+   "sure": [
+    "internal-change-announcement"
+   ],
+   "shown": [
+    "internal-change-announcement",
+    "change-management",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "Before I sign, is there anything nasty in these conditions",
+   "want": [
+    "contract-review"
+   ],
+   "sure": [
+    "contract-review"
+   ],
+   "shown": [
+    "contract-review"
+   ]
+  },
+  {
+   "ask": "Give me a second opinion on this diff",
+   "want": [
+    "multi-language-code-review"
+   ],
+   "sure": [
+    "multi-language-code-review"
+   ],
+   "shown": [
+    "multi-language-code-review"
+   ]
+  },
+  {
+   "ask": "Our tests need twenty minutes and are run by hand before each release",
+   "want": [
+    "ci-pipeline-setup"
+   ],
+   "sure": [
+    "ci-pipeline-setup"
+   ],
+   "shown": [
+    "ci-pipeline-setup",
+    "pre-deploy-gate"
+   ]
+  },
+  {
+   "ask": "How long can we keep the lights on without new money",
+   "want": [
+    "startup-cfo"
+   ],
+   "sure": [
+    "startup-cfo"
+   ],
+   "shown": [
+    "startup-cfo",
+    "company-cash-review"
+   ]
+  },
+  {
+   "ask": "Could we sell this in Canada as well",
+   "want": [
+    "international-expansion"
+   ],
+   "sure": [
+    "international-expansion"
+   ],
+   "shown": [
+    "international-expansion",
+    "market-sizing"
+   ]
+  },
+  {
+   "ask": "Draw me something that shows how requests travel through our services",
+   "want": [
+    "architecture-diagram"
+   ],
+   "sure": [
+    "architecture-diagram"
+   ],
+   "shown": [
+    "architecture-diagram",
+    "concept-diagrams"
+   ]
+  },
+  {
+   "ask": "Make the assistant stop repeating the questions it asked me last week",
+   "want": [
+    "agent-memory-design"
+   ],
+   "sure": [
+    "agent-memory-design"
+   ],
+   "shown": [
+    "agent-memory-design",
+    "agent-context-audit"
+   ]
+  },
+  {
+   "ask": "I keep saying yes to everything and get nothing important done",
+   "want": [
+    "deep-work-planning",
+    "founder-coaching"
+   ],
+   "sure": [
+    "founder-coaching"
+   ],
+   "shown": [
+    "founder-coaching",
+    "founder-bottleneck"
+   ]
+  },
+  {
+   "ask": "A bigger company offered to take us over",
+   "want": [
+    "merger-acquisition-playbook"
+   ],
+   "sure": [
+    "merger-acquisition-playbook"
+   ],
+   "shown": [
+    "merger-acquisition-playbook",
+    "decision-brief"
+   ]
+  },
+  {
+   "ask": "Write the page people see when they click our advert",
+   "want": [
+    "copywriting"
+   ],
+   "sure": [
+    "copywriting"
+   ],
+   "shown": [
+    "copywriting",
+    "conversion-optimization"
+   ]
+  },
+  {
+   "ask": "Which of our users should I phone before they go",
+   "want": [
+    "customer-health-score"
+   ],
+   "sure": [
+    "customer-health-score"
+   ],
+   "shown": [
+    "customer-health-score",
+    "churn-prevention"
+   ]
+  },
+  {
+   "ask": "Our developers argue about colours and corner sizes on every ticket",
+   "want": [
+    "design-system-tokens"
+   ],
+   "sure": [
+    "design-system-tokens"
+   ],
+   "shown": [
+    "design-system-tokens"
+   ]
+  },
+  {
+   "ask": "Explain to customers how to import their old data",
+   "want": [
+    "support-articles"
+   ],
+   "sure": [
+    "support-articles"
+   ],
+   "shown": [
+    "support-articles"
+   ]
+  },
+  {
+   "ask": "Someone committed the production password",
+   "want": [
+    "secrets-hygiene"
+   ],
+   "sure": [
+    "secrets-hygiene"
+   ],
+   "shown": [
+    "secrets-hygiene",
+    "security-breach-response"
+   ]
+  },
+  {
+   "ask": "Put the shop on Kubernetes-free cheap hosting with one compose file",
+   "want": [
+    "docker-container-setup"
+   ],
+   "sure": [
+    "docker-container-setup"
+   ],
+   "shown": [
+    "docker-container-setup"
+   ]
+  },
+  {
+   "ask": "Two years of notes in five apps, I want one place that links them",
+   "want": [
+    "markdown-knowledge-wiki"
+   ],
+   "sure": [
+    "markdown-knowledge-wiki"
+   ],
+   "shown": [
+    "markdown-knowledge-wiki",
+    "brain-dump-sorting"
+   ]
+  },
+  {
+   "ask": "How do other firms in our space charge and where do they fall short",
+   "want": [
+    "competitive-analysis",
+    "review-mining"
+   ],
+   "sure": [
+    "competitor-profiling",
+    "review-mining"
+   ],
+   "shown": [
+    "competitor-profiling",
+    "review-mining",
+    "pricing-packaging",
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "We got the go-ahead for the feature, list the coding steps in order",
+   "want": [
+    "implementation-plan"
+   ],
+   "sure": [
+    "implementation-plan"
+   ],
+   "shown": [
+    "implementation-plan",
+    "spec-first-development"
+   ]
+  },
+  {
+   "ask": "The city wants bids for a booking system, do we stand a chance",
+   "want": [
+    "rfp-response"
+   ],
+   "sure": [
+    "rfp-response"
+   ],
+   "shown": [
+    "rfp-response"
+   ]
+  },
+  {
+   "ask": "A blind customer wrote that she cannot get through our order form",
+   "want": [
+    "accessibility-audit"
+   ],
+   "sure": [
+    "accessibility-audit"
+   ],
+   "shown": [
+    "accessibility-audit"
+   ]
+  },
+  {
+   "ask": "Can I trust the claim that remote teams are forty percent happier",
+   "want": [
+    "source-bias-check"
+   ],
+   "sure": [
+    "source-bias-check"
+   ],
+   "shown": [
+    "source-bias-check",
+    "deep-research"
+   ]
+  },
+  {
+   "ask": "Make it cheaper to call the language model without users noticing",
+   "want": [
+    "llm-cost-reduction"
+   ],
+   "sure": [
+    "llm-cost-reduction"
+   ],
+   "shown": [
+    "llm-cost-reduction",
+    "prompt-evaluation"
+   ]
+  },
+  {
+   "ask": "Our calendar app must work in Arabic too",
+   "want": [
+    "app-localization"
+   ],
+   "sure": [
+    "app-localization"
+   ],
+   "shown": [
+    "app-localization"
+   ]
+  },
+  {
+   "ask": "Customers type the same address in ten ways, how bad is our list",
+   "want": [
+    "dataset-quality-audit"
+   ],
+   "sure": [
+    "dataset-quality-audit"
+   ],
+   "shown": [
+    "dataset-quality-audit"
+   ]
+  },
+  {
+   "ask": "I need fifty companies worth calling in the furniture trade",
+   "want": [
+    "b2b-prospecting"
+   ],
+   "sure": [
+    "b2b-prospecting"
+   ],
+   "shown": [
+    "b2b-prospecting",
+    "ideal-customer-profile"
+   ]
+  },
+  {
+   "ask": "Ask me about my technical plan until nothing is left open",
+   "want": [
+    "plan-grilling-with-adrs"
+   ],
+   "sure": [
+    "plan-grilling-with-adrs"
+   ],
+   "shown": [
+    "plan-grilling-with-adrs",
+    "founder-plan-review"
+   ]
+  },
+  {
+   "ask": "The new screens were made in a hurry, look for things that were forgotten",
+   "want": [
+    "ui-finish-check"
+   ],
+   "sure": [
+    "ui-finish-check"
+   ],
+   "shown": [
+    "ui-finish-check",
+    "exploratory-web-qa",
+    "accessibility-audit"
+   ]
+  },
+  {
+   "ask": "Tell me what the last three customer calls have in common",
+   "want": [
+    "user-research-synthesis"
+   ],
+   "sure": [
+    "user-research-synthesis"
+   ],
+   "shown": [
+    "user-research-synthesis",
+    "customer-research"
+   ]
+  },
+  {
+   "ask": "We want to try the new checkout on a few customers before everybody gets it",
+   "want": [
+    "feature-flag-rollout"
+   ],
+   "sure": [
+    "feature-flag-rollout"
+   ],
+   "shown": [
+    "feature-flag-rollout",
+    "ab-test-design"
+   ]
+  },
+  {
+   "ask": "Which of these thirty wishes should the team tackle first",
+   "want": [
+    "prioritization-frameworks",
+    "feature-request-synthesis"
+   ],
+   "sure": [
+    "prioritization-frameworks"
+   ],
+   "shown": [
+    "prioritization-frameworks",
+    "feature-request-synthesis"
+   ]
+  },
+  {
+   "ask": "A friend knows a partner at a fund, what should she forward",
+   "want": [
+    "fundraising-emails"
+   ],
+   "sure": [
+    "fundraising-emails"
+   ],
+   "shown": [
+    "fundraising-emails",
+    "pitch-deck",
+    "investor-data-room"
+   ]
+  },
+  {
+   "ask": "Rewrite this C# service for the current framework version",
+   "want": [
+    "aspnet-core-apps"
+   ],
+   "sure": [
+    "aspnet-core-apps"
+   ],
+   "shown": [
+    "aspnet-core-apps",
+    "structural-code-rewrite"
+   ]
+  },
+  {
+   "ask": "It is always me who has to approve every invoice, quote and holiday",
+   "want": [
+    "founder-bottleneck"
+   ],
+   "sure": [
+    "founder-bottleneck"
+   ],
+   "shown": [
+    "founder-bottleneck",
+    "founder-coaching",
+    "process-bottleneck-map"
+   ]
+  },
+  {
+   "ask": "How much better did variant two do, and is it safe to switch",
+   "want": [
+    "ab-test-readout"
+   ],
+   "sure": [
+    "ab-test-readout"
+   ],
+   "shown": [
+    "ab-test-readout",
+    "statistical-significance"
+   ]
+  },
+  {
+   "ask": "We grew from eight to thirty and it no longer feels like us",
+   "want": [
+    "culture-builder"
+   ],
+   "sure": [
+    "culture-builder"
+   ],
+   "shown": [
+    "culture-builder",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "What should our first release contain, and what can wait",
+   "want": [
+    "mvp-scoping"
+   ],
+   "sure": [
+    "mvp-scoping"
+   ],
+   "shown": [
+    "mvp-scoping",
+    "prioritization-frameworks"
+   ]
+  },
+  {
+   "ask": "We have a list of customers and orders in one giant table, split it sensibly",
+   "want": [
+    "database-schema-design"
+   ],
+   "sure": [
+    "database-schema-design"
+   ],
+   "shown": [
+    "database-schema-design"
+   ]
+  },
+  {
+   "ask": "People install the app, open it once and never again",
+   "want": [
+    "user-onboarding"
+   ],
+   "sure": [
+    "user-onboarding"
+   ],
+   "shown": [
+    "user-onboarding",
+    "cohort-retention-analysis"
+   ]
+  },
+  {
+   "ask": "Someone asked whether we would share income if they sell our tool",
+   "want": [
+    "partnership-planner"
+   ],
+   "sure": [
+    "partnership-planner"
+   ],
+   "shown": [
+    "partnership-planner",
+    "referral-programs"
+   ]
+  },
+  {
+   "ask": "Tell me each Monday which tickets are older than a week",
+   "want": [
+    "recurring-agent-task",
+    "jira-queries-and-workflows"
+   ],
+   "sure": [
+    "recurring-agent-task"
+   ],
+   "shown": [
+    "recurring-agent-task",
+    "jira-queries-and-workflows"
+   ]
+  },
+  {
+   "ask": "Our pull request got eleven remarks, go through them",
+   "want": [
+    "review-feedback-response"
+   ],
+   "sure": [
+    "review-feedback-response"
+   ],
+   "shown": [
+    "review-feedback-response",
+    "multi-language-code-review"
+   ]
+  },
+  {
+   "ask": "Make a skill out of how I write my reports",
+   "want": [
+    "skill-creation-with-evals"
+   ],
+   "sure": [
+    "skill-creation-with-evals"
+   ],
+   "shown": [
+    "skill-creation-with-evals",
+    "pressure-tested-skills"
+   ]
+  },
+  {
+   "ask": "The search in our manual returns the wrong paragraph",
+   "want": [
+    "rag-pipeline-design"
+   ],
+   "sure": [
+    "rag-pipeline-design"
+   ],
+   "shown": [
+    "rag-pipeline-design",
+    "systematic-debugging"
+   ]
+  },
+  {
+   "ask": "We must answer within four hours and we do not",
+   "want": [
+    "support-operations"
+   ],
+   "sure": [
+    "support-operations"
+   ],
+   "shown": [
+    "support-operations"
+   ]
+  },
+  {
+   "ask": "Reports take ages because of one statement in the database",
+   "want": [
+    "sql-query-tuning"
+   ],
+   "sure": [
+    "sql-query-tuning"
+   ],
+   "shown": [
+    "sql-query-tuning",
+    "measure-before-fixing"
+   ]
+  },
+  {
+   "ask": "A page about how we differ from the big player in our field",
+   "want": [
+    "comparison-pages"
+   ],
+   "sure": [
+    "comparison-pages"
+   ],
+   "shown": [
+    "comparison-pages",
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "What could sink this project before it even starts",
+   "want": [
+    "pre-mortem"
+   ],
+   "sure": [
+    "pre-mortem"
+   ],
+   "shown": [
+    "pre-mortem",
+    "riskiest-assumptions",
+    "strategy-red-team"
+   ]
+  },
+  {
+   "ask": "Nobody knows the refund steps except Maria",
+   "want": [
+    "sop-writer"
+   ],
+   "sure": [
+    "sop-writer"
+   ],
+   "shown": [
+    "sop-writer",
+    "team-knowledge-base"
+   ]
+  },
+  {
+   "ask": "The server has been unreachable for ten minutes",
+   "want": [
+    "outage-command"
+   ],
+   "sure": [
+    "outage-command"
+   ],
+   "shown": [
+    "outage-command",
+    "api-request-debugging"
+   ]
+  },
+  {
+   "ask": "Find out when our nights are ruined by false alarms and quiet them",
+   "want": [
+    "service-observability"
+   ],
+   "sure": [
+    "service-observability"
+   ],
+   "shown": [
+    "service-observability",
+    "slo-error-budgets"
+   ]
+  },
+  {
+   "ask": "What is a sensible wage range for a support lead and two juniors",
+   "want": [
+    "people-planning"
+   ],
+   "sure": [
+    "people-planning"
+   ],
+   "shown": [
+    "people-planning"
+   ]
+  },
+  {
+   "ask": "Give our landing page a look nobody else has",
+   "want": [
+    "distinctive-ui-design"
+   ],
+   "sure": [
+    "distinctive-ui-design"
+   ],
+   "shown": [
+    "distinctive-ui-design",
+    "ui-mockup-variants"
+   ]
+  },
+  {
+   "ask": "Change the logging call in every file to the new form",
+   "want": [
+    "structural-code-rewrite"
+   ],
+   "sure": [
+    "structural-code-rewrite"
+   ],
+   "shown": [
+    "structural-code-rewrite"
+   ]
+  },
+  {
+   "ask": "My script dies halfway with a KeyError",
+   "want": [
+    "python-debugger",
+    "systematic-debugging"
+   ],
+   "sure": [
+    "systematic-debugging"
+   ],
+   "shown": [
+    "systematic-debugging",
+    "python-debugger"
+   ]
+  },
+  {
+   "ask": "Turn our spec into cards the developers can pick up",
+   "want": [
+    "user-stories"
+   ],
+   "sure": [
+    "user-stories"
+   ],
+   "shown": [
+    "user-stories",
+    "implementation-plan"
+   ]
+  },
+  {
+   "ask": "Tell our shareholders how the quarter went",
+   "want": [
+    "investor-update"
+   ],
+   "sure": [
+    "investor-update"
+   ],
+   "shown": [
+    "investor-update",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "We never talk about what went badly after a sprint",
+   "want": [
+    "team-retrospective"
+   ],
+   "sure": [
+    "team-retrospective"
+   ],
+   "shown": [
+    "team-retrospective",
+    "sprint-analytics"
+   ]
+  },
+  {
+   "ask": "Compare how much we planned to spend with what we really spent",
+   "want": [
+    "financial-analysis"
+   ],
+   "sure": [
+    "financial-analysis"
+   ],
+   "shown": [
+    "financial-analysis",
+    "company-cash-review"
+   ]
+  },
+  {
+   "ask": "Is the machine for eighty thousand a wise buy",
+   "want": [
+    "business-investment-case"
+   ],
+   "sure": [
+    "business-investment-case"
+   ],
+   "shown": [
+    "business-investment-case",
+    "financial-analysis"
+   ]
+  },
+  {
+   "ask": "Someone wants to know what we do in ten seconds",
+   "want": [
+    "value-proposition"
+   ],
+   "sure": [
+    "value-proposition"
+   ],
+   "shown": [
+    "value-proposition",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "How would a burglar get into this application",
+   "want": [
+    "repo-threat-model"
+   ],
+   "sure": [
+    "repo-threat-model"
+   ],
+   "shown": [
+    "repo-threat-model",
+    "secure-coding-standards"
+   ]
+  },
+  {
+   "ask": "Check that I have not forgotten anything before tonight's go-live",
+   "want": [
+    "pre-deploy-gate"
+   ],
+   "sure": [
+    "pre-deploy-gate"
+   ],
+   "shown": [
+    "pre-deploy-gate",
+    "feature-flag-rollout"
+   ]
+  },
+  {
+   "ask": "Write the job ad and then the interview questions for a designer",
+   "want": [
+    "job-description",
+    "interview-kit"
+   ],
+   "sure": [
+    "job-description",
+    "interview-kit"
+   ],
+   "shown": [
+    "job-description",
+    "interview-kit"
+   ]
+  },
+  {
+   "ask": "Set our prices and write the pricing page",
+   "want": [
+    "pricing-packaging",
+    "copywriting"
+   ],
+   "sure": [
+    "pricing-packaging",
+    "copywriting"
+   ],
+   "shown": [
+    "pricing-packaging",
+    "copywriting",
+    "monetization-options"
+   ]
+  },
+  {
+   "ask": "Find out how big the market is and who else is in it",
+   "want": [
+    "market-sizing",
+    "competitive-analysis"
+   ],
+   "sure": [
+    "market-sizing",
+    "competitive-analysis"
+   ],
+   "shown": [
+    "market-sizing",
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "Fix the failing build, then write release notes for customers",
+   "want": [
+    "failing-ci-repair",
+    "release-notes"
+   ],
+   "sure": [
+    "failing-ci-repair",
+    "release-notes"
+   ],
+   "shown": [
+    "failing-ci-repair",
+    "release-notes",
+    "release-notes-and-versioning"
+   ]
+  },
+  {
+   "ask": "Summarise yesterday's meeting and plan my day around the action items",
+   "want": [
+    "meeting-summary",
+    "deep-work-planning"
+   ],
+   "sure": [
+    "meeting-summary",
+    "deep-work-planning"
+   ],
+   "shown": [
+    "meeting-summary",
+    "deep-work-planning",
+    "project-tracking"
+   ]
+  },
+  {
+   "ask": "Make a pitch deck, list investors who fit and draft the first email to them",
+   "want": [
+    "pitch-deck",
+    "investor-research",
+    "fundraising-emails"
+   ],
+   "sure": [
+    "pitch-deck",
+    "investor-research",
+    "fundraising-emails"
+   ],
+   "shown": [
+    "pitch-deck",
+    "investor-research",
+    "fundraising-emails"
+   ]
+  },
+  {
+   "ask": "Design the database and write tests for the endpoints",
+   "want": [
+    "database-schema-design",
+    "api-test-suite"
+   ],
+   "sure": [
+    "database-schema-design",
+    "api-test-suite"
+   ],
+   "shown": [
+    "database-schema-design",
+    "api-test-suite",
+    "system-architecture-decisions"
+   ]
+  },
+  {
+   "ask": "Plan the launch, a press release and some social posts",
+   "want": [
+    "product-launch",
+    "press-relations",
+    "social-content"
+   ],
+   "sure": [
+    "product-launch",
+    "press-relations",
+    "social-content"
+   ],
+   "shown": [
+    "product-launch",
+    "press-relations",
+    "social-content"
+   ]
+  },
+  {
+   "ask": "Check our licences and look for leaked keys in the repo",
+   "want": [
+    "dependency-audit",
+    "secrets-hygiene"
+   ],
+   "sure": [
+    "dependency-audit",
+    "secrets-hygiene"
+   ],
+   "shown": [
+    "dependency-audit",
+    "secrets-hygiene"
+   ]
+  },
+  {
+   "ask": "Draft goals for the quarter and then plan the first sprint",
+   "want": [
+    "okr-brainstorm",
+    "sprint-planning"
+   ],
+   "sure": [
+    "okr-brainstorm",
+    "sprint-planning"
+   ],
+   "shown": [
+    "okr-brainstorm",
+    "sprint-planning"
+   ]
+  },
+  {
+   "ask": "Review the contract from the supplier and see where we overspend on tools",
+   "want": [
+    "contract-review",
+    "procurement-spend-review"
+   ],
+   "sure": [
+    "contract-review",
+    "procurement-spend-review"
+   ],
+   "shown": [
+    "contract-review",
+    "procurement-spend-review",
+    "saas-metrics-coach"
+   ]
+  },
+  {
+   "ask": "Write a questionnaire for customers and an interview guide for five of them",
+   "want": [
+    "survey-design",
+    "interview-script"
+   ],
+   "sure": [
+    "survey-design",
+    "interview-script"
+   ],
+   "shown": [
+    "survey-design",
+    "interview-script"
+   ]
+  },
+  {
+   "ask": "Book me a table for two on Friday",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Which bus goes to the airport?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "My bike has a flat, what do I do",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Recommend a thriller for the holidays",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What does the word petrichor mean?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How many calories are in an avocado?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Set an alarm for seven",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Is a tomato a fruit?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Which paint goes on a wet bathroom ceiling",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Write a birthday poem for my aunt",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How do I get red wine out of a carpet?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What is 17 times 23?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Find me a cheap flight to Rome",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Who painted the Mona Lisa?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "My neighbour's dog barks all night",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What should I wear to a wedding in May",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Convert 30 miles to kilometres",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Did our team win last night?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "When was the telephone invented?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How do I stop hiccups",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Where can I watch the match tonight",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Turn the volume down",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What is the tallest building in the world?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Why is the sky blue?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Give me a crossword clue for seven letters",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Is my rash something to worry about?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Call my sister",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Order a pizza with extra cheese",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What year did the Titanic sink?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Explain the offside rule",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Plan my honeymoon in Greece",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Find a babysitter for Saturday",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How do I change a tyre?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Which vitamins should I take in winter",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Read me the news",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How much sleep does a teenager need?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Teach me three chords on the ukulele",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What rhymes with orange?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Do penguins have knees?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How do I remove a splinter",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Which wine goes with fish",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "My shower drips, how do I fix it",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Tell me a ghost story",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Is there school on Monday?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Translate good morning into Welsh",
+   "want": [],
+   "sure": [],
+   "shown": []
+  }
+ ]
+}

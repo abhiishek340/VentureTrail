@@ -3,7 +3,7 @@ from unittest import mock
 
 from test_api import ApiTests as Base
 from test_server import ServerCase
-from vtlib import finance, github
+from vtlib import finance, github, runners
 
 
 class WorkApiTests(ServerCase):
@@ -16,6 +16,18 @@ class WorkApiTests(ServerCase):
         self.assertEqual(self.good("work")["runs"], [])
         self.assertIn("Say what", self.bad("plan?q="))
         self.assertIn("No skill called", self.bad("plan?q=x&skill=nothing-here"))
+
+    def test_a_model_chooses_only_when_it_was_set_and_asked(self):
+        reply = json.dumps(dict(answers=[dict(request=1, wishes=[dict(wish="deck", picks=[dict(id="pitch-deck", confidence=.9, reason="It is about a deck")])])]))
+        fake = mock.Mock(return_value=runners.Reply(reply, "fake"))
+        with mock.patch.dict(runners.RUNNERS, claude=fake), mock.patch.dict("os.environ", VENTURETRAIL_ROUTER=""):
+            self.assertIsNone(self.good("plan?q=zxqv+blorp")["helper"])
+            self.assertIn("No model is set", self.bad("pick", dict(q="zxqv blorp")))
+        with mock.patch.dict(runners.RUNNERS, claude=fake), mock.patch.dict("os.environ", VENTURETRAIL_ROUTER="claude:haiku"):
+            self.assertIn("claude haiku", self.good("plan?q=zxqv+blorp")["helper"]["name"])
+            fake.assert_not_called()
+            seen = self.good("pick", dict(q="zxqv blorp"))
+        self.assertEqual((seen["kind"], seen["skills"][0]["id"], seen["steps"][1]["skill"]), ("plan", "pitch-deck", "pitch-deck"))
 
     def test_a_recorded_question_is_answered_from_memory(self):
         seen = self.good("plan?q=what+did+we+decide")

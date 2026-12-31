@@ -37,19 +37,19 @@ class FenceTests(TempCase):
         self.refused("import os\nos.execv('/bin/ls', ['ls'])")
 
     def test_reads_only_what_was_named(self):
-        secret = self.dir/"secret.txt"
-        secret.write_text("private", encoding="utf-8")
-        self.refused(f"print(open({str(secret)!r}).read())")
+        hidden = self.dir/"hidden.txt"
+        hidden.write_text("private", encoding="utf-8")
+        self.refused(f"print(open({str(hidden)!r}).read())")
         self.refused(f"import os\nprint(os.listdir({str(self.dir)!r}))")
-        self.refused(f"import os\nos.symlink({str(secret)!r}, 'link')\nprint(open('link').read())")
-        got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(secret)])
+        self.refused(f"import os\nos.symlink({str(hidden)!r}, 'link')\nprint(open('link').read())")
+        got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(hidden)])
         self.assertEqual((got["code"], got["output"].strip()), (0, "private"))
-        self.assertEqual(self.run_code("import sys\nprint(open(sys.argv[1].split('=')[1]).read())", [f"--in={secret}"])["output"].strip(), "private")
+        self.assertEqual(self.run_code("import sys\nprint(open(sys.argv[1].split('=')[1]).read())", [f"--in={hidden}"])["output"].strip(), "private")
 
     def test_the_browser_cannot_name_files(self):
-        secret = self.dir/"secret.txt"
-        secret.write_text("for my eyes", encoding="utf-8")
-        got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(secret)], outside=False)
+        hidden = self.dir/"hidden.txt"
+        hidden.write_text("for my eyes", encoding="utf-8")
+        got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(hidden)], outside=False)
         self.assertIn("PermissionError", got["trouble"])
         self.assertNotIn("for my eyes", got["output"]+got["trouble"])
 

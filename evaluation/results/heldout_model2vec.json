@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "set": "heldout",
+ "how": "words and concepts and meaning (model2vec:minishlab/potion-base-32M)",
+ "cases": {
+  "single": 130,
+  "several": 30,
+  "none": 60
+ },
+ "single": {
+  "first": 0.715,
+  "top_three": 0.823,
+  "chosen_and_right": 0.562,
+  "chosen_but_wrong": 0.054,
+  "only_guesses": 0.362,
+  "silent": 0.023
+ },
+ "several": {
+  "first": 0.433,
+  "wishes_chosen": 0.483,
+  "wishes_shown": 0.85,
+  "every_wish_shown": 0.7
+ },
+ "none": {
+  "chose_nothing": 0.983,
+  "showed_nothing": 0.767
+ },
+ "ms_per_request": 238.5
+}

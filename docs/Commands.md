@@ -64,7 +64,7 @@
 | `share RECORD --reason REASON` | Let the other projects in this file read one record | yes |
 | `unshare RECORD --reason REASON` | Stop sharing a record | yes |
 | `erase RECORD [--confirm CODE]` | Remove a record's content for good. `withdraw` keeps it in the history | yes |
-| `ask REQUEST ... [--skill SKILL] [--workflow WORKFLOW] [--start] [--calls CALLS] [--minutes MINUTES] [--usd USD] [--tokens TOKENS] [--max-steps MAX_STEPS] [--attempts ATTEMPTS] [--at-once AT_ONCE]` | Say what you want. Answers from memory, or shows a plan with the skills it would use | yes |
+| `ask REQUEST ... [--skill SKILL] [--workflow WORKFLOW] [--with claude\|codex\|anthropic\|openai\|gemini\|ollama] [--model MODEL] [--offline] [--start] [--calls CALLS] [--minutes MINUTES] [--usd USD] [--tokens TOKENS] [--max-steps MAX_STEPS] [--attempts ATTEMPTS] [--at-once AT_ONCE]` | Say what you want. Answers from memory, or shows a plan with the skills it would use | yes |
 | `init NAME [--path new-idea\|existing\|question]` | Create a project in this folder and say what to do first | yes |
 | `onboard [--goal TEXT] [--limit TEXT] [--unknown TEXT]` | Record goals, limits and open questions, or see what is still missing | yes |
 | `doctor` | Check this installation, the project file and which connections are set up |  |

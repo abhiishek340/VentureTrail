@@ -37,7 +37,12 @@ Object.assign(views, {
       out.replaceChildren(h("p", {class: "soft"}, "Looking through your records and plans…"));
       try {
         const found = await call("plan", null, {q: request, ...extra});
-        out.replaceChildren(...planView(request, found, look).flat(9).filter(Boolean));
+        const show = (seen) => out.replaceChildren(...planView(request, seen, look).flat(9).filter(Boolean));
+        show(found);
+        if (found.helper) out.append(h("div", {class: "row"}, button("Let a model choose", async () => {
+          out.replaceChildren(h("p", {class: "soft"}, `Asking ${found.helper.name}…`));
+          try { show(await call("pick", {q: request})); } catch (problem) { show(found); notice(problem.message); }
+        }), h("span", {class: "soft small"}, `Sends this request and the short list of skills to ${found.helper.to}. Your records are not sent.`)));
       } catch (problem) { out.replaceChildren(h("p", {class: "error"}, problem.message)); }
     };
     const box = h("textarea", {id: "wish", name: "wish", required: true, value: words, rows: 3, placeholder: "Such as: should we raise the price?", onkeydown: (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } }});
@@ -181,7 +186,7 @@ function planView(request, found, look) {
   const guesses = found.guesses || [];
   if (found.kind === "none") return [section("No plan fits well enough", null, h("p", {}, found.note), guesses.length ? [h("p", {class: "gap"}, "These are loosely related. Take one if it fits:"), list(guesses, (g) => h("li", {class: "card"}, h("h3", {}, h("a", {href: `#/skills/${g.id}`}, say(g.id.replaceAll("-", " ")))), h("p", {}, found.names[g.id]), h("div", {class: "row"}, button("Plan with this", () => look(request, {skill: g.id}), "small", `Plan with this: ${g.id}`))), {class: "cards"})] : null, h("div", {class: "row gap"}, button("Browse skills and plans", () => go("skills"))))];
   const others = found.skills.filter((s) => !found.plan.some((p) => p.skill === s.id)).slice(0, 4);
-  return [section("The plan", found.workflow ? `A ready-made plan, chosen because of: ${found.workflow.because.join(", ")}` : "Put together from skills.", stepsList(found.steps), h("p", {class: "soft small gap"}, "Steps with the same number do not depend on each other.")),
+  return [section("The plan", found.workflow ? `A ready-made plan, chosen because of: ${found.workflow.because.join(", ")}` : "Put together from skills.", found.by && found.by.startsWith("a model") ? h("p", {}, `Chosen by ${found.by}. `, found.skills.map((s) => s.reason).filter(Boolean).join(" ")) : null, stepsList(found.steps), h("p", {class: "soft small gap"}, "Steps with the same number do not depend on each other.")),
     found.limits.length || found.inputs.length || found.outputs.length ? h("div", {class: "sides plain"}, h("div", {}, h("h3", {}, "You get"), lines(found.outputs)), h("div", {}, h("h3", {}, "It would help to know"), lines([...found.inputs, ...found.limits.map((l) => `Limit found: ${l.text}`)]))) : null,
     h("div", {class: "row"}, button("Start", () => attempt(async () => { const {run} = await call("begin", {goal: request, workflow: found.workflow ? found.source : null, skills: found.workflow ? [] : found.plan.map((p) => p.skill).filter(Boolean), request: crypto.randomUUID()}); store.set("ask", ""); await fresh("run/" + run, "Started. Your records were searched first."); }), "main"), h("span", {class: "soft small"}, `${plural(found.steps.filter((s) => s.who !== "Worked out here").length, "step")} for you or your assistant. No model is called.`)),
     others.length ? section("Or work with one of these", null, list(others, (s) => h("li", {}, h("a", {href: `#/skills/${s.id}`}, found.names[s.id] || s.id), button("Use this instead", () => look(request, {skill: s.id}), "small", `Use this instead: ${s.id}`)), {class: "rows"})) : null];

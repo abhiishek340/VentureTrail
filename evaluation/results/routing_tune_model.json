@@ -1,0 +1,1449 @@
+{
+ "date": "2026-12-30",
+ "set": "tune",
+ "how": "claude haiku, the whole short list, in batches",
+ "cases": {
+  "single": 105,
+  "several": 0,
+  "none": 14
+ },
+ "single": {
+  "first": 0.933,
+  "top_three": 0.971,
+  "chosen_and_right": 0.933,
+  "chosen_but_wrong": 0.057,
+  "only_guesses": 0.01,
+  "silent": 0.0
+ },
+ "several": {
+  "first": null,
+  "wishes_chosen": null,
+  "wishes_shown": null
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 1.0
+ },
+ "ms_per_request": 775.8,
+ "one_by_one": {
+  "requests": 6,
+  "narrowed_to": null,
+  "seconds_each": 3.6,
+  "fell_back": 0,
+  "same_first_as_in_batch": 6,
+  "right_first": 6,
+  "right_first_in_batch": 6
+ },
+ "calls": 9,
+ "tokens_in": 97403,
+ "tokens_out": 25270,
+ "usd": 0.0417,
+ "answers": [
+  {
+   "ask": "Find instructions that disagree with each other before I tidy them",
+   "want": [
+    "agent-context-audit"
+   ],
+   "sure": [
+    "agent-context-audit"
+   ],
+   "shown": [
+    "agent-context-audit"
+   ]
+  },
+  {
+   "ask": "What should an agent hang on to, and when should it let go",
+   "want": [
+    "agent-memory-design"
+   ],
+   "sure": [
+    "agent-memory-design"
+   ],
+   "shown": [
+    "agent-memory-design"
+   ]
+  },
+  {
+   "ask": "I want AI tools to be able to look things up in my service",
+   "want": [
+    "mcp-server-building"
+   ],
+   "sure": [
+    "mcp-server-building"
+   ],
+   "shown": [
+    "mcp-server-building"
+   ]
+  },
+  {
+   "ask": "These jobs have nothing to do with each other, no need to do them one by one",
+   "want": [
+    "parallel-agent-dispatch"
+   ],
+   "sure": [
+    "parallel-agent-dispatch"
+   ],
+   "shown": [
+    "parallel-agent-dispatch"
+   ]
+  },
+  {
+   "ask": "Take the plan document and get it done, with someone else reviewing each step",
+   "want": [
+    "plan-execution-with-subagents"
+   ],
+   "sure": [
+    "plan-execution-with-subagents"
+   ],
+   "shown": [
+    "plan-execution-with-subagents"
+   ]
+  },
+  {
+   "ask": "We are spending too much on tokens, where do we trim without hurting answers",
+   "want": [
+    "llm-cost-reduction"
+   ],
+   "sure": [
+    "llm-cost-reduction"
+   ],
+   "shown": [
+    "llm-cost-reduction",
+    "prompt-evaluation"
+   ]
+  },
+  {
+   "ask": "The bot answers are hit and miss, make them dependable",
+   "want": [
+    "prompt-evaluation"
+   ],
+   "sure": [
+    "prompt-evaluation"
+   ],
+   "shown": [
+    "prompt-evaluation",
+    "prompt-release-process"
+   ]
+  },
+  {
+   "ask": "What size pieces should I cut these PDFs into for semantic lookup",
+   "want": [
+    "rag-pipeline-design"
+   ],
+   "sure": [
+    "rag-pipeline-design"
+   ],
+   "shown": [
+    "rag-pipeline-design"
+   ]
+  },
+  {
+   "ask": "I want an in-house endpoint that behaves like the OpenAI one",
+   "want": [
+    "vllm-model-serving"
+   ],
+   "sure": [
+    "vllm-model-serving"
+   ],
+   "shown": [
+    "vllm-model-serving"
+   ]
+  },
+  {
+   "ask": "Our site gets 900 visits a week. Is testing button text even worthwhile?",
+   "want": [
+    "ab-test-design"
+   ],
+   "sure": [
+    "ab-test-design"
+   ],
+   "shown": [
+    "ab-test-design",
+    "statistical-significance"
+   ]
+  },
+  {
+   "ask": "If I switched off our ads for two weeks, what would I learn?",
+   "want": [
+    "marketing-attribution"
+   ],
+   "sure": [
+    "marketing-attribution"
+   ],
+   "shown": [
+    "marketing-attribution",
+    "paid-ads"
+   ]
+  },
+  {
+   "ask": "Two teams report different active user counts. Define ours properly.",
+   "want": [
+    "metrics-dashboard-design"
+   ],
+   "sure": [
+    "metrics-dashboard-design"
+   ],
+   "shown": [
+    "metrics-dashboard-design",
+    "tracking-plan"
+   ]
+  },
+  {
+   "ask": "Everybody here chases a different figure. Give us one that shows customers are better off.",
+   "want": [
+    "north-star-metric"
+   ],
+   "sure": [
+    "north-star-metric"
+   ],
+   "shown": [
+    "north-star-metric"
+   ]
+  },
+  {
+   "ask": "Visualise which service talks to which, something I can open in the browser",
+   "want": [
+    "architecture-diagram"
+   ],
+   "sure": [
+    "architecture-diagram"
+   ],
+   "shown": [
+    "architecture-diagram"
+   ]
+  },
+  {
+   "ask": "Define this feature tightly enough that QA can test from the document",
+   "want": [
+    "spec-first-development"
+   ],
+   "sure": [
+    "spec-first-development"
+   ],
+   "shown": [
+    "spec-first-development",
+    "prd-writer"
+   ]
+  },
+  {
+   "ask": "Postgres or Mongo for an orders product, and write down why",
+   "want": [
+    "system-architecture-decisions"
+   ],
+   "sure": [
+    "system-architecture-decisions"
+   ],
+   "shown": [
+    "system-architecture-decisions",
+    "database-schema-design"
+   ]
+  },
+  {
+   "ask": "I am sick of doing this report by hand each Friday, make it happen on its own",
+   "want": [
+    "recurring-agent-task"
+   ],
+   "sure": [
+    "recurring-agent-task"
+   ],
+   "shown": [
+    "recurring-agent-task"
+   ]
+  },
+  {
+   "ask": "I signed up for a new service, get my app talking to it",
+   "want": [
+    "third-party-integration"
+   ],
+   "sure": [
+    "third-party-integration"
+   ],
+   "shown": [
+    "third-party-integration"
+   ]
+  },
+  {
+   "ask": "Our endpoints work but feel flimsy, shore them up",
+   "want": [
+    "backend-service-development"
+   ],
+   "sure": [
+    "backend-service-development"
+   ],
+   "shown": [
+    "backend-service-development",
+    "api-test-suite"
+   ]
+  },
+  {
+   "ask": "We need receipts emailed after payment, templates and sending code included",
+   "want": [
+    "transactional-email"
+   ],
+   "sure": [
+    "transactional-email"
+   ],
+   "shown": [
+    "transactional-email"
+   ]
+  },
+  {
+   "ask": "If we wanted to be ready for an exit in a year, what has to be cleaned up?",
+   "want": [
+    "merger-acquisition-playbook"
+   ],
+   "sure": [
+    "merger-acquisition-playbook"
+   ],
+   "shown": [
+    "merger-acquisition-playbook",
+    "investor-data-room"
+   ]
+  },
+  {
+   "ask": "Before we enter meal delivery, tell me how tough the structure of that market is.",
+   "want": [
+    "porters-five-forces"
+   ],
+   "sure": [
+    "porters-five-forces"
+   ],
+   "shown": [
+    "porters-five-forces"
+   ]
+  },
+  {
+   "ask": "We are moving away from our first product. How do I explain that to each group honestly?",
+   "want": [
+    "company-narrative"
+   ],
+   "sure": [
+    "company-narrative"
+   ],
+   "shown": [
+    "company-narrative",
+    "internal-change-announcement"
+   ]
+  },
+  {
+   "ask": "I have an hour of transcript and two minutes to brief my manager.",
+   "want": [
+    "meeting-summary"
+   ],
+   "sure": [
+    "meeting-summary"
+   ],
+   "shown": [
+    "meeting-summary"
+   ]
+  },
+  {
+   "ask": "Users of the market leader seem annoyed. Is there a pattern we could build on?",
+   "want": [
+    "review-mining"
+   ],
+   "sure": [
+    "review-mining"
+   ],
+   "shown": [
+    "review-mining",
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "A client went quiet and their contract ends in two months. How worried should I be?",
+   "want": [
+    "customer-health-score"
+   ],
+   "sure": [
+    "customer-health-score"
+   ],
+   "shown": [
+    "customer-health-score"
+   ]
+  },
+  {
+   "ask": "Users see \"sync failed\" and panic. Give them something to follow late at night.",
+   "want": [
+    "support-articles"
+   ],
+   "sure": [
+    "support-articles"
+   ],
+   "shown": [
+    "support-articles"
+   ]
+  },
+  {
+   "ask": "The same questions come in all week. Which would go away with a help page and which need a real fix?",
+   "want": [
+    "support-operations"
+   ],
+   "sure": [
+    "support-operations"
+   ],
+   "shown": [
+    "support-operations",
+    "support-articles"
+   ]
+  },
+  {
+   "ask": "It takes customers nine steps to get anything useful from us. Shorten that.",
+   "want": [
+    "user-onboarding"
+   ],
+   "sure": [
+    "user-onboarding"
+   ],
+   "shown": [
+    "user-onboarding",
+    "customer-journey-map"
+   ]
+  },
+  {
+   "ask": "Model subscriptions and invoices properly before I build on them",
+   "want": [
+    "database-schema-design"
+   ],
+   "sure": [
+    "stripe-billing-integration"
+   ],
+   "shown": [
+    "stripe-billing-integration",
+    "database-schema-design"
+   ]
+  },
+  {
+   "ask": "Something in the customer file smells wrong, inspect it before I build charts",
+   "want": [
+    "dataset-quality-audit"
+   ],
+   "sure": [
+    "dataset-quality-audit"
+   ],
+   "shown": [
+    "dataset-quality-audit"
+   ]
+  },
+  {
+   "ask": "Prisma is hammering the database with hundreds of tiny lookups",
+   "want": [
+    "sql-query-tuning"
+   ],
+   "sure": [
+    "sql-query-tuning"
+   ],
+   "shown": [
+    "sql-query-tuning",
+    "performance-profiling"
+   ]
+  },
+  {
+   "ask": "I have gone back and forth on this supplier for three weeks. Get me to a yes or no.",
+   "want": [
+    "decision-brief"
+   ],
+   "sure": [
+    "decision-brief"
+   ],
+   "shown": [
+    "decision-brief"
+   ]
+  },
+  {
+   "ask": "This is the third product release customers ignored. I want the real reason and changes that stick.",
+   "want": [
+    "failure-postmortem"
+   ],
+   "sure": [
+    "failure-postmortem"
+   ],
+   "shown": [
+    "failure-postmortem"
+   ]
+  },
+  {
+   "ask": "Suppose sales drop by a third while costs go up. How bad does it get and when would we know?",
+   "want": [
+    "scenario-war-room"
+   ],
+   "sure": [
+    "scenario-war-room"
+   ],
+   "shown": [
+    "scenario-war-room",
+    "startup-cfo"
+   ]
+  },
+  {
+   "ask": "Go over our Mac app layout the way an Apple designer would",
+   "want": [
+    "apple-interface-review"
+   ],
+   "sure": [
+    "apple-interface-review"
+   ],
+   "shown": [
+    "apple-interface-review"
+   ]
+  },
+  {
+   "ask": "The AI made this page and something feels off, find the loose ends",
+   "want": [
+    "ui-finish-check"
+   ],
+   "sure": [
+    "ui-finish-check"
+   ],
+   "shown": [
+    "ui-finish-check"
+   ]
+  },
+  {
+   "ask": "I cannot picture this screen, mock something up so I can react",
+   "want": [
+    "ui-mockup-variants"
+   ],
+   "sure": [
+    "ui-mockup-variants"
+   ],
+   "shown": [
+    "ui-mockup-variants"
+   ]
+  },
+  {
+   "ask": "It passes on my laptop but the pull request checks do not, find out and propose a fix",
+   "want": [
+    "failing-ci-repair"
+   ],
+   "sure": [
+    "failing-ci-repair"
+   ],
+   "shown": [
+    "failing-ci-repair"
+   ]
+  },
+  {
+   "ask": "Turn these chat logs into a timeline of what happened last night",
+   "want": [
+    "outage-command"
+   ],
+   "sure": [],
+   "shown": [
+    "meeting-summary"
+   ]
+  },
+  {
+   "ask": "Summarise two weeks of commits into something users can read",
+   "want": [
+    "release-notes-and-versioning"
+   ],
+   "sure": [
+    "release-notes"
+   ],
+   "shown": [
+    "release-notes",
+    "release-notes-and-versioning"
+   ]
+  },
+  {
+   "ask": "Our ticket board statuses are a maze, simplify them",
+   "want": [
+    "jira-queries-and-workflows"
+   ],
+   "sure": [
+    "jira-queries-and-workflows"
+   ],
+   "shown": [
+    "jira-queries-and-workflows",
+    "project-tracking"
+   ]
+  },
+  {
+   "ask": "Our release went wrong for several reasons, untangle them properly",
+   "want": [
+    "root-cause-postmortem"
+   ],
+   "sure": [
+    "root-cause-postmortem"
+   ],
+   "shown": [
+    "root-cause-postmortem",
+    "failure-postmortem"
+   ]
+  },
+  {
+   "ask": "Roughly what would this company be worth given its cash flows?",
+   "want": [
+    "financial-analysis"
+   ],
+   "sure": [
+    "financial-analysis"
+   ],
+   "shown": [
+    "financial-analysis",
+    "startup-cfo"
+   ]
+  },
+  {
+   "ask": "My co-founder says growth is fine, I think we have a leaky bucket. Settle it with numbers.",
+   "want": [
+    "saas-metrics-coach"
+   ],
+   "sure": [
+    "cohort-retention-analysis"
+   ],
+   "shown": [
+    "cohort-retention-analysis",
+    "saas-metrics-coach"
+   ]
+  },
+  {
+   "ask": "I already run two small products. Does this third idea fit or just distract me?",
+   "want": [
+    "business-brainstorm"
+   ],
+   "sure": [
+    "direction-check"
+   ],
+   "shown": [
+    "direction-check",
+    "business-brainstorm"
+   ]
+  },
+  {
+   "ask": "I need the whole concept summarised in nine boxes, with the shakiest ones flagged.",
+   "want": [
+    "lean-canvas"
+   ],
+   "sure": [
+    "lean-canvas"
+   ],
+   "shown": [
+    "lean-canvas",
+    "business-model-canvas"
+   ]
+  },
+  {
+   "ask": "Set up a fresh React project with forms and login wired in",
+   "want": [
+    "react-nextjs-frontend"
+   ],
+   "sure": [
+    "react-nextjs-frontend"
+   ],
+   "shown": [
+    "react-nextjs-frontend"
+   ]
+  },
+  {
+   "ask": "Term sheet is signed and they want to look through everything by Friday. Get me organised.",
+   "want": [
+    "investor-data-room"
+   ],
+   "sure": [
+    "investor-data-room"
+   ],
+   "shown": [
+    "investor-data-room"
+   ]
+  },
+  {
+   "ask": "A partner at a fund wants to chat. Are they even a fit, and do they own a rival of ours?",
+   "want": [
+    "investor-research"
+   ],
+   "sure": [
+    "investor-research"
+   ],
+   "shown": [
+    "investor-research",
+    "entity-dossier"
+   ]
+  },
+  {
+   "ask": "I have not sent our backers anything since spring. Help me restart without it being awkward.",
+   "want": [
+    "investor-update"
+   ],
+   "sure": [
+    "investor-update"
+   ],
+   "shown": [
+    "investor-update",
+    "fundraising-emails"
+   ]
+  },
+  {
+   "ask": "I have ten minutes on stage next week in front of angels. What story do I tell?",
+   "want": [
+    "pitch-deck"
+   ],
+   "sure": [
+    "pitch-deck"
+   ],
+   "shown": [
+    "pitch-deck",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "Candidates pick bigger names over us at the last moment. How do we tell our story better?",
+   "want": [
+    "employer-brand"
+   ],
+   "sure": [
+    "employer-brand"
+   ],
+   "shown": [
+    "employer-brand",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "I will never finish this 400 page book, pull out what matters",
+   "want": [
+    "book-notes"
+   ],
+   "sure": [
+    "book-notes"
+   ],
+   "shown": [
+    "book-notes"
+   ]
+  },
+  {
+   "ask": "I am researching batteries for months, keep it all organised as I go",
+   "want": [
+    "markdown-knowledge-wiki"
+   ],
+   "sure": [
+    "markdown-knowledge-wiki"
+   ],
+   "shown": [
+    "markdown-knowledge-wiki",
+    "deep-research"
+   ]
+  },
+  {
+   "ask": "One investor always catches me off guard. Let us practise.",
+   "want": [
+    "board-meeting-prep"
+   ],
+   "sure": [
+    "board-meeting-prep"
+   ],
+   "shown": [
+    "board-meeting-prep",
+    "founder-forcing-questions"
+   ]
+  },
+  {
+   "ask": "This is the fourth big shake-up this year and people are exhausted. How do I handle it?",
+   "want": [
+    "change-management"
+   ],
+   "sure": [
+    "change-management"
+   ],
+   "shown": [
+    "change-management",
+    "internal-change-announcement"
+   ]
+  },
+  {
+   "ask": "Score how dependent my business is on me and tell me what to change first.",
+   "want": [
+    "founder-bottleneck"
+   ],
+   "sure": [
+    "founder-bottleneck"
+   ],
+   "shown": [
+    "founder-bottleneck"
+   ]
+  },
+  {
+   "ask": "People read our site and still ask what we do. Rewrite the top part.",
+   "want": [
+    "copywriting"
+   ],
+   "sure": [
+    "copywriting"
+   ],
+   "shown": [
+    "copywriting",
+    "value-proposition"
+   ]
+  },
+  {
+   "ask": "I am the first marketer here. What should happen in my first two quarters?",
+   "want": [
+    "marketing-plan"
+   ],
+   "sure": [
+    "marketing-plan"
+   ],
+   "shown": [
+    "marketing-plan",
+    "product-marketing-context"
+   ]
+  },
+  {
+   "ask": "Folks are interested in the course but wait and never buy. How do I make the deal better?",
+   "want": [
+    "offer-design"
+   ],
+   "sure": [
+    "offer-design"
+   ],
+   "shown": [
+    "offer-design",
+    "pricing-packaging"
+   ]
+  },
+  {
+   "ask": "Our last release got one day of noise and then nothing. Make this one last longer.",
+   "want": [
+    "product-launch"
+   ],
+   "sure": [
+    "product-launch"
+   ],
+   "shown": [
+    "product-launch",
+    "social-content"
+   ]
+  },
+  {
+   "ask": "Every freelancer describes our company differently. Give them one source to work from.",
+   "want": [
+    "product-marketing-context"
+   ],
+   "sure": [
+    "product-marketing-context"
+   ],
+   "shown": [
+    "product-marketing-context",
+    "company-narrative"
+   ]
+  },
+  {
+   "ask": "People love us but we have eleven reviews. How do we ask for more without breaking the rules?",
+   "want": [
+    "referral-programs"
+   ],
+   "sure": [
+    "referral-programs"
+   ],
+   "shown": [
+    "referral-programs"
+   ]
+  },
+  {
+   "ask": "We post every day and hear crickets. What should we do differently?",
+   "want": [
+    "social-content"
+   ],
+   "sure": [
+    "social-content"
+   ],
+   "shown": [
+    "social-content",
+    "content-strategy"
+   ]
+  },
+  {
+   "ask": "Before we rewrite this slow job, check which bit is really to blame",
+   "want": [
+    "measure-before-fixing"
+   ],
+   "sure": [
+    "measure-before-fixing"
+   ],
+   "shown": [
+    "measure-before-fixing",
+    "performance-profiling"
+   ]
+  },
+  {
+   "ask": "Will our server hold up on launch day? Try it with fake traffic",
+   "want": [
+    "performance-profiling"
+   ],
+   "sure": [
+    "performance-profiling"
+   ],
+   "shown": [
+    "performance-profiling"
+   ]
+  },
+  {
+   "ask": "My head is full, let me just type and you put it in order",
+   "want": [
+    "brain-dump-sorting"
+   ],
+   "sure": [
+    "brain-dump-sorting"
+   ],
+   "shown": [
+    "brain-dump-sorting"
+   ]
+  },
+  {
+   "ask": "Meetings eat everything, carve out quiet time for the hard stuff",
+   "want": [
+    "deep-work-planning"
+   ],
+   "sure": [
+    "deep-work-planning"
+   ],
+   "shown": [
+    "deep-work-planning",
+    "meeting-discipline"
+   ]
+  },
+  {
+   "ask": "I feel like I am going in circles, tell me honestly if this still makes sense",
+   "want": [
+    "direction-check"
+   ],
+   "sure": [
+    "direction-check"
+   ],
+   "shown": [
+    "direction-check"
+   ]
+  },
+  {
+   "ask": "Get my to-do system back to a state I believe in",
+   "want": [
+    "guided-weekly-review"
+   ],
+   "sure": [
+    "guided-weekly-review"
+   ],
+   "shown": [
+    "guided-weekly-review",
+    "project-tracking"
+   ]
+  },
+  {
+   "ask": "Two hundred unread, help me dig out without sending anything yet",
+   "want": [
+    "inbox-triage"
+   ],
+   "sure": [
+    "inbox-triage"
+   ],
+   "shown": [
+    "inbox-triage"
+   ]
+  },
+  {
+   "ask": "Marketing, sales and support each see only their part. Draw the full picture of what a buyer lives through.",
+   "want": [
+    "customer-journey-map"
+   ],
+   "sure": [
+    "customer-journey-map"
+   ],
+   "shown": [
+    "customer-journey-map"
+   ]
+  },
+  {
+   "ask": "Everyone shouts about something different in our feedback inbox. Is there a common thread?",
+   "want": [
+    "feature-request-synthesis"
+   ],
+   "sure": [
+    "feature-request-synthesis"
+   ],
+   "shown": [
+    "feature-request-synthesis",
+    "user-research-synthesis"
+   ]
+  },
+  {
+   "ask": "Check my plan before the team starts on it. I want scope and failure cases questioned.",
+   "want": [
+    "founder-plan-review"
+   ],
+   "sure": [
+    "founder-plan-review"
+   ],
+   "shown": [
+    "founder-plan-review",
+    "pre-mortem"
+   ]
+  },
+  {
+   "ask": "Folks always tell me they love the idea and then never buy. How do I get honest answers in a chat?",
+   "want": [
+    "interview-script"
+   ],
+   "sure": [
+    "interview-script"
+   ],
+   "shown": [
+    "interview-script",
+    "customer-research"
+   ]
+  },
+  {
+   "ask": "We always build the first idea someone has. Help us explore alternatives before picking.",
+   "want": [
+    "opportunity-solution-tree"
+   ],
+   "sure": [
+    "opportunity-solution-tree"
+   ],
+   "shown": [
+    "opportunity-solution-tree",
+    "design-before-build"
+   ]
+  },
+  {
+   "ask": "Engineering keeps asking what exactly we want from the export feature. Put it on paper.",
+   "want": [
+    "prd-writer"
+   ],
+   "sure": [
+    "prd-writer"
+   ],
+   "shown": [
+    "prd-writer",
+    "user-stories"
+   ]
+  },
+  {
+   "ask": "We fixed a bunch of stuff this month. Tell users what is better for them.",
+   "want": [
+    "release-notes"
+   ],
+   "sure": [
+    "release-notes"
+   ],
+   "shown": [
+    "release-notes"
+   ]
+  },
+  {
+   "ask": "Before we ask for budget, which of our guesses are the most dangerous?",
+   "want": [
+    "riskiest-assumptions"
+   ],
+   "sure": [
+    "riskiest-assumptions"
+   ],
+   "shown": [
+    "riskiest-assumptions",
+    "strategy-red-team"
+   ]
+  },
+  {
+   "ask": "A director I forgot about just blocked our rollout. I do not want that to happen again.",
+   "want": [
+    "stakeholder-map"
+   ],
+   "sure": [
+    "stakeholder-map"
+   ],
+   "shown": [
+    "stakeholder-map",
+    "change-management"
+   ]
+  },
+  {
+   "ask": "We talk about the same annoyances every two weeks and nothing happens. Make it count this time.",
+   "want": [
+    "team-retrospective"
+   ],
+   "sure": [
+    "team-retrospective"
+   ],
+   "shown": [
+    "team-retrospective",
+    "meeting-discipline"
+   ]
+  },
+  {
+   "ask": "We added two people to order handling and it is no faster. Why?",
+   "want": [
+    "process-bottleneck-map"
+   ],
+   "sure": [
+    "process-bottleneck-map"
+   ],
+   "shown": [
+    "process-bottleneck-map",
+    "first-principles"
+   ]
+  },
+  {
+   "ask": "Tasks live in chat, email and my head. Get them in one place and keep it current.",
+   "want": [
+    "project-tracking"
+   ],
+   "sure": [
+    "project-tracking"
+   ],
+   "shown": [
+    "project-tracking",
+    "brain-dump-sorting"
+   ]
+  },
+  {
+   "ask": "Nobody ever covered this Express server, build me a safety net",
+   "want": [
+    "api-test-suite"
+   ],
+   "sure": [
+    "api-test-suite"
+   ],
+   "shown": [
+    "api-test-suite",
+    "proven-regression-test"
+   ]
+  },
+  {
+   "ask": "I want to know the app survives losing a server without hurting customers",
+   "want": [
+    "chaos-experiments"
+   ],
+   "sure": [
+    "chaos-experiments"
+   ],
+   "shown": [
+    "chaos-experiments",
+    "slo-error-budgets"
+   ]
+  },
+  {
+   "ask": "Try to trip up my signup flow and write down each problem",
+   "want": [
+    "exploratory-web-qa"
+   ],
+   "sure": [
+    "exploratory-web-qa"
+   ],
+   "shown": [
+    "exploratory-web-qa",
+    "ui-finish-check"
+   ]
+  },
+  {
+   "ask": "Stop this browser check from randomly going red",
+   "want": [
+    "flaky-playwright-fix"
+   ],
+   "sure": [
+    "flaky-playwright-fix"
+   ],
+   "shown": [
+    "flaky-playwright-fix",
+    "playwright-test-review"
+   ]
+  },
+  {
+   "ask": "Fake the server responses so I can check the profile widget",
+   "want": [
+    "react-test-suite"
+   ],
+   "sure": [
+    "react-test-suite"
+   ],
+   "shown": [
+    "react-test-suite"
+   ]
+  },
+  {
+   "ask": "I need to understand heat pump subsidies properly, not just the first search result.",
+   "want": [
+    "deep-research"
+   ],
+   "sure": [
+    "deep-research"
+   ],
+   "shown": [
+    "deep-research",
+    "source-bias-check"
+   ]
+  },
+  {
+   "ask": "One report says 2 billion, my own count says 90 million. Which should I trust?",
+   "want": [
+    "market-sizing"
+   ],
+   "sure": [
+    "source-bias-check"
+   ],
+   "shown": [
+    "source-bias-check",
+    "deep-research"
+   ]
+  },
+  {
+   "ask": "The client said yes on the phone. Put what we agreed into something we can both sign.",
+   "want": [
+    "contract-proposal-writer"
+   ],
+   "sure": [
+    "contract-proposal-writer"
+   ],
+   "shown": [
+    "contract-proposal-writer",
+    "deal-desk"
+   ]
+  },
+  {
+   "ask": "Retention looks flat overall but I suspect newer customers leave faster. Project it out.",
+   "want": [
+    "sales-forecast"
+   ],
+   "sure": [
+    "cohort-retention-analysis"
+   ],
+   "shown": [
+    "cohort-retention-analysis",
+    "statistical-significance"
+   ]
+  },
+  {
+   "ask": "Work out which outdated packages to bump first without breaking stuff",
+   "want": [
+    "dependency-audit"
+   ],
+   "sure": [
+    "dependency-audit"
+   ],
+   "shown": [
+    "dependency-audit"
+   ]
+  },
+  {
+   "ask": "What stops a web page from hijacking the assistant we built",
+   "want": [
+    "llm-app-security"
+   ],
+   "sure": [
+    "llm-app-security"
+   ],
+   "shown": [
+    "llm-app-security",
+    "repo-threat-model"
+   ]
+  },
+  {
+   "ask": "I am new to web security, build this login page the safe way",
+   "want": [
+    "secure-coding-standards"
+   ],
+   "sure": [
+    "secure-coding-standards"
+   ],
+   "shown": [
+    "secure-coding-standards",
+    "backend-service-development"
+   ]
+  },
+  {
+   "ask": "Can we say publicly why we are a better pick for small teams without being unfair?",
+   "want": [
+    "comparison-pages"
+   ],
+   "sure": [
+    "comparison-pages"
+   ],
+   "shown": [
+    "comparison-pages",
+    "competitive-analysis"
+   ]
+  },
+  {
+   "ask": "We are joining two websites into one. Where should everything live?",
+   "want": [
+    "site-architecture"
+   ],
+   "sure": [
+    "site-architecture"
+   ],
+   "shown": [
+    "site-architecture",
+    "seo-audit"
+   ]
+  },
+  {
+   "ask": "This skill never kicks in when it should, repair it",
+   "want": [
+    "skill-creation-with-evals"
+   ],
+   "sure": [
+    "skill-creation-with-evals"
+   ],
+   "shown": [
+    "skill-creation-with-evals",
+    "pressure-tested-skills"
+   ]
+  },
+  {
+   "ask": "Take the export area from busted to usable, whatever it needs",
+   "want": [
+    "broken-feature-repair"
+   ],
+   "sure": [
+    "broken-feature-repair"
+   ],
+   "shown": [
+    "broken-feature-repair",
+    "systematic-debugging"
+   ]
+  },
+  {
+   "ask": "Tidy my work into pieces a reviewer can follow before I push",
+   "want": [
+    "clean-commit-series"
+   ],
+   "sure": [
+    "clean-commit-series"
+   ],
+   "shown": [
+    "clean-commit-series"
+   ]
+  },
+  {
+   "ask": "Second pair of eyes on my Kotlin change please, is it safe to land",
+   "want": [
+    "multi-language-code-review"
+   ],
+   "sure": [
+    "multi-language-code-review"
+   ],
+   "shown": [
+    "multi-language-code-review"
+   ]
+  },
+  {
+   "ask": "Change this function signature everywhere it is called, not just with find and replace",
+   "want": [
+    "structural-code-rewrite"
+   ],
+   "sure": [
+    "structural-code-rewrite"
+   ],
+   "shown": [
+    "structural-code-rewrite"
+   ]
+  },
+  {
+   "ask": "Checkout blew up after yesterday's change, work out what really went wrong",
+   "want": [
+    "systematic-debugging"
+   ],
+   "sure": [
+    "systematic-debugging"
+   ],
+   "shown": [
+    "systematic-debugging",
+    "root-cause-postmortem"
+   ]
+  },
+  {
+   "ask": "Prove the build is really green before I merge",
+   "want": [
+    "verify-before-done"
+   ],
+   "sure": [
+    "verify-before-done"
+   ],
+   "shown": [
+    "verify-before-done"
+   ]
+  },
+  {
+   "ask": "What is the weather in Lisbon tomorrow?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Who won the 1998 football world cup?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Play some quiet jazz",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Tell me a joke about cats",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "What is the capital of Mongolia?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How long should I boil an egg?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Water the plants on Tuesday",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Turn off the kitchen lights",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How far away is the moon?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "When does the pharmacy close?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Is it going to rain at the weekend?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Help my son with his fractions homework",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "How do I tie a bow tie?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  },
+  {
+   "ask": "Where did I park my car?",
+   "want": [],
+   "sure": [],
+   "shown": []
+  }
+ ]
+}

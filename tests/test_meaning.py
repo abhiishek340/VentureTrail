@@ -128,7 +128,7 @@ class SearchTests(MeaningCase):
 
     def test_credentials_and_contact_details_stay_out(self):
         self.p.add("person", dict(name="Ann Lee", handles=["ann@example.org"], role="Buyer"))
-        self.claim("The password: hunter2hunter2 works")
+        self.claim("The password: "+"hunter2hunter2 works")
         self.find("buyer")
         sent = " ".join(self.asked)
         self.assertIn("Ann Lee", sent)

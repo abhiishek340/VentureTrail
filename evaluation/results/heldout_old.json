@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "set": "heldout",
+ "how": "the earlier router",
+ "cases": {
+  "single": 130,
+  "several": 30,
+  "none": 60
+ },
+ "single": {
+  "first": 0.585,
+  "top_three": 0.677,
+  "chosen_and_right": 0.392,
+  "chosen_but_wrong": 0.238,
+  "only_guesses": 0.369,
+  "silent": 0.0
+ },
+ "several": {
+  "first": 0.467,
+  "wishes_chosen": 0.394,
+  "wishes_shown": 0.578,
+  "every_wish_shown": 0.2
+ },
+ "none": {
+  "chose_nothing": 0.933,
+  "showed_nothing": 0.067
+ },
+ "ms_per_request": 109.4
+}

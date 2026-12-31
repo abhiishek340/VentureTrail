@@ -15,6 +15,12 @@ Copyright (c) 2026 Corey Haines · [MIT](skills/venture-trail/licenses/makerskil
 
 [tests/fixtures/mcp/lists.json](tests/fixtures/mcp/lists.json) holds names of tools, their arguments and their marks, no code. Those of GitHub come from pkg/github/__toolsnaps__ in [github/github-mcp-server](https://github.com/github/github-mcp-server/tree/8cdb812) (Copyright (c) 2025 GitHub, MIT). The others were recorded from running servers, which are downloaded by the person who uses them and are not part of this project.
 
+## [getzep/graphiti](https://github.com/getzep/graphiti/tree/3141503f1d3bd4890addd024bfb9ea498719c238)
+
+Copyright 2024, Zep Software, Inc. · [Apache-2.0](skills/venture-trail/licenses/graphiti/LICENSE)
+
+- Program code: the function `rrf` in [router.py](skills/venture-trail/scripts/vtlib/router.py), from [graphiti_core/search/search_utils.py](https://github.com/getzep/graphiti/blob/3141503f1d3bd4890addd024bfb9ea498719c238/graphiti_core/search/search_utils.py), changed: weights for each ranking, and a dictionary as the result. The function says so too.
+
 ## [danielmiessler/LifeOS](https://github.com/danielmiessler/LifeOS/tree/b0f3e2457e94c15e747c1f5bc0167ee46e916c66)
 
 Copyright (c) 2025-2026 Daniel Miessler · [MIT](skills/venture-trail/licenses/LifeOS/LICENSE)

@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-30",
+ "set": "exam",
+ "how": "claude haiku, the whole short list, in batches",
+ "cases": {
+  "single": 129,
+  "several": 0,
+  "none": 16
+ },
+ "single": {
+  "first": 0.899,
+  "top_three": 0.915,
+  "chosen_and_right": 0.899,
+  "chosen_but_wrong": 0.101,
+  "only_guesses": 0.0,
+  "silent": 0.0
+ },
+ "several": {
+  "first": null,
+  "wishes_chosen": null,
+  "wishes_shown": null,
+  "every_wish_shown": null
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 1.0
+ },
+ "ms_per_request": 654.3,
+ "calls": 3,
+ "tokens_in": 36140,
+ "tokens_out": 25009,
+ "usd": 0.0233
+}

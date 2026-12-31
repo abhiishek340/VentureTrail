@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-30",
+ "set": "heldout",
+ "how": "claude haiku, the whole short list, in batches",
+ "cases": {
+  "single": 130,
+  "several": 30,
+  "none": 60
+ },
+ "single": {
+  "first": 0.992,
+  "top_three": 0.992,
+  "chosen_and_right": 0.992,
+  "chosen_but_wrong": 0.008,
+  "only_guesses": 0.0,
+  "silent": 0.0
+ },
+ "several": {
+  "first": 1.0,
+  "wishes_chosen": 0.967,
+  "wishes_shown": 0.983,
+  "every_wish_shown": 0.967
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 1.0
+ },
+ "ms_per_request": 614.0,
+ "calls": 4,
+ "tokens_in": 51959,
+ "tokens_out": 35331,
+ "usd": 0.0241
+}

@@ -179,7 +179,7 @@ class AddressServer(Base):
         self.assertLess(time.monotonic()-begun, 6)
 
     def test_only_https_away_from_this_computer(self):
-        for url in ("http://example.com/mcp", "https://me:pass@example.com/", "ftp://example.com", "https://example.com/a b"):
+        for url in ("http://example.com/mcp", "https://{}@example.com/".format("me:pass"), "ftp://example.com", "https://example.com/a b"):
             with self.assertRaises(ValueError):
                 Http(url)
         Http("https://example.com/mcp")
@@ -286,13 +286,13 @@ class Permission(Base):
 
     def test_secrets_in_the_input(self):
         self.accept()
-        self.refused("AWS key", self.call, "read_note", dict(id="AKIAABCDEFGHIJKLMNOP"))
+        self.refused("AWS key", self.call, "read_note", dict(id="AKIA"+"ABCDEFGHIJKLMNOP"))
 
 
 class Files(Base):
     def test_a_key_is_never_written_down(self):
         bad = [dict(url="https://example.com/mcp", headers={"Authorization": "Bearer abcdef"}), dict(url="https://example.com/mcp?k=a1b2c3d4e5f6a7b8c9d0e1f2a3"),
-               dict(url="https://example.com/mcp", headers={"X-Any": "sk_live_abcdefghij1234567890"}), dict(program=["server"], env=dict(MY_TOKEN="abc")),
+               dict(url="https://example.com/mcp", headers={"X-Any": "sk_live_"+"abcdefghij1234567890"}), dict(program=["server"], env=dict(MY_TOKEN="abc")),
                dict(program=["server", "--api-key", "abc"]), dict(program=["server", "--token=abc"]), dict(program=["server", "ghp_"+"a1"*20])]
         for entry in bad:
             with self.assertRaises(ValueError, msg=str(entry)):
@@ -364,7 +364,7 @@ class Commands(Base):
 
     def test_saving_refuses_secrets(self):
         with closing(Ledger(self.dir/"q.db", clock=Clock())) as ledger:
-            project, found = engine.Project(ledger), [dict(tool="read", input={}, text="password: hunter2hunter2", failed=False)]
+            project, found = engine.Project(ledger), [dict(tool="read", input={}, text="password: "+"hunter2hunter2", failed=False)]
             connect.add(self.home, "time")
             with self.assertRaisesRegex(ValueError, "password"):
                 connect.save(project, self.home, "time", found)

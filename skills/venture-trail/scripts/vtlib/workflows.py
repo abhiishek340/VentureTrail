@@ -145,12 +145,13 @@ def waves(steps):
     return out
 
 
-def compile_plan(request, skills, workflows, chosen=None, picked=()):
+def compile_plan(request, skills, workflows, chosen=None, picked=(), found=None):
     """Read a request and put a plan together. Returns what was understood, the steps and why.
 
     `chosen` names a workflow and `picked` names skills, when a person or their assistant has already decided.
+    `found` is a choice that was made with more help, by choose.py.
     """
-    found = router.route(request, skills, workflows)
+    found = found or router.route(request, skills, workflows)
     if picked:
         unknown = [k for k in picked if k not in skills]
         require(not unknown, f"No skill called {', '.join(unknown)}")

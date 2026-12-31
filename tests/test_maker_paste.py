@@ -11,7 +11,7 @@ LONG = "aB3dE5fG7hJ9kL1mN3pQ5rS7tU9v"
 MADE_UP = {
     "AWS access key": "AKIA"+"ABCDEFGHIJKLMNOP", "GitHub token": "ghp_"+LONG+"abcdefgh", "Anthropic key": "sk-"+"ant-"+LONG, "OpenAI key": "sk-"+LONG,
     "Stripe key": "sk_"+"test_"+LONG, "Slack token": "xoxb-"+"1234567890-abc", "Slack webhook": "https://hooks.slack."+"com/services/T000/B000/XXXX", "Bearer token": "Bearer "+LONG,
-    "JWT": "eyJ"+"hbGciOiJI.eyJzdWIiOiIx.c2lnbmF0dXJl", "private key": "-----BEGIN RSA "+"PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----", "address with a password": "postgres://me:"+"hunter22@db.test/x",
+    "JWT": "eyJ"+"hbGciOiJI.eyJzdWIiOiIx.c2lnbmF0dXJl", "private key": "-----BEGIN RSA "+"PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----", "address with a password": "postgres://{}@db.test/x".format("me:hunter22"),
     "Linear key": "lin_"+"api_"+LONG*2, "Notion key": "secret_"+(LONG*2)[:43], "Google key": "AIza"+(LONG*2)[:35], "npm token": "npm_"+(LONG*2)[:36], "password": "password = "+"correcthorse",
 }
 

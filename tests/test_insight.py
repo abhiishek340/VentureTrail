@@ -199,7 +199,7 @@ class ContradictionTests(InsightCase):
 
     def test_a_judge_gives_an_opinion_and_changes_nothing(self):
         self.claim("Setup takes a clinic 3 days")
-        self.claim("Setup takes a clinic 9 days. The password: hunter2hunter2")
+        self.claim("Setup takes a clinic 9 days. The password: "+"hunter2hunter2")
         pairs = insight.contradictions(*self.now(), self.ledger.today())
         asked = []
 

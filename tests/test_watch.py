@@ -129,7 +129,7 @@ class Safety(WatchCase):
             self.assertEqual(caught.exception.kind, "refused", inside)
 
     def test_names_ports_and_schemes_that_are_not_read(self):
-        for url in ("https://user:pw@site.example/", "https://site.example:8443/", "ftp://site.example/", "file:///etc/passwd", "https://[bad/"):
+        for url in ("https://{}@site.example/".format("user:pw"), "https://site.example:8443/", "ftp://site.example/", "file:///etc/passwd", "https://[bad/"):
             with self.assertRaises(Trouble):
                 self.web(resolve=lambda *_: ["93.184.216.34"]).get(url)
 

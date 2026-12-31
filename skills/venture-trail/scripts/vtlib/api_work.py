@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-from . import api_live, catalog, finance, github, guides, keep, memory, research, roles, router, routines, runners, runs, stages, views, workflows
+from . import api_live, catalog, choose, finance, github, guides, keep, memory, research, roles, router, routines, runners, runs, stages, views, workflows
 from .engine import title
 from .values import require
 
@@ -24,8 +24,22 @@ def plan(project, query):
             return dict(found, kind="answer")
     skills = catalog.load(base(project))
     made = workflows.compile_plan(request, skills, workflows.load(base(project)), query.get("workflow"), picked)
+    runner, model = (None, None) if picked or query.get("workflow") else choose.default_model()
+    return dict(seen(made, skills), helper=dict(name=f"{runner} {model or ''}".strip(), to=runners.goes_to(runner)) if runner else None)
+
+
+def seen(made, skills):
     names = {f["id"]: skills[f["id"]]["summary"] for f in [*made["skills"], *(made.get("guesses") or ())] if f["id"] in skills}
     return dict(made, kind="plan" if made["plan"] else "none", names=names, steps=described(made["plan"]))
+
+
+def pick(project, body):
+    """Let the model that a person named in VENTURETRAIL_ROUTER choose the skills. Sends the request and the short list of skills, records nothing."""
+    runner, model = choose.default_model()
+    require(runner, "No model is set for this. Start VentureTrail with VENTURETRAIL_ROUTER, for example claude:haiku")
+    skills, flows = catalog.load(base(project)), workflows.load(base(project))
+    found = choose.choose(body["q"].strip(), skills, flows, base=base(project), runner=runner, model=model)
+    return seen(workflows.compile_plan(body["q"], skills, flows, found=found), skills)
 
 
 def described(steps):
@@ -267,4 +281,4 @@ def onboard(project, body):
 
 READS = dict(plan=plan, work=work, run=run, packet=packet, paper=paper, skills=skills, skill=skill, flows=flows, known=known, recall=recall, audit=audit, aims=aims, formulas=formulas,
              links=links, health=health)
-WRITES = dict(begin=begin, step=step, decide=decide, keep=keep_, switch=switch, remember=remember, pair=pair, calculate=calculate, routine=routine, github=issues, onboard=onboard)
+WRITES = dict(begin=begin, pick=pick, step=step, decide=decide, keep=keep_, switch=switch, remember=remember, pair=pair, calculate=calculate, routine=routine, github=issues, onboard=onboard)

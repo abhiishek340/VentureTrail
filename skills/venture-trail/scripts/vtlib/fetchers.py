@@ -114,8 +114,8 @@ class Web:
         self.resolve = resolve or (lambda host, port: [found[4][0] for found in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)])
         self.lock, self.next, self.robots, self.hosts = threading.Lock(), {}, {}, set()
 
-    def get(self, url, cache=None, headers=None, page=False, secret=False):
-        """Read one address. `cache` holds what the server said last time. `page` obeys robots.txt. `secret` never follows a redirect."""
+    def get(self, url, cache=None, headers=None, page=False, has_key=False):
+        """Read one address. `cache` holds what the server said last time. `page` obeys robots.txt. `has_key` never follows a redirect."""
         known = (cache or {}).get(url) or {}
         asked = dict(headers or {}, **({"If-None-Match": known["etag"]} if known.get("etag") else {}), **({"If-Modified-Since": known["modified"]} if known.get("modified") else {}))
         for _ in range(REDIRECTS+1):
@@ -125,7 +125,7 @@ class Web:
             if answer.status not in (301, 302, 303, 307, 308):
                 return self._judge(answer)
             target = answer.headers.get("Location")
-            if secret or not target:
+            if has_key or not target:
                 raise Trouble("refused", f"{urlsplit(url).hostname} pointed to another address, which was not followed")
             url = urljoin(url, target)
         raise Trouble("refused", f"More than {REDIRECTS} redirects")
@@ -787,7 +787,7 @@ def _list(got, name):
 # Search providers: a paid or limited service that a person chose and has a key for.
 
 def brave(web, query, key):
-    got = web.get(f"{HOSTS['brave']}/res/v1/web/search?{urlencode(dict(q=query, count=20, freshness='pw'))}", headers={"X-Subscription-Token": key, "Accept": "application/json"}, secret=True).json()
+    got = web.get(f"{HOSTS['brave']}/res/v1/web/search?{urlencode(dict(q=query, count=20, freshness='pw'))}", headers={"X-Subscription-Token": key, "Accept": "application/json"}, has_key=True).json()
     return [(r.get("title"), r.get("url"), r.get("page_age"), r.get("description")) for r in _list(got.get("web") or dict(results=[]), "results")]
 
 

@@ -1,7 +1,9 @@
 """Commands for the skill catalog and for choosing skills from a request."""
+import sys
 from pathlib import Path
 
-from . import catalog, router
+from . import catalog, choose, router, runners
+from .choose import brief
 from .commands import command, group, option
 from .values import require
 
@@ -15,12 +17,6 @@ def say(ctx, text, data):
 
 def short(entry):
     return f"{entry['id'].ljust(34)} {entry['summary']}"+("" if entry.get("enabled", True) else "  [off]")
-
-
-def brief(entries):
-    """The whole catalog in little space: what each skill gives, grouped by category."""
-    return "\n".join(f"{name}:\n"+"\n".join(f"  {k}: {e['summary']}" for k, e in entries.items() if e["category"] == c) for c, name in catalog.CATEGORIES.items()
-                     if any(e["category"] == c for e in entries.values()))
 
 
 @option("--brief", action="store_true", help="every skill on one short line, for an assistant to choose from")
@@ -68,17 +64,65 @@ def inspect(ctx):
     say(ctx, "\n".join(out), entry)
 
 
+def why(found, entry):
+    """The reasons for one candidate, in a few short lines."""
+    lines = [entry["summary"]]
+    if found.get("reason"):
+        lines.append(f"the model says: {found['reason']}")
+    if found.get("because"):
+        lines.append(f"words: {', '.join(found['because'])}")
+    if found.get("concepts"):
+        lines.append("about: "+", ".join(f"{concept} ({text})" for concept, text in list(found["concepts"].items())[:4]))
+    if found.get("like"):
+        lines.append(f"close to: \"{found['like']}\"")
+    if "meaning" in found:
+        lines.append(f"similar in meaning: {found['meaning']:.2f}")
+    if found.get("part", "whole request") != "whole request":
+        lines.append(f"for the part: {found['part']}")
+    return f"{found['id'].ljust(34)} {lines[0]}"+"".join(f"\n{' '*35}{line}" for line in lines[1:])
+
+
+@option("--offline", action="store_true", help="ask no model, even when VENTURETRAIL_ROUTER names one")
+@option("--embed", metavar="PROVIDER", help="also compare meaning with vectors: model2vec or fastembed on this computer, ollama or openai. Default: VENTURETRAIL_EMBED")
+@option("--model", help="the model for --with, for example haiku")
+@option("--with", dest="runner", choices=runners.RUNNERS, help="let a model choose. Sends the request and the short list of skills. Default: VENTURETRAIL_ROUTER, for example claude:haiku")
 @option("request", nargs="+")
 @command("skills recommend", "Choose skills for a request in plain words, and say why", offline=True)
 def recommend(ctx):
-    entries = catalog.load()
-    found = router.route(" ".join(ctx.args.request), entries)
-    out = [f"{f['id'].ljust(34)} {entries[f['id']]['summary']}\n{' '*35}matched {', '.join(f['because'])}" for f in found["skills"]]
+    args, entries = ctx.args, catalog.load()
+    runner, model = choose.asked_for(args.runner, args.model, args.offline)
+    found = choose.choose(" ".join(args.request), entries, near=None if args.offline else choose.embed.chosen(args.embed), runner=runner, model=model, tell=lambda text: print(text, file=sys.stderr))
+    out = [why(f, entries[f["id"]]) for f in found["skills"]]
+    if found.get("guesses"):
+        out.append("Less likely:" if out else "Not sure. These are guesses:")
+        out += [why(f, entries[f["id"]]) for f in found["guesses"]]
     if found["note"]:
         out.append(found["note"])
     if found.get("missing"):
         out.append("It would help to know: "+"; ".join(found["missing"]))
+    if found.get("usage"):
+        out.append(choose.spent(found))
     say(ctx, "\n".join(out), found)
+
+
+@option("--erase", metavar="NUMBER", help="erase one by its number in the list, or: all")
+@option("--list", action="store_true", help="show what was said so far in this folder")
+@option("--wrong", action="append", default=[], metavar="SKILL", help="a skill that did not fit. Can be given again")
+@option("--right", action="append", default=[], metavar="SKILL", help="the skill that fits. Can be given again")
+@option("request", nargs="*")
+@command("skills feedback", "Say which skill was right or wrong for a request. Kept only in this folder, and used for similar requests", offline=True)
+def feedback(ctx):
+    args = ctx.args
+    require(bool(args.request)+args.list+bool(args.erase) == 1, "Give a request with --right or --wrong, or use --list, or --erase NUMBER")
+    if args.list:
+        rows = choose.feedback()
+        say(ctx, "\n".join(f"{n}. {r['request']}\n   "+", ".join([f"right: {k}" for k in r.get("right", ())]+[f"wrong: {k}" for k in r.get("wrong", ())]) for n, r in enumerate(rows, 1)) or "Nothing was said yet.", rows)
+    elif args.erase:
+        gone = choose.forget(args.erase)
+        say(ctx, f"Erased {gone}.", dict(erased=gone))
+    else:
+        row = choose.learn(" ".join(args.request), args.right, args.wrong, catalog.load())
+        say(ctx, f"Noted in {choose.FEEDBACK}. Similar requests now lean this way.", row)
 
 
 @option("skill", nargs="*", help="default: all")

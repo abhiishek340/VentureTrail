@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import auto_run, background, castmate, catalog, council, memory, roles, runners, runs, workflows
+from . import auto_run, background, castmate, catalog, choose, council, memory, roles, runners, runs, workflows
 from .commands import command, group, option
 from .values import require
 
@@ -44,6 +44,9 @@ def plan_text(steps):
 
 @limited
 @option("--start", action="store_true", help="record the plan as a run")
+@option("--offline", action="store_true", help="ask no model, even when VENTURETRAIL_ROUTER names one")
+@option("--model", help="the model for --with, for example haiku")
+@option("--with", dest="runner", choices=runners.RUNNERS, help="let a model choose the skills. Sends the request and the short list of skills. Default: VENTURETRAIL_ROUTER, for example claude:haiku")
 @option("--workflow", metavar="WORKFLOW", help="use this one instead of choosing")
 @option("--skill", action="append", default=[], metavar="SKILL", help="use this skill. May be given several times")
 @option("wish", nargs="+", metavar="REQUEST")
@@ -55,8 +58,11 @@ def ask(ctx):
         if found["lines"]:
             ctx.say("From what is recorded:\n"+"\n".join(f"- {l}" for l in found["lines"]), dict(found, kind="answer"))
             return None
-    skills = catalog.load()
-    plan = workflows.compile_plan(request, skills, workflows.load(), a.workflow, a.skill)
+    skills, flows, found = catalog.load(), workflows.load(), None
+    runner, model = choose.asked_for(a.runner, a.model, a.offline)
+    if not a.workflow and not a.skill:
+        found = choose.choose(request, skills, flows, near=None if a.offline else choose.embed.chosen(None), runner=runner, model=model, tell=lambda text: print(text, file=sys.stderr))
+    plan = workflows.compile_plan(request, skills, flows, a.workflow, a.skill, found)
     if not plan["plan"]:
         near = "".join(f"\n  {g['id'].ljust(30)} {skills[g['id']]['summary']}" for g in plan.get("guesses", ())[:3])
         ctx.say(f"{plan['note']}"+(f"\nLoosely related, these are guesses:{near}" if near else "")+"\nNothing was started.", dict(kind="none", **plan))
@@ -71,11 +77,12 @@ def ask(ctx):
     if plan["workflow"] and plan["workflow"].get("because"):
         out.append("Chosen because of these words: "+", ".join(plan["workflow"]["because"]))
     elif plan["skills"]:
-        out += [f"{f['id']} matched {', '.join(f['because'])}" for f in plan["skills"][:3]]
+        out += [f"{f['id']}: {f['reason']}" if f.get("reason") else f"{f['id']} matched {', '.join(f['because'])}" for f in plan["skills"][:3]]
     out += [f"Limits found: {'; '.join(l['text'] for l in plan['limits'])}"] if plan["limits"] else []
     out += [f"It would help to know: {'; '.join(plan['inputs'][:5])}"] if plan["inputs"] else []
     out += [f"You get: {'; '.join(plan['outputs'][:5])}"] if plan["outputs"] else []
     out += [plan["note"]] if plan["note"] and not plan["workflow"] else []
+    out += [choose.spent(plan)] if plan.get("usage") else []
     out.append(f"Effort: {calls} step(s) of thinking. Nothing has started. To start: add --start")
     ctx.say("\n".join(out), dict(kind="plan", **plan))
     return None

@@ -18,7 +18,7 @@ from vtlib import __version__, evidence  # noqa: E402  pylint: disable=wrong-imp
 PARTS = ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE", "THIRD_PARTY.md", "vt.py", "demo.py", ".gitattributes", ".gitignore",
          "pyproject.toml", "sources.lock.json", ".github", "benchmarks", "catalog", "docs", "evaluation", "examples", "skills", "tests", "tools"]
 NEVER = {"__pycache__", ".DS_Store", ".git", ".work", ".venturetrail", ".venv", "dist", "installed.json"}
-KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ""}
+KINDS = {".md", ".py", ".json", ".yml", ".html", ".js", ".css", ".svg", ".png", ".toml", ".jsonl", ".csv", ".xml", ".atom", ""}
 
 
 def contents(root=ROOT):

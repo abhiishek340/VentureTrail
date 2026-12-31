@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "set": "heldout",
+ "how": "words and concepts",
+ "cases": {
+  "single": 130,
+  "several": 30,
+  "none": 60
+ },
+ "single": {
+  "first": 0.631,
+  "top_three": 0.8,
+  "chosen_and_right": 0.446,
+  "chosen_but_wrong": 0.008,
+  "only_guesses": 0.508,
+  "silent": 0.038
+ },
+ "several": {
+  "first": 0.5,
+  "wishes_chosen": 0.339,
+  "wishes_shown": 0.817,
+  "every_wish_shown": 0.633
+ },
+ "none": {
+  "chose_nothing": 0.983,
+  "showed_nothing": 0.767
+ },
+ "ms_per_request": 236.7
+}
