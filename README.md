@@ -69,7 +69,7 @@ No second subscription is needed. If you want steps answered without a session, 
 | **Views** | `council` asks several models alone, then about each other's points, and keeps what stays disputed. `castmate` hands one text to several model programs |
 | **Watching** | `watch` follows releases, blogs, papers and pages, shows only what is new and which records it may touch. It changes no conclusion |
 | **Connections** | `connect` uses the servers of others for a browser, files, GitHub, Jira, mail and more. Reading needs your acceptance once, every change needs its own code |
-| **Calculators** | `tools` runs [161 scripts](docs/Skills.md) that came with the skills, in a fence without network, and 598 made-up cases check their results |
+| **Calculators** | `tools` runs [161 scripts](docs/Skills.md) that came with the skills (two only serve others), in a fence without network, and 598 made-up cases check their results |
 | **Everyday helpers** | Loans, month-end, slides, transcripts, notes, domain names, checks before you share a text. [All of them](docs/Makerskills-parity.md) |
 | **Skills** | [234 in 35 areas](docs/Skills.md), each with source, license and [exact revision](docs/provenance/CATALOG.md). Write your own with `vt skills create` |
 | **Figures** | 18 formulas for cash, price, revenue, funnels, tests and dilution, with the way they are worked out |

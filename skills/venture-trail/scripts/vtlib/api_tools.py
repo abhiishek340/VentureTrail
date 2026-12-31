@@ -29,7 +29,7 @@ def state_of_things(project, query):
     """How far every ability was checked."""
     found = abilities.register(project.base or ".")
     tools_ = [dict(t, id=k) for k, t in found["tools"].items() if not t["helper"]]
-    return dict(meanings=tooling.STATUS, features=abilities.features(), skills=abilities.counts(found["skills"].values()), tools=abilities.counts(tools_), total=dict(skills=len(found["skills"]), tools=len(tools_)),
+    return dict(meanings=tooling.STATUS, features=abilities.features(), skills=abilities.counts(found["skills"].values()), tools=abilities.counts(tools_), total=dict(skills=len(found["skills"]), tools=len(tools_), helpers=len(found["tools"])-len(tools_)),
                 look=[{k: t[k] for k in ("id", "title", "status", "problems")} for t in tools_ if t["status"] not in ("FIXTURE_TESTED", "INTEGRATION_TESTED", "LIVE_VERIFIED")])
 
 

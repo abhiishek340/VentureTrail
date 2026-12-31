@@ -18,12 +18,12 @@ Object.assign(views, {
 
   async abilities() {
     const a = await call("abilities");
-    const tally = (title, counts, total) => h("section", {class: "card"}, h("h2", {}, title), h("p", {class: "soft num"}, `${total} in all`), h("table", {class: "tally"}, h("tbody", {}, Object.entries(counts).map(([s, n]) => h("tr", {}, h("td", {}, checkedTag(s)), h("td", {}, n))))));
+    const tally = (title, counts, total, more) => h("section", {class: "card"}, h("h2", {}, title), h("p", {class: "soft num"}, `${total} in all${more || ""}`), h("table", {class: "tally"}, h("tbody", {}, Object.entries(counts).map(([s, n]) => h("tr", {}, h("td", {}, checkedTag(s)), h("td", {}, n))))));
     const groups = [...new Set(a.features.map((f) => f.group))];
     return [head("What works", "How far each part was really checked. A written guide is not counted as a working program."),
-      h("div", {class: "cards"}, tally("Skills", a.skills, a.total.skills), tally("Calculators and checks", a.tools, a.total.tools)),
+      h("div", {class: "cards"}, tally("Skills", a.skills, a.total.skills), tally("Calculators and checks", a.tools, a.total.tools, `. ${a.total.helpers} more only serve others`)),
       ...groups.map((g) => section(g, null, table(["Part", "Checked", "Here now", "How it was checked, and its limits"], a.features.filter((f) => f.group === g).map((f) => [f.name, checkedTag(f.status), f.needs && f.needs.length ? f.ready ? tag("Found", "good") : tag("Needs setup") : tag("Built in", "good"), [h("p", {}, f.proof), f.limits ? h("p", {class: "soft"}, f.limits) : null, f.needs && f.needs.length ? h("p", {class: "soft"}, `Needs: ${f.needs.join(", ")}`) : null]])))),
-      a.look.length ? section("Calculators to be careful with", "These run, but their results were not compared with known ones, or something better replaces them.", list(a.look, (t) => h("li", {}, h("div", {class: "what"}, h("a", {href: `#/tools/${t.id}`}, t.title), t.problems.length ? h("p", {class: "detail"}, t.problems.join(" ")) : null), checkedTag(t.status)), {class: "rows"})) : null,
+      a.look.length ? section("Calculators to be careful with", "These run, but their results were not compared with known ones, or something better replaces them.", list(a.look, (t) => h("li", {}, h("div", {class: "what"}, h("a", {href: `#/tools/${t.id}`}, t.title), t.problems.length ? h("p", {class: "detail"}, t.problems.map((x) => x.replace(/[.]?$/, ".")).join(" ")) : null), checkedTag(t.status)), {class: "rows"})) : null,
       section("What the words mean", null, h("dl", {class: "facts"}, Object.entries(a.meanings).map(([s, text]) => [h("dt", {}, checkedTag(s)), h("dd", {}, text)])))];
   },
 });

@@ -1,5 +1,5 @@
 {"features": [
- {"group": "Project record", "name": "Records, history, corrections and undo", "status": "INTEGRATION_TESTED", "proof": "Covered by the automatic tests, a 12-step walk and ten journeys through the terminal, and 46 uses in a real browser."},
+ {"group": "Project record", "name": "Records, history, corrections and undo", "status": "INTEGRATION_TESTED", "proof": "Covered by the automatic tests, a 12-step walk and ten journeys through the terminal, and 52 uses in a real browser."},
  {"group": "Project record", "name": "Importing text, tables and test reports", "status": "INTEGRATION_TESTED", "proof": "Automatic tests with ordinary, broken and oversized files."},
  {"group": "Skills", "name": "Running the imported scripts", "status": "INTEGRATION_TESTED", "proof": "Scripts written to misbehave are stopped: no network, no other programs, no files that were not named.", "limits": "The fence is made for reviewed code. It is not a prison for hostile code."},
  {"group": "Skills", "name": "Choosing skills on this computer", "status": "INTEGRATION_TESTED", "proof": "On 130 new requests the right skill came first in 63% and among three in 80%. What it called sure was wrong in 1%.", "limits": "On oddly worded requests the right one comes first in only 32%. Read the guesses before you take one."},
