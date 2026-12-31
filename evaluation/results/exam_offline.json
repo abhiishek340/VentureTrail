@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "set": "exam",
+ "how": "words and concepts",
+ "cases": {
+  "single": 129,
+  "several": 0,
+  "none": 16
+ },
+ "single": {
+  "first": 0.318,
+  "top_three": 0.488,
+  "chosen_and_right": 0.171,
+  "chosen_but_wrong": 0.093,
+  "only_guesses": 0.643,
+  "silent": 0.093
+ },
+ "several": {
+  "first": null,
+  "wishes_chosen": null,
+  "wishes_shown": null,
+  "every_wish_shown": null
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 0.812
+ },
+ "ms_per_request": 235.3
+}

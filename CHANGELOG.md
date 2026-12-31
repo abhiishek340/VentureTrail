@@ -1,5 +1,22 @@
 # Changes
 
+## 1.3.0 · not released yet
+
+What came with the skills now runs, and VentureTrail can look outside when you ask it to. Files of earlier versions open unchanged. The core still needs only Python, and everything below that needs more is off until you use it.
+
+- **161 scripts of the imported skills run** with `tools`, inside a fence without network, other programs or files you did not name. 598 made-up cases with known results check them. Many had mistakes, which were corrected and written down in `catalog/edits.jsonl`.
+- **Finding a skill** understands everyday wording and typing mistakes, says when it is guessing, and learns from `skills feedback` in your folder. `ask` and `skills recommend` can let a model choose with `--with`.
+- **Memory**: search by meaning with `search ... --meaning`, links between records, contradictions, where a statement really comes from, and a list of what needs care. Nothing is merged unless you say so.
+- **Runs** can go on in the background, be cancelled, copied from an earlier state and use several models. `council` keeps disagreement visible, `castmate` asks several model programs.
+- **Watching** public sources with `watch`, with a digest of what is new and the records it may touch.
+- **Connections** to outside services with `connect`, 19 ready to add. Changes need a code for each call.
+- **Helpers** from makerskills as working programs: `money`, `cash`, `deck`, `media`, `book`, `notes`, `ingest`, `paste`, `domain`, `ci` and more. [What came over](docs/Makerskills-parity.md).
+- **In the browser**: pages for calculators, for watching, and for what really works, with a status and a reason for every part.
+
+Changed: `run auto` does not try again by itself when a model program ends with an error. A limit that is reached lets calls that are under way finish. `ask` shows guesses as guesses.
+
+Known limits: no account was connected for Jira, mail, Slack, Notion, Stripe or Linear, so those are only checked in form. Of the model providers only Claude was used for real. Background work needs macOS or Linux. The fence is made for reviewed code, not for hostile code.
+
 ## 1.2.0 · 30 December 2026
 
 A new look. Files of 1.0.0 and 1.1.0 open unchanged, and all commands stay the same.

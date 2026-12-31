@@ -6,7 +6,7 @@
 
 `python3 vt.py skills recommend "what you want to do"` picks some, `skills search WORDS` searches, `skills inspect ID --full` prints one, and `skills disable ID` hides one.
 
-What was checked: every skill's main file was read in full and every reference file in part, by AI reviewers and not by a person. Scripts were checked without running them. `skills validate` checks structure, links, size, permissions and credentials. None of this proves that a skill gives good advice in your case.
+What was checked: every skill's main file was read in full and every reference file in part, by AI reviewers and not by a person. Scripts were read, then run in a fence on made-up cases with known results; `tools list` says what is known about each. `skills validate` checks structure, links, size, permissions and credentials. None of this proves that a skill gives good advice in your case.
 
 ## Areas
 

@@ -42,15 +42,18 @@
 | An approval covers exactly one text | gstack; CrewAI as the counterexample | `run approve` needs the code of the shown content |
 | Reserve money before spending; unknown cost is not zero | gstack | `--usd` and `--calls` limits on a run; a call of unknown cost keeps its full share |
 | A reviewer that did not answer has not approved | gstack, superpowers | Verdicts *pass*, *fail* or *unverified*; an empty answer is refused |
+| Rankings of different kinds are merged by place | graphiti (`rrf`, adapted code) | `router.py`, search by meaning |
+| One text to several model programs, read-only | makerskills (adapted code) | `castmate.py` |
+| Named sources, only what is new, one digest, promote | makerskills radar (method only) | `watch.py` |
 | A router that can say "nothing fits" | gstack, claude-skills | `router.py`, tested on unrelated requests |
 | Roles that differ in what they see, may do and must hand over | none; no project showed that personas think differently | `roles.py`; a test fails when two roles are the same |
 | Text that gives orders is stored as data and labelled | LifeOS, Hermes | `evidence.py`, packets |
 
 ## Rejected on purpose
 
-- **Vector search, a graph database or a model inside the core.** They need downloads or paid calls. gbrain's own results show plain search ahead on several question types.
+- **Vector search, a graph database or a model inside the core.** They need downloads or paid calls. Since 1.3.0 search by meaning is an option beside the word search, because on our own questions it found clearly more. It also answers more often when there is no answer, so it stays off until someone turns it on. Following links between records did not help and is off.
 - **Merging or replacing memories by similarity.** gbrain measured that its best threshold missed 47% of corrections.
-- **Free conversation between agents**, and agents that start agents. No evidence of better answers, and no brake.
-- **Skills that imitate real people**, advise on avoiding spam filters or detection, or need their project's own service.
+- **Free conversation between agents**, and agents that start agents. No evidence of better answers, and no brake. `council` has fixed rounds and a limit, and new steps join a run only when a person accepts them.
+- **Skills that imitate real people**, advise on avoiding spam filters or detection, or need their project's own service. Where makerskills lets famous people speak, `council` has labelled points of view with their questions.
 - **Merging upstream Git histories.** Files are recorded by commit and hash instead.
-- **Running imported scripts.** They were read and checked for network, process and evaluation calls. They were not run, and that is a limit of this review.
+- **Running imported scripts freely.** Up to 1.2.0 they were only read. Since 1.3.0 a reviewed script runs in a fence, and only while it is unchanged.

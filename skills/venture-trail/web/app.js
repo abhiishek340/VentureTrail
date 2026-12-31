@@ -130,7 +130,10 @@ function dialog(title, body, submit, act) {
   };
   const form = h("form", {method: "dialog", novalidate: true, oninput: (e) => { changed = true; if (leave.classList.contains("danger")) { leave.classList.remove("danger"); leave.textContent = "Cancel"; error.replaceChildren(); } if (e.target.getAttribute("aria-invalid")) complain(e.target); }, onsubmit: async (event) => {
     event.preventDefault();
-    if (busy) return;
+    if (send.disabled) return;
+    /* Something else may still be finishing. The click waits for it and is not lost. */
+    while (busy) await new Promise((go) => setTimeout(go, 40));
+    if (send.disabled || !box.open) return;
     const wrong = [...form.elements].filter((e) => e.willValidate && !complain(e));
     if (wrong.length) { const fold = wrong[0].closest("details"); if (fold) fold.open = true; wrong[0].focus(); return; }
     busy = true;

@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-30",
+ "set": "exam",
+ "how": "words and concepts and meaning (model2vec:minishlab/potion-base-32M)",
+ "cases": {
+  "single": 129,
+  "several": 0,
+  "none": 16
+ },
+ "single": {
+  "first": 0.38,
+  "top_three": 0.566,
+  "chosen_and_right": 0.233,
+  "chosen_but_wrong": 0.109,
+  "only_guesses": 0.597,
+  "silent": 0.062
+ },
+ "several": {
+  "first": null,
+  "wishes_chosen": null,
+  "wishes_shown": null,
+  "every_wish_shown": null
+ },
+ "none": {
+  "chose_nothing": 1.0,
+  "showed_nothing": 0.812
+ },
+ "ms_per_request": 111.9
+}

@@ -84,9 +84,20 @@ stateDiagram-v2
 
 ## Choosing skills
 
-`ask` compares the words of a request with the names, uses and examples of skills and plans. It explains the choice, shows two when two fit, and says when nothing fits. An assistant does this better: `skills list --brief` gives it a short list, and `ask --skill ID` takes its choice.
+`ask` looks at a request in four ways: its words, the everyday concepts they stand for (`lexicon.json`), things people say when they need a skill, and pieces of words, which forgive typing mistakes. Vectors can join as a fifth. The rankings are merged, and a formula fitted on tuning cases says how likely the first one is right. So a choice is sure, a guess or nothing, and the reasons are shown. An assistant or a small model does this better: `skills list --brief` gives an assistant a short list and `ask --skill ID` takes its choice, or `ask --with claude` lets a model choose. Its answer may only name skills that exist, and when it fails the offline choice stands.
 
 A skill is a folder with `SKILL.md` and `skill.json`. Yours live in `.venturetrail/skills` and are treated the same way.
+
+## Scripts of skills
+
+`tools` runs a script that came with a skill only while it is byte for byte the reviewed one. It gets an empty folder, a clean environment and the files you named. Python's audit events refuse the network, other programs and other files. `catalog/samples` holds made-up cases with the results each script must give, and `catalog/capabilities.json` what follows from them. A step of a run lists the tested scripts of its skill. `fix_catalog.py` records every correction.
+
+## Looking outside
+
+- **`watch`** reads the sources that are due, keeps what is new in `watch.db` in one transaction, scores it by words and names the records it may touch. An item becomes a record only when a person promotes it.
+- **`connect`** is a client for the Model Context Protocol. The person accepts a server's tools as they are, and a change to them needs accepting again. Whether a tool changes something is decided here and not by the server.
+- **`council`** and **`castmate`** ask several models. Their answers are opinions and never count as evidence.
+- **Search by meaning** keeps vectors in a file of its own, joins them with the word search and shows nothing that is no nearer to the question than to unrelated ones.
 
 ## Storage
 
@@ -113,15 +124,21 @@ Standard library only, in `skills/venture-trail/scripts/vtlib`:
 | `engine.py` | Adding, correcting, undoing, previewing |
 | `memory.py` | Facts over time, names, search, questions about the past, sharing, erasing |
 | `research.py` | How well each claim is supported and what is missing |
-| `catalog.py`, `router.py` | The skill catalog, choosing skills from a request |
+| `catalog.py`, `router.py`, `choose.py`, `lexicon.json` | The skill catalog, choosing skills from a request, with a model or vectors if wanted |
+| `tooling.py`, `abilities.py`, `features.json` | Running scripts of skills in the fence, what really works |
+| `embed.py`, `meaning.py`, `insight.py` | Vectors, search by meaning, links, contradictions, origins and upkeep |
 | `workflows.py`, `roles.py`, `runs.py` | Plans, what each role sees and owes, work in steps |
-| `auto_run.py`, `runners.py` | Letting a model answer steps, within limits |
+| `auto_run.py`, `runners.py`, `background.py` | Letting a model answer steps, within limits, also in the background |
+| `council.py`, `castmate.py` | Several models on one question |
+| `watch.py`, `fetchers.py` | Following public sources |
+| `mcp_client.py`, `connect.py`, `integrations.json` | Using outside services |
+| `maker/` | Helpers for money, slides, recordings, notes and more |
 | `github.py`, `mcp.py`, `routines.py` | Reading from GitHub, serving an assistant, regular pages |
 | `evidence.py`, `receipts.py`, `finance.py` | Files, test reports, formulas |
 | `views.py`, `release.py`, `reports.py` | What to show, readiness, drafts |
 | `portable.py`, `keep.py`, `install.py` | Export, backup and upgrade, the skill folder |
 | `cli.py`, `cmd_*.py`, `commands.py` | Terminal |
-| `api.py`, `api_work.py`, `server.py` | Local interface |
+| `api.py`, `api_work.py`, `api_tools.py`, `api_live.py`, `server.py` | Local interface |
 
 The terminal and the browser call the same functions. `web/` is plain HTML, CSS and JavaScript without a build step. [How the interface is built](ui-architecture.md) describes it, and [Design system](design-system.md) how it looks.
 

@@ -157,10 +157,7 @@ Plan (put together from skills):
   1. known: Collect what is already recorded about the goal (worked out here)
   2. sop-writer: Writes step-by-step procedures, runbooks and training playbooks with owners and failure steps. (Project Manager, with sop-writer)
 sop-writer matched procedure, write
-team-knowledge-base matched procedure, answering
-ai-search-optimization matched quotes, answering
 It would help to know: process description
 You get: procedure with roles, steps and review date
-Several skills match about equally. Choose by what you want to end up with.
 Effort: 1 step(s) of thinking. Nothing has started. To start: add --start
 ```

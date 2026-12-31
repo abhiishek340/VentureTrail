@@ -46,6 +46,10 @@ class EverydayWordsTests(unittest.TestCase):
                               ("The site is down and customers are calling", "outage-command")):
             self.assertEqual(self.first(request), want, request)
 
+    def test_a_written_procedure_goes_to_the_one_who_writes_procedures(self):
+        for request in ("write a procedure for answering quotes", "we need a procedure for closing the shop"):
+            self.assertEqual(INDEX.search(request, 1)[0]["id"], "sop-writer", request)
+
     def test_a_typing_mistake_is_forgiven_and_the_reason_shows_what_was_typed(self):
         found = INDEX.search("Write a pres relaese about our news", 1)[0]
         self.assertEqual(found["id"], "press-relations")

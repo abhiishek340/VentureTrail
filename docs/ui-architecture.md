@@ -9,6 +9,8 @@ Plain HTML, CSS and JavaScript, served by `server.py` to this computer only. The
 | `style.css` | Tokens, pieces, pages, narrow screens, movement |
 | `app.js` | Talking to the server, shared pieces, dialogs, corrections, the pages about evidence and delivery, addresses |
 | `work.js` | The pages about asking, work, goals, memory, claims, figures, skills and connections, and the search |
+| `tools.js` | Calculators and checks, and the page about what really works |
+| `live.js` | Watching, outside services, council results and what needs care in memory |
 | `trail.js` | The map |
 
 The scripts share one scope. A name used twice breaks all of them, and `node --check` does not see it.

@@ -3,8 +3,8 @@
 | Question | Result |
 |---|---|
 | Does a correction reopen the right work? | 0 of 18 missed, 30 reopened without need. The first version: 60 |
-| Does it find what was recorded? | Right record first for 20 of 23 questions that have an answer, nothing for the 3 that have none. Version 1.0.0: 8 of 23 |
-| Does it find the right skill? | Offline rarely: right in 5% of unusual wordings, wrong in 16%, silent in 80%. With a small model right in 86% |
+| Does it find what was recorded? | By words: the right record first for 87% of the first 23 questions and 58% of 55 newer ones. By meaning, with a model on this computer: 84 to 96% |
+| Does it find the right skill? | On 130 new requests: offline first in 63%, with Claude Haiku in 99%. On 129 oddly worded ones: 32% and 90% |
 | **Are the answers better than without it?** | **No difference found** |
 | Do people decide better? | Not tested |
 
@@ -25,23 +25,45 @@ All cases were written by the makers of VentureTrail, most of them by an AI mode
 
 ## Finding the right skill
 
-`python3 evaluation/routing.py` uses 145 requests written without the words the skills use, split off before any tuning. `routing_model.py` gives the same requests and the short skill list to a model.
+Two sets were kept away from the tuning. **New** has 220 requests: 130 for one skill, 30 with several wishes and 60 that no skill fits. It was written from the short list of skills and committed before the work on version 1.3.0 began. It was scored once for each method. Afterwards one entry of the word list was corrected, because an example outside both sets went to the wrong skill. All offline methods were scored again: not one number for the new set moved. **Reworded** is the exam of version 1.1.0: 129 requests that avoid the words of the skills, and 16 that no skill fits.
 
-| | Right skill first | Right one in three | Wrong skill | No answer | Silent when nothing fits |
-|---|---:|---:|---:|---:|---:|
-| Offline | 5% | 5% | 16% | 80% | 100% |
-| Claude Haiku with the short list | 86% | 87% | 13%, or none | | 100% |
+| New, 220 requests | Right first | Among three | Said sure, was wrong | Showed nothing when nothing fits |
+|---|---:|---:|---:|---:|
+| Router of 1.2.0 | 58% | 68% | 24% | 7% |
+| Offline now | 63% | 80% | 1% | 77% |
+| With model2vec | 72% | 82% | 5% | 77% |
+| With fastembed | 75% | 88% | 9% | 65% |
+| Claude Haiku | **99%** | **99%** | 1% | **100%** |
 
-The first four columns count the 129 requests that a skill fits, the last one the other 16.
+| Several wishes in one request | Wishes with a fitting skill shown | Requests with all of them |
+|---|---:|---:|
+| Router of 1.2.0 | 58% | 20% |
+| Offline now | 82% | 63% |
+| With model2vec | 85% | 70% |
+| With fastembed | 83% | 67% |
+| Claude Haiku | 98% | 97% |
 
-The offline part is meant to stay silent when unsure. With unusual wording it mostly does, but when it does choose, it is wrong three times for each time it is right. With the example requests that come with the skills it finds 67% among three, but two of the three examples per skill are in its index, so that number flatters it. **Let an assistant choose.**
-
-`--hard` has 28 more cases, written before the first run:
-
-| | Neighbouring skills, one detail decides | Vague request, one of several is fine | Several things in one request |
+| Reworded, 145 requests | Right first | Among three | Said sure, was wrong |
 |---|---:|---:|---:|
-| Offline | 10 of 16 | 1 of 6 | 4.8 of 6 |
-| Claude Haiku with the short list | 16 of 16 | 5 of 6 | 6 of 6 |
+| Router of 1.2.0 | 12% | 26% | 36% |
+| Offline now | 32% | 49% | 9% |
+| With model2vec | 38% | 57% | 11% |
+| With fastembed | 41% | 61% | 17% |
+| Claude Haiku | **90%** | **92%** | 10% |
+
+Guesses count in the first two columns, because a person sees them. When nothing fits, the offline router showed guesses for 23% of the new requests, but called a choice sure for only one of the 60.
+
+The aim was 85% first and 90% among three with a model, and a firm no when nothing fits. Claude Haiku met it on both sets. **Offline did not come near it.** It improved most where it matters: it now admits when it is guessing.
+
+What to keep in mind:
+
+- The new set was written from the same short list that the model reads, so its wording is closer to the skills than that of real people may be. The reworded set is the harder test.
+- The author of the offline router had seen two requests and five misses of the reworded set by accident, and says they were not used.
+- The scoring program failed once on the form of the several-wish cases, before it had printed any result. It was corrected and run again.
+- Both sets were written by an AI model for this project. Other models than Haiku were not tried.
+- One request takes about 0.2 seconds offline and 3 seconds with Haiku, for about $0.003.
+
+`python3 evaluation/routing_heldout.py` gives these numbers, with `--embed` or `--with` for the others and `--on exam` for the reworded set. `python3 evaluation/routing.py --hard` has 28 more cases: offline finds 8 of 16 where one detail decides between neighbours (10 in version 1.2.0), 1 of 6 vague ones and 4.8 of 6 with several wishes. Haiku had 16, 5 and 6.
 
 ## Replay of corrections
 
@@ -64,15 +86,34 @@ The same script checks the ten cases below as far as an engine can. Eight have a
 
 ## Finding what was recorded
 
-`python3 evaluation/memory.py` asks 26 questions of 22 synthetic records. The questions and answers were written before the first run, and the search was not adjusted to them afterwards.
+`python3 evaluation/memory.py` asks questions of made-up records. Shares are of the questions that have an answer.
+
+The first 26 questions, of 22 records, were written for version 1.1.0:
 
 | Search | Right record first | Among the first five |
 |---|---|---|
 | Plain match | 70% | 83% |
 | Search of 1.0.0 | 35% | 35% |
 | Current | 87% | 91% |
+| By meaning, model2vec | 96% | 100% |
+| By meaning, fastembed | 91% | 96% |
 
-The percentages are shares of the 23 questions that have an answer. All three returned nothing for the other three. The current search still misses a badly misspelled name and some questions that share no word with the record. It is a word search with names, aliases and spelling, not a search by meaning. Twenty-two records are few, so read this as a check against regressions.
+The other 65, of 67 records, were written before search by meaning was tuned. The author was the same, so this is not a blind test:
+
+| Search, new questions | Right record first | Among the first five | Silent when there is no answer |
+|---|---:|---:|---:|
+| Plain match | 47% | 66% | 100% |
+| By words, the default | 58% | 71% | 90% |
+| By meaning, model2vec | 71% | 87% | 70% |
+| By meaning, fastembed | 84% | 89% | 70% |
+
+**Search by meaning finds more and invents more.** For 3 of 10 questions without an answer it still showed records. The very first run on the new questions gave 73 / 84 and 82 / 89 with 90% silence. A correction after it raised some of these numbers and lowered others. Following links between records never improved a result here and is off.
+
+`ollama` and `openai` can also be used but were only tested against a stand-in. The other search programs that were studied were not run on these questions, so nothing here says how VentureTrail compares with them.
+
+## Scripts that came with the skills
+
+`python3 vt.py tools test` runs 598 made-up cases through 161 scripts and compares the results with expected ones: all agree. The expected results were worked out from the rules a script names or by counting, not copied from what it printed. 158 scripts are tested this way and 3 only run, because their result has no single right form. The cases and corrections were written by AI models, and 42 corrections were read a second time in samples. A case that agrees says that the arithmetic is right, not that the rule suits you.
 
 ## Browser checks
 
@@ -80,7 +121,7 @@ Done by hand on 30 December 2026 in Chrome with DevTools. For 1.0.0: the guided 
 
 For 1.1.0, all pages were opened at widths of 375, 768, 1024, 1440 and 1920 pixels without errors in the console, sideways scrolling or controls without a name. A decision was taken from the request to the approval, every formula form was filled in, and a corrected order reopened the right steps. Lighthouse scored 100 for accessibility on the page of a run (mobile) and the memory page (dark).
 
-The interface of 1.2.0 is checked by a script, `tools/browser_check.js`. On 30 December 2026 all 46 uses of the demo passed in Chromium and in WebKit, 18 pages had no layout problem at 23 window sizes, and axe-core and the keyboard checks found nothing in Chromium. [Checking the interface](visual-qa.md) has the details and [Accessibility](accessibility.md) what is still open. Nobody has yet been asked whether they find it clearer than the old one.
+The interface of 1.2.0 is checked by a script, `tools/browser_check.js`. On 30 December 2026 all 46 uses of the demo passed in Chromium and in WebKit, 18 pages had no layout problem at 23 window sizes, and axe-core and the keyboard checks found nothing in Chromium. For 1.3.0 the script covers 22 pages and 52 uses, all in order in Chromium. [Checking the interface](visual-qa.md) has the details and [Accessibility](accessibility.md) what is still open. Nobody has yet been asked whether they find it clearer than the old one.
 
 ## Hosts
 

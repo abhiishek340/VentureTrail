@@ -239,6 +239,9 @@ async function clicks() {
   await t("switch a skill off and on", async () => { await press("Switch off here"); await press("Switch on"); await until(() => find("Switch off here"), "on"); });
   await t("plans and roles", async () => { store.set("skill-q", ""); await to("skills"); await press("Plans", main); await press("Use this plan", main); await until(box, "form"); box().close(); await press("Roles", main); await until(() => all("main .rows details").length > 9, "roles"); });
   await t("every draft can be read", async () => { await to("share"); for (const b of all(".picks button")) { b.click(); await until(() => b.getAttribute("aria-pressed") === "true" && q(".paper pre") && q(".paper pre").textContent.length > 40, b.textContent); } });
+  await t("run a calculator on its example and keep the result", async () => { await to("tools/accessibility-audit/contrast_checker"); await press("Run", main); await until(() => /Result/.test(q("main form + div").innerText) && q("main form + div pre"), "result"); await press("Run and keep the result", main); await until(() => /Kept as/.test(document.body.innerText), "kept"); });
+  await t("what really works", async () => { await to("abilities"); await until(() => /Used for real/.test(main().innerText) || /tested/i.test(main().innerText), "status"); must(all(".tally tr").length > 3, "counts"); });
+  await t("the page for watching starts empty and reads nothing", async () => { await to("watching"); must(/Nothing is watched yet/.test(main().innerText), main().innerText.slice(0, 200)); });
   await t("health check", async () => { await to("connections"); await press("Check now"); await until(() => q(".checks"), "checks"); must(!all(".checks .bad").length, q(".checks").innerText); });
   await t("add and pause a report", async () => { await press("Add a report"); await until(box, "form"); set("title", "Weekly"); await press("Add", box); await closed(); await press("Pause", main); await until(() => find("Resume"), "paused"); });
   await t("search and go to", async () => { document.dispatchEvent(new KeyboardEvent("keydown", {key: "k", metaKey: true, bubbles: true})); await until(box, "search"); const f = q("#find"); f.value = "history"; f.dispatchEvent(new Event("input")); await wait(100); f.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", bubbles: true})); await until(() => location.hash === "#/history", "history"); });
@@ -306,6 +309,6 @@ async function pictures(browser, folder) {
     wrong = what ? await checks[what](browser, folder) : (await Promise.all([layout, access, journey].map((check) => check(browser)))).flat();
   } finally { await browser.close(); }
   for (const line of wrong) console.log("  FAIL " + line);
-  console.log(wrong.length ? `${wrong.length} problems` : "Everything is in order");
+  console.log(wrong.length ? `${wrong.length} problem${wrong.length > 1 ? "s" : ""}` : "Everything is in order");
   process.exitCode = wrong.length ? 1 : 0;
 })().catch((problem) => { console.error(problem.message); process.exitCode = 1; });

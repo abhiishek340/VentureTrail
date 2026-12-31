@@ -9,8 +9,8 @@ NODE_PATH=/tmp/vt-browser/node_modules VT_BROWSER="/Applications/Google Chrome.a
 
 | Command | What it does | Result on 30 December 2026 |
 |---|---|---|
-| `layout` | 18 pages at 23 sizes from 320 x 568 to 2560 x 1440, and 6 pages with very long names: nothing sticks out, is cut off or too small, no names touch on the map | No problem in Chromium and WebKit |
-| `journey` | 46 uses of every page and form, then the theme across two starts | All pass in Chromium and WebKit |
+| `layout` | 22 pages at 23 sizes from 320 x 568 to 2560 x 1440, and 6 pages with very long names: nothing sticks out, is cut off or too small, no names touch on the map | No problem. Chromium for 1.3.0, also WebKit for 1.2.0 |
+| `journey` | 52 uses of every page and form, then the theme across two starts | All pass. Chromium for 1.3.0, also WebKit for the 46 of 1.2.0 |
 | `access` | axe-core and keyboard, see [Accessibility](accessibility.md) | No problem in Chromium |
 | `pictures DIR` | Saves 54 full-page pictures in an empty folder. The next time it compares and reports pages where more than 0.2% of the points differ | Two runs in a row were the same |
 
@@ -41,4 +41,4 @@ A check does not see that something is ugly. Look at these after a change, in bo
 
 ## Speed
 
-Measured on an Apple laptop with the demo project, in headless Chromium at twice the density: first content after 68 ms, pages change in 5 to 36 ms, one task longer than 50 ms while the map is drawn, and no work at all while the page is idle. All files together are 181 kB, uncompressed. Large projects are slower because the server reads every record; see [Evaluation](Evaluation.md).
+Measured on an Apple laptop with the demo project, in headless Chromium at twice the density: first content after 68 ms, pages change in 5 to 36 ms, one task longer than 50 ms while the map is drawn, and no work at all while the page is idle. All files together are 193 kB, uncompressed. Large projects are slower because the server reads every record; see [Evaluation](Evaluation.md).

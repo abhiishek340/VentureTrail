@@ -78,7 +78,7 @@ $ vt ask 'Turn what we heard into a short product requirements document'
 Plan (put together from skills):
   1. known: Collect what is already recorded about the goal (worked out here)
   2. prd-writer: Writes a short product requirements document with problem, users, value, scope and release plan. (Product Manager, with prd-writer)
-prd-writer matched requirements, short, Turn, document, product
+prd-writer matched requirements, document, short, Turn, product
 It would help to know: problem or feature idea
 You get: eight-section PRD
 Effort: 1 step(s) of thinking. Nothing has started. To start: add --start

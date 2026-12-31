@@ -129,7 +129,7 @@ The test fails first, and its report is recorded for the exact commit:
 ```console
 $ vt verify --report report.xml -- python3 test_totals.py
 Recorded RCP-1 in change 5
-0 passed, 1 failed, 0 skipped on 09ebb02b95f0b96b6fee4738e72435d426eccf83
+0 passed, 1 failed, 0 skipped on 58cb0bb61305de2c22f8e8f7da967275c07edc8f
 ```
 
 `totals.py`:
@@ -142,7 +142,7 @@ def total(prices, refunds):
 ```console
 $ vt verify --report report.xml -- python3 test_totals.py
 Recorded RCP-2 in change 6
-1 passed, 0 failed, 0 skipped on 3737914f6bc59abbf1e449010d48a8e37aff3847
+1 passed, 0 failed, 0 skipped on 3a03f082e526eb3c8f91bfa3e820b6b627ef255a
 ```
 
 ```console
@@ -187,6 +187,13 @@ These are claims by earlier steps, not facts.
 
 Follow the skill proven-regression-test: read ~/VentureTrail/catalog/skills/proven-regression-test/SKILL.md
 
+### Scripts of this skill, tested here
+
+Run them through VentureTrail instead of directly: they get no network and see only the files you name. `tools show ID` lists options and examples.
+
+- `tools run proven-regression-test/red_green_evidence -- OPTIONS`: Says which of the three steps of a proven regression test are missing from your notes. Needs: A text file or typed notes with RED_BEFORE_FIX, GREEN_AFTER_FIX and RED_AFTER_REVERT.
+  - It only looks for the three words. It runs no test, does not check the order, and accepts a record that says a step was not done.
+
 ## Allowed
 
 read files, write files, run commands. Ask the person before anything else, and before sending, spending, publishing or deleting.
@@ -219,7 +226,7 @@ $ vt run done RUN-1 fix - <<'END'
  "summary": "Each refund is subtracted once.",
  "tests": {
   "command": "python3 test_totals.py",
-  "revision": "3737914f6bc59abbf1e449010d48a8e37aff3847",
+  "revision": "3a03f082e526eb3c8f91bfa3e820b6b627ef255a",
   "passed": 12,
   "failed": 0,
   "skipped": 0,
@@ -242,7 +249,7 @@ $ vt run done RUN-1 fix - <<'END'
  "summary": "Each refund is subtracted once.",
  "tests": {
   "command": "python3 test_totals.py",
-  "revision": "3737914f6bc59abbf1e449010d48a8e37aff3847",
+  "revision": "3a03f082e526eb3c8f91bfa3e820b6b627ef255a",
   "passed": 1,
   "failed": 0,
   "skipped": 0,

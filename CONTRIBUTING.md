@@ -16,7 +16,7 @@ For a change to the interface, also run the browser check in [docs/visual-qa.md]
 
 - **A test that failed before.** Fixes to stored data also need a test that opens a file written by the older version.
 - **One purpose per commit**, with a subject that says what changed for the user, and the reason in the body when it is not obvious.
-- **No new dependencies or background processes, and no network request that a person did not start.** Say so in an issue first if a feature cannot work without one.
+- **The core stays free of dependencies, and no network request or background process starts that a person did not start.** Something optional may use a program or package that is already installed, must say what is missing, and must leave the rest working. Say so in an issue first if a feature cannot work without one.
 - **Made-up data only.** Never real customers, results or keys, in tests, issues or screenshots. Build fake keys in tests from two pieces, because the release tool refuses files that seem to contain one.
 - **Plain words** in messages: what happened, and what to do now.
 
@@ -36,7 +36,7 @@ For everyone:
 2. Your own work goes in as `origin: "local"`. For someone else's, the license must be MIT, Apache-2.0 or BSD **for that folder**, also when the repository says so.
 3. Add a line to `catalog/selection.jsonl` with source, path, uses and three example requests in everyday words. Changes to the original go to `catalog/edits.jsonl` with a reason each.
 4. Run `python3 tools/build_catalog.py`, which copies the files from your checkout, adds the source note and records the hashes. Then `vt skills validate` and `vt skills test`.
-5. Read every file you add in full. Never run a script from another project to see what it does.
+5. Read every file you add in full. Never run a script from another project outside the fence. After reading it, add cases with results you worked out yourself to `catalog/samples`, run `vt tools test`, then `python3 tools/build_inventory.py`. A case that only repeats what the script printed proves nothing.
 
 Skills that imitate real people, get around spam filters or detection, collect data about private persons, or need a paid service without saying so are not accepted.
 

@@ -4,7 +4,7 @@ The aim is WCAG 2.2, level AA. This is a statement of what was built and checked
 
 ## What was checked
 
-`node tools/browser_check.js access` runs axe-core 4 with the rules for WCAG 2.0, 2.1 and 2.2 A and AA and its good practices, on 18 pages, a form with a mistake, the search, the preview of a change and the open menu, in light and dark, at 1440 and 390 pixels. On 30 December 2026 it found nothing in Chromium. Automatic checks find only part of all problems.
+`node tools/browser_check.js access` runs axe-core 4 with the rules for WCAG 2.0, 2.1 and 2.2 A and AA and its good practices, on 22 pages, a form with a mistake, the search, the preview of a change and the open menu, in light and dark, at 1440 and 390 pixels. On 30 December 2026 it found nothing in Chromium. Automatic checks find only part of all problems.
 
 The same command uses the keyboard: the first stop skips to the content, 45 stops in a row have a visible focus, a form takes the focus, keeps it and gives it back, and the menu on narrow screens opens, closes with Escape and cannot be reached while closed.
 

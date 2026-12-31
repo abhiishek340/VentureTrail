@@ -9,7 +9,7 @@
 | Runs with Python alone, offline | ● | ○ | ○ | ○ | ◐ | ◐ | ○ | ○ | ○ | ○ |
 | Changed fact reopens exactly what used it | ● | ○ | ? | ? | ○ | ? | ? | ○ | ○ | ? |
 | When a fact held, apart from when it was recorded | ● | ● | ? | ◐ | ◐ | ? | ? | ◐ | ● | ? |
-| Search by meaning | ○ | ● | ? | ○ | ○ | ? | ? | ● | ● | ? |
+| Search by meaning | ◐ | ● | ? | ○ | ○ | ? | ? | ● | ● | ? |
 | Contradictions shown for a person to settle | ● | ● | ? | ◐ | ◐ | ? | ? | ○ | ◐ | ? |
 | Erasing content for good | ● | ● | ? | ◐ | ◐ | ? | ? | ◐ | ◐ | ● |
 | Files named SKILL.md | 234 | 261 | 74 | 98 | 99 | 502 | 0 | 56 | 0 | 185 |
@@ -18,6 +18,6 @@
 | Approval bound to the exact text | ● | ? | ● | ? | ? | ? | ? | ? | ? | ● |
 | Interrupted outside action is not repeated silently | ● | ● | ? | ? | ? | ? | ○ | ? | ? | ? |
 | Limits on calls, repeats or money | ● | ◐ | ● | ? | ? | ? | ◐ | ? | ? | ◐ |
-| Runs tools and code by itself | ○ | ● | ● | ● | ◐ | ◐ | ● | ○ | ○ | ● |
+| Runs tools and code by itself | ◐ | ● | ● | ● | ◐ | ◐ | ● | ○ | ○ | ● |
 
 Many cells are open because each project was read for the questions it seemed likely to teach something about. They are not a point against anyone.
