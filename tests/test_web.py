@@ -9,7 +9,7 @@ from vtlib.server import FILES, WEB
 
 class WebFileTests(unittest.TestCase):
     def setUp(self):
-        self.page, self.style, *scripts = ((WEB/n).read_text(encoding="utf-8") for n in ("index.html", "style.css", "theme.js", "app.js", "work.js", "trail.js"))
+        self.page, self.style, *scripts = ((WEB/n).read_text(encoding="utf-8") for n in ("index.html", "style.css", "theme.js", "app.js", "work.js", "tools.js", "trail.js"))
         self.code = "".join(scripts)
 
     def colors(self, theme):
@@ -46,7 +46,7 @@ class WebFileTests(unittest.TestCase):
     def test_every_page_has_an_icon(self):
         views = re.search(r"const VIEWS = \[(.*?)\n\];", self.code, re.S).group(1)
         pages = re.findall(r'\["(\w+)", "[^"]+"\]', views)
-        self.assertEqual(len(pages), 14)
+        self.assertEqual(len(pages), 16)
         for name in pages:
             self.assertIn(f'<symbol id="i-{name}"', self.page)
 

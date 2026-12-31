@@ -366,6 +366,10 @@ summary ~ * { margin-top: var(--s2); }
 .sides h3 .count { color: var(--faint); margin-left: 6px; font-weight: 500; }
 .sides li + li { margin-top: var(--s2); }
 .gaps h3 { font-size: .875rem; }
+textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8125rem; }
+.tally { width: 100%; }
+.tally td { padding: var(--s2) 0; }
+.tally td + td { text-align: right; font-variant-numeric: tabular-nums; }
 .facts { border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); padding: var(--s2) var(--s5); display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); box-shadow: var(--shadow); }
 .facts dt, .facts dd { padding: 9px 0; overflow-wrap: anywhere; white-space: pre-line; }
 .facts dt { color: var(--soft); padding-right: var(--s4); font-size: .875rem; }

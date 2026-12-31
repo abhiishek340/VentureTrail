@@ -2,7 +2,7 @@
 import datetime as dt
 from pathlib import PurePath
 
-from . import api_work, evidence, graph, memory, model, portable, release, reports, runs, stages, views
+from . import api_tools, api_work, evidence, graph, memory, model, portable, release, reports, runs, stages, views
 from .engine import differences, links_of, title
 from .values import date, require
 
@@ -196,6 +196,6 @@ def review(project, body):
     return _saved(project.review(body["id"], body["reviewer"], body["verdict"], body["note"], body["code"], body.get("request")))
 
 
-READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export, **api_work.READS)
+READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export, **api_work.READS, **api_tools.READS)
 WRITES = dict(preview=preview, apply=apply, add=add, stage=stage, start=start, receipt=receipt, review=review,
-              **{"import": import_}, **api_work.WRITES)
+              **{"import": import_}, **api_work.WRITES, **api_tools.WRITES)

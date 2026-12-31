@@ -103,10 +103,11 @@ def _reviewed(tool):
         require(hashlib.sha256(one.read_bytes()).hexdigest() == entry.get("files", {}).get(name), f"{name} of {tool['skill']} is not the file that was reviewed, so it is not run. See: skills validate {tool['skill']}")
 
 
-def run(tool, args, files=None, stdin=None, timeout=TIME, keep=None):
+def run(tool, args, files=None, stdin=None, timeout=TIME, keep=None, outside=True):
     """Run one script. `files` are written to its working folder first, `keep` receives the files it made.
 
     An argument that names an existing file or folder outside becomes readable to the script, and only that.
+    With `outside` off, arguments are only text and the script sees nothing but `files`.
     """
     _reviewed(tool)
     script = str(Path(tool["path"]).resolve())
@@ -123,9 +124,9 @@ def run(tool, args, files=None, stdin=None, timeout=TIME, keep=None):
         readable, passed = [str(Path(script).parents[1])], []
         for arg in map(str, args):
             flag, sign, value = arg.partition("=") if arg.startswith("--") else ("", "", arg)
-            outside = Path(value).expanduser()
-            if value and len(value) < 1000 and (outside.is_absolute() or not (work/value).exists()) and outside.exists():
-                full = str(outside.resolve())
+            named = Path(value).expanduser()
+            if outside and value and len(value) < 1000 and (named.is_absolute() or not (work/value).exists()) and named.exists():
+                full = str(named.resolve())
                 readable.append(full)
                 arg = flag+sign+full
             passed.append(arg)

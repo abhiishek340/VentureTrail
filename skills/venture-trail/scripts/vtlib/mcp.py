@@ -8,7 +8,7 @@ import json
 import sqlite3
 import sys
 
-from . import __version__, api, catalog, memory, router, runs, views, workflows
+from . import __version__, api, catalog, memory, router, runs, tooling, views, workflows
 from .values import require
 
 VERSIONS = ("2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26")
@@ -28,6 +28,10 @@ TOOLS = {
     "today": ("What needs a person's decision now.", NOTHING),
     "plan": ("Match a request to a workflow or to skills. Starts nothing.", text_input("request", "What the person wants to achieve")),
     "skill": ("Read the instructions of one skill.", text_input("skill", "A skill id")),
+    "tools": ("List calculators and checkers by words. They run on this computer, without a network.", text_input("words", "Words to look for, or a skill id")),
+    "calculate": ("Run one calculator or checker on texts you give it. Saves nothing. Call it with args ['--help'] first.", dict(type="object", properties=dict(
+        tool=dict(type="string", description="An id from tools"), args=dict(type="array", items=dict(type="string"), description="Options, and names from files"),
+        files=dict(type="object", description="File names and their text")), required=["tool"], additionalProperties=False)),
     "runs": ("Where every step of every run stands.", NOTHING),
 }
 WRITE = {"add": ("Add one record. It can be undone, and it stays in the history.", dict(type="object", properties=dict(
@@ -52,6 +56,14 @@ def use(project, name, given):
         return workflows.compile_plan(given["request"], catalog.load(), workflows.load())
     if name == "skill":
         return runs.method(given["skill"], True)
+    if name == "tools":
+        wanted = given["words"].casefold().split()
+        return [{k: t[k] for k in ("id", "title", "about", "needs", "status", "problems")} for t in tooling.scripts().values()
+                if not t["helper"] and all(w in f"{t['id']} {t['title']} {t['about']} {t['needs']}".casefold() for w in wanted)][:40]
+    if name == "calculate":
+        files, args = given.get("files") or {}, given.get("args") or []
+        require(all(isinstance(v, str) for v in files.values()) and all(isinstance(a, str) for a in args), "Give the files and options as text")
+        return tooling.run(tooling.get(given["tool"]), args, files, outside=False)
     if name == "runs":
         return [runs.board(project, k) for k, r in project.rows().items() if r["type"] == "run" and r["op"] != "retract"]
     done = project.add(given["type"], given["data"], given.get("links") or [], reason="Added by an assistant over MCP")

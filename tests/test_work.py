@@ -167,7 +167,8 @@ class McpTests(ProjectCase):
 
     def test_every_reading_tool_answers_and_bad_input_is_an_error_not_a_crash(self):
         self.p.add("lesson", dict(statement="Call first", applies_to="sales", origin="stated", learned="2026-03-01"))
-        given = dict(recall=dict(question="What did we learn?"), search=dict(words="call"), show=dict(record="LES-1"), plan=dict(request="Fix a bug that crashes the login page"), skill=dict(skill="market-sizing"))
+        given = dict(recall=dict(question="What did we learn?"), search=dict(words="call"), show=dict(record="LES-1"), plan=dict(request="Fix a bug that crashes the login page"), skill=dict(skill="market-sizing"), tools=dict(words="sample size"),
+                     calculate=dict(tool="statistical-significance/hypothesis_tester", args=["--help"]))
         for name in mcp.TOOLS:
             result = self.call(name, **given.get(name, {}))["result"]
             self.assertFalse(result["isError"], (name, result))

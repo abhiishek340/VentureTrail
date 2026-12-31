@@ -5,7 +5,7 @@ const VIEWS = [
   ["Workspace", [["today", "Today"], ["ask", "Ask"], ["work", "Work"], ["goals", "Goals and tasks"]]],
   ["Knowledge", [["evidence", "Evidence"], ["support", "Claims"], ["memory", "Memory"], ["tests", "Tests"], ["figures", "Figures"]]],
   ["Delivery", [["release", "Release"], ["share", "Share"], ["history", "History"]]],
-  ["Tools", [["skills", "Skills"], ["connections", "Connections"]]],
+  ["Tools", [["skills", "Skills"], ["tools", "Calculators and checks"], ["connections", "Connections"], ["abilities", "What works"]]],
 ];
 const PLURALS = {company: "Companies", person: "People"};
 const PARENTS = {record: "evidence", run: "work"};
@@ -723,6 +723,8 @@ function frame() {
   const item = ([id, name]) => h("li", {}, h("a", {href: "#/" + id, "aria-current": id === current ? "page" : null}, id === current ? h("span", {class: "sign"}) : null, icon(id), h("span", {class: "name"}, name), id === "today" && urgent ? h("span", {class: "count", "aria-label": `${urgent} to decide`}, urgent) : null));
   $("nav").replaceChildren(...(state.project ? VIEWS.map(([group, items], n) => h("div", {}, h("p", {class: "group", id: `group-${n}`}, group), h("ul", {"aria-labelledby": `group-${n}`}, items.map(item)))) : []));
   $("search").hidden = $("search-small").hidden = !state.project;
+  const on = $("nav").querySelector("[aria-current]");
+  if (on) on.scrollIntoView({block: "nearest"});
   slideSign();
 }
 
@@ -750,7 +752,7 @@ let turn = 0;
 async function render(focus) {
   focus = focus === true;
   const mine = ++turn, main = $("main");
-  const [, view, id] = location.hash.split("/");
+  const [, view, ...rest] = location.hash.split("/"), id = rest.join("/") || undefined;  // The name of a tool has two parts.
   frame();
   const slow = setTimeout(() => { if (mine === turn) main.setAttribute("aria-busy", "true"); }, 200);
   let content;

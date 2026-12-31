@@ -46,6 +46,12 @@ class FenceTests(TempCase):
         self.assertEqual((got["code"], got["output"].strip()), (0, "private"))
         self.assertEqual(self.run_code("import sys\nprint(open(sys.argv[1].split('=')[1]).read())", [f"--in={secret}"])["output"].strip(), "private")
 
+    def test_the_browser_cannot_name_files(self):
+        secret = self.dir/"secret.txt"
+        secret.write_text("private", encoding="utf-8")
+        got = self.run_code("import sys\nprint(open(sys.argv[1]).read())", [str(secret)], outside=False)
+        self.assertNotIn("private", got["output"]+got["trouble"])
+
     def test_writes_only_in_its_folder(self):
         mine = self.dir/"mine.txt"
         mine.write_text("as it was", encoding="utf-8")
