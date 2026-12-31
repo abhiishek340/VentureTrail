@@ -325,6 +325,7 @@ def integrations(ctx):
     found = [dict(name="Files", reads=".txt, .md and .csv, JUnit and Jest reports, JSON exports", status="works offline", use="import FILE --observed DATE"),
              dict(name="GitHub", reads="titles, states and dates of issues and pull requests", status="works for public repositories"+(", and with your token" if os.environ.get("GITHUB_TOKEN") else ""), use="integrations github OWNER/NAME"),
              dict(name="Watch", reads="public feeds, pages, prices, Hacker News, GitHub, Bluesky, Mastodon and arXiv", status="works without a key. Search needs BRAVE_API_KEY or TAVILY_API_KEY", use="watch add KIND TARGET"),
+             dict(name="Connections", reads="GitHub, a browser, Jira, mail, notes and more, through servers that others maintain", status="add one first, then accept its tools", use="connect presets"),
              dict(name="MCP", reads="lets an assistant read this project", status="works offline", use="mcp")]
     found += [dict(name=k, reads="nothing. It answers steps of a run", status="found, not tested until you use it" if ok else "not set up", use=f"run auto RUN --with {k}") for k, ok in ready.items()]
     print(json.dumps(found, indent=2) if ctx.args.json else "\n".join(f"{f['name'].ljust(10)} {f['status']}\n{' '*11}Reads: {f['reads']}\n{' '*11}Use: {f['use']}" for f in found))
