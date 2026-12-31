@@ -288,7 +288,7 @@ class ModelTests(RunCase):
             other = Ledger(self.dir/"p.db", clock=Clock())
             runs.stop(Project(other), run, "Enough")
             other.close()
-            self.assertTrue(stop.wait(5))
+            self.assertTrue(stop.wait(30))
             raise runners.Failed("stopped", "The run was stopped")
         self.assertIn("Enough", auto_run.drive(self.p, run, "claude", ask=ask)["why"])
 

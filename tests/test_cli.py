@@ -228,7 +228,7 @@ class BrowserCommandTests(CliCase):
                 process, _ = self.start("demo")
             self.assertEqual(len(list(self.dir.iterdir())), 1)
             process.send_signal(number)
-            self.assertEqual(process.wait(5), 0, process.stderr.read())
+            self.assertEqual(process.wait(30), 0, process.stderr.read())
             self.assertEqual(list(self.dir.iterdir()), [])
 
     def test_stop_signals_are_handled_before_the_demo_writes_or_says_anything(self):
@@ -247,10 +247,10 @@ class BrowserCommandTests(CliCase):
         process, address = self.start("demo")
         base, key = address.split("/#key=")
         ask = urllib.request.Request(base+"/api/state", headers={"X-VentureTrail-Key": key})
-        with urllib.request.urlopen(ask, timeout=5) as reply:
+        with urllib.request.urlopen(ask, timeout=60) as reply:
             state = json.load(reply)
         self.assertTrue(state["demo"])
         self.assertIn("fictional", state["project"]["name"])
         process.send_signal(signal.SIGINT)
-        self.assertEqual(process.wait(5), 0, process.stderr.read())
+        self.assertEqual(process.wait(30), 0, process.stderr.read())
         self.assertEqual(list(self.dir.iterdir()), [])

@@ -20,7 +20,7 @@ class ServerCase(TempCase):
         self.addCleanup(self.server.shutdown)
 
     def ask(self, path, body=None, key=True, method=None, raw=None, **headers):
-        link = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        link = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=60)  # Only ends a hang. A busy computer may need long to read every skill.
         self.addCleanup(link.close)
         headers = {k.replace("_", "-"): v for k, v in headers.items()}
         if key:

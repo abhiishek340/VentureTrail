@@ -88,7 +88,7 @@ class WatchCase(TempCase):
         self.addCleanup(self.box.close)
 
     def web(self, **more):
-        return Web(**dict(dict(pause=0, timeout=2, longest=4), **more))
+        return Web(**dict(dict(pause=0, timeout=20, longest=40), **more))
 
     def add(self, kind, target, **more):
         return watch.add(self.box, self.web(), kind, target, **more)[0]

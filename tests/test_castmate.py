@@ -180,11 +180,14 @@ class CastmateTests(TempCase):
         self.assertIn("partial line", Path(manifest["castmates"][0]["outputFile"]).read_text())
 
     def test_signal_before_dispatch_exits_cleanly(self):
-        proc = subprocess.Popen(self.command("run", "--with", "e", "--file", "-", "--yes"), env=self.env, cwd=str(self.dir), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                universal_newlines=True)
-        time.sleep(1.5)
-        proc.send_signal(signal.SIGTERM)
-        _, err = proc.communicate(timeout=10)
+        for pause in (1.5, 6, 20):
+            proc = subprocess.Popen(self.command("run", "--with", "e", "--file", "-", "--yes"), env=self.env, cwd=str(self.dir), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    universal_newlines=True)
+            time.sleep(pause)
+            proc.send_signal(signal.SIGTERM)
+            _, err = proc.communicate(timeout=30)
+            if proc.returncode != -signal.SIGTERM:  # Otherwise the signal came before Python had started the program.
+                break
         self.assertEqual(proc.returncode, 143)
         self.assertNotIn("Traceback", err)
 

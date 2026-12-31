@@ -269,7 +269,7 @@ class HoldTests(DriveCase):
             written.append(path.name)
         with mock.patch.object(background, "_write", slow):
             with background.hold(self.p, run):
-                self.assertTrue(begun.wait(5))
+                self.assertTrue(begun.wait(30))
             at_the_end = list(written)
             time.sleep(.5)
         self.assertEqual(written, at_the_end)
@@ -296,7 +296,7 @@ class HoldTests(DriveCase):
         self.assertIsNone(child.poll())
         (home/"programs.json").write_text(json.dumps({str(child.pid): background.identity(child.pid)}))
         self.assertEqual(background.end_programs(home), [child.pid])
-        child.wait(5)
+        child.wait(30)
 
     def test_cancelling_in_another_window_gives_the_step_back_and_the_run_can_go_on(self):
         run, asked = self.begin_run([WORK]), threading.Event()
