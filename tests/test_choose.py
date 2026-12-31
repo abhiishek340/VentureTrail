@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from support import ROOT, TempCase
-from vtlib import catalog, choose, cli, router, runners
+from vtlib import catalog, choose, cli, router, runners, workflows
 
 sys.path.insert(0, str(ROOT/"evaluation"))
 import routing_heldout  # noqa: E402  pylint: disable=wrong-import-position,import-error
@@ -207,6 +207,25 @@ class CommandTests(TempCase):
             self.assertIn("Anthropic", err)
             self.vt("ask", "zxqv blorp", "--with", "claude", "--skill", "pitch-deck")
             self.assertEqual(len(ask.prompts), 1)
+
+    def test_a_model_may_pick_a_ready_made_plan_and_near_plans_are_offered(self):
+        flows = workflows.load()
+        ask = answer([("plan:validate-idea", .9), ("market-sizing", .6)])
+        found = choose.choose("zxqv blorp", SKILLS, flows, base=self.dir, runner="claude", ask=ask)
+        self.assertIn("Ready-made plans", ask.prompts[0])
+        self.assertEqual((found["workflow"]["id"], found["outcome"], [f["id"] for f in found["guesses"]]), ("validate-idea", "sure", ["market-sizing"]))
+        self.assertEqual(workflows.compile_plan("zxqv blorp", SKILLS, flows, found=found)["source"], "validate-idea")
+        found = choose.choose("zxqv blorp", SKILLS, flows, base=self.dir, runner="claude", ask=answer([("market-sizing", .9), ("plan:validate-idea", .6)]))
+        self.assertEqual((found["workflow"], found["near"]["id"], found["skills"][0]["id"]), (None, "validate-idea", "market-sizing"))
+        self.assertNotIn("Ready-made plans", choose.question(["x"], SKILLS))
+
+    def test_a_plan_is_found_with_the_subject_of_the_person_in_the_request(self):
+        flows = workflows.load()
+        self.assertEqual(set(json.loads((ROOT/"skills/venture-trail/scripts/vtlib/lexicon.json").read_text(encoding="utf-8"))["workflows"]), set(flows))
+        self.assertEqual(router.route("Is my idea for library reminders worth building?", SKILLS, flows)["workflow"]["id"], "validate-idea")
+        for request in ("Fix my bicycle", "Raise a puppy", "Plan a birthday party"):
+            found = router.route(request, SKILLS, flows)
+            self.assertEqual((found["workflow"], found.get("near")), (None, None), request)
 
     def test_feedback_can_be_given_listed_and_erased(self):
         self.vt("skills", "feedback", "Make a deck", "--right", "pitch-deck")

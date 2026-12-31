@@ -65,6 +65,8 @@ def ask(ctx):
     plan = workflows.compile_plan(request, skills, flows, a.workflow, a.skill, found)
     if not plan["plan"]:
         near = "".join(f"\n  {g['id'].ljust(30)} {skills[g['id']]['summary']}" for g in plan.get("guesses", ())[:3])
+        flow = plan.get("near")
+        near += f"\n  {flow['id'].ljust(30)} {flows[flow['id']]['summary']} (a ready-made plan: add --workflow {flow['id']})" if flow else ""
         ctx.say(f"{plan['note']}"+(f"\nLoosely related, these are guesses:{near}" if near else "")+"\nNothing was started.", dict(kind="none", **plan))
         return 1
     calls = sum(not s.get("auto") for s in plan["plan"])
@@ -74,7 +76,9 @@ def ask(ctx):
         ctx.say(f"Started {result.record}.\n\n{board_text(runs.board(ctx.project, result.record))}", dict(kind="run", run=result.record, plan=plan))
         return None
     out = [f"Plan ({'workflow '+plan['source'] if plan['workflow'] else 'put together from skills'}):", plan_text(plan["plan"])]
-    if plan["workflow"] and plan["workflow"].get("because"):
+    if plan["workflow"] and plan["workflow"].get("reason"):
+        out.append(f"Chosen because: {plan['workflow']['reason']}")
+    elif plan["workflow"] and plan["workflow"].get("because"):
         out.append("Chosen because of these words: "+", ".join(plan["workflow"]["because"]))
     elif plan["skills"]:
         out += [f"{f['id']}: {f['reason']}" if f.get("reason") else f"{f['id']} matched {', '.join(f['because'])}" for f in plan["skills"][:3]]

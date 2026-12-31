@@ -65,6 +65,8 @@ What to keep in mind:
 
 `python3 evaluation/routing_heldout.py` gives these numbers, with `--embed` or `--with` for the others and `--on exam` for the reworded set. `python3 evaluation/routing.py --hard` has 28 more cases: offline finds 8 of 16 where one detail decides between neighbours (10 in version 1.2.0), 1 of 6 vague ones and 4.8 of 6 with several wishes. Haiku had 16, 5 and 6.
 
+**Ready-made plans** are found less often than skills. Of 20 fresh requests that a plan fits, `ask` offline took the right plan for 8 (6 in version 1.2.0) and offered it as a guess for 2 more. Claude Haiku took it for 12, and for the other 8 a single skill that also fits. Neither started a wrong plan in 30 requests. `python3 evaluation/plans.py` repeats this.
+
 ## Replay of corrections
 
 `python3 evaluation/replay.py` applies twelve changes to the fictional project in `examples/pilot.json`, once with the engine this project started from and once with the current engine. For each change, the stages that need another look were listed by hand before the first run. The rule: a stage needs another look when one of its own sentences or numbers would be wrong or unsupported after the change.

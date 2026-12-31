@@ -84,7 +84,7 @@ def lexicon():
         for phrase in listed:
             stems = tuple(stem(w) for w in plain(phrase))
             phrases[stems[0]].append((stems, concept))
-    return dict(phrases=dict(phrases), skills=given["skills"])
+    return dict(phrases=dict(phrases), skills={**given["skills"], **{f"workflow {k}": w for k, w in given["workflows"].items()}})
 
 
 def concepts(text):
@@ -139,6 +139,7 @@ ARMS = dict(words=1.0, concepts=1.0, sayings=1.6, pieces=.7, meaning=4.0)
 # FIT turns the signs of a match into the chance that it is right. "meaning" is used when vectors take part.
 RANK = dict(offline=[1.59, 2.67, 1.52, 1.12, 1.04], meaning=[3.3, 1.8, 1.1, .35, .35, 4.3])
 FIT = dict(offline=[-3.76, .39, .54, 1.7, -.52, 1.74, .6, .57, -1.25, -.93, 1.69], meaning=[-3.66, -.28, .3, 1.92, 0, 2.71, .5, .77, -1.3, -.98, .9, 1.55])
+PLAN = .35  # From here a workflow that ranks before every skill is sure. There are few of them and a person reads the plan before it starts. Set on 28 requests of our own.
 SURE, PART, MAYBE = .55, .7, .2  # PART is for one part of a request, because every part is another chance to be wrong. On the tuning cases about 7 in 10 sure matches were right.
 
 
@@ -340,7 +341,7 @@ ASSISTANT = "An assistant can choose from `skills list --brief` and pass its cho
 def route(request, skills, workflows=None, limit=6, meaning=None, lift=None):
     """Choose skills, and a workflow when one covers the request. Says when nothing fits or two fit equally.
 
-    `outcome` is sure (see skills), maybe (see guesses, at most three) or nothing. `meaning` is a function that gives
+    `outcome` is sure (see skills), maybe (see guesses, at most three, and `near` for a workflow) or nothing. `meaning` is a function that gives
     similarities by id for a text, `lift` a small push by id, both from choose.py.
     """
     asked = read(request)
@@ -365,11 +366,12 @@ def route(request, skills, workflows=None, limit=6, meaning=None, lift=None):
                 elif found["chance"] >= MAYBE:
                     partly.append(dict(found, part=part))
     listed = sorted(chosen.values(), key=lambda f: (-f["score"], f["id"]))[:limit]
-    flow = next((dict(f, id=f["id"][9:]) for f in everything if f["id"] in flows and f["sure"]), None)
+    flow = next((dict(f, id=f["id"][9:]) for n, f in enumerate(everything) if f["id"] in flows and (f["sure"] or (not n and f["chance"] >= PLAN and len(f["because"]) > 1))), None)
     likely_ = [dict(f, part="whole request") for f in ranked if f["id"] not in chosen and f["chance"] >= MAYBE/2][:3] if ranked and (listed or ranked[0]["chance"] >= MAYBE) else []
     guesses = list({f["id"]: f for f in sorted(partly, key=lambda f: -f["chance"])+likely_ if f["id"] not in chosen}.values())[:3] if len(partly) > 1 else likely_
+    near = next((dict(id=f["id"][9:], chance=f["chance"]) for f in everything[:3] if f["id"] in flows and f["chance"] >= MAYBE), None) if not flow else None
     if not listed and not flow:
-        return dict(asked, skills=[], workflow=None, verdict="not sure", outcome="maybe" if guesses else "nothing", guesses=guesses, note=f"{MAYBE_NOTE if guesses else NOTHING_NOTE} {ASSISTANT}")
+        return dict(asked, near=near, skills=[], workflow=None, verdict="not sure", outcome="maybe" if guesses or near else "nothing", guesses=guesses, note=f"{MAYBE_NOTE if guesses or near else NOTHING_NOTE} {ASSISTANT}")
     clear = len(whole) < 2 or whole[0]["score"] >= CLEAR*whole[1]["score"]
     verdict = "clear" if clear else "several fit"
     missing = [i for i in skills[listed[0]["id"]].get("inputs", ()) if not set(words(i)) & set(words(request))] if listed else []
