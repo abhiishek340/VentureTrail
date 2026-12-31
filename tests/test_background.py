@@ -258,6 +258,23 @@ class HoldTests(DriveCase):
                 self.drive(run)
         self.assertEqual(self.drive(run)["view"]["state"], "finished")
 
+    def test_no_sign_of_life_is_written_after_the_run_was_let_go(self):
+        run, begun, written, write = self.begin_run([WORK]), threading.Event(), [], background._write
+
+        def slow(path, data):
+            if path.name == "alive.json":
+                begun.set()
+                time.sleep(.3)
+            write(path, data)
+            written.append(path.name)
+        with mock.patch.object(background, "_write", slow):
+            with background.hold(self.p, run):
+                self.assertTrue(begun.wait(5))
+            at_the_end = list(written)
+            time.sleep(.5)
+        self.assertEqual(written, at_the_end)
+        self.assertEqual(written[-1], "holder.json")
+
     def test_after_a_crash_the_step_is_given_back_at_once(self):
         run = self.begin_run([WORK])
         home = background.folder(self.p, run)
@@ -371,6 +388,7 @@ print(json.dumps(dict(type='result', result={answer!r}, total_cost_usd=.01, usag
         self.assertNotEqual(self.states(self.run_)["work"], "done")
         self.until(lambda: self.states(self.run_)["work"] == "done")
         self.until(lambda: not background.look(self.p, self.run_)["working"])
+        self.until(lambda: "ended: " in background.look(self.p, self.run_)["lines"][-1])  # Written just after it let go.
         shown = self.vt("run", "watch", self.run_).stdout
         self.assertIn("ended: finished", shown)
         self.assertIn("Nobody is working on it", shown)

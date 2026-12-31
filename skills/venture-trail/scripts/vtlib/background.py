@@ -126,11 +126,13 @@ def hold(project, run, kind="terminal", token=None):
             free_steps(project, run, before)
         me = dict(pid=os.getpid(), started=identity(os.getpid()), token=held.token, kind=kind, begun=project.ledger.clock().isoformat(), ended=None)
         _write(home/"holder.json", me)
-        threading.Thread(target=_beat, args=(home, quit_), daemon=True).start()
+        beat = threading.Thread(target=_beat, args=(home, quit_), daemon=True)
+        beat.start()
         try:
             yield held
         finally:
             quit_.set()
+            beat.join()  # So that nothing is written here after the lock is gone.
             _write(home/"holder.json", dict(me, ended=project.ledger.clock().isoformat()))
     finally:
         os.close(lock)  # Lets go of the lock.
