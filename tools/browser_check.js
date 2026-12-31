@@ -283,7 +283,9 @@ async function pictures(browser, folder) {
       const judge = await context.newPage();
       for (const route of PAGES) {
         await open(page, route);
-        const file = path.join(folder, `${colorScheme}-${width}-${route.replace("/", "-")}.png`), now = await page.screenshot({fullPage: true});
+        const file = path.join(folder, `${colorScheme}-${width}-${route.replaceAll("/", "-")}.png`);
+        /* A picture has a largest size. A page with a very long list shows only its first window. */
+        const fits = await page.evaluate(() => document.documentElement.scrollHeight < 7000), now = await page.screenshot({fullPage: fits});
         if (!fs.existsSync(file)) { fs.writeFileSync(file, now); saved += 1; continue; }
         const share = await judge.evaluate(async (pair) => {
           const [a, b] = await Promise.all(pair.map(async (data) => { const i = new Image(); i.src = "data:image/png;base64," + data; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); }));

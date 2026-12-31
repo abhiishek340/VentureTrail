@@ -12,7 +12,7 @@ NODE_PATH=/tmp/vt-browser/node_modules VT_BROWSER="/Applications/Google Chrome.a
 | `layout` | 22 pages at 23 sizes from 320 x 568 to 2560 x 1440, and 6 pages with very long names: nothing sticks out, is cut off or too small, no names touch on the map | No problem. Chromium for 1.3.0, also WebKit for 1.2.0 |
 | `journey` | 52 uses of every page and form, then the theme across two starts | All pass. Chromium for 1.3.0, also WebKit for the 46 of 1.2.0 |
 | `access` | axe-core and keyboard, see [Accessibility](accessibility.md) | No problem in Chromium |
-| `pictures DIR` | Saves 54 full-page pictures in an empty folder. The next time it compares and reports pages where more than 0.2% of the points differ | Two runs in a row were the same |
+| `pictures DIR` | Saves 66 pictures in an empty folder, of the full page unless it is very long. The next time it compares and reports pages where more than 0.2% of the points differ | Two runs in a row were the same |
 
 Pictures are not in the repository: fonts differ between systems and the demo follows the calendar. Save them before a change and compare after it, on the same day.
 
@@ -23,7 +23,7 @@ WebKit is the engine of Safari, in the build that Playwright provides. Safari it
 A check does not see that something is ugly. Look at these after a change, in both themes:
 
 - Today when all is well, after leaving out the duplicate order (row 3 of DAT-1), and in a new project.
-- Today at 1470 x 801, a laptop with the bars of the browser: all 14 pages are in view in the menu.
+- Today at 1470 x 801, a laptop with the bars of the browser: all 17 pages can be reached in the menu, the last ones after scrolling it.
 - The preview of a change, and a form with an empty field that is needed.
 - A step that can start and one that waits for a decision, in Work.
 
