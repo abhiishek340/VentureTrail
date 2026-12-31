@@ -10,7 +10,15 @@ from pathlib import Path
 from . import finance
 from .values import is_text, require
 
-ROLES = {}
+
+class Table(dict):
+    """The working roles. A council's places are found by name too, but are not listed, because only a council hands them out."""
+
+    def __missing__(self, key):
+        return COUNCIL[key]
+
+
+ROLES, COUNCIL = Table(), {}
 EFFORT = ("low", "medium", "high")
 
 # Output field kinds and how to fill them. The same text goes to people and models.
@@ -30,6 +38,10 @@ KINDS = {
     "checked": 'a list of {"claim": "...", "verdict": "supported, contradicted or not found", "basis": "record id, address or file"}',
     "draft": "the full text, ready to edit. Nothing is sent or published",
     "queries": "a list of searches made, including those that found nothing",
+    "stances": 'a list with one entry for every point listed under Points to answer: {"point": "its id", "stance": "agree, partly or disagree", "why": "...", "would_change": "what evidence would change your mind"}',
+    "agreed": 'a list of {"text": "...", "points": ["ids that nobody disputes"]}. Empty if there are none',
+    "open": 'a list of {"text": "both sides, fairly", "points": ["ids"], "settled_by": "what evidence would settle it"} that together name every disputed point',
+    "minority": 'a list of {"text": "the view and its best reason, unsoftened", "points": ["ids"]} that together name every minority point',
 }
 
 
@@ -77,11 +89,19 @@ role("project-manager", "Project Manager", "Turn the outcome into owned tasks wi
 role("knowledge-curator", "Knowledge Curator", "Pick out what is worth remembering: facts, choices and lessons, each with where it came from.",
      "results memory", "", remember="points", outdated="list")
 
+# Places in a council. They see each other's positions as letters only, see council.py.
+COUNCIL["council-opening"] = dict(id="council-opening", name="Council member", job="Answer the question on your own, from the one side you are given.", sees=("goal", "limits", "memory"), may=(),
+                                  gives=dict(position="text", points="points", weakest="text", would_change="text", summary="text"))
+COUNCIL["council-reply"] = dict(id="council-reply", name="Council member, second round", job="Answer the points of the others one by one, then say where you stand now.", sees=("goal", "limits", "results"), may=(),
+                                gives=dict(stances="stances", position="text", moved_by="text", summary="text"))
+COUNCIL["council-summary"] = dict(id="council-summary", name="Council summary", job="Write down what is agreed, what is disputed and the minority view. Do not decide by counting.", sees=("goal", "limits", "results"),
+                                  may=(), gives=dict(agreement="agreed", disagreements="open", minority="minority", unknowns="list", next_action="text", summary="text"))
+
 REVIEWERS = ("independent-reviewer", "critical-challenger", "evidence-verifier", "qa-engineer")
 
 
 def contract(key):
-    require(key in ROLES, f"No role {key!r}. Use one of: {', '.join(ROLES)}")
+    require(key in ROLES or key in COUNCIL, f"No role {key!r}. Use one of: {', '.join(ROLES)}")
     return ROLES[key]
 
 
@@ -98,19 +118,25 @@ def example(key):
 
 # Checking an answer --------------------------------------------------------------
 
-def check(key, answer, rows, states, base=None, objections=(), day=None):
-    """Problems with an answer, as plain sentences. An empty list means it can be recorded."""
+def check(key, answer, rows, states, base=None, objections=(), day=None, council=None):
+    """Problems with an answer, as plain sentences. An empty list means it can be recorded.
+
+    `council` tells a council's places which points they have to answer, see council.duties.
+    """
     gives = contract(key)["gives"]
     if not isinstance(answer, dict):
         return ["The answer has to be a JSON object with the fields that were asked for"]
     out = [f"{name} is missing" for name in gives if name not in answer]
     out += [f"{name} was not asked for" for name in answer if name not in gives]
-    place = dict(rows=rows, states=states, base=base, objections=objections, day=day)
+    place = dict(rows=rows, states=states, base=base, objections=objections, day=day, council=council or {})
     for name, kind in gives.items():
         if name in answer:
             out += CHECKS[kind](name, answer[name], place)
     if answer.get("judgement") == "pass" and any(o.get("severity", 0) >= 4 for o in answer.get("problems", ()) if isinstance(o, dict)):
         out.append("judgement is pass although a serious problem is listed")
+    if key == "council-summary" and not out:
+        from . import council as rules  # pylint: disable=import-outside-toplevel
+        out += ["Do not argue with how many agree. Say what each side rests on"] if rules.counts_heads(answer) else []
     tests = answer.get("tests")
     if answer.get("judgement") == "pass" and isinstance(tests, dict) and tests.get("failed"):
         out.append("judgement is pass although tests failed")
@@ -256,10 +282,33 @@ def _checked(name, v, place):
     return out
 
 
+def _stances(name, v, place):
+    wrong = _items(name, v, ("point", "why", "would_change"))
+    if wrong:
+        return wrong
+    asked, given = place["council"].get("answer", ()), [x["point"] for x in v]
+    out = [f"Point {p} is not answered" for p in asked if p not in given]+[f"{name} names {p}, which is not a point to answer" for p in given if p not in asked]
+    out += [f"{name} answers {p} twice" for p in sorted({p for p in given if given.count(p) > 1})]
+    return out+[f"{name} {n} must be one of: agree, partly, disagree" for n, x in enumerate(v, 1) if x.get("stance") not in ("agree", "partly", "disagree")]
+
+
+def _groups(duty, *fields):
+    """A list whose entries name points of a council. `duty` says which points they must, or may only, name."""
+    def look(name, v, place):
+        wrong = _items(name, v, ("text", *fields))
+        if wrong or not all(isinstance(x.get("points"), list) and x["points"] and all(isinstance(p, str) for p in x["points"]) for x in v):
+            return wrong or [f"Each entry of {name} must name the points it is about"]
+        named, points = [p for x in v for p in x["points"]], place["council"].get(duty, ())
+        out = [f"{name} names {p}, which is {'disputed or unknown' if duty == 'agreed' else 'not one of its points'}" for p in dict.fromkeys(named) if p not in points]
+        return out+([] if duty == "agreed" else [f"{name} leaves out {p}" for p in points if p not in named])
+    return look
+
+
 def _choice(*allowed):
     return lambda name, v, place: [] if v in allowed else [f"{name} must be one of: {', '.join(allowed)}"]
 
 
 CHECKS = dict(text=_text, draft=_text, list=_texts, queries=_texts, points=_points, options=_options, objections=_objections, answers=_answers, sums=_sums, tests=_tests, files=_files,
               tasks=lambda name, v, place: _items(name, v, ("title", "acceptance", "owner")) or ([] if v else [f"{name} is empty"]), checked=_checked,
+              stances=_stances, agreed=_groups("agreed"), open=_groups("open", "settled_by"), minority=_groups("minority"),
               verdict=_choice("go", "wait", "stop"), judgement=_choice("pass", "fail", "unverified"))

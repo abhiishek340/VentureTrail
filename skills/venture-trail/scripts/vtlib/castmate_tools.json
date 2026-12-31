@@ -1,0 +1,412 @@
+{
+ "_source": {
+  "repository": "https://github.com/coreyhaines31/makerskills",
+  "commit": "d1ca17e61d017b2c68570e7b5261546efcda88d2",
+  "files": [
+   "skills/castmate/references/tools.json",
+   "skills/castmate/references/gemini-readonly-policy.toml",
+   "skills/castmate/references/amp-readonly-settings.json"
+  ],
+  "copyright": "Copyright (c) 2026 Corey Haines",
+  "license": "MIT, see THIRD_PARTY.md",
+  "changed": "Changed for VentureTrail: no write modes, Claude Code gets no tools unless a folder is named and then no web tools, and each tool says where text goes"
+ },
+ "tools": {
+  "claude": {
+   "name": "Claude Code",
+   "binary": "claude",
+   "install": "https://docs.anthropic.com/en/docs/claude-code",
+   "verified": true,
+   "args": [
+    "-p",
+    "--output-format",
+    "text"
+   ],
+   "prompt": "stdin",
+   "model": [
+    "--model",
+    "{model}"
+   ],
+   "effort": [
+    "--effort",
+    "{effort}"
+   ],
+   "readOnly": {
+    "level": "enforced",
+    "args": [
+     "--tools",
+     "Read,Glob,Grep",
+     "--allowedTools",
+     "Read,Glob,Grep",
+     "--strict-mcp-config",
+     "--safe-mode",
+     "--setting-sources",
+     "user",
+     "--permission-prompts",
+     "none",
+     "--no-session-persistence"
+    ]
+   },
+   "setup": "claude-code",
+   "sendsTo": "Anthropic",
+   "closed": {
+    "level": "enforced",
+    "args": [
+     "--tools",
+     "",
+     "--strict-mcp-config",
+     "--safe-mode",
+     "--setting-sources",
+     "user",
+     "--permission-prompts",
+     "none",
+     "--no-session-persistence"
+    ]
+   }
+  },
+  "codex": {
+   "name": "OpenAI Codex",
+   "binary": "codex",
+   "install": "https://github.com/openai/codex",
+   "verified": true,
+   "args": [
+    "exec",
+    "--skip-git-repo-check",
+    "-o",
+    "{last_message}"
+   ],
+   "argsAfter": [
+    "-"
+   ],
+   "prompt": "stdin",
+   "output": "last_message",
+   "model": [
+    "-m",
+    "{model}"
+   ],
+   "effort": [
+    "-c",
+    "model_reasoning_effort={effort}"
+   ],
+   "readOnly": {
+    "level": "enforced",
+    "args": [
+     "--sandbox",
+     "read-only",
+     "--ignore-user-config",
+     "-c",
+     "features.apps=false"
+    ]
+   },
+   "setup": "codex",
+   "sendsTo": "OpenAI"
+  },
+  "gemini": {
+   "name": "Gemini CLI",
+   "binary": "gemini",
+   "install": "https://github.com/google-gemini/gemini-cli",
+   "verified": true,
+   "args": [
+    "-p",
+    "",
+    "--output-format",
+    "text",
+    "--skip-trust"
+   ],
+   "prompt": "stdin",
+   "promptSuffix": "\n\nIMPORTANT: Do not narrate your tool usage, internal planning, or chain of thought. Start your response directly with your analysis.",
+   "model": [
+    "-m",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "enforced",
+    "args": [
+     "--approval-mode",
+     "plan",
+     "--admin-policy",
+     "{refs}/gemini-readonly-policy.toml",
+     "--allowed-mcp-server-names",
+     "castmate-none"
+    ]
+   },
+   "setup": "gemini-cli",
+   "sendsTo": "Google"
+  },
+  "amp": {
+   "name": "Amp CLI",
+   "binary": "amp",
+   "install": "https://ampcode.com",
+   "verified": false,
+   "args": [
+    "-x"
+   ],
+   "prompt": "stdin",
+   "model": [
+    "-m",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "best-effort",
+    "args": [
+     "--settings-file",
+     "{refs}/amp-readonly-settings.json"
+    ]
+   },
+   "setup": "other-clis",
+   "sendsTo": "Amp (Sourcegraph)"
+  },
+  "opencode": {
+   "name": "OpenCode",
+   "binary": "opencode",
+   "install": "https://opencode.ai/docs/",
+   "verified": false,
+   "args": [
+    "run",
+    "--archived"
+   ],
+   "argsAfter": [
+    "{prompt}"
+   ],
+   "prompt": "arg",
+   "model": [
+    "--model",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "best-effort",
+    "args": [
+     "--agent",
+     "plan"
+    ],
+    "env": {
+     "OPENCODE_PERMISSION": "{\"*\":\"deny\",\"bash\":\"deny\",\"edit\":\"deny\",\"read\":{\"*\":\"allow\",\"*.env\":\"deny\",\"*.env.*\":\"deny\",\"*.env.example\":\"allow\"},\"glob\":\"allow\",\"grep\":\"allow\",\"list\":\"allow\",\"webfetch\":\"allow\",\"websearch\":\"allow\",\"codesearch\":\"allow\",\"lsp\":\"allow\"}"
+    }
+   },
+   "setup": "other-clis",
+   "sendsTo": "the provider set up in OpenCode"
+  },
+  "cursor": {
+   "name": "Cursor Agent",
+   "binary": "cursor-agent",
+   "install": "https://cursor.com/cli",
+   "verified": false,
+   "args": [
+    "-p",
+    "--output-format",
+    "text"
+   ],
+   "argsAfter": [
+    "{prompt}"
+   ],
+   "prompt": "arg",
+   "model": [
+    "--model",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "best-effort",
+    "args": [
+     "--mode",
+     "ask"
+    ]
+   },
+   "setup": "other-clis",
+   "sendsTo": "Cursor"
+  },
+  "kiro": {
+   "name": "Kiro CLI",
+   "binary": "kiro-cli",
+   "install": "https://kiro.dev/docs/cli/",
+   "verified": false,
+   "args": [
+    "chat",
+    "--no-interactive",
+    "--wrap",
+    "never"
+   ],
+   "prompt": "stdin",
+   "model": [
+    "--model",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "best-effort",
+    "args": [
+     "--trust-tools",
+     "fs_read,fs_list,fs_search,web_search,web_fetch"
+    ]
+   },
+   "setup": "other-clis",
+   "sendsTo": "Amazon (Kiro)"
+  },
+  "antigravity": {
+   "name": "Antigravity CLI",
+   "binary": "agy",
+   "install": "https://antigravity.google/docs/cli/install",
+   "verified": true,
+   "args": [
+    "--add-dir",
+    "{cwd}",
+    "--print-timeout",
+    "{timeout_plus}s"
+   ],
+   "argsAfter": [
+    "-p",
+    "{prompt}"
+   ],
+   "prompt": "arg",
+   "model": [
+    "--model",
+    "{model}"
+   ],
+   "readOnly": {
+    "level": "best-effort",
+    "args": [
+     "--mode",
+     "plan",
+     "--sandbox"
+    ]
+   },
+   "effort": [
+    "--effort",
+    "{effort}"
+   ],
+   "promptSuffix": "\n\nIMPORTANT: Shell commands are unavailable in this session and any attempt ends the run with no answer. Use only file read and search tools. If the task needs a command, say so in your answer instead of running it.",
+   "setup": "antigravity",
+   "sendsTo": "Google"
+  }
+ },
+ "castmates": {
+  "fable": {
+   "tool": "claude",
+   "model": "fable",
+   "note": "Claude Fable 5"
+  },
+  "fable-high": {
+   "tool": "claude",
+   "model": "fable",
+   "effort": "high",
+   "note": "Claude Fable 5, high effort"
+  },
+  "opus": {
+   "tool": "claude",
+   "model": "opus",
+   "note": "Claude Opus, latest"
+  },
+  "sonnet": {
+   "tool": "claude",
+   "model": "sonnet",
+   "note": "Claude Sonnet, latest"
+  },
+  "haiku": {
+   "tool": "claude",
+   "model": "haiku",
+   "note": "Claude Haiku, latest (fast, cheap)"
+  },
+  "codex": {
+   "tool": "codex",
+   "note": "Codex CLI default model"
+  },
+  "codex-sol-high": {
+   "tool": "codex",
+   "model": "gpt-5.6-sol",
+   "effort": "high",
+   "note": "GPT-5.6 Sol, high reasoning"
+  },
+  "codex-sol-xhigh": {
+   "tool": "codex",
+   "model": "gpt-5.6-sol",
+   "effort": "xhigh",
+   "note": "GPT-5.6 Sol, xhigh reasoning"
+  },
+  "codex-sol-medium": {
+   "tool": "codex",
+   "model": "gpt-5.6-sol",
+   "effort": "medium",
+   "note": "GPT-5.6 Sol, medium reasoning"
+  },
+  "codex-terra": {
+   "tool": "codex",
+   "model": "gpt-5.6-terra",
+   "note": "GPT-5.6 Terra"
+  },
+  "codex-luna": {
+   "tool": "codex",
+   "model": "gpt-5.6-luna",
+   "note": "GPT-5.6 Luna (fast)"
+  },
+  "gemini-pro": {
+   "tool": "gemini",
+   "model": "gemini-3.1-pro-preview",
+   "note": "Gemini 3.1 Pro"
+  },
+  "gemini-flash": {
+   "tool": "gemini",
+   "model": "gemini-3-flash-preview",
+   "note": "Gemini 3 Flash"
+  },
+  "amp-smart": {
+   "tool": "amp",
+   "model": "smart",
+   "note": "Amp smart mode"
+  },
+  "opencode": {
+   "tool": "opencode",
+   "note": "OpenCode default model"
+  },
+  "grok": {
+   "tool": "opencode",
+   "model": "xai/grok-4.7",
+   "note": "Grok 4.7 via OpenCode (needs XAI_API_KEY)"
+  },
+  "cursor": {
+   "tool": "cursor",
+   "note": "Cursor Agent default model"
+  },
+  "kiro": {
+   "tool": "kiro",
+   "model": "auto",
+   "note": "Kiro auto model"
+  },
+  "antigravity": {
+   "tool": "antigravity",
+   "model": "gemini-3.8-flash-high",
+   "note": "Gemini 3.8 Flash (high) via Antigravity"
+  },
+  "gemini-argon": {
+   "tool": "gemini",
+   "model": "gemini-4-argon",
+   "note": "Gemini 4 Argon"
+  },
+  "codex-research": {
+   "tool": "codex",
+   "model": "gpt-5.6-sol",
+   "effort": "high",
+   "extraArgs": [
+    "-c",
+    "web_search=live"
+   ],
+   "note": "GPT-5.6 Sol with live web search"
+  }
+ },
+ "groups": {
+  "review": [
+   "fable-high",
+   "codex-sol-high"
+  ],
+  "wide": [
+   "fable-high",
+   "codex-sol-high",
+   "gemini-argon"
+  ]
+ },
+ "defaults": {
+  "timeout": 540,
+  "maxParallel": 4
+ },
+ "files": {
+  "gemini-readonly-policy.toml": "# castmate read-only policy for Gemini CLI, loaded with --admin-policy so it\n# outranks user and workspace rules. --approval-mode plan alone did not stop\n# write_file in headless testing (gemini 0.66.0).\n\n[[rule]]\ntoolName = \"write_file\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n\n[[rule]]\ntoolName = \"replace\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n\n[[rule]]\ntoolName = \"run_shell_command\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n\n[[rule]]\ntoolName = \"save_memory\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n\n[[rule]]\ntoolName = \"exit_plan_mode\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n\n[[rule]]\ntoolName = \"invoke_agent\"\ndecision = \"deny\"\npriority = 999\ndenyMessage = \"castmate: read-only run\"\n",
+  "amp-readonly-settings.json": "{\n  \"amp.tools.enable\": [\n    \"Read\",\n    \"Grep\",\n    \"glob\",\n    \"finder\",\n    \"librarian\",\n    \"look_at\",\n    \"oracle\",\n    \"read_web_page\",\n    \"read_mcp_resource\",\n    \"read_thread\",\n    \"find_thread\",\n    \"web_search\"\n  ]\n}\n"
+ }
+}

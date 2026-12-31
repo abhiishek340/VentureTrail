@@ -25,11 +25,17 @@ SYSTEM = ("You carry out one step of a larger piece of work. Reply with one JSON
 
 
 class Failed(Exception):
-    """A call that gave no usable answer. `kind` is missing, refused, timeout, stopped, limit, network, exit or unreadable."""
+    """A call that gave no usable answer. `kind` is missing, refused, timeout, stopped, limit, network, length, exit or unreadable.
+
+    Only limit (the provider is busy or a quota is used up), network and timeout can pass by waiting. See PASSING.
+    """
 
     def __init__(self, kind, message, usage=None):
         super().__init__(message)
         self.kind, self.usage = kind, usage
+
+
+PASSING = ("limit", "network", "timeout")
 
 
 class Reply:
@@ -51,18 +57,20 @@ def _command(args, prompt, timeout, stop, env=None):
                 child = subprocess.Popen(args, stdin=sent, stdout=out, stderr=err, cwd=home, env=env, **own)
             except OSError as error:
                 raise Failed("missing", f"{args[0]} could not be started: {error}") from None
-            end, why = time.monotonic()+timeout, None
+            end, why, note = time.monotonic()+timeout, None, getattr(stop, "child", lambda pid, running: None)
+            note(child.pid, True)  # Written down, so that a worker that dies does not leave this program running unseen.
             try:
                 while child.poll() is None:
                     if stop.is_set() or time.monotonic() > end or os.fstat(out.fileno()).st_size > MAX_OUTPUT:
-                        why = "stopped" if stop.is_set() else "timeout" if time.monotonic() > end else "limit"
+                        why = "stopped" if stop.is_set() else "timeout" if time.monotonic() > end else "length"
                         break
                     time.sleep(.05)
             finally:
                 if child.poll() is None:
                     _end(child)
+                note(child.pid, False)
             if why:
-                raise Failed(why, dict(stopped="The run was stopped", timeout=f"No answer within {timeout:g} seconds", limit="The answer was far too long")[why])
+                raise Failed(why, dict(stopped="The run was stopped", timeout=f"No answer within {timeout:g} seconds", length="The answer was far too long")[why])
             out.seek(0)
             err.seek(0)
             return child.returncode, out.read(MAX_OUTPUT).decode("utf-8", "replace"), err.read(20_000).decode("utf-8", "replace")
@@ -94,6 +102,14 @@ def _supports(program, *flags, sub=()):
     return path
 
 
+def _reason(text):
+    """What kind of failure a program describes in words. Anything unknown is "exit", which is not tried again by itself."""
+    for kind, words in (("limit", r"rate.?limit|usage limit|overloaded|too many requests|quota|\b(?:429|529)\b"), ("network", r"ECONN|ENOTFOUND|ETIMEDOUT|network error|connection (?:error|reset|refused)|could not resolve|\b50[234]\b")):
+        if re.search(words, text, re.I):
+            return kind
+    return "exit"
+
+
 def claude(prompt, model=None, timeout=300, usd=None, stop=None):
     path = _supports("claude", "--tools", "--output-format", "--no-session-persistence", "--strict-mcp-config", "--disable-slash-commands", "--max-budget-usd", "--safe-mode")
     args = [path, "-p", "--output-format", "json", "--tools", "", "--no-session-persistence", "--strict-mcp-config", "--disable-slash-commands", "--safe-mode", "--system-prompt", SYSTEM]
@@ -103,13 +119,13 @@ def claude(prompt, model=None, timeout=300, usd=None, stop=None):
     try:
         found = json.loads(out)
     except ValueError:
-        raise Failed("exit" if code else "unreadable", f"claude ended with code {code}: {(err or out).strip()[:300]}") from None
+        raise Failed(_reason(err or out) if code else "unreadable", f"claude ended with code {code}: {(err or out).strip()[:300]}") from None
     found = next((x for x in reversed(found) if isinstance(x, dict) and x.get("type") == "result"), {}) if isinstance(found, list) else found
     count, used = found.get("usage") or {}, found.get("modelUsage") or {}
     reply = Reply(found.get("result") or "", model or ", ".join(used) or "claude", sum(count.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
                   count.get("output_tokens"), found.get("total_cost_usd"))
     if code or found.get("is_error") or not reply.text.strip():
-        raise Failed("exit", f"claude gave no answer ({found.get('subtype') or code}): {str(found.get('result') or err).strip()[:300]}", reply.usage)
+        raise Failed(_reason(f"{found.get('result') or ''} {err}"), f"claude gave no answer ({found.get('subtype') or code}): {str(found.get('result') or err).strip()[:300]}", reply.usage)
     return reply
 
 
@@ -134,7 +150,7 @@ def codex(prompt, model=None, timeout=300, usd=None, stop=None):
             problem = str(event.get("message") or event.get("error"))
     reply = Reply(text, model or "codex", count.get("input_tokens"), count.get("output_tokens"))
     if code or not text.strip():
-        raise Failed("exit", f"codex gave no answer (code {code}): {(problem or err).strip()[:300]}", reply.usage)
+        raise Failed(_reason(problem or err), f"codex gave no answer (code {code}): {(problem or err).strip()[:300]}", reply.usage)
     return reply
 
 
@@ -183,7 +199,7 @@ def _model(model, name):
 
 def _finished(reply, reason, good):
     if reason not in good:
-        raise Failed("limit" if "max" in str(reason).casefold() or reason == "length" else "refused", f"The model stopped early ({reason})", reply.usage)
+        raise Failed("length" if "max" in str(reason).casefold() or reason == "length" else "refused", f"The model stopped early ({reason})", reply.usage)
     if not reply.text.strip():
         raise Failed("unreadable", "The model gave an empty answer", reply.usage)
     return reply
@@ -235,6 +251,20 @@ PLACE = dict(claude="Anthropic, through the claude program on this computer", co
              openai="api.openai.com", gemini="generativelanguage.googleapis.com", ollama="Ollama on this computer")
 NEEDS = dict(claude=("program", "claude"), codex=("program", "codex"), anthropic=("key", "ANTHROPIC_API_KEY"), openai=("key", "OPENAI_API_KEY"), gemini=("key", "GEMINI_API_KEY"),
              ollama=("program", "ollama"))
+
+
+def parse(spec):
+    """`claude`, `claude:haiku` or `ollama:llama3:8b` as (runner, model or None)."""
+    name, _, model = str(spec).strip().partition(":")
+    require(name in RUNNERS, f"No runner called {name!r}. Use one of: {', '.join(RUNNERS)}, with a model after a colon if you like, such as claude:haiku")
+    require(not model or re.fullmatch(r"[\w][\w./:@+-]*", model), f"Unusable model name {model!r}")
+    return name, model or None
+
+
+def label(spec):
+    """How a runner and its model are written down with the work they did."""
+    name, model = parse(spec)
+    return f"{name}{' '+model if model else ''}"
 
 
 def goes_to(name):
