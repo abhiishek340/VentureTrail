@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 
-TODAY = dt.datetime.now(dt.timezone.utc).date()
+TODAY = dt.date.today()  # The local day, as VentureTrail itself uses
 ORDERS = "order,shop,paid\n1,Shop A,40\n2,Shop B,40\n3,Shop B,40\n"
 REPORT = '<testsuite name="kits" tests="2" failures="0" errors="0" skipped="0" timestamp="{0}T00:00:00Z">' \
          '<testcase classname="kits" name="lists parts"/><testcase classname="kits" name="refuses an empty kit"/></testsuite>'
