@@ -67,6 +67,7 @@ Object.assign(views, {
       actions: [live ? button("Stop this work", () => sayWhy("Stop this work?", "Results so far are kept. It cannot be started again.", "Stop", (why) => call("step", {run: id, what: "stop", why})), "danger") : null,
         button("Read as a document", () => attempt(async () => { const {text} = await call("paper", null, {run: id}); documentBox("Results so far", `${id}.md`, text); }))]}),
       h("div", {class: "meter"}, h("progress", {max: v.steps.length || 1, value: done, "aria-label": "Steps done"}), h("span", {class: "num"}, `${done} of ${v.steps.length} steps`)),
+      councilView(v.council),
       v.disagreements.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), "Results that disagree"), lines(v.disagreements)) : null,
       unanswered.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), `${plural(unanswered.length, "objection")} without an answer`), list(unanswered, (o) => h("li", {}, `${o.text} `, h("span", {class: "soft"}, `Settled by: ${o.would_change}`)))) : null,
       section("Steps", null, list(v.steps, (s) => stepView(id, s, v), {class: "trail"})),
@@ -101,7 +102,7 @@ Object.assign(views, {
   },
 
   async memory() {
-    const m = await call("known"), out = h("div", {"aria-live": "polite"});
+    const m = await call("known"), care = await careView(), out = h("div", {"aria-live": "polite"});
     const find = async (event) => {
       const {lines: found, gaps, records: used} = await call("recall", null, {q: new FormData(event.target).get("q")});
       out.replaceChildren(h("div", {class: "answer"}, lines([...found, ...gaps]), used.length ? h("p", {class: "soft small"}, "From ", used.map((r, n) => [n ? ", " : "", link(r)])) : null));
@@ -111,6 +112,7 @@ Object.assign(views, {
       h("form", {role: "search", class: "row find", onsubmit: (e) => { e.preventDefault(); attempt(() => find(e)); }}, h("div", {class: "grow"}, h("input", {type: "search", name: "q", required: true, "aria-label": "Ask your records", placeholder: "Ask, such as: why did we decide this?"})), h("button", {type: "submit"}, "Ask")), out,
       m.conflicts.length ? h("section", {class: "banner"}, h("h2", {}, icon("alert"), "These cannot both hold"), list(m.conflicts, (c) => h("li", {}, `${c.text} `, c.values.map((v, n) => [n ? ", " : "", link(v.record, `Look at ${v.record}`)])))) : null,
       m.duplicates.length ? section("Perhaps the same", "Nothing is joined until you say so.", list(m.duplicates, (d) => h("li", {}, h("div", {class: "what"}, h("strong", {}, d.names.join(" and ")), h("p", {class: "detail"}, d.why)), h("span", {class: "id"}, d.records.join(" ")), h("span", {class: "row"}, button("Same", () => joined(d, true), "small", `Same: ${d.names.join(" and ")}`), button("Different", () => joined(d, false), "small", `Different: ${d.names.join(" and ")}`))), {class: "rows"})) : null,
+      care,
       section("Facts", "A newer value ends the older one. Nothing is overwritten.", m.facts.length ? table(["About", "What", "Value", "When", "Known from"], m.facts.flatMap((f) => f.values.map((v) => [f.subject, f.attribute, h("span", {}, link(v.record, `${v.value}${f.unit ? " " + f.unit : ""}`), " ", v.phase === "conflict" ? tag("In conflict", "warn") : v.phase === "past" ? tag("Earlier") : null),
         h("span", {class: "num"}, v.until ? `${v.since ? shortDay(v.since) : "Not known"} to ${shortDay(v.until)}` : v.since ? `Since ${shortDay(v.since)}` : "No date"), say(v.origin)]))) : blank("memory", "No facts yet", "A fact has a subject, an attribute and a value, such as Acme, plan, Pro.", button("Remember something", rememberBox))),
       m.kept.length ? section("Lessons, preferences and limits", null, list(m.kept, (k) => h("li", {}, h("div", {class: "what"}, link(k.record, k.title), k.label ? h("p", {class: "detail"}, k.label) : null), h("span", {class: "kind"}, say(k.type), h("span", {class: "id"}, k.record))), {class: "rows"})) : null];
@@ -153,7 +155,7 @@ Object.assign(views, {
   },
 
   async connections() {
-    const c = await call("links");
+    const c = await call("links"), services = await servicesView();
     const act = (body, text) => attempt(async () => { const done = await call("routine", body); await fresh(null, typeof text === "function" ? text(done) : text); });
     const box = (sign, title, status, text, ...more) => h("section", {class: "card"}, h("div", {class: "row apart"}, h("h2", {}, icon(sign), title), status), h("p", {class: "soft"}, text), more);
     return [head("Connections", "What VentureTrail can read, what it writes on a schedule, and whether everything is in order."),
@@ -161,6 +163,7 @@ Object.assign(views, {
         c.repositories.length ? list(c.repositories, (r) => h("li", {}, h("div", {class: "what"}, link(r.record, r.title)), h("span", {class: "soft num"}, `Read ${shortDay(r.observed)}`)), {class: "rows"}) : null, h("div", {class: "row"}, button("Read a repository…", githubBox))),
       box("file", "Files", tag("Ready", "good"), "Text, tables and test reports. They are copied into your project and stay on this computer.", h("div", {class: "row"}, button("Import text or CSV", importFile), button("Import a test report", importReceipt))),
       box("ask", "Your assistant", tag("Started by you"), "Claude Code, Codex and other programs that speak MCP can read this project with this command. It cannot change anything unless you add --write.", command(`${state.program} mcp`)),
+      services,
       section("Models", "Only used when you start a run with one in the terminal. Found means that the program or key is present. It has not been tried.", table(["Name", "Here", "Text would go to"], c.models.map((m) => [m.name, m.ready ? tag("Found", "good") : tag("Not set up"), m.to]))),
       section("Reports on a schedule", ["Written as files into ", h("span", {class: "url"}, c.folder), ". Nothing is sent."], c.routines.length ? table(["Report", "How often", "Last written", "Status", "Change"], c.routines.map((r) => [link(r.record, r.title), r.every === "week" ? `Every ${say(r.weekday)}` : `Every ${r.every}`, r.last || "Never", r.status === "paused" ? tag("Paused") : r.due ? tag("Due", "warn") : tag("Up to date", "good"),
         button(r.status === "paused" ? "Resume" : "Pause", () => act({what: r.status === "paused" ? "resume" : "pause", id: r.record}, "Saved."), "small", `${r.status === "paused" ? "Resume" : "Pause"} ${r.title}`)])) : blank("history", "No reports planned", "A weekly or monthly review can be written for you as a file."),

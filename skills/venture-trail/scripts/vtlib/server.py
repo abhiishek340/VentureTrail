@@ -17,7 +17,7 @@ from .values import require
 
 WEB = Path(__file__).resolve().parents[2]/"web"
 FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/work.js": ("work.js", "text/javascript"),
-         "/tools.js": ("tools.js", "text/javascript"), "/trail.js": ("trail.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/icon.svg": ("icon.svg", "image/svg+xml"),
+         "/tools.js": ("tools.js", "text/javascript"), "/live.js": ("live.js", "text/javascript"), "/trail.js": ("trail.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/icon.svg": ("icon.svg", "image/svg+xml"),
          "/theme.js": ("theme.js", "text/javascript")}
 MAX_BODY = 3_000_000
 HEADERS = {

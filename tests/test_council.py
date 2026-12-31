@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from support import Clock, TempCase
-from vtlib import auto_run, cli, council, runners, runs
+from vtlib import api_live, auto_run, cli, council, runners, runs
 from vtlib.engine import Project
 from vtlib.store import Ledger
 
@@ -51,6 +51,11 @@ class CouncilTests(TempCase):
         self.assertEqual((found["view"]["state"], found["view"]["used"]["calls"]), ("finished", 5))
         self.assertEqual(sorted(s for s, _ in self.sent), ["claude:haiku"]*3+["codex"]*2)
         self.assertEqual(council.outcome(self.p, run)["agreed"], ["A1", "A2", "B1", "B2"])
+
+    def test_the_page_of_its_run_gets_what_it_came_to(self):
+        run, _ = self.hold()
+        seen = api_live.council_of(self.p, run, self.p.rows())
+        self.assertEqual((seen["summary"], seen["next"], len(seen["seats"])), ("Mixed", "Run the test", 2))
 
     def test_first_answers_are_alone_and_later_ones_name_nobody(self):
         self.hold()

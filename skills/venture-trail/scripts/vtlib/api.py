@@ -2,7 +2,7 @@
 import datetime as dt
 from pathlib import PurePath
 
-from . import api_tools, api_work, evidence, graph, memory, model, portable, release, reports, runs, stages, views
+from . import api_live, api_tools, api_work, evidence, graph, insight, memory, model, portable, release, reports, runs, stages, views
 from .engine import differences, links_of, title
 from .values import date, require
 
@@ -135,6 +135,8 @@ def _act(project, body, **options):
     a, reason = body["action"], body.get("reason") or ""
     if a == "exclude":
         return project.exclude(body["id"], body["row"], reason, **options)
+    if a in ("merge", "close"):  # Both say in words of their own what happened.
+        return insight.merge(project, body["id"], body["other"], **dict(dict(preview=False), **options)) if a == "merge" else insight.close(project, body["id"], **dict(dict(preview=False), **options))
     require(reason.strip(), "Give a reason. It stays with the change.")
     if a == "include":
         return project.include(body["id"], body["row"], reason, **options)
@@ -196,6 +198,6 @@ def review(project, body):
     return _saved(project.review(body["id"], body["reviewer"], body["verdict"], body["note"], body["code"], body.get("request")))
 
 
-READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export, **api_work.READS, **api_tools.READS)
+READS = dict(state=state, record=record, types=types, template=template, search=search, document=document, export=export, **api_work.READS, **api_tools.READS, **api_live.READS)
 WRITES = dict(preview=preview, apply=apply, add=add, stage=stage, start=start, receipt=receipt, review=review,
-              **{"import": import_}, **api_work.WRITES, **api_tools.WRITES)
+              **{"import": import_}, **api_work.WRITES, **api_tools.WRITES, **api_live.WRITES)

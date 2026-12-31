@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-from . import catalog, finance, github, guides, keep, memory, research, roles, router, routines, runners, runs, stages, views, workflows
+from . import api_live, catalog, finance, github, guides, keep, memory, research, roles, router, routines, runners, runs, stages, views, workflows
 from .engine import title
 from .values import require
 
@@ -62,7 +62,7 @@ def run(project, query):
         row, step = done.get(item["key"]), plan_[item["key"]]
         item.update(who="Worked out here" if item["auto"] else roles.ROLES[item["role"]]["name"], skill=step.get("skill"), result=row and row["data"].get("result"),
                     code=project.content(row["record"], rows) if row and row["data"]["phase"] == "done" else None)
-    return dict(view, suggested=runs.proposals(project, query["id"]))
+    return dict(view, suggested=runs.proposals(project, query["id"]), council=api_live.council_of(project, query["id"], rows))
 
 
 def packet(project, query):

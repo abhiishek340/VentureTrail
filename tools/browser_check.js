@@ -15,7 +15,7 @@
 const {spawn} = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const playwright = require("playwright-core");
 const ROOT = path.dirname(__dirname);
-const PAGES = ["today", "ask", "work", "goals", "evidence", "support", "memory", "tests", "figures", "release", "share", "history", "skills", "connections", "record/DAT-1", "record/CLM-2", "record/decide", "skills/product-launch"];
+const PAGES = ["today", "ask", "work", "goals", "evidence", "support", "memory", "tests", "watching", "figures", "release", "share", "history", "skills", "tools", "tools/saas-metrics-coach/metrics_calculator", "connections", "abilities", "record/DAT-1", "record/CLM-2", "record/decide", "skills/product-launch"];
 const SIZES = [[320, 568], [360, 800], [375, 812], [390, 844], [430, 932], [568, 320], [844, 390], [768, 1024], [820, 1180], [1024, 768], [1100, 800], [1120, 800], [1280, 720], [1366, 768], [1440, 900], [1470, 801], [1536, 864], [1728, 1117], [1920, 1080], [2560, 1440],
   [1152, 720], [960, 600], [720, 450]];  // The last three are a window of 1440 x 900 at 125, 150 and 200% zoom; 320 is 1280 at 400%.
 const LONG = "Neighbourhood equipment lending and maintenance reminders for municipal libraries, second attempt";

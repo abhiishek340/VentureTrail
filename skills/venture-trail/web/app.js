@@ -3,13 +3,13 @@
 
 const VIEWS = [
   ["Workspace", [["today", "Today"], ["ask", "Ask"], ["work", "Work"], ["goals", "Goals and tasks"]]],
-  ["Knowledge", [["evidence", "Evidence"], ["support", "Claims"], ["memory", "Memory"], ["tests", "Tests"], ["figures", "Figures"]]],
+  ["Knowledge", [["evidence", "Evidence"], ["support", "Claims"], ["memory", "Memory"], ["watching", "Watching"], ["tests", "Tests"], ["figures", "Figures"]]],
   ["Delivery", [["release", "Release"], ["share", "Share"], ["history", "History"]]],
   ["Tools", [["skills", "Skills"], ["tools", "Calculators and checks"], ["connections", "Connections"], ["abilities", "What works"]]],
 ];
 const PLURALS = {company: "Companies", person: "People"};
 const PARENTS = {record: "evidence", run: "work"};
-const NOT_EVIDENCE = ["stage", "run", "step", "halt", "share", "routine"];
+const NOT_EVIDENCE = ["stage", "run", "step", "halt", "share", "routine", "relation"];
 const WORDS = {current: "Current", stale: "Needs review", ready: "Ready to record", blocked: "Waiting", retracted: "Withdrawn",
   supported: "Supported", reported: "Reported only", contested: "Contested", contradicted: "Contradicted", unsupported: "No evidence"};
 const TONES = {current: "good", supported: "good", stale: "warn", contested: "warn", reported: "warn", contradicted: "bad", met: "good",
