@@ -4,6 +4,8 @@
 
 VentureTrail is a workspace for founders, engineers, product managers and operators who work with an AI assistant. It keeps goals, evidence, decisions and lessons in one file on your computer, brings 234 written methods from open-source projects, and turns a request into steps with roles, checks and your approval.
 
+[![Watch the film, 54 seconds with sound and captions: a glowing trail climbs a mountain, one point for each step of a project.](docs/images/film.png)](https://github.com/abhiishek340/VentureTrail/blob/main/media/venturetrail-film.mp4)
+
 ![Today, with the steps of a project as a trail on a map. An order turned out to be a duplicate, so the trail is broken from the decision on, while pricing and finances still stand. The decision comes first and has the main button.](docs/images/today.png)
 
 It needs Python 3.9 or newer, the version macOS includes. No account, no packages, no telemetry. It connects to the internet only when you run something that needs it, such as watching a page or using a model. Extras such as search by meaning are off until you set them up.
